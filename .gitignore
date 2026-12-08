@@ -1,0 +1,10 @@
+node_modules
+dist
+storybook-static
+.next
+test-results
+playwright-report
+.fetched
+*.tsbuildinfo
+.env*
+!.env.example

@@ -1,0 +1,139 @@
+'use client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useWebAppState } from './core';
+import { getWebApp, haptic, supports } from './webapp';
+
+/** Haptics; every method is a no-op outside Telegram or on clients without HapticFeedback (Bot API 6.1). */
+export function useHaptics() {
+  return useMemo(() => ({
+    supported: supports('6.1'),
+    impact: (s: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' = 'light') => haptic(s),
+    notify: (t: 'success' | 'error' | 'warning') => haptic(t),
+    selection: () => haptic('selection'),
+  }), []);
+}
+
+const LS = 'tnu:';
+/** CloudStorage (Bot API 6.9) with a localStorage fallback so previews and old clients keep working. */
+export function useCloudStorage() {
+  return useMemo(() => {
+    const cs = () => (supports('6.9') ? getWebApp()?.CloudStorage : undefined);
+    const ls = () => { try { return window.localStorage; } catch { return undefined; } };
+    return {
+      get: (key: string) => new Promise<string | null>((res) => {
+        const c = cs();
+        if (c) c.getItem(key, (err, v) => res(err || v === undefined || v === '' ? null : v));
+        else res(ls()?.getItem(LS + key) ?? null);
+      }),
+      set: (key: string, value: string) => new Promise<boolean>((res) => {
+        const c = cs();
+        if (c) c.setItem(key, value, (err) => res(!err));
+        else { ls()?.setItem(LS + key, value); res(true); }
+      }),
+      remove: (key: string) => new Promise<boolean>((res) => {
+        const c = cs();
+        if (c) c.removeItem(key, (err) => res(!err));
+        else { ls()?.removeItem(LS + key); res(true); }
+      }),
+      native: supports('6.9'),
+    };
+  }, []);
+}
+
+/** Biometrics (Bot API 7.2). All calls resolve to false/undefined when unsupported. */
+export function useBiometrics() {
+  const state = useWebAppState((a) => {
+    const b = a.BiometricManager;
+    return { supported: supports('7.2') && !!b, inited: !!b?.isInited, available: !!b?.isBiometricAvailable, type: b?.biometricType ?? 'unknown', granted: !!b?.isAccessGranted, tokenSaved: !!b?.isBiometricTokenSaved };
+  }, ['biometricManagerUpdated'], { supported: false, inited: false, available: false, type: 'unknown', granted: false, tokenSaved: false });
+  const m = () => (supports('7.2') ? getWebApp()?.BiometricManager : undefined);
+  return {
+    ...state,
+    init: () => new Promise<boolean>((res) => { const b = m(); if (!b) return res(false); b.init(() => res(true)); }),
+    requestAccess: (reason?: string) => new Promise<boolean>((res) => { const b = m(); if (!b) return res(false); b.requestAccess({ reason }, res); }),
+    authenticate: (reason?: string) => new Promise<{ ok: boolean; token?: string }>((res) => { const b = m(); if (!b) return res({ ok: false }); b.authenticate({ reason }, (ok, token) => res({ ok, token })); }),
+    updateToken: (token: string) => new Promise<boolean>((res) => { const b = m(); if (!b) return res(false); b.updateBiometricToken(token, res); }),
+  };
+}
+
+export type InvoiceStatus = 'paid' | 'cancelled' | 'failed' | 'pending' | 'unsupported';
+/** Telegram Stars / invoice flow: `pay(invoiceLink)` resolves with the final status. Create the link on your backend (createInvoiceLink). */
+export function useStarsPayment() {
+  const [pending, setPending] = useState(false);
+  const pay = useCallback((invoiceLink: string) => new Promise<InvoiceStatus>((res) => {
+    const app = getWebApp();
+    if (!app?.openInvoice || !supports('6.1')) return res('unsupported');
+    setPending(true);
+    app.openInvoice(invoiceLink, (s) => { setPending(false); res(s as InvoiceStatus); });
+  }), []);
+  return { pay, pending, supported: supports('6.1') };
+}
+
+/** Ask Telegram to confirm before the user closes the app. Enabled while `enabled` is true. */
+export function useClosingConfirmation(enabled = true) {
+  useEffect(() => {
+    const app = getWebApp();
+    if (!app?.enableClosingConfirmation || !enabled) return;
+    app.enableClosingConfirmation();
+    return () => app.disableClosingConfirmation?.();
+  }, [enabled]);
+}
+
+/** Disable the vertical swipe-to-close gesture (Bot API 7.7) while mounted, e.g. for sheets and composers. */
+export function useSwipeBehavior(disableVerticalSwipes = true) {
+  useEffect(() => {
+    const app = getWebApp();
+    if (!app?.disableVerticalSwipes || !supports('7.7') || !disableVerticalSwipes) return;
+    app.disableVerticalSwipes();
+    return () => app.enableVerticalSwipes?.();
+  }, [disableVerticalSwipes]);
+}
+
+/** Native popups with graceful fallback to window.confirm/alert. */
+export function usePopup() {
+  return useMemo(() => ({
+    confirm: (message: string) => new Promise<boolean>((res) => {
+      const app = getWebApp();
+      if (app?.showConfirm && supports('6.2')) app.showConfirm(message, res);
+      else res(typeof window !== 'undefined' ? window.confirm(message) : false);
+    }),
+    alert: (message: string) => new Promise<void>((res) => {
+      const app = getWebApp();
+      if (app?.showAlert && supports('6.2')) app.showAlert(message, () => res());
+      else { if (typeof window !== 'undefined') window.alert(message); res(); }
+    }),
+  }), []);
+}
+
+export function useQrScanner() {
+  return useMemo(() => ({
+    supported: supports('6.4'),
+    scan: (text?: string) => new Promise<string | null>((res) => {
+      const app = getWebApp();
+      if (!app?.showScanQrPopup || !supports('6.4')) return res(null);
+      app.showScanQrPopup({ text }, (v) => { app.closeScanQrPopup?.(); res(v); return true; });
+    }),
+  }), []);
+}
+
+export function useShare() {
+  return useMemo(() => ({
+    shareToStory: (mediaUrl: string, params?: object) => { if (supports('7.8')) getWebApp()?.shareToStory?.(mediaUrl, params); },
+    shareMessage: (preparedId: string) => new Promise<boolean>((res) => { const a = getWebApp(); if (!a?.shareMessage || !supports('8.0')) return res(false); a.shareMessage(preparedId, res); }),
+    supportsStory: supports('7.8'),
+  }), []);
+}
+
+export function useHomeScreen() {
+  const [status, setStatus] = useState<string>('unknown');
+  useEffect(() => {
+    const app = getWebApp();
+    if (!app?.checkHomeScreenStatus || !supports('8.0')) { setStatus('unsupported'); return; }
+    app.checkHomeScreenStatus(setStatus);
+    const f = (e?: { status?: string }) => e?.status && setStatus(e.status);
+    app.onEvent('homeScreenAdded', () => setStatus('added'));
+    app.onEvent('homeScreenChecked', f);
+    return () => { app.offEvent('homeScreenChecked', f); };
+  }, []);
+  return { status, supported: status !== 'unsupported', add: () => getWebApp()?.addToHomeScreen?.() };
+}

@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "Bundler",
+    "jsx": "react-jsx", "strict": true, "noUncheckedIndexedAccess": true, "skipLibCheck": true,
+    "esModuleInterop": true, "isolatedModules": true, "declaration": true, "types": ["node", "vitest/globals"],
+    "rootDir": ".", "noEmit": true, "verbatimModuleSyntax": true
+  },
+  "include": ["src", "tests", ".storybook", "stories"]
+}

@@ -1,0 +1,95 @@
+import { describe, it, expect, vi } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
+import { mockTelegramEnv } from './mock';
+import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen } from './index';
+
+describe('hooks outside Telegram', () => {
+  it('useTelegram is not a TMA and does not throw', () => {
+    const { result } = renderHook(() => useTelegram());
+    expect(result.current.isTMA).toBe(false);
+  });
+  it('haptics are no-ops', () => {
+    const { result } = renderHook(() => useHaptics());
+    expect(() => result.current.impact('light')).not.toThrow();
+  });
+  it('cloud storage falls back to localStorage', async () => {
+    const { result } = renderHook(() => useCloudStorage());
+    await result.current.set('k', 'v');
+    expect(await result.current.get('k')).toBe('v');
+    await result.current.remove('k');
+    expect(await result.current.get('k')).toBeNull();
+  });
+  it('stars payment reports unsupported', async () => {
+    const { result } = renderHook(() => useStarsPayment());
+    expect(await result.current.pay('https://t.me/$x')).toBe('unsupported');
+  });
+  it('fullscreen is unsupported', () => {
+    const { result } = renderHook(() => useFullscreen());
+    expect(result.current.supported).toBe(false);
+  });
+});
+
+describe('hooks inside Telegram (mock)', () => {
+  it('useTelegram calls ready/expand and exposes platform', () => {
+    const app = mockTelegramEnv({ platform: 'android' });
+    const { result } = renderHook(() => useTelegram());
+    expect(result.current.isTMA).toBe(true);
+    expect(result.current.platform).toBe('android');
+    expect(app.calls).toContain('ready');
+  });
+  it('useColorScheme follows themeChanged', () => {
+    const app = mockTelegramEnv();
+    const { result } = renderHook(() => useColorScheme());
+    expect(result.current).toBe('light');
+    act(() => app.setTheme('dark'));
+    expect(result.current).toBe('dark');
+  });
+  it('useSafeArea is unsupported below 8.0', () => {
+    mockTelegramEnv({ version: '7.0' });
+    const { result } = renderHook(() => useSafeArea());
+    expect(result.current.supported).toBe(false);
+  });
+  it('useInitData exposes the raw string', () => {
+    mockTelegramEnv({ initData: 'query_id=1&hash=abc' });
+    const { result } = renderHook(() => useInitData());
+    expect(result.current.raw).toBe('query_id=1&hash=abc');
+  });
+  it('useBackButton shows, handles clicks and hides on unmount', () => {
+    const app = mockTelegramEnv();
+    const fn = vi.fn();
+    const { unmount } = renderHook(() => useBackButton(fn));
+    expect(app.BackButton!.isVisible).toBe(true);
+    act(() => (app as unknown as { __backClick: () => void }).__backClick());
+    expect(fn).toHaveBeenCalledOnce();
+    unmount();
+    expect(app.BackButton!.isVisible).toBe(false);
+  });
+  it('useMainButton syncs params and progress', () => {
+    const app = mockTelegramEnv();
+    const { rerender } = renderHook((p: { loading: boolean }) => useMainButton({ text: 'Pay', onClick: () => {}, loading: p.loading }), { initialProps: { loading: false } });
+    expect(app.MainButton!.text).toBe('Pay');
+    expect(app.MainButton!.isVisible).toBe(true);
+    rerender({ loading: true });
+    expect(app.MainButton!.isProgressVisible).toBe(true);
+  });
+  it('haptics reach the WebApp', () => {
+    const app = mockTelegramEnv();
+    const { result } = renderHook(() => useHaptics());
+    result.current.notify('success');
+    expect(app.calls).toContain('notify:success');
+  });
+  it('stars payment resolves with the invoice status', async () => {
+    mockTelegramEnv();
+    const { result } = renderHook(() => useStarsPayment());
+    let status = '';
+    await act(async () => { status = await result.current.pay('https://t.me/$x'); });
+    expect(status).toBe('paid');
+  });
+  it('useSwipeBehavior disables swipes while mounted', () => {
+    const app = mockTelegramEnv({ version: '9.0' });
+    const { unmount } = renderHook(() => useSwipeBehavior());
+    expect(app.isVerticalSwipesEnabled).toBe(false);
+    unmount();
+    expect(app.isVerticalSwipesEnabled).toBe(true);
+  });
+});
