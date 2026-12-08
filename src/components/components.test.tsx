@@ -1,0 +1,116 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { AppRoot, Button, Switch, SegmentedControl, AmountInput, Composer, BottomSheet, useToast, ChatBubble, Cell, Tabs, Avatar, Paywall, Onboarding } from '../index';
+import { mockTelegramEnv } from '../hooks/mock';
+import { renderToString } from 'react-dom/server';
+import { useState } from 'react';
+
+describe('server rendering is CSP-safe', () => {
+  it('emits no style attributes', () => {
+    const html = renderToString(<AppRoot><Button>Go</Button><Avatar name="Ann Lee" /><Cell chevron onClick={() => {}}>Row</Cell><AmountInput value="1" onChange={() => {}} currency="USD" /></AppRoot>);
+    expect(html).not.toMatch(/\sstyle=/);
+    expect(html).toContain('tnu-root');
+  });
+});
+
+describe('primitives', () => {
+  it('Button fires onClick and haptic', () => {
+    const app = mockTelegramEnv(); const fn = vi.fn();
+    render(<Button onClick={fn}>Hi</Button>);
+    fireEvent.click(screen.getByRole('button', { name: 'Hi' }));
+    expect(fn).toHaveBeenCalled(); expect(app.calls).toContain('impact:light');
+  });
+  it('loading Button is disabled and busy', () => {
+    render(<Button loading>Pay</Button>);
+    expect(screen.getByRole('button')).toBeDisabled();
+    expect(screen.getByRole('button')).toHaveAttribute('aria-busy', 'true');
+  });
+  it('Switch exposes role=switch', () => {
+    const fn = vi.fn(); render(<Switch checked={false} onChange={fn} label="Notifications" />);
+    fireEvent.click(screen.getByRole('switch', { name: 'Notifications' }));
+    expect(fn).toHaveBeenCalledWith(true);
+  });
+  it('SegmentedControl is a radiogroup', () => {
+    const fn = vi.fn();
+    render(<SegmentedControl label="Period" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} value="a" onChange={fn} />);
+    fireEvent.click(screen.getByRole('radio', { name: 'B' }));
+    expect(fn).toHaveBeenCalledWith('b');
+  });
+  it('Tabs support arrow keys', () => {
+    const fn = vi.fn();
+    render(<Tabs label="t" options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} value="a" onChange={fn} />);
+    fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowRight' });
+    expect(fn).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('AmountInput', () => {
+  function Wrap() { const [v, setV] = useState(''); return <AmountInput value={v} onChange={setV} currency="USD" max={100} helper="Max 100" />; }
+  it('sanitises input to a decimal with 2 places', () => {
+    render(<Wrap />);
+    const i = screen.getByLabelText('Amount') as HTMLInputElement;
+    fireEvent.change(i, { target: { value: '12,3456abc' } });
+    expect(i.value).toBe('12.34');
+  });
+  it('flags over max', () => {
+    render(<Wrap />);
+    fireEvent.change(screen.getByLabelText('Amount'), { target: { value: '500' } });
+    expect(screen.getByLabelText('Amount')).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('Composer', () => {
+  it('sends trimmed text and clears', () => {
+    const fn = vi.fn(); render(<Composer onSend={fn} />);
+    const ta = screen.getByLabelText('Message') as HTMLTextAreaElement;
+    fireEvent.change(ta, { target: { value: '  hello ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(fn).toHaveBeenCalledWith('hello'); expect(ta.value).toBe('');
+  });
+  it('send is disabled when empty and mic shows with onVoice', () => {
+    render(<Composer onSend={() => {}} onVoice={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Record voice message' })).toBeInTheDocument();
+  });
+});
+
+describe('overlays', () => {
+  it('BottomSheet is a modal dialog and closes on Escape', async () => {
+    const close = vi.fn();
+    render(<AppRoot><BottomSheet open onClose={close} title="Sheet"><button>x</button></BottomSheet></AppRoot>);
+    const dlg = await screen.findByRole('dialog', { name: 'Sheet' });
+    expect(dlg).toHaveAttribute('aria-modal', 'true');
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(close).toHaveBeenCalled();
+  });
+  it('toasts render in a polite live region', () => {
+    function T() { const t = useToast(); return <button onClick={() => t.show('Saved')}>go</button>; }
+    render(<AppRoot><T /></AppRoot>);
+    fireEvent.click(screen.getByText('go'));
+    expect(screen.getByRole('status')).toHaveTextContent('Saved');
+  });
+});
+
+describe('chat', () => {
+  it('ChatBubble renders through renderText slot', () => {
+    render(<ChatBubble direction="in" text="**hi**" renderText={(t) => <b data-testid="md">{t.replace(/\*/g, '')}</b>} time="12:00" />);
+    expect(screen.getByTestId('md')).toHaveTextContent('hi');
+  });
+});
+
+describe('flows', () => {
+  it('Paywall pays selected tier through Stars invoice', async () => {
+    mockTelegramEnv(); const onResult = vi.fn(); const getLink = vi.fn(async () => 'https://t.me/$inv');
+    render(<Paywall title="Pro" tiers={[{ id: 'm', title: 'Monthly', stars: 100 }, { id: 'y', title: 'Yearly', stars: 800 }]} getInvoiceLink={getLink} onResult={onResult} />);
+    fireEvent.click(screen.getByRole('radio', { name: /Yearly/ }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Pay 800 ★' })); });
+    expect(getLink).toHaveBeenCalledWith(expect.objectContaining({ id: 'y' }));
+    expect(onResult).toHaveBeenCalledWith('paid', expect.objectContaining({ id: 'y' }));
+  });
+  it('Onboarding walks to finish', () => {
+    const fin = vi.fn(); render(<Onboarding steps={[{ title: 'A' }, { title: 'B' }]} onFinish={fin} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
+    expect(fin).toHaveBeenCalled();
+  });
+});

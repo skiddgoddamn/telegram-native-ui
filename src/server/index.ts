@@ -64,3 +64,4 @@ export function buildCsp(o: CspOptions): string {
   if (o.reportUri) d.push(`report-uri ${o.reportUri}`);
   return d.join('; ');
 }
+export * from './emoji';

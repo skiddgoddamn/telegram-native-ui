@@ -1,0 +1,126 @@
+import { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import {
+  ActionButtonsRow, ActionSheet, AmountInput, AssetRow, Avatar, BalanceHeader, BottomSheet, Button, Cell, ChatBubble, ChatList, Composer, ConfirmScreen,
+  DateDivider, EmptyState, ErrorState, IconButton, Input, List, Onboarding, Page, Paywall, PermissionPrompt, ResultScreen, Section, SegmentedControl,
+  Skeleton, Switch, TabBar, Tabs, TransactionRow, TypingIndicator, VoiceMessage, Badge, Modal,
+} from '../src';
+import { Sticker, pulseSample } from '../src/sticker';
+
+const meta: Meta = { title: 'Screens', parameters: { layout: 'fullscreen' } };
+export default meta;
+type S = StoryObj;
+
+function Wallet() {
+  const [tab, setTab] = useState('home');
+  const [range, setRange] = useState('1d');
+  return (
+    <Page>
+      <BalanceHeader label="Total balance" amount="12,480.52" currency="USD" change={{ value: '2.4% today', positive: true }} />
+      <ActionButtonsRow actions={[{ icon: 'send', label: 'Send', onClick() {} }, { icon: 'receive', label: 'Receive', onClick() {} }, { icon: 'swap', label: 'Swap', onClick() {} }, { icon: 'plus', label: 'Buy', onClick() {} }]} />
+      <List>
+        <SegmentedControl label="Range" value={range} onChange={setRange} options={[{ value: '1d', label: '1D' }, { value: '1w', label: '1W' }, { value: '1m', label: '1M' }]} />
+        <Section header="Assets">
+          <AssetRow name="Toncoin" symbol="TON" amount="1,204.5" fiat="$3,251.15" change={{ value: '3.1%', positive: true }} />
+          <AssetRow name="Tether" symbol="USDT" amount="8,000.00" fiat="$8,000.00" />
+          <AssetRow name="Bitcoin" symbol="BTC" amount="0.0142" fiat="$1,229.37" change={{ value: '1.2%', positive: false }} />
+        </Section>
+        <Section header="Recent">
+          <TransactionRow title="Received" subtitle="Alex" amount="120 USDT" positive />
+          <TransactionRow title="Sent" subtitle="Maria" amount="45 TON" status="pending" />
+        </Section>
+      </List>
+      <TabBar value={tab} onChange={setTab} options={[{ value: 'home', label: 'Wallet', icon: 'wallet' }, { value: 'chat', label: 'Chats', icon: 'chat', badge: 3 }, { value: 'me', label: 'Profile', icon: 'user' }]} />
+    </Page>
+  );
+}
+export const WalletHome: S = { render: () => <Wallet /> };
+
+function Chat() {
+  const [msgs, setMsgs] = useState<{ d: 'in' | 'out'; t: string; time: string; s?: 'read' | 'sent' }[]>([
+    { d: 'in', t: 'Hey! Can you send the report?', time: '10:21' },
+    { d: 'out', t: 'Sure, one second.', time: '10:22', s: 'read' },
+    { d: 'out', t: 'Attached below. Let me know what you think about the numbers.', time: '10:22', s: 'sent' },
+  ]);
+  return (
+    <div className="sb-chat">
+      <ChatList>
+        <DateDivider>Today</DateDivider>
+        {msgs.map((m, i) => <ChatBubble key={i} direction={m.d} text={m.t} time={m.time} status={m.s} tail={i === msgs.length - 1 || msgs[i + 1]?.d !== m.d} />)}
+        <ChatBubble direction="in" time="10:24"><VoiceMessage durationMs={14000} /></ChatBubble>
+        <TypingIndicator />
+      </ChatList>
+      <Composer onSend={(t) => setMsgs((m) => [...m, { d: 'out', t, time: '10:25', s: 'sent' }])} onAttach={() => {}} onVoice={() => {}} />
+    </div>
+  );
+}
+export const ChatScreen: S = { render: () => <Chat /> };
+
+function Settings() {
+  const [a, setA] = useState(true); const [b, setB] = useState(false); const [open, setOpen] = useState(false);
+  return (
+    <Page>
+      <List>
+        <Section><Cell before={<Avatar name="Alex Morgan" size={56} />} subtitle="@alex" chevron onClick={() => {}}>Alex Morgan</Cell></Section>
+        <Section header="Preferences" footer="Notifications are sent by the bot.">
+          <Cell before={<span className="sb-ico">N</span>} after={<Switch checked={a} onChange={setA} label="Notifications" />}>Notifications</Cell>
+          <Cell after={<Switch checked={b} onChange={setB} label="Biometrics" />}>Biometrics</Cell>
+          <Cell after="English" chevron onClick={() => setOpen(true)}>Language</Cell>
+        </Section>
+        <Section header="Account">
+          <Cell after={<Badge count={2} />} chevron onClick={() => {}}>Devices</Cell>
+          <Cell destructive onClick={() => {}}>Log out</Cell>
+        </Section>
+        <Input label="Display name" placeholder="Your name" defaultValue="Alex" />
+        <Input label="Email" error="Enter a valid email" defaultValue="alex@" />
+      </List>
+      <ActionSheet open={open} onClose={() => setOpen(false)} title="Language" actions={[{ label: 'English', onClick() {} }, { label: 'Русский', onClick() {} }]} />
+    </Page>
+  );
+}
+export const SettingsScreen: S = { render: () => <Settings /> };
+
+export const PaywallScreen: S = { render: () => (
+  <Page><Paywall title="Go Pro" subtitle="Unlimited everything, priority support." media={<Sticker src={pulseSample} size="l" />} defaultTier="y"
+    tiers={[{ id: 'm', title: 'Monthly', stars: 250, period: 'per month', perks: ['All features'] }, { id: 'y', title: 'Yearly', stars: 2000, period: 'per year', badge: 'Best value', savings: 'Save 33%', perks: ['All features', 'Priority'] }]}
+    getInvoiceLink={async () => 'https://t.me/$demo'} legal="Payments via Telegram Stars." /></Page>
+) };
+
+export const OnboardingScreen: S = { render: () => (
+  <Onboarding steps={[{ title: 'Native feel', description: 'Looks and behaves like Telegram itself.', media: <Sticker src={pulseSample} size="xl" /> }, { title: 'Safe by default', description: 'Strict CSP and server-side initData checks.' }, { title: 'Ready' }]} onFinish={() => {}} />
+) };
+
+function Send() {
+  const [v, setV] = useState('250'); const [c, setC] = useState('USDT');
+  return (
+    <Page><AmountInput value={v} onChange={setV} currency={c} currencies={['USDT', 'TON']} onCurrencyChange={setC} max={8000} helper="Available: 8,000 USDT" />
+      <ConfirmScreen title="You send" amount="250" currency="USDT" rows={[{ label: 'To', value: 'UQ…a9f2' }, { label: 'Network fee', value: '0.02 TON' }, { label: 'Total', value: '250.02' }]} onConfirm={() => {}} onCancel={() => {}} /></Page>
+  );
+}
+export const SendScreen: S = { render: () => <Send /> };
+
+export const ResultSuccess: S = { render: () => <Page><ResultScreen status="success" title="Sent" description="250 USDT is on its way." primary={<Button size="l" stretched>Done</Button>} secondary={<Button size="l" stretched variant="plain">View transaction</Button>} /></Page> };
+export const ResultError: S = { render: () => <Page><ResultScreen status="error" title="Payment failed" description="Nothing was charged. Try again." primary={<Button size="l" stretched>Retry</Button>} /></Page> };
+
+export const States: S = { render: () => (
+  <Page><List>
+    <Section header="Loading"><Cell before={<Skeleton variant="circle" />}><Skeleton /></Cell><Cell before={<Skeleton variant="circle" />}><Skeleton /></Cell></Section>
+    <EmptyState icon="gift" title="No gifts yet" description="Gifts you receive will show up here." action={<Button size="l" stretched>Send a gift</Button>} />
+    <ErrorState title="Something went wrong" description="Check your connection and try again." action={<Button size="l" stretched variant="tinted">Retry</Button>} />
+    <PermissionPrompt title="Enable biometrics" description="Confirm payments with Face ID." onAllow={() => {}} onSkip={() => {}} />
+  </List></Page>
+) };
+
+function Sheets() {
+  const [s, setS] = useState(true); const [m, setM] = useState(false);
+  return (
+    <Page><List><Button onClick={() => setS(true)}>Open sheet</Button><Button variant="tinted" onClick={() => setM(true)}>Open modal</Button><Tabs label="t" value="a" onChange={() => {}} options={[{ value: 'a', label: 'All' }, { value: 'b', label: 'Incoming' }, { value: 'c', label: 'Outgoing' }]} />
+      <IconButton icon="settings" label="Settings" variant="tinted" /></List>
+      <BottomSheet open={s} onClose={() => setS(false)} title="Receive" snapPoints={[0.5, 0.9]}>
+        <List><Section><Cell subtitle="UQ…a9f2" after={<IconButton icon="copy" label="Copy" />}>Your address</Cell></Section><Button size="l" stretched onClick={() => setS(false)}>Share</Button></List>
+      </BottomSheet>
+      <Modal open={m} onClose={() => setM(false)} title="Delete chat?" actions={<><Button variant="danger" onClick={() => setM(false)}>Delete</Button><Button variant="plain" onClick={() => setM(false)}>Cancel</Button></>}>This cannot be undone.</Modal>
+    </Page>
+  );
+}
+export const SheetsScreen: S = { render: () => <Sheets /> };

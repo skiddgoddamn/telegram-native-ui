@@ -1,0 +1,6 @@
+/** Original, MIT-licensed minimal Lottie animations authored for this kit (offline fallbacks for demos/tests). */
+const base = { v: '5.7.0', fr: 30, ip: 0, op: 60, w: 120, h: 120, nm: 'sample', ddd: 0, assets: [] };
+const ks = (s: number[][]) => ({ o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [60, 60, 0] }, a: { a: 0, k: [0, 0, 0] }, s: { a: 1, k: s.map((v, i) => ({ t: i * 30, s: v, i: { x: [0.5, 0.5, 0.5], y: [1, 1, 1] }, o: { x: [0.5, 0.5, 0.5], y: [0, 0, 0] } })) } });
+const circle = (color: number[], size: number) => ({ ty: 'gr', it: [{ ty: 'el', p: { a: 0, k: [0, 0] }, s: { a: 0, k: [size, size] } }, { ty: 'fl', c: { a: 0, k: [...color, 1] }, o: { a: 0, k: 100 } }, { ty: 'tr', p: { a: 0, k: [0, 0] }, a: { a: 0, k: [0, 0] }, s: { a: 0, k: [100, 100] }, r: { a: 0, k: 0 }, o: { a: 0, k: 100 } }] });
+export const pulseSample: Record<string, unknown> = { ...base, layers: [{ ddd: 0, ind: 1, ty: 4, nm: 'pulse', sr: 1, ks: ks([[70, 70, 100], [100, 100, 100], [70, 70, 100]]), ao: 0, shapes: [circle([0.2, 0.56, 0.93], 80)], ip: 0, op: 60, st: 0, bm: 0 }] };
+export const successSample: Record<string, unknown> = { ...base, layers: [{ ddd: 0, ind: 1, ty: 4, nm: 'ok', sr: 1, ks: ks([[0, 0, 100], [100, 100, 100], [100, 100, 100]]), ao: 0, shapes: [circle([0.2, 0.78, 0.35], 90)], ip: 0, op: 60, st: 0, bm: 0 }] };
