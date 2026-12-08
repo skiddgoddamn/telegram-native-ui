@@ -1,0 +1,189 @@
+'use client';
+import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { haptic } from '../hooks/webapp';
+import { Icon } from './icons';
+import { fit, IconButton } from './primitives';
+import { cx } from './util';
+
+export type MessageStatus = 'sending' | 'sent' | 'read' | 'failed';
+
+export interface ChatBubbleProps {
+  direction: 'in' | 'out'; children?: ReactNode;
+  /** Plain text; rendered through `renderText` when provided (plug Markdown here). */
+  text?: string; renderText?: (text: string) => ReactNode;
+  time?: string; status?: MessageStatus; tail?: boolean; reactions?: ReactNode; className?: string;
+}
+export function ChatBubble({ direction, children, text, renderText, time, status, tail = true, reactions, className }: ChatBubbleProps) {
+  return (
+    <div className={cx('tnu-msg', `tnu-msg--${direction}`, tail && 'tnu-msg--tail', className)} data-status={status}>
+      <div className="tnu-msg__bubble">
+        <div className="tnu-msg__content">{text !== undefined ? (renderText ? renderText(text) : text) : children}</div>
+        {(time || status) && (
+          <span className="tnu-msg__meta">
+            {time && <time>{time}</time>}
+            {direction === 'out' && status && <span className={cx('tnu-msg__status', `tnu-msg__status--${status}`)} role="img" aria-label={status}>{status === 'failed' ? <Icon name="warning" size={13} /> : status === 'sending' ? <Icon name="info" size={13} /> : <><Icon name="check" size={13} strokeWidth={2.6} />{status === 'read' && <Icon name="check" size={13} strokeWidth={2.6} className="tnu-msg__check2" />}</>}</span>}
+          </span>
+        )}
+      </div>
+      {reactions && <div className="tnu-msg__reactions">{reactions}</div>}
+    </div>
+  );
+}
+
+export function DateDivider({ children }: { children: ReactNode }) { return <div className="tnu-datedivider"><span>{children}</span></div>; }
+
+export function TypingIndicator({ label = 'Typing' }: { label?: string }) {
+  return <div className="tnu-msg tnu-msg--in tnu-msg--tail" role="status" aria-label={label}><div className="tnu-msg__bubble tnu-typing"><i /><i /><i /></div></div>;
+}
+
+export interface ChatListProps { children: ReactNode; onLoadOlder?: () => void; hasOlder?: boolean; loadingOlder?: boolean; jumpLabel?: string; className?: string; 'aria-label'?: string }
+/**
+ * Tail-first message list: opens at the bottom, sticks to the bottom while you are near it,
+ * shows a "jump to latest" button otherwise, and loads older pages at the top keeping scroll position.
+ * Render only the tail you have; use `onLoadOlder` to prepend.
+ */
+export function ChatList({ children, onLoadOlder, hasOlder, loadingOlder, jumpLabel = 'Jump to latest', className, ...a }: ChatListProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const near = useRef(true);
+  const prevH = useRef(0);
+  const [away, setAway] = useState(false);
+  const count = Children.count(children);
+
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    if (prevH.current && el.scrollTop < 40 && el.scrollHeight > prevH.current && !near.current) el.scrollTop += el.scrollHeight - prevH.current; // prepend: keep position
+    else if (near.current) el.scrollTop = el.scrollHeight;
+    prevH.current = el.scrollHeight;
+  }, [count, loadingOlder]);
+
+  const onScroll = useCallback(() => {
+    const el = ref.current; if (!el) return;
+    const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+    near.current = dist < 80; setAway(dist > 240);
+    if (el.scrollTop < 60 && hasOlder && !loadingOlder) { prevH.current = el.scrollHeight; onLoadOlder?.(); }
+  }, [hasOlder, loadingOlder, onLoadOlder]);
+
+  const jump = () => { const el = ref.current; if (el) { el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); haptic('light'); } };
+  return (
+    <div className={cx('tnu-chatwrap', className)}>
+      <div ref={ref} className="tnu-chatlist" onScroll={onScroll} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} {...a}>
+        {loadingOlder && <div className="tnu-chatlist__older">…</div>}
+        {children}
+      </div>
+      {away && <button type="button" className="tnu-chatjump" onClick={jump} aria-label={jumpLabel}><Icon name="chevron-down" size={22} /></button>}
+    </div>
+  );
+}
+
+/* ---------- Voice recording ---------- */
+export type RecState = 'idle' | 'recording' | 'locked';
+export interface VoiceResult { blob: Blob | null; durationMs: number }
+
+function useVoiceRecorder(onDone: (r: VoiceResult) => void) {
+  const [state, setState] = useState<RecState>('idle');
+  const [ms, setMs] = useState(0);
+  const t0 = useRef(0); const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const rec = useRef<MediaRecorder | null>(null); const chunks = useRef<Blob[]>([]); const stream = useRef<MediaStream | null>(null);
+  const cancelled = useRef(false);
+
+  const cleanup = useCallback(() => { clearInterval(timer.current); stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; rec.current = null; setState('idle'); setMs(0); }, []);
+  const start = useCallback(async () => {
+    cancelled.current = false; chunks.current = []; t0.current = Date.now(); setState('recording'); setMs(0);
+    timer.current = setInterval(() => setMs(Date.now() - t0.current), 200);
+    haptic('medium');
+    try {
+      if (typeof MediaRecorder !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true }); stream.current = s;
+        const r = new MediaRecorder(s); rec.current = r;
+        r.ondataavailable = (e) => chunks.current.push(e.data);
+        r.onstop = () => { const d = Date.now() - t0.current; const blob = cancelled.current ? null : new Blob(chunks.current, { type: r.mimeType || 'audio/webm' }); if (!cancelled.current) onDone({ blob, durationMs: d }); cleanup(); };
+        r.start();
+      }
+    } catch { /* mic denied: keep UI timer, report null blob on finish */ }
+  }, [cleanup, onDone]);
+  const finish = useCallback(() => {
+    if (rec.current && rec.current.state !== 'inactive') { rec.current.stop(); return; }
+    const d = Date.now() - t0.current; if (!cancelled.current) onDone({ blob: null, durationMs: d }); cleanup();
+  }, [cleanup, onDone]);
+  const cancel = useCallback(() => { cancelled.current = true; haptic('warning'); if (rec.current && rec.current.state !== 'inactive') rec.current.stop(); else cleanup(); }, [cleanup]);
+  useEffect(() => () => { clearInterval(timer.current); stream.current?.getTracks().forEach((t) => t.stop()); }, []);
+  return { state, setState, ms, start, finish, cancel };
+}
+const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+export interface ComposerProps {
+  onSend: (text: string) => void; onAttach?: () => void; onVoice?: (r: VoiceResult) => void;
+  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string };
+}
+/** Auto-growing input + attach + send; with `onVoice`, an empty field shows a hold-to-record mic (slide left cancels, slide up locks). */
+export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
+  const [text, setText] = useState('');
+  const ta = useRef<HTMLTextAreaElement>(null);
+  const [hint, setHint] = useState<'none' | 'cancel'>('none');
+  const origin = useRef<{ x: number; y: number } | null>(null);
+  const recorder = useVoiceRecorder((r) => onVoice?.(r));
+  const has = text.trim().length > 0;
+  const L = { send: 'Send', attach: 'Attach', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', ...labels };
+
+  const send = () => { if (!has || disabled) return; onSend(text.trim()); setText(''); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); haptic('light'); };
+
+  const down = (e: React.PointerEvent) => { if (recorder.state !== 'idle') return; origin.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); void recorder.start(); };
+  const move = (e: React.PointerEvent) => {
+    const o = origin.current; if (!o || recorder.state !== 'recording') return;
+    const dx = e.clientX - o.x, dy = e.clientY - o.y;
+    setHint(dx < -40 ? 'cancel' : 'none');
+    if (dx < -90) { origin.current = null; setHint('none'); recorder.cancel(); }
+    else if (dy < -70) { origin.current = null; setHint('none'); recorder.setState('locked'); haptic('heavy'); }
+  };
+  const up = () => { if (!origin.current) return; origin.current = null; setHint('none'); if (recorder.state === 'recording') recorder.finish(); };
+
+  const rec = recorder.state !== 'idle';
+  const micProps = { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onContextMenu: (e: React.SyntheticEvent) => e.preventDefault() };
+  return (
+    <div className={cx('tnu-composer', rec && 'tnu-composer--rec')}>
+      {onAttach && <IconButton icon="paperclip" label={L.attach} onClick={onAttach} disabled={disabled} className="tnu-composer__attach" />}
+      <textarea ref={ta} className="tnu-composer__input" rows={1} value={text} placeholder={placeholder} aria-label={placeholder} disabled={disabled} maxLength={maxLength}
+        onChange={(e) => { setText(e.target.value); fit(e.target); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
+      {rec && (
+        <div className="tnu-rec" role="group" aria-label="Recording">
+          <span className="tnu-rec__dot" aria-hidden="true" /><span className="tnu-rec__time">{fmt(recorder.ms)}</span>
+          {recorder.state === 'recording'
+            ? <span className={cx('tnu-rec__hint', hint === 'cancel' && 'tnu-rec__hint--active')}><Icon name="chevron-left" size={16} />{L.slideToCancel}</span>
+            : <button type="button" className="tnu-rec__cancel" onClick={recorder.cancel}>{L.cancel}</button>}
+        </div>
+      )}
+      {recorder.state === 'locked'
+        ? <button type="button" className="tnu-composer__send" aria-label={L.stop} onClick={recorder.finish}><Icon name="arrow-up" size={22} strokeWidth={2.4} /></button>
+        : has || !onVoice
+          ? <button type="button" className="tnu-composer__send" aria-label={L.send} disabled={!has || disabled} onClick={send}><Icon name="arrow-up" size={22} strokeWidth={2.4} /></button>
+          : <button type="button" className={cx('tnu-composer__mic', rec && 'tnu-composer__mic--live')} aria-label={L.voice} disabled={disabled} {...micProps}><Icon name="mic" size={24} /></button>}
+    </div>
+  );
+}
+
+/* ---------- VoiceMessage ---------- */
+const DEFAULT_WAVE = [3, 5, 8, 6, 10, 14, 9, 5, 11, 16, 12, 7, 4, 9, 13, 17, 11, 6, 8, 12, 15, 9, 5, 7, 10, 13, 8, 4, 6, 9, 5, 3];
+export interface VoiceMessageProps { src?: string; durationMs?: number; waveform?: number[]; direction?: 'in' | 'out'; className?: string }
+/** Waveform + playback. Uses an `<audio>` element when `src` is given; otherwise purely presentational via `playing`/`onToggle`. */
+export function VoiceMessage({ src, durationMs = 0, waveform = DEFAULT_WAVE, direction = 'in', className }: VoiceMessageProps) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [dur, setDur] = useState(durationMs);
+  const toggle = () => { const a = audio.current; if (!a) return; if (a.paused) void a.play(); else a.pause(); };
+  const max = Math.max(...waveform, 1);
+  const played = Math.round(progress * waveform.length);
+  return (
+    <div className={cx('tnu-voice', `tnu-voice--${direction}`, className)}>
+      {src && <audio ref={audio} src={src} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); setProgress(0); }}
+        onLoadedMetadata={(e) => { if (!durationMs && isFinite(e.currentTarget.duration)) setDur(e.currentTarget.duration * 1000); }}
+        onTimeUpdate={(e) => setProgress(e.currentTarget.duration ? e.currentTarget.currentTime / e.currentTarget.duration : 0)} />}
+      <button type="button" className="tnu-voice__btn" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}><Icon name={playing ? 'pause' : 'play'} size={20} fill="currentColor" strokeWidth={playing ? 3 : 1.5} /></button>
+      <svg className="tnu-voice__wave" viewBox={`0 0 ${waveform.length * 4} 24`} preserveAspectRatio="none" role="img" aria-label="Waveform">
+        {waveform.map((v, i) => { const h = Math.max(3, (v / max) * 22); return <rect key={i} x={i * 4} y={12 - h / 2} width={2.4} height={h} rx={1.2} className={i < played ? 'tnu-voice__bar tnu-voice__bar--played' : 'tnu-voice__bar'} />; })}
+      </svg>
+      <span className="tnu-voice__time">{fmt(playing ? progress * dur : dur)}</span>
+    </div>
+  );
+}
