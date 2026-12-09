@@ -1,0 +1,73 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { useState } from 'react';
+import { AppRoot, InlineEdit, ListboxSelect, Menu, Modal, SkeletonCards, SkeletonList, SkeletonTable, ToastProvider, useToast } from '../index';
+
+const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
+
+describe('Modal dismissOutside', () => {
+  it('ignores Escape and backdrop but the X closes', () => {
+    const onClose = vi.fn();
+    const { container } = W(<Modal open onClose={onClose} title="Secret" dismissOutside={false}>x</Modal>);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(document.querySelector('.tnu-backdrop')!);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText('Close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    void container;
+  });
+});
+
+describe('Menu controlled', () => {
+  it('follows open and reports changes', () => {
+    const onOpenChange = vi.fn();
+    const Host = () => { const [o, setO] = useState(false); return <Menu open={o} onOpenChange={(v) => { onOpenChange(v); setO(v); }} label="m" items={[{ label: 'One' }]} trigger={(p) => <button {...p}>t</button>} />; };
+    W(<Host />);
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.click(screen.getByText('t'));
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('menu')).toBeTruthy();
+  });
+});
+
+describe('Toast dedupe', () => {
+  it('replaces an identical toast instead of stacking', () => {
+    const Btn = () => { const t = useToast(); return <button onClick={() => t.show({ text: 'Saved', tone: 'success' })}>go</button>; };
+    W(<ToastProvider><Btn /></ToastProvider>);
+    act(() => { fireEvent.click(screen.getByText('go')); fireEvent.click(screen.getByText('go')); });
+    expect(screen.getAllByText('Saved')).toHaveLength(1);
+  });
+});
+
+describe('ListboxSelect disabled/name', () => {
+  it('disables the trigger and posts a hidden input', () => {
+    const { container } = W(<ListboxSelect label="L" value="a" name="f" disabled onChange={() => {}} options={[{ value: 'a', label: 'A' }]} />);
+    expect((container.querySelector('.tnu-lb__trigger') as HTMLButtonElement).disabled).toBe(true);
+    expect((container.querySelector('input[type=hidden][name=f]') as HTMLInputElement).value).toBe('a');
+  });
+});
+
+describe('InlineEdit clickToEdit=false', () => {
+  it('renders plain text and edits only when controlled', () => {
+    const { rerender } = W(<InlineEdit label="Name" value="Bot" onSave={() => {}} clickToEdit={false} />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText('Bot')).toBeTruthy();
+    rerender(<AppRoot><InlineEdit label="Name" value="Bot" onSave={() => {}} clickToEdit={false} editing /></AppRoot>);
+    expect(screen.getByLabelText('Name')).toBeTruthy();
+  });
+  it('edit-mode clicks do not bubble to a parent link', () => {
+    const parent = vi.fn();
+    W(<div role="presentation" onClick={parent} onKeyDown={() => {}}><InlineEdit label="Name" value="Bot" onSave={() => {}} defaultEditing /></div>);
+    fireEvent.click(screen.getByLabelText('Name'));
+    expect(parent).not.toHaveBeenCalled();
+  });
+});
+
+describe('Skeleton presets', () => {
+  it('renders rows, cells and cards', () => {
+    const { container } = W(<><SkeletonList rows={3} /><SkeletonTable rows={2} cols={3} /><SkeletonCards count={4} /></>);
+    expect(container.querySelectorAll('.tnu-sk-row')).toHaveLength(3);
+    expect(container.querySelectorAll('.tnu-sk-tr')).toHaveLength(3);
+    expect(container.querySelectorAll('.tnu-sk-card')).toHaveLength(4);
+  });
+});

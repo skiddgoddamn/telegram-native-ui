@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast, QrCode, Tooltip, JumpButton, Select } from '../src';
+import { SkeletonCards, SkeletonList, SkeletonTable } from '../src';
 import { Card, Chip, ChipGroup, ChoiceCard, FilePicker, ToggleChip } from '../src';
 import { DataTable, Sparkline, StatCard, StatGrid } from '../src/data';
 
@@ -380,6 +381,26 @@ export const SeventhPickers: S = {
           <StatCard label="Revenue" value="$4,210" delta={<span>+8% vs last week</span>} />
         </div>
       </Page>
+    );
+  },
+};
+
+/** API gaps: Skeleton presets, ListboxSelect disabled, InlineEdit clickToEdit=false, Modal dismissOutside=false. */
+export const ApiGaps: S = {
+  render: () => {
+    const [open, setOpen] = useState(false);
+    return (
+      <AppRoot>
+        <Page>
+          <div className="sb-pad sb-stack">
+            <ListboxSelect label="Locked" value="a" disabled onChange={() => {}} options={[{ value: 'a', label: 'Alpha' }]} />
+            <InlineEdit label="Name" value="Read-only until a menu opens it" clickToEdit={false} onSave={() => {}} />
+            <Button onClick={() => setOpen(true)}>Open guarded modal</Button>
+            <Modal open={open} onClose={() => setOpen(false)} title="Save your key" dismissOutside={false}>Escape and backdrop are ignored; use the X.</Modal>
+            <SkeletonList rows={3} /><SkeletonTable rows={3} cols={4} /><SkeletonCards count={3} avatar />
+          </div>
+        </Page>
+      </AppRoot>
     );
   },
 };

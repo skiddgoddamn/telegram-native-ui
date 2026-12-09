@@ -117,10 +117,11 @@ export interface InlineEditProps {
   /** Custom display of the value in view mode (a link, a formatted number, Markdown). The edit button still carries the plain value in its label. */ renderValue?: (value: string) => ReactNode;
   /** Controlled edit mode (e.g. to start editing from a menu item). Pair with `onEditingChange`. */ editing?: boolean; onEditingChange?: (editing: boolean) => void;
   /** Confirmation shown for 2s after a successful save (announced politely). */ savedMessage?: ReactNode;
+  /** `false`: view mode is plain text, not a button; start editing from outside via `editing`/`onEditingChange` (e.g. a card that is itself a link). Default true. */ clickToEdit?: boolean;
   /** Start in edit mode (previews, tests). */ defaultEditing?: boolean; className?: string; editLabel?: string;
 }
 /** Click-to-edit text. Enter or blur saves, Escape cancels; focus returns to the display button after leaving edit mode. */
-export function InlineEdit({ value, onSave, label, placeholder = 'Empty', validate, maxLength, allowEmpty = true, emptyMessage = 'Required', saveErrorMessage = 'Could not save', multiline, rows = 3, renderValue, editing: editingProp, onEditingChange, savedMessage, defaultEditing = false, className, editLabel = 'Edit' }: InlineEditProps) {
+export function InlineEdit({ value, onSave, label, placeholder = 'Empty', validate, maxLength, allowEmpty = true, emptyMessage = 'Required', saveErrorMessage = 'Could not save', multiline, rows = 3, renderValue, clickToEdit = true, editing: editingProp, onEditingChange, savedMessage, defaultEditing = false, className, editLabel = 'Edit' }: InlineEditProps) {
   const [inner, setInner] = useState(defaultEditing);
   const editing = editingProp ?? inner;
   const setEditing = (v: boolean) => { setInner(v); onEditingChange?.(v); };
@@ -159,6 +160,7 @@ export function InlineEdit({ value, onSave, label, placeholder = 'Empty', valida
     leave(restoreFocus); if (savedMessage) setSaved(true);
   };
   if (!editing) {
+    if (!clickToEdit) return <span className={cx('tnu-inline-wrap', className)}><span className={cx('tnu-inline__text', !value && 'tnu-inline__text--empty')}>{value ? (renderValue ? renderValue(value) : value) : placeholder}</span><span role="status" className="tnu-inline__saved">{saved ? savedMessage : null}</span></span>;
     return (
       <span className={cx('tnu-inline-wrap', className)}>
         <button ref={btn} type="button" className={cx('tnu-inline', multiline && 'tnu-inline--multi')} aria-label={`${editLabel} ${label}: ${value || placeholder}`} onClick={start}>
@@ -179,7 +181,7 @@ export function InlineEdit({ value, onSave, label, placeholder = 'Empty', valida
     onBlur: () => finish(true, false),
   };
   return (
-    <span className={cx('tnu-inline tnu-inline--editing', multiline && 'tnu-inline--multi', error && 'tnu-inline--error', className)}>
+    <span className={cx('tnu-inline tnu-inline--editing', multiline && 'tnu-inline--multi', error && 'tnu-inline--error', className)} role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       {multiline ? <textarea {...common} rows={rows} /> : <input {...common} />}
       {error && <span id={`${id}-err`} role="alert" className="tnu-inline__err">{error}</span>}
     </span>
@@ -195,13 +197,14 @@ export interface ListboxSelectProps<T extends string> {
   /** Hide the visible label (it stays as the accessible name). */ labelHidden?: boolean; /** 36px-tall trigger for toolbars and filters. */ compact?: boolean; hint?: ReactNode; error?: ReactNode;
   /** Filter box inside the list. `true` always, `'auto'` (default) from 8 options. */ searchable?: boolean | 'auto'; searchPlaceholder?: string; emptyText?: string;
   /** Custom row content; the checkmark/radio and selection state are added around it. */ renderOption?: (o: ListboxOption<T>, selected: boolean) => ReactNode;
+  /** Not openable; dimmed. */ disabled?: boolean; /** Adds a hidden input with the current value so the field posts with a native `<form>`. */ name?: string;
   defaultOpen?: boolean; className?: string;
 }
 /**
  * Single-select dropdown that, unlike the native `Select`, renders its own list: option descriptions/icons, custom rows, optional search.
  * iOS shows a trailing checkmark, Android a leading radio dot. Arrows, Home/End, type to filter, Enter/Space pick, Esc closes to the trigger.
  */
-export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, className }: ListboxSelectProps<T>) {
+export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, name, className }: ListboxSelectProps<T>) {
   const [open, setOpen] = useState(defaultOpen);
   const [q, setQ] = useState('');
   const anchor = useRef<HTMLButtonElement>(null);
@@ -246,11 +249,12 @@ export function ListboxSelect<T extends string>({ options, value, onChange, labe
       <span id={`${id}-l`} className={cx('tnu-field__label', labelHidden && 'tnu-sr')}>{label}</span>
       <div className="tnu-field__control">
         <button ref={anchor} type="button" id={`${id}-t`} className="tnu-lb__trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
-          aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} onClick={() => setOpen((o) => !o)}
+          aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} disabled={disabled} onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
           <span className={cx('tnu-lb__value', !cur && 'tnu-lb__value--empty')}>{cur ? <>{cur.icon && <span className="tnu-lb__icon">{renderIcon(cur.icon, 20)}</span>}{cur.label}</> : placeholder}</span>
           <Icon name="chevron-down" size={16} />
         </button>
+        {name && <input type="hidden" name={name} value={value} />}
       </div>
       {(error || hint) && <p id={`${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
       <Popover open={open} onClose={dismiss} anchor={anchor} matchWidth className="tnu-lb__pop">

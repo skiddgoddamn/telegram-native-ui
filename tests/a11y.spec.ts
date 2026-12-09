@@ -42,3 +42,22 @@ for (const platform of ['ios', 'android'] as const) for (const scheme of ['light
     expect(fmt((await contrast.analyze()).violations)).toEqual([]);
   });
 }
+
+// appearance="cabinet": same rules, no Telegram-default contrast exceptions except the filled/tinted button fills and placeholders.
+const parityIds = ['button-story', 'inputs', 'segtabs', 'inlineedit', 'multipicker', 'datefield', 'switch-story', 'skeleton-story', 'placeholder-story', 'alert-story', 'modal-story', 'dialogs', 'toast-story', 'tooltip-story', 'menu-story', 'drawer-story', 'iconbutton', 'section-story', 'sidebar-story'];
+for (const scheme of ['light', 'dark'] as const) for (const id of parityIds) {
+  test(`axe parity ${id} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/iframe.html?id=parity--${id}&viewMode=story&globals=scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-appearance="cabinet"]');
+    await page.waitForTimeout(400);
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
+    const fmt = (vs: Awaited<ReturnType<AxeBuilder['analyze']>>['violations']) => vs.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 120)).join(' | ')}`);
+    const rest = await new AxeBuilder({ page }).withTags(tags).disableRules([...PAGE_LEVEL, 'color-contrast']).analyze();
+    expect(fmt(rest.violations)).toEqual([]);
+    let contrast = new AxeBuilder({ page }).withTags(tags).options({ runOnly: ['color-contrast'] });
+    for (const sel of ['.tnu-skeleton', '.tnu-input::placeholder'].filter((s) => !s.includes('::'))) contrast = contrast.exclude(sel);
+    expect(fmt((await contrast.analyze()).violations)).toEqual([]);
+  });
+}

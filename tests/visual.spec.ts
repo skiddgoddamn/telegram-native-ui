@@ -29,3 +29,16 @@ for (const id of cabinet) for (const [platform, scheme] of combos) {
     await expect(page).toHaveScreenshot(`cabinet-${id}-${platform}-${scheme}.png`);
   });
 }
+
+// appearance="cabinet" parity stories (Retensy-style preset, own AppRoot per story; platform is forced to web).
+const parity = ['button-story', 'inputs', 'segtabs', 'inlineedit', 'multipicker', 'datefield', 'switch-story', 'skeleton-story', 'placeholder-story', 'alert-story', 'modal-story', 'dialogs', 'toast-story', 'tooltip-story', 'menu-story', 'drawer-story', 'iconbutton', 'section-story', 'sidebar-story'];
+for (const id of parity) for (const scheme of ['light', 'dark'] as const) {
+  test(`parity ${id} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/iframe.html?id=parity--${id}&viewMode=story&globals=scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-appearance="cabinet"]');
+    await page.waitForTimeout(500);
+    await expect(page).toHaveScreenshot(`parity-${id}-${scheme}.png`);
+  });
+}

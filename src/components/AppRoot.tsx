@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, type HTMLAttributes } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import { onWebAppReady } from '../hooks/webapp';
 import { normalizePlatform, syncTelegramTheme, type ThemeOverrides, type ThemeSyncOptions } from '../theme/apply';
 import { ToastProvider } from './overlays';
 import { cx } from './util';
@@ -21,20 +22,34 @@ export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
    * CSS variables (`--tg-accent`, `--tnu-radius`). Pass a stable object (or memoize); changes are re-applied.
    */
   theme?: ThemeOverrides;
+  /**
+   * Visual preset. `'telegram'` (default): the native Telegram look per platform. `'cabinet'`: a desktop/cabinet look (grey canvas, white surfaces,
+   * 12/16px radii, flat buttons, bordered fields, floating sidebar, Telegram-style dark theme) for the browser. Inside a Telegram Mini App
+   * the native style is kept either way, so one app can ship both. Preset hosts can still override tokens with `theme`.
+   */
+  appearance?: 'telegram' | 'cabinet';
 }
 
 /** Theme + safe-area provider. Renders one wrapper div; all updates happen via CSS variables, never a tree re-render. Copes with a late-loaded Telegram SDK. */
-export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, className, children, ...p }: AppRootProps) {
+export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, appearance = 'telegram', className, children, ...p }: AppRootProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [inTelegram, setInTelegram] = useState(false);
+  useEffect(() => onWebAppReady((app) => setInTelegram(app.initData !== '')), []);
+  const cabinet = appearance === 'cabinet' && !inTelegram;
+  useEffect(() => {
+    const d = document.documentElement;
+    if (cabinet) d.dataset.tnuAppearance = 'cabinet'; else delete d.dataset.tnuAppearance;
+    return () => { delete d.dataset.tnuAppearance; };
+  }, [cabinet]);
   const themeKey = JSON.stringify(theme ?? null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    return syncTelegramTheme({ target: el, platform, scheme, syncBars, ensureContrast, overrides: theme });
+    return syncTelegramTheme({ target: el, platform: cabinet ? 'web' : platform, scheme, syncBars, ensureContrast, overrides: theme });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [platform, scheme, syncBars, ensureContrast, themeKey]);
+  }, [platform, scheme, syncBars, ensureContrast, themeKey, cabinet]);
   return (
-    <div ref={ref} className={cx('tnu-root', className)} data-platform={platform ? normalizePlatform(platform) : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
+    <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
       <ToastProvider>{children}</ToastProvider>
     </div>
   );
