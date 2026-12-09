@@ -7,8 +7,8 @@ import { cx } from './util';
 export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
   /** Server-known platform (e.g. from User-Agent) to avoid a style swap after hydration. */
   platform?: 'ios' | 'android' | 'tdesktop' | 'web';
-  /** Force a scheme (previews/Storybook). Default: follow Telegram, then prefers-color-scheme. */
-  scheme?: 'light' | 'dark';
+  /** Force a scheme (own theme toggle, previews). `'auto'` (default) follows Telegram inside it and prefers-color-scheme elsewhere; `light`/`dark` always win. */
+  scheme?: 'light' | 'dark' | 'auto';
   /** Sync Telegram header/background/bottom bar colors with the theme. Default true. */
   syncBars?: boolean;
   /**
@@ -34,7 +34,7 @@ export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = fa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [platform, scheme, syncBars, ensureContrast, themeKey]);
   return (
-    <div ref={ref} className={cx('tnu-root', className)} data-platform={platform ? normalizePlatform(platform) : undefined} data-scheme={scheme} {...p}>
+    <div ref={ref} className={cx('tnu-root', className)} data-platform={platform ? normalizePlatform(platform) : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
       <ToastProvider>{children}</ToastProvider>
     </div>
   );

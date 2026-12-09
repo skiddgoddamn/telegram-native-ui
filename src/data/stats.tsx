@@ -16,13 +16,16 @@ export function Delta({ value, percent, className }: { value: number | string; p
 }
 
 /** KPI tile. Put several in a `StatGrid`. */
-export function StatCard({ label, value, delta, hint, icon, loading, className }: {
+export function StatCard({ label, value, delta, hint, icon, loading, tone, spark, className }: {
   label: ReactNode; value: ReactNode; delta?: number | string; hint?: ReactNode; icon?: ReactNode; loading?: boolean; className?: string;
+  /** Colors the value. */ tone?: 'success' | 'warning' | 'danger';
+  /** Slot under the value for a mini chart (e.g. a `Sparkline`). */ spark?: ReactNode;
 }) {
   return (
     <div className={cx('tnu-stat', className)} aria-busy={loading || undefined}>
       <p className="tnu-stat__label">{icon && <span className="tnu-stat__icon" aria-hidden="true">{icon}</span>}{label}</p>
-      {loading ? <span className="tnu-skeleton tnu-stat__skel" aria-hidden="true" /> : <p className="tnu-stat__value">{value}</p>}
+      {loading ? <span className="tnu-skeleton tnu-stat__skel" aria-hidden="true" /> : <p className={cx('tnu-stat__value', tone && `tnu-stat__value--${tone}`)}>{value}</p>}
+      {!loading && spark && <div className="tnu-stat__spark">{spark}</div>}
       {!loading && (delta !== undefined || hint) && (
         <p className="tnu-stat__sub">{delta !== undefined && <Delta value={delta} percent={typeof delta === 'number'} />}{hint && <span className="tnu-stat__hint">{hint}</span>}</p>
       )}

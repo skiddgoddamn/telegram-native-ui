@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyTheme, themeContrastWarnings } from './apply';
+import { applyTheme, syncTelegramTheme, themeContrastWarnings } from './apply';
 import { contrastRatio } from './color';
 import { mockTelegramEnv } from '../hooks/mock';
 
@@ -11,6 +11,15 @@ describe('applyTheme', () => {
     expect(el.style.getPropertyValue('--tg-bg')).toBe('#17212b');
     expect(el.dataset.platform).toBe('android');
     expect(el.dataset.scheme).toBe('dark');
+  });
+  it('outside Telegram (no initData) leaves the scheme to prefers-color-scheme, and a forced scheme wins', () => {
+    const app = mockTelegramEnv({ colorScheme: 'light' });
+    app.initData = ''; app.platform = 'unknown';
+    const el = document.createElement('div'); el.dataset.scheme = 'dark';
+    applyTheme(app, el);
+    expect(el.dataset.scheme).toBeUndefined();
+    const cleanup = syncTelegramTheme({ target: el, scheme: 'dark' });
+    expect(el.dataset.scheme).toBe('dark'); cleanup();
   });
   it('applies Telegram colors verbatim by default (no contrast nudging) and nudges only when opted in', () => {
     const app = mockTelegramEnv({ colorScheme: 'dark' });

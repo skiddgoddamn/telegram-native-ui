@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
 import { IconButton, renderIcon, type IconLike } from './primitives';
+import type { LinkComponent } from './shell';
 import { cx } from './util';
 
 /* ---------- Alert / Banner ---------- */
@@ -35,18 +36,22 @@ export interface PageHeaderProps {
   back?: { label?: string; onClick?: () => void; href?: string };
   /** Right-side actions (IconButtons, a Menu trigger, a Button). */ actions?: ReactNode;
   /** Render the title as a heading of this level. Default 1. */ level?: 1 | 2 | 3;
+  /** Stick to the top of the scroll container. */ sticky?: boolean; /** Translucent blurred background (use with `sticky`). */ blur?: boolean;
+  /** iOS only: left-align the title (large-title style, e.g. for a cabinet) instead of centering it. */ align?: 'center' | 'start';
+  /** Link component for `back.href`, e.g. `next/link`. */ linkComponent?: LinkComponent;
   className?: string;
 }
 /** Navigation bar (not a landmark, so it nests safely in an AppShell top bar): back button, title, actions. iOS centers the title with a labelled chevron back; Android left-aligns it next to an arrow. */
-export function PageHeader({ title, subtitle, back, actions, level = 1, className }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, back, actions, level = 1, sticky, blur, align = 'center', linkComponent, className }: PageHeaderProps) {
+  const A = linkComponent ?? 'a';
   const H = `h${level}` as 'h1' | 'h2' | 'h3';
   const backLabel = back?.label ?? 'Back';
   const backBody = (<><Icon name="chevron-left" size={26} className="tnu-pagehead__chev" /><span className="tnu-pagehead__backlabel">{backLabel}</span></>);
   return (
-    <div className={cx('tnu-pagehead', className)}>
+    <div className={cx('tnu-pagehead', sticky && 'tnu-pagehead--sticky', blur && 'tnu-pagehead--blur', align === 'start' && 'tnu-pagehead--start', className)}>
       <div className="tnu-pagehead__side tnu-pagehead__side--start">
         {back && (back.href
-          ? <a className="tnu-pagehead__back" href={back.href} aria-label={backLabel} onClick={() => { haptic('light'); back.onClick?.(); }}>{backBody}</a>
+          ? <A className="tnu-pagehead__back" href={back.href} aria-label={backLabel} onClick={() => { haptic('light'); back.onClick?.(); }}>{backBody}</A>
           : <button type="button" className="tnu-pagehead__back" aria-label={backLabel} onClick={() => { haptic('light'); back.onClick?.(); }}>{backBody}</button>)}
       </div>
       <div className="tnu-pagehead__titles">

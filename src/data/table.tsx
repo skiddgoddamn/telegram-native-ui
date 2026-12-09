@@ -1,6 +1,7 @@
 'use client';
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
+import { Icon } from '../components/icons';
 import { cx, useCssVars } from '../components/util';
 
 export interface Column<T> {
@@ -12,37 +13,59 @@ export interface Column<T> {
   sortable?: boolean; align?: 'start' | 'end';
   /** Pin the column to the inline start edge while the table scrolls horizontally (use on the first, identifying column). */
   sticky?: boolean;
+  /** Plain-text name shown beside the value in `mobileCards` mode. Defaults to `header` when that is a string. */ label?: string;
 }
+export type SortState = { key: string; dir: 'asc' | 'desc' } | null;
 
 /**
  * Sortable, paginated table. Rows can be activated by click/Enter. Wide tables scroll horizontally inside a focusable region; the header row is
  * sticky, and with `maxHeight` the body scrolls vertically under it. Mark an identifying column `sticky` to pin it while scrolling sideways.
  */
-export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, empty = 'No data', rowKey, className, maxHeight }: {
+export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, empty = 'No data', rowKey, className, maxHeight, renderExpanded, rowClassName, rowTone, sort: sortProp, onSortChange, total, page: pageProp, onPage, mobileCards, labels }: {
   columns: Column<T>[]; data: T[]; caption: string; pageSize?: number; onRowClick?: (row: T) => void; empty?: ReactNode; rowKey?: (row: T, i: number) => string | number; className?: string;
   /** CSS max-height of the scroll region (e.g. `480px`, `60dvh`); the header stays pinned. Default: grow with content. */ maxHeight?: string;
+  /** Makes rows expandable: a leading toggle column reveals this content in a full-width row under the row. */ renderExpanded?: (row: T) => ReactNode;
+  /** Extra class per row. */ rowClassName?: (row: T) => string | undefined;
+  /** Tint a row's leading edge by status. */ rowTone?: (row: T) => 'success' | 'warning' | 'danger' | undefined;
+  /** Server-side sorting: pass `onSortChange` (and optionally the current `sort`); the table then shows `data` in the order given instead of sorting it. */
+  sort?: SortState; onSortChange?: (sort: SortState) => void;
+  /** Server-side paging: `data` is the current page only; pass the overall `total` rows, the zero-based `page` and `onPage`. */ total?: number; page?: number; onPage?: (page: number) => void;
+  /** Below 640px each row becomes a card with "label: value" lines instead of a sideways-scrolling table. */ mobileCards?: boolean;
+  labels?: { previous?: string; next?: string; expand?: string; collapse?: string };
 }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const uid = useId();
   useCssVars(wrap, { '--tnu-table-h': maxHeight });
-  const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null);
-  const [page, setPage] = useState(0);
+  const [innerSort, setInnerSort] = useState<SortState>(null);
+  const [innerPage, setInnerPage] = useState(0);
+  const [open, setOpen] = useState<Set<string | number>>(new Set());
+  const remoteSort = !!onSortChange, remotePage = !!onPage;
+  const sort = sortProp !== undefined ? sortProp : innerSort;
   const rows = useMemo(() => {
     const col = columns.find((c) => c.key === sort?.key);
-    if (!sort || !col) return data;
+    if (remoteSort || !sort || !col) return data;
     const val = (r: T) => (col.sortValue ? col.sortValue(r) : (r[col.key] as number | string));
     const sign = sort.dir === 'asc' ? 1 : -1;
     return [...data].sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sign; });
-  }, [data, columns, sort]);
-  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-  const cur = Math.min(page, pages - 1);
-  const slice = rows.slice(cur * pageSize, cur * pageSize + pageSize);
-  const toggle = (key: string) => { haptic('light'); setSort((s) => (s?.key === key ? (s.dir === 'asc' ? { key, dir: 'desc' } : null) : { key, dir: 'asc' })); setPage(0); };
+  }, [data, columns, sort, remoteSort]);
+  const count = remotePage ? (total ?? data.length) : rows.length;
+  const pages = Math.max(1, Math.ceil(count / pageSize));
+  const cur = Math.min(remotePage ? (pageProp ?? 0) : innerPage, pages - 1);
+  const slice = remotePage ? rows : rows.slice(cur * pageSize, cur * pageSize + pageSize);
+  const goPage = (n: number) => { if (remotePage) onPage!(n); else setInnerPage(n); };
+  const toggle = (key: string) => {
+    haptic('light');
+    const next: SortState = sort?.key === key ? (sort.dir === 'asc' ? { key, dir: 'desc' } : null) : { key, dir: 'asc' };
+    setInnerSort(next); onSortChange?.(next); if (!remotePage) setInnerPage(0); else onPage!(0);
+  };
+  const L = { previous: 'Previous', next: 'Next', expand: 'Expand row', collapse: 'Collapse row', ...labels };
+  const span = columns.length + (renderExpanded ? 1 : 0);
   return (
-    <div ref={wrap} className={cx('tnu-table', className)}>
+    <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', className)}>
       <div className="tnu-table__scroll" role="region" aria-label={caption} tabIndex={0}>
         <table>
           <caption className="tnu-sr">{caption}</caption>
-          <thead><tr>{columns.map((c) => {
+          <thead><tr>{renderExpanded && <th scope="col" className="tnu-table__exp"><span className="tnu-sr">{L.expand}</span></th>}{columns.map((c) => {
             const sortable = c.sortable || !!c.sortValue, dir = sort?.key === c.key ? sort.dir : null;
             return (
               <th key={c.key} scope="col" className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')} aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : sortable ? 'none' : undefined}>
@@ -51,20 +74,36 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
             );
           })}</tr></thead>
           <tbody>
-            {slice.length === 0 && <tr><td colSpan={columns.length} className="tnu-table__empty">{empty}</td></tr>}
-            {slice.map((r, i) => (
-              <tr key={rowKey ? rowKey(r, i) : cur * pageSize + i} className={cx(onRowClick && 'tnu-table__row--click')} tabIndex={onRowClick ? 0 : undefined}
-                onClick={onRowClick && (() => { haptic('light'); onRowClick(r); })} onKeyDown={onRowClick && ((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRowClick(r); } })}>
-                {columns.map((c) => <td key={c.key} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
-              </tr>
-            ))}
+            {slice.length === 0 && <tr><td colSpan={span} className="tnu-table__empty">{empty}</td></tr>}
+            {slice.map((r, i) => {
+              const key = rowKey ? rowKey(r, i) : cur * pageSize + i;
+              const isOpen = !!renderExpanded && open.has(key);
+              const tone = rowTone?.(r);
+              return (
+                <Fragment key={key}>
+                  <tr className={cx(onRowClick && 'tnu-table__row--click', tone && `tnu-table__row--${tone}`, rowClassName?.(r))} tabIndex={onRowClick ? 0 : undefined}
+                    onClick={onRowClick && (() => { haptic('light'); onRowClick(r); })} onKeyDown={onRowClick && ((e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRowClick(r); } })}>
+                    {renderExpanded && (
+                      <td className="tnu-table__exp">
+                        <button type="button" className="tnu-table__expbtn" aria-expanded={isOpen} aria-controls={`${uid}-x${i}`} aria-label={isOpen ? L.collapse : L.expand}
+                          onClick={(e) => { e.stopPropagation(); haptic('selection'); setOpen((o) => { const n = new Set(o); if (n.has(key)) n.delete(key); else n.add(key); return n; }); }}>
+                          <Icon name={isOpen ? 'chevron-down' : 'chevron-right'} size={18} />
+                        </button>
+                      </td>
+                    )}
+                    {columns.map((c) => <td key={c.key} data-label={mobileCards ? (c.label ?? (typeof c.header === 'string' ? c.header : undefined)) : undefined} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
+                  </tr>
+                  {isOpen && <tr className="tnu-table__expanded"><td id={`${uid}-x${i}`} colSpan={span}>{renderExpanded!(r)}</td></tr>}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
       {pages > 1 && (
         <nav className="tnu-table__pager" aria-label={`${caption} pages`}>
           <span aria-live="polite">{cur + 1} / {pages}</span>
-          <span><button type="button" disabled={cur === 0} onClick={() => setPage(cur - 1)}>Previous</button><button type="button" disabled={cur >= pages - 1} onClick={() => setPage(cur + 1)}>Next</button></span>
+          <span><button type="button" disabled={cur === 0} onClick={() => goPage(cur - 1)}>{L.previous}</button><button type="button" disabled={cur >= pages - 1} onClick={() => goPage(cur + 1)}>{L.next}</button></span>
         </nav>
       )}
     </div>

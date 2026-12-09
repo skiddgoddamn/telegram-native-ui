@@ -3,7 +3,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getWebApp, supports } from '../hooks/webapp';
 import { syncTelegramTheme } from '../theme/apply';
-import { Modal } from './overlays';
+import { Modal, ToastList, setFallbackToast, toastHaptic, type ToastItem, type ToastOptions } from './overlays';
 import { Button, Input } from './primitives';
 
 export interface DialogOptions { title?: string; okLabel?: string; cancelLabel?: string; destructive?: boolean }
@@ -126,3 +126,37 @@ function DialogHost() {
   }
   return <Modal open onClose={cancel} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
 }
+
+/* ---------- toast without a provider ---------- */
+let toasts: ToastItem[] = [];
+let toastSeq = 0, toastMounted = false;
+const toastListeners = new Set<() => void>();
+const toastEmit = () => { toasts = [...toasts]; toastListeners.forEach((l) => l()); };
+const toastSub = (l: () => void) => { toastListeners.add(l); return () => { toastListeners.delete(l); }; };
+const toastDismiss = (id: number) => { toasts = toasts.filter((t) => t.id !== id); toastEmit(); };
+function ToastHost() {
+  const items = useSyncExternalStore(toastSub, () => toasts, () => toasts);
+  return <ToastList items={items} dismiss={toastDismiss} />;
+}
+function showToast(o: ToastOptions | string) {
+  if (typeof document === 'undefined') return;
+  if (!toastMounted) {
+    toastMounted = true;
+    const el = document.createElement('div'); el.className = 'tnu-root tnu-toasthost'; document.body.appendChild(el);
+    syncTelegramTheme({ target: el }); createRoot(el).render(<ToastHost />);
+  }
+  const t: ToastItem = { id: ++toastSeq, ...(typeof o === 'string' ? { text: o } : o) };
+  toastHaptic(t.tone);
+  toasts = [...toasts.slice(-2), t]; toastEmit();
+  const ms = t.duration ?? (t.action ? 6000 : 3000);
+  if (ms > 0) setTimeout(() => toastDismiss(t.id), ms);
+}
+setFallbackToast({ show: showToast });
+/**
+ * Toasts without an `AppRoot` or provider: mounts its own themed host on first use, so it works from any component or from plain code.
+ * `toast('Saved')`, `toast.success('Saved')`, `toast.warning('Low balance', { duration: 8000 })`.
+ */
+export const toast = Object.assign((o: ToastOptions | string) => showToast(o), {
+  show: showToast,
+  ...Object.fromEntries((['success', 'error', 'info', 'warning'] as const).map((tone) => [tone, (text: ToastOptions['text'], o: Omit<ToastOptions, 'text' | 'tone'> = {}) => showToast({ ...o, text, tone })])) as Record<'success' | 'error' | 'info' | 'warning', (text: ToastOptions['text'], o?: Omit<ToastOptions, 'text' | 'tone'>) => void>,
+});

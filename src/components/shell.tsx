@@ -64,6 +64,7 @@ export function AppShell({ sidebar, topbar, tabBar, mobileNav = 'drawer', navOpe
 /* ---------- Sidebar ---------- */
 export interface SidebarItem {
   value: string; label: string;
+  /** Second line under the label (hidden in the collapsed rail). */ description?: string;
   /** Built-in icon name or any node (your own SVG/component). */ icon?: IconLike;
   /** Count badge. */ badge?: number;
   /** Dot-only badge ("something new" without a number). Ignored when `badge` is set. */ dot?: boolean;
@@ -94,11 +95,13 @@ export function Sidebar({ sections, value, onChange, header, footer, panel, link
           <div key={s.title ?? i} className="tnu-sidebar__section" role="group" aria-label={s.title}>
             {s.title && <div className="tnu-sidebar__title" aria-hidden="true">{s.title}</div>}
             {s.items.map((it) => {
-              const cls = cx('tnu-sidebar__item');
+              const cls = cx('tnu-sidebar__item', it.description && 'tnu-sidebar__item--desc');
               const body = (
                 <>
                   {it.icon && <span className="tnu-sidebar__icon">{renderIcon(it.icon, 22)}{rail && (!!it.badge || it.dot) && <Badge dot tone="accent" className="tnu-sidebar__dot" />}</span>}
-                  <span className="tnu-sidebar__label">{it.label}</span>
+                  {it.description
+                    ? <span className="tnu-sidebar__text"><span className="tnu-sidebar__label">{it.label}</span><small className="tnu-sidebar__desc">{it.description}</small></span>
+                    : <span className="tnu-sidebar__label">{it.label}</span>}
                   {!rail && (it.badge ? <Badge count={it.badge} className="tnu-sidebar__badge" /> : it.dot ? <Badge dot tone="accent" className="tnu-sidebar__badge" /> : null)}
                 </>
               );
@@ -113,7 +116,7 @@ export function Sidebar({ sections, value, onChange, header, footer, panel, link
       </nav>
       {panel && !rail && <div className="tnu-sidebar__panel">{panel}</div>}
       {(footer || collapsible) && (
-        <div className="tnu-sidebar__footer">
+        <div className="tnu-sidebar__footer" data-sticky>
           {footer}
           {collapsible && (
             <button type="button" className="tnu-sidebar__toggle" aria-expanded={!rail} aria-label={rail ? (labels?.expand ?? 'Expand sidebar') : (labels?.collapse ?? 'Collapse sidebar')}

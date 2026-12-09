@@ -304,21 +304,38 @@ export function useContextMenu(items: MenuEntry[], label: string): {
 }
 
 /* ---------- Modal ---------- */
-export interface ModalProps { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; actions?: ReactNode; className?: string }
-export function Modal({ open, onClose, title, children, actions, className }: ModalProps) {
+export interface ModalProps {
+  open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; actions?: ReactNode; className?: string;
+  /** Width: `s` 240px, `m` (default) the platform dialog width, `l` 520px, `full` fills the screen. */ size?: 's' | 'm' | 'l' | 'full';
+  /** `false` ignores Escape and backdrop clicks, so only your own buttons close it (forced choices, saving). Default true. */ dismissible?: boolean;
+  /** Runs before Escape/backdrop closes it; return `false` (or a promise of `false`) to keep it open, e.g. `() => !dirty || dialog.confirm('Discard changes?')`. Not called for `onClose` you trigger yourself. */
+  beforeClose?: () => boolean | Promise<boolean>;
+  /** Extra content under the buttons (a note, a link). */ footer?: ReactNode;
+}
+export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer }: ModalProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open, 200);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  useDialog(open && shown, onClose, ref);
+  const busy = useRef(false);
+  const requestClose = useCallback(() => {
+    if (!dismissible || busy.current) return;
+    if (!beforeClose) { onClose(); return; }
+    const r = beforeClose();
+    if (typeof r === 'boolean') { if (r) onClose(); return; }
+    busy.current = true;
+    r.then((ok) => { if (ok !== false) onClose(); }).finally(() => { busy.current = false; });
+  }, [dismissible, beforeClose, onClose]);
+  useDialog(open && shown, requestClose, ref);
   if (!mounted || !target) return null;
   return createPortal(
     <div className={cx('tnu-overlay tnu-overlay--center', shown && 'tnu-overlay--shown')}>
-      <div className="tnu-backdrop" onClick={onClose} aria-hidden="true" />
-      <div ref={ref} className={cx('tnu-modal', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div className="tnu-backdrop" onClick={requestClose} aria-hidden="true" />
+      <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <h2 id={titleId} className="tnu-modal__title">{title}</h2>
         {children && <div className="tnu-modal__body">{children}</div>}
         {actions && <div className="tnu-modal__actions">{actions}</div>}
+        {footer && <div className="tnu-modal__footer">{footer}</div>}
       </div>
     </div>, target);
 }
@@ -342,12 +359,33 @@ export function ActionSheet({ open, onClose, title, actions, cancelLabel = 'Canc
 
 /* ---------- Toast ---------- */
 export interface ToastOptions {
-  text: ReactNode; tone?: 'default' | 'success' | 'error'; duration?: number; icon?: IconName;
+  text: ReactNode; tone?: 'default' | 'success' | 'error' | 'info' | 'warning'; icon?: IconName;
+  /** Milliseconds before it disappears. Default 3000, or 6000 with an action. `0` keeps it until dismissed. */ duration?: number;
   /** Inline action (Undo, View). Clicking it runs `onClick` and dismisses the toast; with an action the default duration is 6s. */
   action?: { label: string; onClick: () => void };
 }
-interface ToastItem extends ToastOptions { id: number }
+export interface ToastItem extends ToastOptions { id: number }
+const TOAST_ICON = { success: 'check', error: 'warning', warning: 'warning', info: 'info' } as const;
 const ToastCtx = createContext<{ show: (o: ToastOptions | string) => void } | null>(null);
+
+/** The rendered stack, shared by `ToastProvider` and the provider-less `toast` API. */
+export function ToastList({ items, dismiss }: { items: ToastItem[]; dismiss: (id: number) => void }) {
+  return (
+    <div className="tnu-toasts" role="status" aria-live="polite" aria-atomic="false">
+      {items.map((t) => {
+        const ico = t.icon ?? (t.tone && t.tone !== 'default' ? TOAST_ICON[t.tone] : undefined);
+        return (
+          <div key={t.id} className={cx('tnu-toast', t.tone && `tnu-toast--${t.tone}`)}>
+            {ico && <Icon name={ico} size={20} />}
+            <span>{t.text}</span>
+            {t.action && <button type="button" className="tnu-toast__action" onClick={() => { haptic('light'); dismiss(t.id); t.action!.onClick(); }}>{t.action.label}</button>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+export function toastHaptic(tone: ToastOptions['tone']) { haptic(tone === 'error' ? 'error' : tone === 'success' ? 'success' : tone === 'warning' ? 'warning' : 'light'); }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
@@ -355,31 +393,27 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback((id: number) => setItems((l) => l.filter((x) => x.id !== id)), []);
   const show = useCallback((o: ToastOptions | string) => {
     const t: ToastItem = { id: ++seq.current, ...(typeof o === 'string' ? { text: o } : o) };
-    haptic(t.tone === 'error' ? 'error' : t.tone === 'success' ? 'success' : 'light');
+    toastHaptic(t.tone);
     setItems((l) => [...l.slice(-2), t]);
-    setTimeout(() => dismiss(t.id), t.duration ?? (t.action ? 6000 : 3000));
+    const ms = t.duration ?? (t.action ? 6000 : 3000);
+    if (ms > 0) setTimeout(() => dismiss(t.id), ms);
   }, [dismiss]);
   const ctx = useMemo(() => ({ show }), [show]);
   return (
     <ToastCtx.Provider value={ctx}>
       {children}
-      <div className="tnu-toasts" role="status" aria-live="polite" aria-atomic="false">
-        {items.map((t) => (
-          <div key={t.id} className={cx('tnu-toast', t.tone && `tnu-toast--${t.tone}`)}>
-            {(t.icon || t.tone === 'success' || t.tone === 'error') && <Icon name={t.icon ?? (t.tone === 'success' ? 'check' : 'warning')} size={20} />}
-            <span>{t.text}</span>
-            {t.action && <button type="button" className="tnu-toast__action" onClick={() => { haptic('light'); dismiss(t.id); t.action!.onClick(); }}>{t.action.label}</button>}
-          </div>
-        ))}
-      </div>
+      <ToastList items={items} dismiss={dismiss} />
     </ToastCtx.Provider>
   );
 }
 
-/** Queue + haptic toasts. Works without a provider (no-op) so isolated components do not crash. */
+/** Queue + haptic toasts. Inside an `AppRoot`/`ToastProvider` it uses that stack; anywhere else it falls back to the provider-less `toast` API. */
 export function useToast(): { show: (o: ToastOptions | string) => void } {
-  return useContext(ToastCtx) ?? { show: () => {} };
+  return useContext(ToastCtx) ?? fallbackToast;
 }
+let fallbackToast: { show: (o: ToastOptions | string) => void } = { show: () => {} };
+/** @internal Wired by dialogs.tsx so the provider-less host does not pull react-dom/client into overlays. */
+export function setFallbackToast(f: typeof fallbackToast) { fallbackToast = f; }
 
 /* ---------- Tooltip ---------- */
 /** Hover/focus tooltip. `placement` is the side of the trigger the bubble appears on (`start`/`end` are inline-start/inline-end for LTR: left/right). */

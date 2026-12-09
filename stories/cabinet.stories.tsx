@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog } from '../src';
-import { DataTable, StatCard, StatGrid } from '../src/data';
+import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast } from '../src';
+import { DataTable, Sparkline, StatCard, StatGrid } from '../src/data';
 
 /** Retensy cabinet kit: shell, drawer, menu, fields, wide table. */
 const meta: Meta = { title: 'Cabinet', parameters: { layout: 'fullscreen' } };
@@ -234,5 +234,94 @@ export const DialogOpen: S = {
   render: () => {
     useEffect(() => { void dialog.prompt('Name of the new segment', { title: 'New segment', inputLabel: 'Segment name', placeholder: 'e.g. VIP clients', okLabel: 'Create' }); }, []);
     return <Page><div className="sb-pad"><p>Imperative dialog.prompt() opened on mount, without any provider.</p></div></Page>;
+  },
+};
+
+export const FifthControls: S = {
+  render: () => {
+    const [qty, setQty] = useState(2);
+    const [vol, setVol] = useState(40);
+    const [page, setPage] = useState(5);
+    const [ok, setOk] = useState(true);
+    const [pick, setPick] = useState('a');
+    const [seg, setSeg] = useState('s1');
+    useEffect(() => { toast({ text: 'Balance is running low', tone: 'warning', duration: 0 }); }, []);
+    return (
+      <Page>
+        <div className="sb-pad sb-stack">
+          <div className="sb-row"><Button size="s">Small</Button><Button variant="success">Success</Button><Button variant="glass">Glass</Button><Button variant="tinted" as="a" href="https://example.com" target="_blank">Link</Button><IconButton icon="trash" label="Delete" tone="danger" variant="tinted" /></div>
+          <div className="sb-row"><Badge count={4} tone="warning" /><Badge count={9} /><Badge count={2} tone="success" /><Badge count={1} tone="danger" /></div>
+          <Input label="Search" density="compact" placeholder="Compact field" />
+          <Input label="API key" mono defaultValue="sk_live_4f9a0c1d" />
+          <Textarea label="Note" mono defaultValue={'{ "retry": 3 }'} />
+          <Checkbox checked={ok} onChange={setOk} label={<>I accept the <a href="https://example.com">terms</a></>} />
+          <SegmentedControl label="Range" value={seg} onChange={setSeg} options={Array.from({ length: 7 }, (_, i) => ({ value: `s${i}`, label: `Range ${i + 1}` }))} />
+          <div className="sb-row"><Stepper label="Quantity" value={qty} onChange={setQty} min={0} max={9} /><span>{qty} pcs</span></div>
+          <Slider label="Volume" value={vol} onChange={setVol} format={(v) => `${v}%`} />
+          <ProgressBar label="Upload" value={64} showValue /><ProgressBar label="Waiting" tone="warning" />
+          <Pager page={page} pageCount={20} onPage={setPage} />
+          <Accordion defaultValue={['a']} items={[{ value: 'a', title: 'How billing works', content: 'You pay per active conversation.' }, { value: 'b', title: 'Can I cancel?', content: 'Any time.' }]} />
+          <StatCard label="Revenue" value="$4,210" delta={8} tone="success" spark={<Sparkline data={[3, 5, 4, 7, 6, 9, 12]} label="Revenue trend" />} />
+          <List><Section header="Language"><Cell selected={pick === 'a'} onClick={() => setPick('a')}>English</Cell><Cell selected={pick === 'b'} onClick={() => setPick('b')}>Deutsch</Cell></Section><Section header="Header only section" /></List>
+        </div>
+      </Page>
+    );
+  },
+};
+
+export const FifthChat: S = {
+  render: () => {
+    const [text, setText] = useState('');
+    return (
+      <Page>
+        <div className="sb-chatbox">
+          <ChatList wallpaper aria-label="Conversation" unread={3}>
+            <ChatBubble direction="in" avatarSpace joined tail={false} text="Hello! How can I help?" time="10:01" />
+            <ChatBubble direction="in" avatar={<Avatar name="Maria K." size={28} />} text={'Your order is on its way.\n'} time="10:02" />
+            <ChatBubble direction="out" text="Thanks, when does it arrive?" time="10:03" status="read" />
+          </ChatList>
+          <Composer value={text} onChange={setText} onSend={() => setText('')} maxLength={200} counter tools={<IconButton icon="sparkle" label="Suggest reply" />} meta="Enter sends, Shift+Enter adds a line" notice="Replying to Maria K." />
+        </div>
+      </Page>
+    );
+  },
+};
+
+const FIFTH_ROWS = Array.from({ length: 4 }, (_, i) => ({ id: i + 1, client: `Client ${i + 1}`, plan: ['Start', 'Pro'][i % 2], total: `$${40 + i * 25}` }));
+export const FifthTable: S = {
+  render: () => (
+    <Page>
+      <div className="sb-pad">
+        <DataTable caption="Orders" data={FIFTH_ROWS} mobileCards pageSize={10} total={42} page={0} onPage={() => {}} onSortChange={() => {}}
+          columns={[{ key: 'client', header: 'Client', sortable: true }, { key: 'plan', header: 'Plan' }, { key: 'total', header: 'Total', align: 'end' }]}
+          renderExpanded={(r) => <p>Order history for {String(r.client)}</p>} rowTone={(r) => (r.id === 2 ? 'danger' : r.id === 1 ? 'success' : undefined)} />
+      </div>
+    </Page>
+  ),
+};
+
+export const ListboxGroupsOpen: S = {
+  render: () => {
+    const [v, setV] = useState('new');
+    return (
+      <Page><div className="sb-pad">
+        <ListboxSelect label="Status" value={v} onChange={setV} defaultOpen options={[{ group: 'Open' }, { value: 'new', label: 'New', hint: '12' }, { value: 'wip', label: 'In progress', hint: '4' }, { divider: true }, { group: 'Closed' }, { value: 'done', label: 'Done', description: 'Resolved by an agent' }]} />
+      </div></Page>
+    );
+  },
+};
+
+export const FifthOverlays: S = {
+  render: () => {
+    const [open, setOpen] = useState(true);
+    return (
+      <Page>
+        <PageHeader title="Orders" sticky blur align="start" back={{ href: '/', label: 'Home' }} actions={<IconButton icon="more" label="More" />} />
+        <div className="sb-pad"><Button onClick={() => setOpen(true)}>Open modal</Button></div>
+        <Modal open={open} onClose={() => setOpen(false)} title="Edit order" size="l" footer="Changes are saved when you press Save" actions={<><Button variant="plain" onClick={() => setOpen(false)}>Cancel</Button><Button variant="plain" onClick={() => setOpen(false)}>Save</Button></>}>
+          <Input label="Customer" defaultValue="Maria K." />
+        </Modal>
+      </Page>
+    );
   },
 };

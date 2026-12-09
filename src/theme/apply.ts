@@ -31,7 +31,8 @@ export function applyTheme(app: TelegramWebApp, el: HTMLElement, opts: { ensureC
     if (v) el.style.setProperty(cssVar, v);
   }
   if (opts.ensureContrast === true) applyContrastFixes(app.themeParams, el);
-  el.dataset.scheme = app.colorScheme === 'dark' ? 'dark' : 'light';
+  // Outside Telegram (SDK script loaded: no initData, platform 'unknown') the SDK reports a fixed 'light': leave the scheme to prefers-color-scheme instead.
+  if (app.initData !== '' || (app.platform !== 'unknown' && app.platform !== '')) el.dataset.scheme = app.colorScheme === 'dark' ? 'dark' : 'light'; else delete el.dataset.scheme;
   el.dataset.platform = normalizePlatform(app.platform);
   const s = app.safeAreaInset, c = app.contentSafeAreaInset;
   for (const side of ['top', 'bottom', 'left', 'right'] as const) {
@@ -58,7 +59,7 @@ export interface ThemeSyncOptions {
   target?: HTMLElement;
   ensureContrast?: boolean; overrides?: ThemeOverrides;
   /** Force platform / scheme attributes instead of following Telegram (previews). */
-  platform?: 'ios' | 'android' | 'tdesktop' | 'web'; scheme?: 'light' | 'dark';
+  platform?: 'ios' | 'android' | 'tdesktop' | 'web'; scheme?: 'light' | 'dark' | 'auto';
   /** Also push header/background/bottom bar colors to Telegram. Default false here (AppRoot enables it). */
   syncBars?: boolean;
 }
@@ -73,14 +74,14 @@ const SYNC_EVENTS = ['themeChanged', 'safeAreaChanged', 'contentSafeAreaChanged'
 export function syncTelegramTheme(o: ThemeSyncOptions = {}): () => void {
   if (typeof document === 'undefined') return () => {};
   const el = o.target ?? document.documentElement;
-  const forced = () => { if (o.platform) el.dataset.platform = normalizePlatform(o.platform); if (o.scheme) el.dataset.scheme = o.scheme; if (o.overrides) applyOverrides(el, o.overrides); };
+  const forced = () => { if (o.platform) el.dataset.platform = normalizePlatform(o.platform); if (o.scheme && o.scheme !== 'auto') el.dataset.scheme = o.scheme; if (o.overrides) applyOverrides(el, o.overrides); };
   forced();
   let off = () => {};
   const cancel = onWebAppReady((app) => {
     const sync = () => {
       applyTheme(app, el, { ensureContrast: o.ensureContrast, overrides: o.overrides });
       if (o.platform) el.dataset.platform = normalizePlatform(o.platform);
-      if (o.scheme) el.dataset.scheme = o.scheme;
+      if (o.scheme && o.scheme !== 'auto') el.dataset.scheme = o.scheme;
       el.style.setProperty('--tg-vh', `${app.viewportStableHeight || app.viewportHeight}px`);
       if (o.syncBars) { const t = app.themeParams; applyBarColors(app, { header: t.header_bg_color ?? t.bg_color, background: t.secondary_bg_color ?? t.bg_color, bottom: t.bottom_bar_bg_color ?? t.bg_color }); }
     };
