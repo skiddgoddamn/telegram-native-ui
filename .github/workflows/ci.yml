@@ -35,10 +35,10 @@ jobs:
       - run: npm run build-storybook
       - name: axe on every story (light and dark) and touch gestures
         run: npm run test:a11y
-      # Baselines are per platform (tests/__screenshots__/<platform>). Until linux baselines are committed the first run creates them
-      # and uploads them as an artifact; afterwards any pixel drift fails the job.
+      # Enforced: baselines are per platform (tests/__screenshots__/linux for CI, win32 for local runs); any pixel drift fails the job.
+      # To refresh after an intentional visual change, run the "Update visual baselines" workflow (workflow_dispatch) and commit its artifact.
       - name: visual regression
-        run: npx playwright test -c playwright.config.ts tests/visual.spec.ts --update-snapshots=missing
+        run: npx playwright test -c playwright.config.ts tests/visual.spec.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

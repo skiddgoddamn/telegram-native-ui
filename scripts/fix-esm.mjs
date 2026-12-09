@@ -20,4 +20,5 @@ for (const file of walk('dist').filter((f) => /\.(js|d\.ts)$/.test(f))) {
   });
   if (out !== src) { writeFileSync(file, out); changed++; }
 }
-console.log(`fix-esm: rewrote relative imports in ${changed} files`);
+process.stderr.write(`fix-esm: rewrote relative imports in ${changed} files
+`); // stderr: `npm pack --json` output must stay clean
