@@ -135,6 +135,10 @@ export interface ComposerHandle {
   /** Appends dictated text to the field (a space is inserted when needed) and moves focus there. Call it from `onDictate` once your speech-to-text returns. */
   appendTranscript: (text: string) => void;
   focus: () => void;
+  /** Finishes the current recording like pressing send (voice or dictation). No-op when idle. */
+  stopRecording: () => void;
+  /** `true` while a recording (hold, locked or dictation) is in progress. */
+  readonly recording: boolean;
 }
 export type VoiceEvent = { type: 'start' | 'lock' | 'cancel' | 'finish'; /** `true` when started by long-pressing the send button (text dictation), not the mic. */ dictation: boolean; ms: number };
 
@@ -161,7 +165,10 @@ export interface ComposerProps {
   /** Stick to the bottom of the scroll container, above the safe area (replaces a hand-made pinned panel). */ pinned?: boolean;
   /** Translucent blurred bar (best with `pinned`, over scrolling content). */ glass?: boolean;
   /** Show a `length/maxLength` counter in the field (needs `maxLength`). */ counter?: boolean;
-  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; emoji?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string; dictate?: string; dictating?: string };
+  /** Files are attached outside the field: with an empty field the action button is Send (not the mic) and calls `onSend('')`. */ hasAttachments?: boolean;
+  /** An agent run is in progress. With `onStop` and an empty field (no text, no `hasAttachments`) the action button becomes Stop and calls `onStop`; typing text brings Send back. */ running?: boolean; onStop?: () => void;
+  /** Auto-finish any recording (hold, locked, dictation) at this length in ms. */ maxVoiceMs?: number;
+  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { stopRun?: string; send?: string; attach?: string; emoji?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string; dictate?: string; dictating?: string };
 }
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const LONG_PRESS_MS = 450;
@@ -170,7 +177,7 @@ const LONG_PRESS_MS = 450;
  * slide up locks), text = send. With `onDictate`, long-pressing send records speech to append to the text instead of sending a voice message.
  * Keyboard: Enter/Space on the mic starts a locked recording, Alt+Enter (field or button) starts a locked dictation, Escape cancels.
  */
-export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, onVoiceStream, onHaptic, handle, onEmoji, value, onChange, defaultValue, tools, meta, notice, sendDisabled, readOnly, counter, inputRef, onKeyDown, inputLabel, title, pinned, glass, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
+export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, onVoiceStream, onHaptic, handle, onEmoji, value, onChange, defaultValue, tools, meta, notice, sendDisabled, readOnly, counter, inputRef, onKeyDown, inputLabel, title, pinned, glass, hasAttachments, running, onStop, maxVoiceMs, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
   const [inner, setInner] = useState(defaultValue ?? '');
   const text = value ?? inner;
   const setText = (v: string) => { setInner(v); onChange?.(v); };
@@ -187,18 +194,24 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
   const emit = (type: VoiceEvent['type'], ms: number) => onVoiceEvent?.({ type, dictation: dictating.current, ms });
   const recorder = useVoiceRecorder((r) => { emit('finish', r.durationMs); if (dictating.current) onDictate?.(r); else onVoice?.(r); }, hp, onVoiceStream);
   const has = text.trim().length > 0;
+  const hasAny = has || !!hasAttachments;
   const blocked = disabled || readOnly || sendDisabled;
   const canDictate = !!onDictate && has && !blocked;
-  const L = { send: 'Send', attach: 'Attach', emoji: 'Emoji', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', recording: 'Recording', lockedHint: 'Recording. Press send to finish or cancel to discard.', dictate: 'Send. Long press or Alt+Enter to dictate.', dictating: 'Finish dictation', ...labels };
+  const L = { send: 'Send', attach: 'Attach', emoji: 'Emoji', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', recording: 'Recording', lockedHint: 'Recording. Press send to finish or cancel to discard.', dictate: 'Send. Long press or Alt+Enter to dictate.', dictating: 'Finish dictation', stopRun: 'Stop', ...labels };
 
+  const stateRef = useRef<RecState>('idle'); stateRef.current = recorder.state;
+  const recFinish = useRef(recorder.finish); recFinish.current = recorder.finish;
+  const autoDone = useRef(false);
   const apply = (v: string) => { setText(v); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); };
   useImperativeHandle(handle, () => ({
     appendTranscript: (t: string) => { const add = t.trim(); if (!add) return; const cur = textRef.current; apply(cur && !/\s$/.test(cur) ? `${cur} ${add}` : cur + add); ta.current?.focus(); },
     focus: () => ta.current?.focus(),
+    stopRecording: () => { if (stateRef.current !== 'idle') recFinish.current(); },
+    get recording() { return stateRef.current !== 'idle'; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), []);
 
-  const send = () => { if (!has || blocked) return; onSend(text.trim()); if (value === undefined) setInner(''); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); hp('light'); };
+  const send = () => { if (!hasAny || blocked) return; onSend(text.trim()); if (value === undefined) setInner(''); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); hp('light'); };
 
   /** Finger offset -> CSS variables on the bar (CSSOM, no re-render): the live mic follows the finger, the padlock closes with --p. */
   const track = (dx: number, dy: number) => {
@@ -214,7 +227,13 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
   const clearPress = () => { if (press.current) { clearTimeout(press.current.timer); press.current = null; } };
 
   const rec = recorder.state !== 'idle';
-  const mode: 'mic' | 'send' = rec ? (recorder.state === 'locked' ? 'send' : 'mic') : has || !onVoice ? 'send' : 'mic';
+  const stopMode = !!running && !!onStop && !hasAny && !rec;
+  const mode: 'mic' | 'send' = rec ? (recorder.state === 'locked' ? 'send' : 'mic') : hasAny || !onVoice || stopMode ? 'send' : 'mic';
+  useEffect(() => {
+    if (!rec) { autoDone.current = false; return; }
+    if (maxVoiceMs && recorder.ms >= maxVoiceMs && !autoDone.current) { autoDone.current = true; origin.current = null; setHint('none'); untrack(); recorder.finish(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rec, recorder.ms, maxVoiceMs]);
   const down = (e: React.PointerEvent) => {
     swallow.current = false;
     if (recorder.state !== 'idle' || e.button > 0) return;
@@ -248,11 +267,12 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
   const onActClick = (e: React.MouseEvent) => {
     if (swallow.current) { swallow.current = false; return; }
     if (recorder.state === 'locked') return recorder.finish();
+    if (stopMode) { hp('medium'); onStop?.(); return; }
     if (mode === 'mic') { if (e.detail === 0) lockStart(false); return; } // a virtual click (screen reader, switch control) starts a locked recording
     send();
   };
   const live = recorder.state === 'recording';
-  const label = recorder.state === 'locked' ? (dictating.current ? L.dictating : L.stop) : mode === 'mic' ? L.voice : canDictate ? L.dictate : L.send;
+  const label = recorder.state === 'locked' ? (dictating.current ? L.dictating : L.stop) : mode === 'mic' ? L.voice : stopMode ? L.stopRun : canDictate ? L.dictate : L.send;
   return (
     <>
     {notice && <div className="tnu-composer__notice">{notice}</div>}
@@ -283,9 +303,11 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
       )}
       {/* One button for both jobs: the icons cross-fade (CSS, data-mode) and the element stays mounted, so a held pointer survives the morph. */}
       <button type="button" className={cx('tnu-composer__act', mode === 'mic' ? 'tnu-composer__mic' : 'tnu-composer__send', live && 'tnu-composer__mic--live')} data-mode={live ? 'mic' : mode} aria-label={label}
-        disabled={mode === 'mic' ? disabled : recorder.state === 'locked' ? false : !has || blocked}
+        disabled={mode === 'mic' ? disabled : recorder.state === 'locked' ? false : stopMode ? !!disabled : !hasAny || blocked}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onKeyDown={onActKey} onClick={onActClick}>
-        <span className="tnu-act__ico tnu-act__ico--send" aria-hidden="true"><Icon name="paper-plane" size={24} className="tnu-ico-and" /><Icon name="arrow-up" size={22} strokeWidth={2.4} className="tnu-ico-ios" /></span>
+        {stopMode
+          ? <span className="tnu-act__ico tnu-act__ico--send" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" /></svg></span>
+          : <span className="tnu-act__ico tnu-act__ico--send" aria-hidden="true"><Icon name="paper-plane" size={24} className="tnu-ico-and" /><Icon name="arrow-up" size={22} strokeWidth={2.4} className="tnu-ico-ios" /></span>}
         <span className="tnu-act__ico tnu-act__ico--mic" aria-hidden="true"><Icon name="mic" size={24} /></span>
       </button>
     </div>

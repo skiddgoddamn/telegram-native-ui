@@ -65,6 +65,7 @@ Wallet: `BalanceHeader ActionButtonsRow AssetRow TransactionRow AmountInput Conf
 Sessions: `SessionList SessionRow SessionListHeader` (project selector, search, running/unread states, skeleton)
 
 Chat: `ChatBubble ChatList DateDivider TypingIndicator Composer (hold-to-record, slide left cancels, slide up locks) VoiceMessage`
+- `Composer` agent-chat props: `hasAttachments` (Send with an empty field), `running` + `onStop` (Stop button), `maxVoiceMs` (auto-finish recording), `handle.stopRecording()`.
 Overlays: `BottomSheet (drag, snap points, focus trap) Modal ActionSheet Toast/useToast Tooltip`
 Flows: `Paywall (Stars) Onboarding PermissionPrompt`
 

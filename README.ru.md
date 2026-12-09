@@ -45,6 +45,8 @@ npm run dev
 
 `<CustomEmoji index={3} />` берёт файл с вашего серверного маршрута. Сервер загружает набор через Bot API **вашим токеном бота** (`getCustomEmojiPack`). Чужие наборы эмодзи в пакет не включены, в репозитории только собственные примеры. Для локальной разработки: `node scripts/fetch-emoji.mjs` (результат в git-ignore).
 
+- `Composer` для чатов с агентом: `hasAttachments` (отправка при пустом поле), `running` + `onStop` (кнопка Stop), `maxVoiceMs` (автозавершение записи), `handle.stopRecording()`.
+
 ## Разработка
 
 ```bash
