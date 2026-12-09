@@ -1,6 +1,6 @@
 {
   "name": "telegram-native-ui",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Native-feeling Telegram Mini App UI kit for React 19 and Next 16: components, hooks, theme, strict-CSP safe.",
   "license": "MIT",
   "type": "module",
