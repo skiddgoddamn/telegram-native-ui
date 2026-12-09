@@ -1,6 +1,6 @@
 'use client';
 import { Children, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { haptic } from '../hooks/webapp';
+import { haptic, type HapticKind } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Badge, fit, IconButton } from './primitives';
 import { cx } from './util';
@@ -99,7 +99,7 @@ export function ChatList({ children, onLoadOlder, hasOlder, loadingOlder, jumpLa
 export type RecState = 'idle' | 'recording' | 'locked';
 export interface VoiceResult { blob: Blob | null; durationMs: number }
 
-function useVoiceRecorder(onDone: (r: VoiceResult) => void) {
+function useVoiceRecorder(onDone: (r: VoiceResult) => void, hp: (k: HapticKind) => void = haptic, onStream?: (s: MediaStream) => void) {
   const [state, setState] = useState<RecState>('idle');
   const [ms, setMs] = useState(0);
   const t0 = useRef(0); const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
@@ -110,32 +110,46 @@ function useVoiceRecorder(onDone: (r: VoiceResult) => void) {
   const start = useCallback(async () => {
     cancelled.current = false; chunks.current = []; t0.current = Date.now(); setState('recording'); setMs(0);
     timer.current = setInterval(() => setMs(Date.now() - t0.current), 200);
-    haptic('medium');
+    hp('medium');
     try {
       if (typeof MediaRecorder !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: true }); stream.current = s;
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true }); stream.current = s; onStream?.(s);
         const r = new MediaRecorder(s); rec.current = r;
         r.ondataavailable = (e) => chunks.current.push(e.data);
         r.onstop = () => { const d = Date.now() - t0.current; const blob = cancelled.current ? null : new Blob(chunks.current, { type: r.mimeType || 'audio/webm' }); if (!cancelled.current) onDone({ blob, durationMs: d }); cleanup(); };
         r.start();
       }
     } catch { /* mic denied: keep UI timer, report null blob on finish */ }
-  }, [cleanup, onDone]);
+  }, [cleanup, onDone, hp, onStream]);
   const finish = useCallback(() => {
     if (rec.current && rec.current.state !== 'inactive') { rec.current.stop(); return; }
     const d = Date.now() - t0.current; if (!cancelled.current) onDone({ blob: null, durationMs: d }); cleanup();
   }, [cleanup, onDone]);
-  const cancel = useCallback(() => { cancelled.current = true; haptic('warning'); if (rec.current && rec.current.state !== 'inactive') rec.current.stop(); else cleanup(); }, [cleanup]);
+  const cancel = useCallback(() => { cancelled.current = true; hp('warning'); if (rec.current && rec.current.state !== 'inactive') rec.current.stop(); else cleanup(); }, [cleanup, hp]);
   useEffect(() => () => { clearInterval(timer.current); stream.current?.getTracks().forEach((t) => t.stop()); }, []);
   return { state, setState, ms, start, finish, cancel };
 }
 const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+export interface ComposerHandle {
+  /** Appends dictated text to the field (a space is inserted when needed) and moves focus there. Call it from `onDictate` once your speech-to-text returns. */
+  appendTranscript: (text: string) => void;
+  focus: () => void;
+}
+export type VoiceEvent = { type: 'start' | 'lock' | 'cancel' | 'finish'; /** `true` when started by long-pressing the send button (text dictation), not the mic. */ dictation: boolean; ms: number };
+
 export interface ComposerProps {
-  onSend: (text: string) => void; onAttach?: () => void; onVoice?: (r: VoiceResult) => void;
+  onSend: (text: string) => void; onAttach?: () => void;
+  /** Hold the mic (empty field) to record a voice message: release sends, slide left cancels, slide up locks. */ onVoice?: (r: VoiceResult) => void;
+  /** Long-press the send button (field has text) to dictate: recording runs like a voice message, but the result comes here instead of `onVoice`. Transcribe it, then call `handle.appendTranscript(text)`. */ onDictate?: (r: VoiceResult) => void;
+  /** Lifecycle of every recording (start, lock, cancel, finish), e.g. to pause audio playback or drive a live indicator. */ onVoiceEvent?: (e: VoiceEvent) => void;
+  /** The live microphone stream, for streaming speech-to-text or a level meter. Not called when the mic is denied or unavailable. */ onVoiceStream?: (stream: MediaStream) => void;
+  /** Replaces the built-in haptic feedback (Telegram HapticFeedback, `navigator.vibrate` fallback). */ onHaptic?: (kind: HapticKind) => void;
+  /** Imperative API: `appendTranscript(text)`, `focus()`. */ handle?: React.Ref<ComposerHandle>;
   /** Shows an emoji button in the field (inside left on Android, inside right on iOS). Not shown when omitted. */
   onEmoji?: () => void;
   /** Controlled text. Pair with `onChange`; clear it yourself in `onSend`. Omit for an uncontrolled field. */ value?: string; onChange?: (value: string) => void;
+  /** Initial text of an uncontrolled field. */ defaultValue?: string;
   /** Extra buttons after the attach button (formatting, templates, AI). */ tools?: ReactNode;
   /** Line under the bar (a hint, "Enter to send"). */ meta?: ReactNode;
   /** Banner above the bar (reply preview, an offline notice). */ notice?: ReactNode;
@@ -147,25 +161,44 @@ export interface ComposerProps {
   /** Stick to the bottom of the scroll container, above the safe area (replaces a hand-made pinned panel). */ pinned?: boolean;
   /** Translucent blurred bar (best with `pinned`, over scrolling content). */ glass?: boolean;
   /** Show a `length/maxLength` counter in the field (needs `maxLength`). */ counter?: boolean;
-  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; emoji?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string };
+  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; emoji?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string; dictate?: string; dictating?: string };
 }
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-/** Auto-growing input + attach + send; with `onVoice`, an empty field shows a hold-to-record mic (slide left cancels, slide up locks). */
-export function Composer({ onSend, onAttach, onVoice, onEmoji, value, onChange, tools, meta, notice, sendDisabled, readOnly, counter, inputRef, onKeyDown, inputLabel, title, pinned, glass, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
-  const [inner, setInner] = useState('');
+const LONG_PRESS_MS = 450;
+/**
+ * Auto-growing input + attach + one action button that morphs like Telegram's: empty field = mic (hold to record, release sends, slide left cancels,
+ * slide up locks), text = send. With `onDictate`, long-pressing send records speech to append to the text instead of sending a voice message.
+ * Keyboard: Enter/Space on the mic starts a locked recording, Alt+Enter (field or button) starts a locked dictation, Escape cancels.
+ */
+export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, onVoiceStream, onHaptic, handle, onEmoji, value, onChange, defaultValue, tools, meta, notice, sendDisabled, readOnly, counter, inputRef, onKeyDown, inputLabel, title, pinned, glass, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
+  const [inner, setInner] = useState(defaultValue ?? '');
   const text = value ?? inner;
   const setText = (v: string) => { setInner(v); onChange?.(v); };
   const ta = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(inputRef, () => ta.current as HTMLTextAreaElement, []);
   const bar = useRef<HTMLDivElement>(null);
+  const hp = onHaptic ?? haptic;
   const [hint, setHint] = useState<'none' | 'cancel'>('none');
   const origin = useRef<{ x: number; y: number } | null>(null);
-  const recorder = useVoiceRecorder((r) => onVoice?.(r));
+  const press = useRef<{ x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const swallow = useRef(false); // the click that follows a long press must not send
+  const dictating = useRef(false);
+  const textRef = useRef(text); textRef.current = text;
+  const emit = (type: VoiceEvent['type'], ms: number) => onVoiceEvent?.({ type, dictation: dictating.current, ms });
+  const recorder = useVoiceRecorder((r) => { emit('finish', r.durationMs); if (dictating.current) onDictate?.(r); else onVoice?.(r); }, hp, onVoiceStream);
   const has = text.trim().length > 0;
   const blocked = disabled || readOnly || sendDisabled;
-  const L = { send: 'Send', attach: 'Attach', emoji: 'Emoji', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', recording: 'Recording', lockedHint: 'Recording. Press send to finish or cancel to discard.', ...labels };
+  const canDictate = !!onDictate && has && !blocked;
+  const L = { send: 'Send', attach: 'Attach', emoji: 'Emoji', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', recording: 'Recording', lockedHint: 'Recording. Press send to finish or cancel to discard.', dictate: 'Send. Long press or Alt+Enter to dictate.', dictating: 'Finish dictation', ...labels };
 
-  const send = () => { if (!has || blocked) return; onSend(text.trim()); if (value === undefined) setInner(''); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); haptic('light'); };
+  const apply = (v: string) => { setText(v); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); };
+  useImperativeHandle(handle, () => ({
+    appendTranscript: (t: string) => { const add = t.trim(); if (!add) return; const cur = textRef.current; apply(cur && !/\s$/.test(cur) ? `${cur} ${add}` : cur + add); ta.current?.focus(); },
+    focus: () => ta.current?.focus(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), []);
+
+  const send = () => { if (!has || blocked) return; onSend(text.trim()); if (value === undefined) setInner(''); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); hp('light'); };
 
   /** Finger offset -> CSS variables on the bar (CSSOM, no re-render): the live mic follows the finger, the padlock closes with --p. */
   const track = (dx: number, dy: number) => {
@@ -173,33 +206,53 @@ export function Composer({ onSend, onAttach, onVoice, onEmoji, value, onChange, 
     s.setProperty('--dx', `${clamp(dx, -120, 0)}px`); s.setProperty('--dy', `${clamp(dy, -90, 0)}px`); s.setProperty('--p', String(clamp(-dy / 70, 0, 1)));
   };
   const untrack = () => { const s = bar.current?.style; if (s) for (const k of ['--dx', '--dy', '--p']) s.removeProperty(k); };
+  const begin = (dictation: boolean, lock: boolean) => {
+    dictating.current = dictation; void recorder.start(); emit('start', 0);
+    if (lock) { recorder.setState('locked'); emit('lock', 0); }
+  };
+  const cancelRec = () => { emit('cancel', recorder.ms); recorder.cancel(); };
+  const clearPress = () => { if (press.current) { clearTimeout(press.current.timer); press.current = null; } };
 
-  const down = (e: React.PointerEvent) => { if (recorder.state !== 'idle') return; origin.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); void recorder.start(); };
+  const rec = recorder.state !== 'idle';
+  const mode: 'mic' | 'send' = rec ? (recorder.state === 'locked' ? 'send' : 'mic') : has || !onVoice ? 'send' : 'mic';
+  const down = (e: React.PointerEvent) => {
+    swallow.current = false;
+    if (recorder.state !== 'idle' || e.button > 0) return;
+    if (mode === 'mic') { origin.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); begin(false, false); return; }
+    if (!canDictate) return;
+    const { clientX: x, clientY: y, pointerId } = e; const el = e.currentTarget as HTMLElement;
+    press.current = { x, y, timer: setTimeout(() => {
+      press.current = null; swallow.current = true; origin.current = { x, y }; el.setPointerCapture?.(pointerId); hp('medium'); begin(true, false);
+    }, LONG_PRESS_MS) };
+  };
   const move = (e: React.PointerEvent) => {
+    if (press.current && Math.hypot(e.clientX - press.current.x, e.clientY - press.current.y) > 10) clearPress();
     const o = origin.current; if (!o || recorder.state !== 'recording') return;
     const dx = e.clientX - o.x, dy = e.clientY - o.y;
     setHint(dx < -40 ? 'cancel' : 'none'); track(dx, dy);
-    if (dx < -90) { origin.current = null; setHint('none'); untrack(); recorder.cancel(); }
-    else if (dy < -70) { origin.current = null; setHint('none'); untrack(); recorder.setState('locked'); haptic('heavy'); }
+    if (dx < -90) { origin.current = null; setHint('none'); untrack(); cancelRec(); }
+    else if (dy < -70) { origin.current = null; setHint('none'); untrack(); recorder.setState('locked'); emit('lock', recorder.ms); hp('heavy'); }
   };
-  const up = () => { if (!origin.current) return; origin.current = null; setHint('none'); untrack(); if (recorder.state === 'recording') recorder.finish(); };
-
-  const rec = recorder.state !== 'idle';
-  const cancelRec = recorder.cancel;
-  // Keyboard / screen-reader alternative to hold-and-swipe: Enter, Space or a virtual click starts a locked recording.
-  const lockStart = () => { if (recorder.state !== 'idle') return; origin.current = null; void recorder.start(); recorder.setState('locked'); };
-  const micProps = {
-    onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onContextMenu: (e: React.SyntheticEvent) => e.preventDefault(),
-    onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); lockStart(); } },
-    onClick: (e: React.MouseEvent) => { if (e.detail === 0) lockStart(); },
-  };
+  const up = () => { clearPress(); if (!origin.current) return; origin.current = null; setHint('none'); untrack(); if (recorder.state === 'recording') recorder.finish(); };
+  useEffect(() => clearPress, []);
   useEffect(() => {
     if (!rec) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelRec(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { emit('cancel', recorder.ms); recorder.cancel(); } };
     document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc);
-  }, [rec, cancelRec]);
-  /** Paper plane everywhere except iOS, which sends with an up arrow in a circle (the icon is picked by CSS from the platform). */
-  const sendIcon = <><Icon name="paper-plane" size={24} className="tnu-ico-and" /><Icon name="arrow-up" size={22} strokeWidth={2.4} className="tnu-ico-ios" /></>;
+  });
+  const lockStart = (dictation: boolean) => { if (recorder.state !== 'idle') return; origin.current = null; begin(dictation, true); };
+  const onActKey = (e: React.KeyboardEvent) => {
+    if (e.altKey && e.key === 'Enter' && !e.repeat && canDictate) { e.preventDefault(); lockStart(true); return; }
+    if (mode === 'mic' && !rec && (e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); lockStart(false); }
+  };
+  const onActClick = (e: React.MouseEvent) => {
+    if (swallow.current) { swallow.current = false; return; }
+    if (recorder.state === 'locked') return recorder.finish();
+    if (mode === 'mic') { if (e.detail === 0) lockStart(false); return; } // a virtual click (screen reader, switch control) starts a locked recording
+    send();
+  };
+  const live = recorder.state === 'recording';
+  const label = recorder.state === 'locked' ? (dictating.current ? L.dictating : L.stop) : mode === 'mic' ? L.voice : canDictate ? L.dictate : L.send;
   return (
     <>
     {notice && <div className="tnu-composer__notice">{notice}</div>}
@@ -209,8 +262,8 @@ export function Composer({ onSend, onAttach, onVoice, onEmoji, value, onChange, 
       <div className="tnu-composer__field">
         <textarea ref={ta} className="tnu-composer__input" rows={1} value={text} placeholder={placeholder} aria-label={inputLabel ?? placeholder} title={title} disabled={disabled} readOnly={readOnly} maxLength={maxLength}
           onChange={(e) => { setText(e.target.value); fit(e.target); }}
-          onKeyDown={(e) => { onKeyDown?.(e); if (e.defaultPrevented) return; if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
-        {onEmoji && <button type="button" className="tnu-composer__emoji" aria-label={L.emoji} disabled={disabled} onClick={() => { haptic('light'); onEmoji(); }}><Icon name="emoji" size={24} /></button>}
+          onKeyDown={(e) => { onKeyDown?.(e); if (e.defaultPrevented) return; if (e.altKey && e.key === 'Enter' && canDictate) { e.preventDefault(); lockStart(true); return; } if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
+        {onEmoji && <button type="button" className="tnu-composer__emoji" aria-label={L.emoji} disabled={disabled} onClick={() => { hp('light'); onEmoji(); }}><Icon name="emoji" size={24} /></button>}
         {counter && maxLength && <span className="tnu-composer__count" aria-hidden="true" data-near={text.length >= maxLength * 0.9 || undefined}>{text.length}/{maxLength}</span>}
       </div>
       {rec && (
@@ -219,20 +272,22 @@ export function Composer({ onSend, onAttach, onVoice, onEmoji, value, onChange, 
           <span className="tnu-rec__dot" aria-hidden="true" /><span className="tnu-rec__time">{fmt(recorder.ms)}</span>
           {recorder.state === 'recording'
             ? <span className={cx('tnu-rec__hint', hint === 'cancel' && 'tnu-rec__hint--active')}><Icon name="chevron-left" size={16} />{L.slideToCancel}</span>
-            : <button type="button" className="tnu-rec__cancel" onClick={recorder.cancel}>{L.cancel}</button>}
+            : <button type="button" className="tnu-rec__cancel" onClick={cancelRec}>{L.cancel}</button>}
         </div>
       )}
-      {recorder.state === 'recording' && (
+      {live && (
         <div className="tnu-reclock" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5.5" y="11" width="13" height="9.5" rx="2.2" /><path className="tnu-reclock__shackle" d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
           <Icon name="chevron-up" size={16} className="tnu-reclock__arrow" />
         </div>
       )}
-      {recorder.state === 'locked'
-        ? <button type="button" className="tnu-composer__send" aria-label={L.stop} onClick={recorder.finish}>{sendIcon}</button>
-        : has || !onVoice
-          ? <button type="button" className="tnu-composer__send" aria-label={L.send} disabled={!has || blocked} onClick={send}>{sendIcon}</button>
-          : <button type="button" className={cx('tnu-composer__mic', rec && 'tnu-composer__mic--live')} aria-label={L.voice} disabled={disabled} {...micProps}><Icon name="mic" size={24} /></button>}
+      {/* One button for both jobs: the icons cross-fade (CSS, data-mode) and the element stays mounted, so a held pointer survives the morph. */}
+      <button type="button" className={cx('tnu-composer__act', mode === 'mic' ? 'tnu-composer__mic' : 'tnu-composer__send', live && 'tnu-composer__mic--live')} data-mode={live ? 'mic' : mode} aria-label={label}
+        disabled={mode === 'mic' ? disabled : recorder.state === 'locked' ? false : !has || blocked}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onKeyDown={onActKey} onClick={onActClick}>
+        <span className="tnu-act__ico tnu-act__ico--send" aria-hidden="true"><Icon name="paper-plane" size={24} className="tnu-ico-and" /><Icon name="arrow-up" size={22} strokeWidth={2.4} className="tnu-ico-ios" /></span>
+        <span className="tnu-act__ico tnu-act__ico--mic" aria-hidden="true"><Icon name="mic" size={24} /></span>
+      </button>
     </div>
     {meta && <div className="tnu-composer__meta">{meta}</div>}
     </>

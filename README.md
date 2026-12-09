@@ -62,6 +62,8 @@ import { useBackButton, useHaptics } from 'telegram-native-ui/hooks';
 
 Primitives: `AppRoot Page List Section Cell Button IconButton Input Textarea Select Switch Checkbox SegmentedControl Tabs TabBar Avatar Badge Divider Spinner Skeleton Placeholder EmptyState ErrorState`
 Wallet: `BalanceHeader ActionButtonsRow AssetRow TransactionRow AmountInput ConfirmScreen ResultScreen`
+Sessions: `SessionList SessionRow SessionListHeader` (project selector, search, running/unread states, skeleton)
+
 Chat: `ChatBubble ChatList DateDivider TypingIndicator Composer (hold-to-record, slide left cancels, slide up locks) VoiceMessage`
 Overlays: `BottomSheet (drag, snap points, focus trap) Modal ActionSheet Toast/useToast Tooltip`
 Flows: `Paywall (Stars) Onboarding PermissionPrompt`

@@ -96,3 +96,84 @@ test.describe('bottom sheet snap', () => {
     await expect(page.getByTestId('state')).toHaveText('closed');
   });
 });
+
+const openSessions = async (page: Page, id: string) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/iframe.html?id=sessions--${id}&viewMode=story`);
+  await page.waitForSelector('.tnu-root[data-platform]');
+};
+const center = async (page: Page, sel: string) => { const b = (await page.locator(sel).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };
+
+test.describe('unified mic/send button', () => {
+  test('mic hold + release sends a voice message', async ({ page }) => {
+    await openSessions(page, 'composer-mic');
+    const [x, y] = await center(page, '.tnu-composer__act'); const f = await finger(page);
+    await f.down(x, y); await expect(page.locator('.tnu-rec')).toBeVisible(); await page.waitForTimeout(500); await f.up();
+    await expect(page.getByTestId('log')).toContainText('voice:ok');
+  });
+  test('short tap on send sends the text', async ({ page }) => {
+    await openSessions(page, 'composer-send');
+    const [x, y] = await center(page, '.tnu-composer__act'); const f = await finger(page);
+    await f.down(x, y); await page.waitForTimeout(80); await f.up();
+    await expect(page.getByTestId('log')).toContainText('send:Ship it');
+    await expect(page.locator('.tnu-rec')).toHaveCount(0);
+  });
+  test('long press on send dictates and appends the transcript, without sending', async ({ page }) => {
+    await openSessions(page, 'composer-send');
+    const [x, y] = await center(page, '.tnu-composer__act'); const f = await finger(page);
+    await f.down(x, y); await expect(page.locator('.tnu-rec')).toBeVisible({ timeout: 1500 }); await page.waitForTimeout(300); await f.up();
+    await expect(page.getByTestId('log')).toContainText('dictate');
+    await expect(page.getByTestId('log')).not.toContainText('send:');
+    await expect(page.getByTestId('log')).not.toContainText('voice:');
+    await expect(page.locator('.tnu-composer__input')).toHaveValue('Ship it dictated words');
+  });
+  test('dictation: swipe up locks and keeps recording, finish appends', async ({ page }) => {
+    await openSessions(page, 'composer-send');
+    const [x, y] = await center(page, '.tnu-composer__act'); const f = await finger(page);
+    await f.down(x, y); await expect(page.locator('.tnu-rec')).toBeVisible({ timeout: 1500 });
+    await f.move(x, y - 40); await f.move(x, y - 100); await f.up();
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await page.getByRole('button', { name: 'Finish dictation' }).click();
+    await expect(page.locator('.tnu-composer__input')).toHaveValue('Ship it dictated words');
+  });
+  test('dictation: swipe left cancels and keeps the text', async ({ page }) => {
+    await openSessions(page, 'composer-send');
+    const [x, y] = await center(page, '.tnu-composer__act'); const f = await finger(page);
+    await f.down(x, y); await expect(page.locator('.tnu-rec')).toBeVisible({ timeout: 1500 });
+    await f.move(x - 50, y); await f.move(x - 120, y); await f.up();
+    await expect(page.locator('.tnu-rec')).toHaveCount(0);
+    await expect(page.getByTestId('log')).toContainText('cancel*');
+    await expect(page.locator('.tnu-composer__input')).toHaveValue('Ship it');
+  });
+});
+
+test.describe('session list touch', () => {
+  test('no sticky hover color on touch: hover media is off and a cancelled press leaves no highlight behind', async ({ page }) => {
+    await openSessions(page, 'session-list-screen');
+    expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
+    const row = page.locator('.tnu-sess__btn').nth(3); const bg = () => row.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const [x, y] = await center(page, '.tnu-sess:nth-child(4) .tnu-sess__btn'); const f = await finger(page);
+    const before = await bg();
+    await f.down(x, y);
+    await f.move(x, y + 5); await f.move(x, y - 120); await f.up();
+    await expect.poll(bg).toBe(before);                              // finger left the row: nothing stays highlighted
+  });
+  test('tap selects the row, long press opens the row menu handler without selecting', async ({ page }) => {
+    await openSessions(page, 'session-list-screen');
+    const f = await finger(page);
+    const [x, y] = await center(page, '.tnu-sess:nth-child(4) .tnu-sess__btn');
+    await f.down(x, y); await page.waitForTimeout(60); await f.up();
+    await expect(page.locator('.tnu-sess:nth-child(4) .tnu-sess__btn')).toHaveAttribute('aria-current', 'true');
+    const [x1, y1] = await center(page, '.tnu-sess:nth-child(1) .tnu-sess__btn');
+    await f.down(x1, y1); await page.waitForTimeout(650); await f.up();
+    await expect(page.getByTestId('more')).toHaveText('more:1');
+    await expect(page.locator('.tnu-sess:nth-child(1) .tnu-sess__btn')).not.toHaveAttribute('aria-current', 'true');
+  });
+  test('project selector sheet filters the list', async ({ page }) => {
+    await openSessions(page, 'session-list-screen');
+    await page.locator('.tnu-slh__proj').tap();
+    await page.getByRole('radio', { name: /web/ }).tap();
+    await expect(page.locator('.tnu-sess')).toHaveCount(2);
+    await expect(page.locator('.tnu-slh__proj')).toContainText('web');
+  });
+});
