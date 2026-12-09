@@ -16,6 +16,7 @@ export interface MultiSelectProps<T extends string> {
   options: MultiOption<T>[]; value: T[]; onChange: (value: T[]) => void; label: string; placeholder?: string; hint?: ReactNode; error?: ReactNode;
   /** Filter box in the list. `true` always, `'auto'` (default) from 8 options (counting nested ones). */ searchable?: boolean | 'auto';
   searchPlaceholder?: string; /** Shown when nothing matches the search or there are no options. */ emptyText?: string;
+  /** `inline` (default): chips sit inside the field above the trigger. `chips-above`: chips are listed above a separate field whose trigger reads `{addLabel} (n)`. */ layout?: 'inline' | 'chips-above'; /** Trigger text for `chips-above`. Default `Add`; the count of selected values is appended. */ addLabel?: string;
   /** Open on mount (previews, tests). */ defaultOpen?: boolean; className?: string;
   /** Screen-reader text for the chip remove buttons, e.g. `(l) => \`Убрать ${l}\``. */ removeLabel?: (label: string) => string;
 }
@@ -27,7 +28,7 @@ function flatten<T extends string>(opts: MultiOption<T>[], depth = 0, parents: s
  * Multi-pick field: selected values show as removable chips, the picker is a checkmark listbox in a popover (arrows, Space/Enter toggle, Esc closes).
  * Supports a search box and nested options (indented; nested options are named by their path, chips carry the path).
  */
-export function MultiSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', defaultOpen = false, className, removeLabel = (l) => `Remove ${l}` }: MultiSelectProps<T>) {
+export function MultiSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', defaultOpen = false, layout = 'inline', addLabel = 'Add', className, removeLabel = (l) => `Remove ${l}` }: MultiSelectProps<T>) {
   const [open, setOpen] = useState(defaultOpen);
   const [q, setQ] = useState('');
   const anchor = useRef<HTMLDivElement>(null);
@@ -59,23 +60,26 @@ export function MultiSelect<T extends string>({ options, value, onChange, label,
   };
   const byValue = new Map(flat.map((o) => [o.value, o]));
   const chosen = value.map((v) => byValue.get(v)).filter((o): o is FlatOption<T> => !!o);
+  const above = layout === 'chips-above';
+  const chips = chosen.length > 0 && (
+    <ul className="tnu-ms__chips" aria-label={`${label}: selected`}>
+      {chosen.map((o) => (
+        <li key={o.value} className="tnu-chip"><span>{o.path}</span>
+          <button type="button" className="tnu-chip__x" aria-label={removeLabel(o.path)} onClick={() => toggle(o.value)}><Icon name="close" size={12} strokeWidth={2.6} /></button>
+        </li>
+      ))}
+    </ul>
+  );
   return (
-    <div className={cx('tnu-field tnu-ms', error && 'tnu-field--error', className)}>
+    <div className={cx('tnu-field tnu-ms', above && 'tnu-ms--above', error && 'tnu-field--error', className)}>
       <span id={`${id}-l`} className="tnu-field__label">{label}</span>
+      {above && chips}
       <div ref={anchor} className="tnu-field__control tnu-ms__control">
-        {chosen.length > 0 && (
-          <ul className="tnu-ms__chips" aria-label={`${label}: selected`}>
-            {chosen.map((o) => (
-              <li key={o.value} className="tnu-chip"><span>{o.path}</span>
-                <button type="button" className="tnu-chip__x" aria-label={removeLabel(o.path)} onClick={() => toggle(o.value)}><Icon name="close" size={12} strokeWidth={2.6} /></button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {!above && chips}
         <button ref={trigger} type="button" id={`${id}-t`} className="tnu-ms__trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
           aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
-          <span className="tnu-ms__ph">{chosen.length ? `+ ${placeholder}` : placeholder}</span><Icon name="chevron-down" size={16} />
+          <span className="tnu-ms__ph">{above ? `${addLabel}${chosen.length ? ` (${chosen.length})` : ''}` : chosen.length ? `+ ${placeholder}` : placeholder}</span><Icon name="chevron-down" size={16} />
         </button>
       </div>
       {(error || hint) && <p id={`${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
