@@ -9,6 +9,9 @@ import { cx } from './util';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
+/** Initial focus skips the screen-reader-only close button and the resize handle so no focus ring pops up on open. */
+const FOCUSABLE_VISIBLE = FOCUSABLE.split(',').map((x) => `${x}:not(.tnu-sr):not(.tnu-sheet__grab)`).join(',');
+
 /** Portal target inside the themed root so CSS variables apply; falls back to body. */
 function usePortalTarget(): HTMLElement | null {
   const [t, setT] = useState<HTMLElement | null>(null);
@@ -17,14 +20,14 @@ function usePortalTarget(): HTMLElement | null {
 }
 
 /** Focus trap + restore, Esc to close, scroll lock. */
-function useDialog(open: boolean, onClose: () => void, ref: React.RefObject<HTMLElement | null>) {
+function useDialog(open: boolean, onClose: () => void, ref: React.RefObject<HTMLElement | null>, focusRoot = false) {
   useEscape(open, onClose);
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const root = ref.current;
     document.documentElement.classList.add('tnu-lock');
-    (root?.querySelector<HTMLElement>('[data-autofocus]') ?? root?.querySelector<HTMLElement>(FOCUSABLE) ?? root)?.focus({ preventScroll: true });
+    (root?.querySelector<HTMLElement>('[data-autofocus]') ?? (focusRoot ? null : root?.querySelector<HTMLElement>(FOCUSABLE_VISIBLE)) ?? root)?.focus({ preventScroll: true });
     const trap = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || !root) return;
       const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)];
@@ -35,7 +38,7 @@ function useDialog(open: boolean, onClose: () => void, ref: React.RefObject<HTML
     };
     document.addEventListener('keydown', trap);
     return () => { document.removeEventListener('keydown', trap); document.documentElement.classList.remove('tnu-lock'); prev?.focus?.({ preventScroll: true }); };
-  }, [open, ref]);
+  }, [open, ref, focusRoot]);
 }
 
 /** Keep mounted for the exit transition. */
@@ -64,7 +67,7 @@ export function BottomSheet({ open, onClose, title, children, snapPoints, classN
   const { mounted, shown } = usePresence(open);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  useDialog(open && shown, onClose, ref);
+  useDialog(open && shown, onClose, ref, true);
   useSwipeBehavior(open);
   const snap = useRef(0);
   const drag = useRef<{ y: number; h: number; moved: boolean } | null>(null);
@@ -119,7 +122,7 @@ export function BottomSheet({ open, onClose, title, children, snapPoints, classN
       <div ref={ref} className={cx('tnu-sheet', className)} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={a['aria-label']} tabIndex={-1}>
         <button type="button" className="tnu-sr tnu-sheet__close" onClick={onClose}>{labels?.close ?? 'Close'}</button>
         {snapPoints && snapPoints.length > 1
-          ? <div className="tnu-sheet__grab" role="button" tabIndex={0} aria-label={labels?.resize ?? 'Resize sheet'} aria-description="Arrow up expands, arrow down collapses or closes" onKeyDown={onGrabKey} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><span className="tnu-sheet__handle" /></div>
+          ? <div className="tnu-sheet__grab" role="button" tabIndex={0} aria-label={labels?.resize ?? 'Resize sheet'} onKeyDown={onGrabKey} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><span className="tnu-sheet__handle" /></div>
           : <div className="tnu-sheet__grab" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><span className="tnu-sheet__handle" /></div>}
         {title && <h2 id={titleId} className="tnu-sheet__title">{title}</h2>}
         <div className="tnu-sheet__body">{children}</div>

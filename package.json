@@ -40,10 +40,19 @@
     "size": "node scripts/size-check.mjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
-    "test:visual": "playwright test -c playwright.config.ts",
-    "test:starter": "playwright test -c create-telegram-native-ui/template/playwright.config.ts"
+    "test:visual": "playwright test -c playwright.config.ts tests/visual.spec.ts",
+    "test:starter": "playwright test -c create-telegram-native-ui/template/playwright.config.ts",
+    "lint": "oxlint src stories tests scripts create-telegram-native-ui",
+    "test:a11y": "playwright test -c playwright.config.ts tests/a11y.spec.ts tests/gestures.spec.ts",
+    "changeset": "changeset",
+    "release": "npm run build && changeset publish",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build",
+    "prepack": "npm run build",
+    "test:cli": "node scripts/e2e-cli.mjs"
   },
   "workspaces": [
+    ".",
+    "create-telegram-native-ui",
     "create-telegram-native-ui/template"
   ],
   "peerDependencies": {
@@ -81,11 +90,16 @@
     "gzip-size": "7.0.0",
     "jsdom": "31.0.1",
     "lottie-web": "5.13.0",
+    "oxlint": "^1.97.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "storybook": "11.0.3",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

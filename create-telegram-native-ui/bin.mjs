@@ -13,7 +13,9 @@ const skip = new Set(['node_modules', '.next', 'test-results', 'package-lock.jso
 cpSync(join(here, 'template'), dest, { recursive: true, filter: (src) => !skip.has(basename(src)) });
 if (existsSync(join(dest, 'gitignore'))) renameSync(join(dest, 'gitignore'), join(dest, '.gitignore'));
 
-const libVersion = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8').toString().replace(/^\uFEFF/, '')).version ?? '0.1.0';
+// Versioned in lockstep with the library (changesets `fixed` group), so this package's own version is the lib range.
+// Versioned in lockstep with the library (changesets `fixed` group): this package's own version is the lib range.
+const libVersion = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8').toString().replace(/^\uFEFF/, '')).version ?? '0.1.0';
 const pkgPath = join(dest, 'package.json');
 const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
 pkg.name = basename(dest).toLowerCase().replace(/[^a-z0-9-_]/g, '-');

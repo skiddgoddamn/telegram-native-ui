@@ -1,0 +1,29 @@
+name: Release
+on:
+  push: { branches: [main] }
+concurrency: { group: release, cancel-in-progress: false }
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # push the "Version Packages" branch and tags
+      pull-requests: write   # open/update the release PR
+      id-token: write        # npm provenance (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, registry-url: 'https://registry.npmjs.org' }
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test
+      - uses: changesets/action@v1
+        with:
+          version: npx changeset version
+          publish: npm run release     # builds, then `changeset publish` (publishConfig has provenance: true)
+          title: 'chore: version packages'
+          commit: 'chore: version packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}          # repository secret, set it in GitHub settings
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'

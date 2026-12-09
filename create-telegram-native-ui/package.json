@@ -4,6 +4,24 @@
   "description": "Scaffold a Next 16 Telegram Mini App with telegram-native-ui, nonce CSP and server-side initData validation.",
   "license": "MIT",
   "type": "module",
-  "bin": { "create-telegram-native-ui": "./bin.mjs" },
-  "files": ["bin.mjs", "template"]
+  "bin": {
+    "create-telegram-native-ui": "./bin.mjs"
+  },
+  "files": [
+    "bin.mjs",
+    "template",
+    "!template/.next",
+    "!template/node_modules",
+    "!template/test-results",
+    "!template/tsconfig.tsbuildinfo",
+    "!template/next-env.d.ts",
+    "!template/package-lock.json"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

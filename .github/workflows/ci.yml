@@ -1,0 +1,71 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions: { contents: read }
+
+jobs:
+  check:
+    name: lint, types, unit tests, build, size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run size
+
+  browser:
+    name: storybook a11y (axe), gestures, visual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build-storybook
+      - name: axe on every story (light and dark) and touch gestures
+        run: npm run test:a11y
+      # Baselines are per platform (tests/__screenshots__/<platform>). Until linux baselines are committed the first run creates them
+      # and uploads them as an artifact; afterwards any pixel drift fails the job.
+      - name: visual regression
+        run: npx playwright test -c playwright.config.ts tests/visual.spec.ts --update-snapshots=missing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-${{ github.run_id }}
+          path: |
+            tests/__screenshots__/linux
+            test-results
+          if-no-files-found: ignore
+
+  starter:
+    name: starter app e2e (strict CSP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:starter
+
+  cli:
+    name: scaffold from npm pack tarballs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:cli

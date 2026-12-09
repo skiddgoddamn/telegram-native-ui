@@ -138,6 +138,7 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
   const up = () => { if (!origin.current) return; origin.current = null; setHint('none'); if (recorder.state === 'recording') recorder.finish(); };
 
   const rec = recorder.state !== 'idle';
+  const cancelRec = recorder.cancel;
   // Keyboard / screen-reader alternative to hold-and-swipe: Enter, Space or a virtual click starts a locked recording.
   const lockStart = () => { if (recorder.state !== 'idle') return; origin.current = null; void recorder.start(); recorder.setState('locked'); };
   const micProps = {
@@ -147,9 +148,9 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
   };
   useEffect(() => {
     if (!rec) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') recorder.cancel(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelRec(); };
     document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc);
-  }, [rec, recorder.cancel]);
+  }, [rec, cancelRec]);
   return (
     <div className={cx('tnu-composer', rec && 'tnu-composer--rec')}>
       {onAttach && <IconButton icon="paperclip" label={L.attach} onClick={onAttach} disabled={disabled} className="tnu-composer__attach" />}

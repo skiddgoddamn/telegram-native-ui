@@ -105,3 +105,11 @@ Bot API support: hooks target Bot API 6.1 - 9.x and degrade on older clients.
 ## License
 
 MIT. Third-party emoji/sticker sets keep their authors' rights and are never bundled.
+
+## Accessibility
+
+Every story is checked with axe (WCAG 2.1 AA) in light and dark (`npm run test:a11y`). Theme colors that miss 4.5:1 are nudged at runtime by `applyTheme` (pass `{ ensureContrast: false }` to keep Telegram's exact values). Swipe gestures have keyboard and screen-reader alternatives: the voice button starts a locked recording on Enter/Space (Escape cancels), `BottomSheet` snap points resize with arrow keys on the handle and close via an off-screen button, `Tabs` and `SegmentedControl` use roving arrow/Home/End navigation.
+
+## Development
+
+`npm run verify` (lint, types, unit tests, build), `npm run test:a11y` (axe + touch gestures against Storybook), `npm run test:visual`, `npm run test:starter`, `npm run test:cli` (packs both packages, scaffolds an app from the tarballs, builds it and runs its strict-CSP e2e). Releases go through changesets (`npm run changeset`); the release workflow publishes with provenance and needs the `NPM_TOKEN` repository secret.
