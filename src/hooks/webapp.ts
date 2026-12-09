@@ -108,7 +108,7 @@ export function onWebAppReady(cb: (app: TelegramWebApp) => void): () => void {
   return stop;
 }
 
-type HapticKind = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' | 'success' | 'error' | 'warning' | 'selection';
+export type HapticKind = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' | 'success' | 'error' | 'warning' | 'selection';
 const VIBRATE: Record<HapticKind, number | number[]> = { light: 10, medium: 20, heavy: 30, rigid: 15, soft: 8, selection: 5, success: [10, 40, 10], warning: [20, 40, 20], error: [30, 50, 30] };
 let vibrateFallback = true;
 /** Outside Telegram (no `HapticFeedback`) haptics fall back to `navigator.vibrate` where available. Pass `{ vibrate: false }` to turn that off. */
