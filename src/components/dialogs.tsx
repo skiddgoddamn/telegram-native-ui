@@ -141,7 +141,7 @@ function DialogHost() {
 
 /* ---------- toast without a provider ---------- */
 let toasts: ToastItem[] = [];
-let toastSeq = 0, toastMounted = false;
+let toastSeq = 0, toastMounted = false, toastEl: HTMLElement | undefined;
 const toastListeners = new Set<() => void>();
 const toastEmit = () => { toasts = [...toasts]; toastListeners.forEach((l) => l()); };
 const toastSub = (l: () => void) => { toastListeners.add(l); return () => { toastListeners.delete(l); }; };
@@ -154,9 +154,11 @@ function showToast(o: ToastOptions | string) {
   if (typeof document === 'undefined') return;
   if (!toastMounted) {
     toastMounted = true;
-    const el = document.createElement('div'); el.className = 'tnu-root tnu-toasthost'; const ap = document.documentElement.dataset.tnuAppearance; if (ap) { el.dataset.appearance = ap; el.dataset.platform = 'web'; } document.body.appendChild(el);
+    const el = document.createElement('div'); el.className = 'tnu-root tnu-toasthost'; toastEl = el; document.body.appendChild(el);
     syncTelegramTheme({ target: el }); createRoot(el).render(<ToastHost />);
   }
+  /* Re-read on every call: AppRoot sets the appearance in an effect that can run after the first toast. */
+  if (toastEl) { const ap = document.documentElement.dataset.tnuAppearance; if (ap) { toastEl.dataset.appearance = ap; toastEl.dataset.platform = 'web'; } else delete toastEl.dataset.appearance; }
   const t: ToastItem = { id: ++toastSeq, ...(typeof o === 'string' ? { text: o } : o) };
   toastHaptic(t.tone);
   toasts = [...toasts.filter((x) => !sameToast(x, t)).slice(-2), t]; toastEmit();

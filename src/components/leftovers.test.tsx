@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
-import { AppRoot, Sidebar, Menu, Button, DateField, MultiSelect, dialog } from '../index';
+import { AppRoot, Sidebar, Menu, Button, DateField, MultiSelect, Drawer, Input, ToastList, dialog } from '../index';
 
 const groups = [
   { value: 'a', label: 'Work', icon: 'chat' as const, items: [{ value: 'inbox', label: 'Inbox' }, { value: 'tasks', label: 'Tasks' }] },
@@ -87,8 +87,35 @@ describe('MultiSelect layout="chips-above"', () => {
     const ul = container.querySelector('.tnu-ms__chips')!;
     expect(ul.closest('.tnu-ms__control')).toBeNull();
   });
+  it('shows the total option count, not the selected count', () => {
+    render(<MultiSelect label="Tags" options={[...opts, { value: 'c', label: 'Gamma' }]} value={['a']} onChange={() => {}} layout="chips-above" />);
+    expect(screen.getByRole('button', { name: /Add \(3\)/ })).toBeInTheDocument();
+  });
   it('keeps chips inside the field by default', () => {
     const { container } = render(<MultiSelect label="Tags" options={opts} value={['a']} onChange={() => {}} />);
     expect(container.querySelector('.tnu-ms__control .tnu-ms__chips')).not.toBeNull();
+  });
+});
+
+describe('cabinet leftovers', () => {
+  it('Sidebar rail renders a searchHint kbd in the search slot', () => {
+    const { container } = render(<AppRoot><Sidebar variant="rail" value="inbox" groups={groups} search={<input aria-label="Find" />} searchHint="Ctrl K" /></AppRoot>);
+    expect(container.querySelector('.tnu-sidebar__search .tnu-sidebar__kbd')?.textContent).toBe('Ctrl K');
+  });
+  it('Drawer focuses the first field of the content, not the close button', async () => {
+    render(<AppRoot><Drawer open onClose={() => {}} title="T"><Input aria-label="Name" /></Drawer></AppRoot>);
+    await vi.waitFor(() => expect(screen.getByLabelText('Name')).toHaveFocus());
+  });
+  it('Drawer honours data-autofocus and keeps Esc', async () => {
+    const close = vi.fn();
+    render(<AppRoot><Drawer open onClose={close} title="T"><Input aria-label="A" /><Input aria-label="B" data-autofocus /></Drawer></AppRoot>);
+    await vi.waitFor(() => expect(screen.getByLabelText('B')).toHaveFocus());
+    fireEvent.keyDown(document, { key: 'Escape' }); expect(close).toHaveBeenCalled();
+  });
+  it('Toast shows a close button when dismissible and dismisses it', () => {
+    const dismiss = vi.fn();
+    render(<ToastList items={[{ id: 1, text: 'Saved', dismissible: true, dismissLabel: 'Close it' }, { id: 2, text: 'Plain' }]} dismiss={dismiss} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close it' })); expect(dismiss).toHaveBeenCalledWith(1);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });

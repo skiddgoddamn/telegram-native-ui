@@ -39,6 +39,8 @@ export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = fa
   useEffect(() => {
     const d = document.documentElement;
     if (cabinet) d.dataset.tnuAppearance = 'cabinet'; else delete d.dataset.tnuAppearance;
+    /* a provider-less toast host may have been created before this effect ran */
+    document.querySelectorAll<HTMLElement>('.tnu-toasthost').forEach((h) => { if (cabinet) { h.dataset.appearance = 'cabinet'; h.dataset.platform = 'web'; } else delete h.dataset.appearance; });
     return () => { delete d.dataset.tnuAppearance; };
   }, [cabinet]);
   const themeKey = JSON.stringify(theme ?? null);

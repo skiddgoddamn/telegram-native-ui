@@ -145,6 +145,11 @@ export function Drawer({ open, onClose, title, children, side = 'end', width, fo
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialog(open && shown, onClose, ref);
+  /* Land on the first field of the content, not on the close X (an explicit `data-autofocus` still wins). */
+  useEffect(() => {
+    const el = ref.current; if (!open || !shown || !el || el.querySelector('[data-autofocus]')) return;
+    [...el.querySelectorAll<HTMLElement>(FOCUSABLE_VISIBLE)].find((n) => !n.closest('.tnu-drawer__head'))?.focus({ preventScroll: true });
+  }, [open, shown]);
   useEffect(() => {
     const el = ref.current; if (!el || !mounted) return;
     if (width) el.style.setProperty('--tnu-drawer-w', width); else el.style.removeProperty('--tnu-drawer-w');
@@ -374,6 +379,7 @@ export interface ToastOptions {
   /** Milliseconds before it disappears. Default 3000, or 6000 with an action. `0` keeps it until dismissed. */ duration?: number;
   /** Inline action (Undo, View). Clicking it runs `onClick` and dismisses the toast; with an action the default duration is 6s. */
   action?: { label: string; onClick: () => void };
+  /** Show a close (X) button. Default: only under `appearance="cabinet"`. */ dismissible?: boolean; dismissLabel?: string;
 }
 export interface ToastItem extends ToastOptions { id: number }
 /** Identical text and tone back to back replace each other instead of stacking. */
@@ -387,11 +393,13 @@ export function ToastList({ items, dismiss }: { items: ToastItem[]; dismiss: (id
     <div className="tnu-toasts" role="status" aria-live="polite" aria-atomic="false">
       {items.map((t) => {
         const ico = t.icon ?? (t.tone && t.tone !== 'default' ? TOAST_ICON[t.tone] : undefined);
+        const closable = t.dismissible ?? (typeof document !== 'undefined' && document.documentElement.dataset.tnuAppearance === 'cabinet');
         return (
           <div key={t.id} className={cx('tnu-toast', t.tone && `tnu-toast--${t.tone}`)}>
             {ico && <Icon name={ico} size={20} />}
             <span>{t.text}</span>
             {t.action && <button type="button" className="tnu-toast__action" onClick={() => { haptic('light'); dismiss(t.id); t.action!.onClick(); }}>{t.action.label}</button>}
+            {closable && <button type="button" className="tnu-toast__close" aria-label={t.dismissLabel ?? 'Dismiss'} onClick={() => dismiss(t.id)}><Icon name="close" size={14} /></button>}
           </div>
         );
       })}
