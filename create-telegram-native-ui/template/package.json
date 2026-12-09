@@ -1,0 +1,25 @@
+{
+  "name": "telegram-native-ui-starter",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "telegram-native-ui": "*"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "latest",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "latest",
+    "typescript": "7.0.2"
+  }
+}

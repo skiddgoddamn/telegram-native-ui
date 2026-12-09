@@ -6,3 +6,4 @@ export * from './overlays';
 export * from './wallet';
 export * from './chat';
 export * from './flows';
+export * from './TelegramScript';
