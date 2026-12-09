@@ -74,7 +74,7 @@ export function AmountInput({ value, onChange, currency, currencies, onCurrencyC
   return (
     <div className={cx('tnu-amount', over && 'tnu-amount--over')} data-len={len > 9 ? 'xl' : len > 6 ? 'l' : len > 3 ? 'm' : 's'}>
       <div className="tnu-amount__row">
-        <input id={id} className="tnu-amount__input" inputMode="decimal" autoComplete="off" placeholder="0" value={value} size={len} autoFocus={autoFocus}
+        <input id={id} className="tnu-amount__input" inputMode="decimal" autoComplete="off" placeholder="0" value={value} autoFocus={autoFocus}
           aria-label={a['aria-label'] ?? 'Amount'} aria-invalid={over || undefined} onChange={(e) => set(e.target.value)} />
         {currencies?.length ? <button type="button" className="tnu-amount__cur tnu-amount__cur--btn" onClick={next} aria-label={`Currency ${currency}, tap to change`}>{currency}<Icon name="swap" size={14} /></button> : <span className="tnu-amount__cur">{currency}</span>}
       </div>

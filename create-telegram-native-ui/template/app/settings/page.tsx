@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { Avatar, Cell, List, Page, Section, Switch, useInitData, useTelegram, useHaptics } from 'telegram-native-ui';
+import { Avatar, Cell, List, Page, Section, Switch } from 'telegram-native-ui';
+import { useInitData, useTelegram, useHaptics } from 'telegram-native-ui/hooks';
 import { Nav } from '@/components/Nav';
 
 export default function Settings() {

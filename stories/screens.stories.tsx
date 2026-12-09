@@ -124,3 +124,10 @@ function Sheets() {
   );
 }
 export const SheetsScreen: S = { render: () => <Sheets /> };
+
+/** Dev only: needs `node scripts/fetch-emoji.mjs` (third-party art is never committed). */
+export const EmojiPack: S = { render: () => (
+  <Page><List><Section header="RestrictedEmoji (local fetch)">
+    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Cell key={i} before={<Sticker src={`/RestrictedEmoji/${i}.tgs`} size="m" />}>Emoji {i}</Cell>)}
+  </Section></List></Page>
+) };
