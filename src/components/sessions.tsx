@@ -136,32 +136,32 @@ export interface SessionListHeaderProps {
   projects?: SessionProject[];
   /** Selected project id, `null` for all projects. */ projectId?: string | null;
   onProjectChange?: (id: string | null) => void;
-  /** Adds the "new session" button. It receives the selected project (`null` = all projects: pick one yourself). */ onNewSession?: (projectId: string | null) => void;
+  /** Adds the "New session" cell at the top. It receives the project: the filtered one, or, with several projects and no filter, the one picked in a sheet first. */ onNewSession?: (projectId: string | null) => void;
   query?: string; onQueryChange?: (q: string) => void;
   /** Hide the "All projects" choice (every new session needs a project). */ requireProject?: boolean;
   labels?: SessionListLabels; className?: string;
 }
 export function SessionListHeader({ projects = NO_PROJECTS, projectId = null, onProjectChange, onNewSession, query, onQueryChange, requireProject, labels, className }: SessionListHeaderProps) {
   const L = { ...LABELS, ...labels };
-  const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState<null | 'filter' | 'new'>(null);
   const names = useMemo(() => projectLabels(projects), [projects]);
   const cur = projectId ? names.get(projectId) : undefined;
   const sid = useId();
   const field = useRef<HTMLInputElement>(null);
-  const pick = (id: string | null) => { haptic('selection'); onProjectChange?.(id); setOpen(false); };
+  const pick = (id: string | null) => {
+    haptic('selection');
+    const mode = sheet; setSheet(null);
+    if (mode === 'new' && id) { onProjectChange?.(id); onNewSession?.(id); } else onProjectChange?.(id);
+  };
+  // Like BotFather's "Create a bot" row: the action is the first cell of the list. Several projects and none chosen: ask which one first.
+  const startNew = () => { haptic('light'); if (!projectId && projects.length > 1) setSheet('new'); else onNewSession?.(projectId ?? projects[0]?.id ?? null); };
   return (
     <div className={cx('tnu-slh', className)}>
-      {(projects.length > 0 || onNewSession) && (
-        <div className="tnu-slh__bar">
-          {projects.length > 0 && (
-            <button type="button" className="tnu-slh__proj" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-              <Icon name="folder" size={20} />
-              <span className="tnu-slh__name"><span className="tnu-slh__label">{L.project}</span>{cur ? <>{cur.name}{cur.hint && <small>{cur.hint}</small>}</> : L.allProjects}</span>
-              <Icon name="chevron-down" size={16} className="tnu-slh__chev" />
-            </button>
-          )}
-          {onNewSession && <IconButton icon="plus" label={L.newSession} variant="filled" onClick={() => { haptic('light'); onNewSession(projectId); }} />}
-        </div>
+      {onNewSession && (
+        <button type="button" className="tnu-slh__new" onClick={startNew}>
+          <span className="tnu-slh__newico" aria-hidden="true"><Icon name="plus" size={22} strokeWidth={2.4} /></span>
+          <span className="tnu-slh__newtxt">{L.newSession}</span>
+        </button>
       )}
       {onQueryChange && (
         <div className="tnu-slh__search" role="search">
@@ -170,10 +170,17 @@ export function SessionListHeader({ projects = NO_PROJECTS, projectId = null, on
           {!!query && <button type="button" className="tnu-slh__clear" aria-label={L.clear} onClick={() => { onQueryChange(''); field.current?.focus(); }}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
         </div>
       )}
-      <BottomSheet open={open} onClose={() => setOpen(false)} title={L.project} labels={{ close: L.close }}>
+      {projects.length > 1 && (
+        <button type="button" className="tnu-slh__proj" aria-haspopup="dialog" aria-expanded={!!sheet} onClick={() => setSheet('filter')}>
+          <Icon name="folder" size={16} />
+          <span className="tnu-slh__name">{cur ? <>{cur.name}{cur.hint && <small>{cur.hint}</small>}</> : L.allProjects}</span>
+          <Icon name="chevron-down" size={14} className="tnu-slh__chev" />
+        </button>
+      )}
+      <BottomSheet open={!!sheet} onClose={() => setSheet(null)} title={sheet === 'new' ? L.newSession : L.project} labels={{ close: L.close }}>
         <div role="radiogroup" aria-label={L.project} className="tnu-slh__sheet">
-          {!requireProject && <Cell selected={projectId === null} onClick={() => pick(null)} before={<Icon name="folder" size={22} />}>{L.allProjects}</Cell>}
-          {projects.map((p) => { const n = names.get(p.id)!; return <Cell key={p.id} selected={projectId === p.id} subtitle={n.hint} onClick={() => pick(p.id)} before={<Icon name="folder" size={22} />}>{n.name}</Cell>; })}
+          {!requireProject && sheet !== 'new' && <Cell selected={projectId === null} onClick={() => pick(null)} before={<Icon name="folder" size={22} />}>{L.allProjects}</Cell>}
+          {projects.map((p) => { const n = names.get(p.id)!; return <Cell key={p.id} selected={sheet !== 'new' && projectId === p.id} subtitle={n.hint} onClick={() => pick(p.id)} before={<Icon name="folder" size={22} />}>{n.name}</Cell>; })}
         </div>
       </BottomSheet>
     </div>

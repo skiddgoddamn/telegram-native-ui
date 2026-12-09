@@ -67,18 +67,25 @@ describe('SessionList', () => {
   });
   it('filters by project through the sheet and tells duplicate folder names apart', () => {
     W(<Host />);
-    fireEvent.click(screen.getByRole('button', { name: /Project\s*All projects/ }));
+    fireEvent.click(screen.getByRole('button', { name: /All projects/ }));
     const radios = screen.getAllByRole('radio');
     expect(radios.map((r) => r.textContent)).toEqual(['All projects', 'apishop', 'apibilling', 'web']);
     fireEvent.click(radios[2]!);
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /Project\s*apibilling/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /apibilling/ })).toBeTruthy();
   });
-  it('new session reports the selected project', () => {
+  it('new session asks for a project when several exist and none is chosen', () => {
     const onNew = vi.fn(); W(<Host onNew={onNew} />);
     fireEvent.click(screen.getByRole('button', { name: 'New session' }));
-    expect(onNew).toHaveBeenLastCalledWith(null);
-    fireEvent.click(screen.getByRole('button', { name: /Project/ }));
+    expect(onNew).not.toHaveBeenCalled();
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((r) => r.textContent)).toEqual(['apishop', 'apibilling', 'web']);
+    fireEvent.click(radios[2]!);
+    expect(onNew).toHaveBeenLastCalledWith('p3');
+  });
+  it('new session uses the filtered project directly', () => {
+    const onNew = vi.fn(); W(<Host onNew={onNew} />);
+    fireEvent.click(screen.getByRole('button', { name: /All projects/ }));
     fireEvent.click(screen.getAllByRole('radio')[3]!);
     fireEvent.click(screen.getByRole('button', { name: 'New session' }));
     expect(onNew).toHaveBeenLastCalledWith('p3');
