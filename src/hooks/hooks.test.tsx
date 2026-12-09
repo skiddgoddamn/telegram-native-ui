@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { mockTelegramEnv } from './mock';
-import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen } from './index';
+import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen, usePopup } from './index';
 
 describe('hooks outside Telegram', () => {
   it('useTelegram is not a TMA and does not throw', () => {
@@ -91,5 +91,22 @@ describe('hooks inside Telegram (mock)', () => {
     expect(app.isVerticalSwipesEnabled).toBe(false);
     unmount();
     expect(app.isVerticalSwipesEnabled).toBe(true);
+  });
+});
+
+describe('usePopup', () => {
+  it('show goes through the native showPopup and resolves with the pressed button id', async () => {
+    const app = mockTelegramEnv();
+    const { result } = renderHook(() => usePopup());
+    expect(await result.current.show({ message: 'Pick', buttons: [{ id: 'a', text: 'A' }, { type: 'cancel' }] })).toBe('a');
+    expect(app.calls).toContain('popup:Pick');
+  });
+  it('falls back to window.confirm outside Telegram', async () => {
+    const spy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const { result } = renderHook(() => usePopup());
+    expect(await result.current.show({ message: 'Delete?', buttons: [{ id: 'del', type: 'destructive', text: 'Delete' }, { id: 'no', type: 'cancel' }] })).toBe('del');
+    spy.mockReturnValue(false);
+    expect(await result.current.show({ message: 'Delete?', buttons: [{ id: 'del', type: 'destructive', text: 'Delete' }, { id: 'no', type: 'cancel' }] })).toBe('no');
+    spy.mockRestore();
   });
 });

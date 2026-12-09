@@ -107,9 +107,15 @@ Bot API support: hooks target Bot API 6.1 - 9.x and degrade on older clients.
 
 MIT. Third-party emoji/sticker sets keep their authors' rights and are never bundled.
 
+## Native look per platform
+
+Fallback palettes (outside Telegram: SSR first paint, browser, Storybook) are Telegram's real defaults, separate for iOS light/dark, Android light/dark and Web/Desktop, with sources in [docs/AUDIT-telegram-style.md](docs/AUDIT-telegram-style.md). Inside Telegram `themeParams` take over. Layout follows the platform: iOS inset-grouped lists (radius 11, 44pt rows, colored `CellIcon` tiles, hairline separators, round checkboxes, trailing-checkmark radios); Android full-width sections with blue sentence-case headers, plain icons, no chevrons, 50dp rows, a Material switch, tabs instead of the segmented control, a flat composer with the emoji button inside left and a paper-plane send. Chat bubbles use Telegram's bubble colors, a real tail and grouped corners; `<ChatList wallpaper>` adds the kit's own pattern.
+
+Popups: use Telegram's native ones first, `usePopup().confirm / alert / show` (UIAlertController or AlertDialog drawn by the client). `Modal` and `ActionSheet` are fallbacks for custom content and are styled per platform. Bottom CTAs belong to the native `MainButton`.
+
 ## Accessibility
 
-Every story is checked with axe (WCAG 2.1 AA) in light and dark (`npm run test:a11y`). Theme colors that miss 4.5:1 are nudged at runtime by `applyTheme` (pass `{ ensureContrast: false }` to keep Telegram's exact values). Swipe gestures have keyboard and screen-reader alternatives: the voice button starts a locked recording on Enter/Space (Escape cancels), `BottomSheet` snap points resize with arrow keys on the handle and close via an off-screen button, `Tabs` and `SegmentedControl` use roving arrow/Home/End navigation.
+Every story is checked with axe (WCAG 2.1 AA) in light and dark on iOS and Android (`npm run test:a11y`). Telegram's own colors are applied unchanged by default, even where Telegram's defaults miss 4.5:1 (white on the accent fill, grey hints, bubble time stamps). Those exact elements are listed as Telegram-default exceptions in `tests/a11y.spec.ts` (color-contrast only; every other rule still runs on them). Opt into AA with `<AppRoot ensureContrast>` (or `applyTheme(app, el, { ensureContrast: true })`), which nudges text-like colors and the button fill just far enough to pass. Swipe gestures have keyboard and screen-reader alternatives: the voice button starts a locked recording on Enter/Space (Escape cancels), `BottomSheet` snap points resize with arrow keys on the handle and close via an off-screen button, `Tabs` and `SegmentedControl` use roving arrow/Home/End navigation.
 
 ## Development
 

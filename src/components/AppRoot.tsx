@@ -12,18 +12,23 @@ export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
   scheme?: 'light' | 'dark';
   /** Sync Telegram header/background/bottom bar colors with the theme. Default true. */
   syncBars?: boolean;
+  /**
+   * Opt in to nudging text-like theme colors and the button fill toward WCAG AA (4.5:1). Default false: Telegram's own colors are
+   * shown unchanged, as in the native client, even where they fall short of AA.
+   */
+  ensureContrast?: boolean;
 }
 
 const EVENTS = ['themeChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged'];
 
 /** Theme + safe-area provider. Renders one wrapper div; all updates happen via CSS variables, never a tree re-render. */
-export function AppRoot({ platform, scheme, syncBars = true, className, children, ...p }: AppRootProps) {
+export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, className, children, ...p }: AppRootProps) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const app = getWebApp(); const el = ref.current;
     if (!app || !el) return;
     const sync = () => {
-      applyTheme(app, el);
+      applyTheme(app, el, { ensureContrast });
       if (platform) el.dataset.platform = platform;
       if (scheme) el.dataset.scheme = scheme;
       el.style.setProperty('--tg-vh', `${app.viewportStableHeight || app.viewportHeight}px`);
@@ -32,7 +37,7 @@ export function AppRoot({ platform, scheme, syncBars = true, className, children
     sync();
     EVENTS.forEach((e) => app.onEvent(e, sync));
     return () => EVENTS.forEach((e) => app.offEvent(e, sync));
-  }, [platform, scheme, syncBars]);
+  }, [platform, scheme, syncBars, ensureContrast]);
   return (
     <div ref={ref} className={cx('tnu-root', className)} data-platform={platform ? normalizePlatform(platform) : undefined} data-scheme={scheme} {...p}>
       <ToastProvider>{children}</ToastProvider>

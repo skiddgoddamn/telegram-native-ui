@@ -3,8 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ActionButtonsRow, ActionSheet, AmountInput, AssetRow, Avatar, BalanceHeader, BottomSheet, Button, Cell, ChatBubble, ChatList, Composer, ConfirmScreen,
   DateDivider, EmptyState, ErrorState, IconButton, Input, List, Onboarding, Page, Paywall, PermissionPrompt, ResultScreen, Section, SegmentedControl,
-  Skeleton, Switch, TabBar, Tabs, TransactionRow, TypingIndicator, VoiceMessage, Badge, Modal,
+  Skeleton, Switch, TabBar, Tabs, TransactionRow, TypingIndicator, VoiceMessage, Badge, Modal, CellIcon, Checkbox,
 } from '../src';
+import { usePopup } from '../src/hooks';
 import { Sticker, pulseSample } from '../src/sticker';
 import { AreaChart, DataTable, Funnel, MasterDetail, Sparkline, StatCard, StatGrid } from '../src/data';
 
@@ -45,37 +46,40 @@ function Chat() {
   ]);
   return (
     <div className="sb-chat">
-      <ChatList>
+      <ChatList wallpaper>
         <DateDivider>Today</DateDivider>
-        {msgs.map((m, i) => <ChatBubble key={i} direction={m.d} text={m.t} time={m.time} status={m.s} tail={i === msgs.length - 1 || msgs[i + 1]?.d !== m.d} />)}
-        <ChatBubble direction="in" time="10:24"><VoiceMessage durationMs={14000} /></ChatBubble>
+        {msgs.map((m, i) => <ChatBubble key={i} direction={m.d} text={m.t} time={m.time} status={m.s} tail={i === msgs.length - 1 || msgs[i + 1]?.d !== m.d} joined={i > 0 && msgs[i - 1]?.d === m.d} />)}
+        <ChatBubble direction="in" time="10:24"><VoiceMessage durationMs={14000} unread /></ChatBubble>
         <TypingIndicator />
       </ChatList>
-      <Composer onSend={(t) => setMsgs((m) => [...m, { d: 'out', t, time: '10:25', s: 'sent' }])} onAttach={() => {}} onVoice={() => {}} />
+      <Composer onSend={(t) => setMsgs((m) => [...m, { d: 'out', t, time: '10:25', s: 'sent' }])} onAttach={() => {}} onEmoji={() => {}} onVoice={() => {}} />
     </div>
   );
 }
 export const ChatScreen: S = { render: () => <Chat /> };
 
 function Settings() {
-  const [a, setA] = useState(true); const [b, setB] = useState(false); const [open, setOpen] = useState(false);
+  const [a, setA] = useState(true); const [b, setB] = useState(false); const [theme, setTheme] = useState('auto');
+  const popup = usePopup(); // native Telegram popups first; Modal / ActionSheet are only fallbacks for custom content
   return (
     <Page>
       <List>
         <Section><Cell before={<Avatar name="Alex Morgan" size={56} />} subtitle="@alex" chevron onClick={() => {}}>Alex Morgan</Cell></Section>
         <Section header="Preferences" footer="Notifications are sent by the bot.">
-          <Cell before={<span className="sb-ico">N</span>} after={<Switch checked={a} onChange={setA} label="Notifications" />}>Notifications</Cell>
-          <Cell after={<Switch checked={b} onChange={setB} label="Biometrics" />}>Biometrics</Cell>
-          <Cell after="English" chevron onClick={() => setOpen(true)}>Language</Cell>
+          <Cell before={<CellIcon name="bell" tone="red" />} after={<Switch checked={a} onChange={setA} label="Notifications" />}>Notifications</Cell>
+          <Cell before={<CellIcon name="fingerprint" tone="green" />} after={<Switch checked={b} onChange={setB} label="Biometrics" />}>Biometrics</Cell>
+          <Cell before={<CellIcon name="chat" tone="blue" />} after="English" chevron onClick={() => { void popup.show({ title: 'Language', message: 'Choose a language', buttons: [{ id: 'en', text: 'English' }, { id: 'ru', text: 'Русский' }, { type: 'cancel' }] }); }}>Language</Cell>
+        </Section>
+        <Section header="Appearance">
+          {[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => <Cell key={v} after={<Checkbox type="radio" checked={theme === v} onChange={() => setTheme(v!)} label={l!} />}>{l}</Cell>)}
         </Section>
         <Section header="Account">
-          <Cell after={<Badge count={2} />} chevron onClick={() => {}}>Devices</Cell>
-          <Cell destructive onClick={() => {}}>Log out</Cell>
+          <Cell before={<CellIcon name="settings" tone="gray" />} after={<Badge count={2} />} chevron onClick={() => {}}>Devices</Cell>
+          <Cell destructive onClick={() => { void popup.confirm('Log out of this account?'); }}>Log out</Cell>
         </Section>
         <Input label="Display name" placeholder="Your name" defaultValue="Alex" />
         <Input label="Email" error="Enter a valid email" defaultValue="alex@" />
       </List>
-      <ActionSheet open={open} onClose={() => setOpen(false)} title="Language" actions={[{ label: 'English', onClick() {} }, { label: 'Русский', onClick() {} }]} />
     </Page>
   );
 }
@@ -112,15 +116,21 @@ export const States: S = { render: () => (
   </List></Page>
 ) };
 
+/** The bottom sheet is custom content. Plain confirm/alert/choice goes through Telegram's native popup (usePopup); Modal and ActionSheet below are the fallbacks. */
 function Sheets() {
-  const [s, setS] = useState(true); const [m, setM] = useState(false);
+  const [s, setS] = useState(true); const [m, setM] = useState(false); const [as, setAs] = useState(false);
+  const popup = usePopup();
   return (
-    <Page><List><Button onClick={() => setS(true)}>Open sheet</Button><Button variant="tinted" onClick={() => setM(true)}>Open modal</Button><Tabs label="t" value="a" onChange={() => {}} options={[{ value: 'a', label: 'All' }, { value: 'b', label: 'Incoming' }, { value: 'c', label: 'Outgoing' }]} />
+    <Page><List><Button onClick={() => setS(true)}>Open sheet</Button>
+      <Button variant="tinted" onClick={() => { void popup.confirm('Delete this chat?'); }}>Native confirm</Button>
+      <Button variant="plain" onClick={() => setM(true)}>Modal (fallback)</Button><Button variant="plain" onClick={() => setAs(true)}>Action sheet (fallback)</Button>
+      <Tabs label="t" value="a" onChange={() => {}} options={[{ value: 'a', label: 'All' }, { value: 'b', label: 'Incoming' }, { value: 'c', label: 'Outgoing' }]} />
       <IconButton icon="settings" label="Settings" variant="tinted" /></List>
       <BottomSheet open={s} onClose={() => setS(false)} title="Receive" snapPoints={[0.5, 0.9]}>
         <List><Section><Cell subtitle="UQ…a9f2" after={<IconButton icon="copy" label="Copy" />}>Your address</Cell></Section><Button size="l" stretched onClick={() => setS(false)}>Share</Button></List>
       </BottomSheet>
-      <Modal open={m} onClose={() => setM(false)} title="Delete chat?" actions={<><Button variant="danger" onClick={() => setM(false)}>Delete</Button><Button variant="plain" onClick={() => setM(false)}>Cancel</Button></>}>This cannot be undone.</Modal>
+      <Modal open={m} onClose={() => setM(false)} title="Delete chat?" actions={<><Button variant="plain" onClick={() => setM(false)}>Cancel</Button><Button variant="danger" onClick={() => setM(false)}>Delete</Button></>}>This cannot be undone.</Modal>
+      <ActionSheet open={as} onClose={() => setAs(false)} title="Language" actions={[{ label: 'English', onClick() {} }, { label: 'Русский', onClick() {} }, { label: 'Delete', destructive: true, icon: 'trash', onClick() {} }]} />
     </Page>
   );
 }

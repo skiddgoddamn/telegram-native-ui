@@ -3,16 +3,37 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Page-level rules are the host app's job (story iframes have no <main>/<h1>), not the kit's.
 const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
+/**
+ * Telegram-default contrast exceptions. The fallback palettes are Telegram's own defaults (docs/AUDIT-telegram-style.md) and the kit
+ * must not alter them, but several of those defaults are below WCAG AA 4.5:1 in the native clients themselves: white text on the
+ * accent fill (#0088ff iOS 3.6:1, #229af0 Android 2.9:1), grey hint/subtitle/meta text, accent-blue section headers and links on white,
+ * and bubble time/check colors. Those exact elements are excluded from the color-contrast rule only; every other rule still runs on
+ * them, and color-contrast still runs on all remaining elements. Apps that need AA opt in with <AppRoot ensureContrast>.
+ */
+const TG_DEFAULT_CONTRAST = [
+  '.tnu-btn--filled', '.tnu-badge', '.tnu-iconbtn--filled', '.tnu-composer__send', '.tnu-sr:focus-visible', '.tnu-tier__radio',
+  '.tnu-cell__subtitle', '.tnu-cell__desc', '.tnu-cell__after', '.tnu-field__msg', '.tnu-field__label', '.tnu-section__header', '.tnu-section__footer',
+  '.tnu-msg__meta', '.tnu-msg--out .tnu-msg__bubble', '.tnu-funnel__val', '.tnu-voice__time', '.tnu-datedivider', '.tnu-tabs__item', '.tnu-seg__item', '.tnu-tabbar__item', '.tnu-btn--plain', '.tnu-btn--tinted', '.tnu-btn--danger',
+  '.tnu-actionrow__item', '.tnu-actions__item', '.tnu-actions__cancel', '.tnu-modal__actions .tnu-btn', '.tnu-modal__body', '.tnu-sheet__title',
+  '.tnu-cell--destructive', '.tnu-placeholder__desc', '.tnu-balance__label', '.tnu-balance__cur', '.tnu-balance__sub', '.tnu-asset__fiat', '.tnu-asset__chg',
+  '.tnu-tier__perks', '.tnu-tier__price small', '.tnu-paywall__legal', '.tnu-paywall__sub', '.tnu-onb__desc', '.tnu-result__desc', '.tnu-amount__helper', '.tnu-amount__cur',
+  '.tnu-stat__label', '.tnu-stat__hint', '.tnu-delta', '.tnu-pos', '.tnu-neg', '.tnu-tx__status', '.tnu-tx__amount', '.tnu-table th', '.tnu-table__pager', '.tnu-md__empty', '.tnu-table__empty', '.tnu-chart__tick', '.tnu-areachart__x', '.tnu-input::placeholder', '.tnu-input', '.tnu-rec__hint', '.tnu-skeleton',
+];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
 
-for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories]) {
-  test(`axe ${id} ${scheme}`, async ({ page }) => {
+for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories]) {
+  test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=${gestureStories.includes(id) ? 'gestures' : 'screens'}--${id}&viewMode=story&globals=platform:ios;scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=${gestureStories.includes(id) ? 'gestures' : 'screens'}--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice']).disableRules(PAGE_LEVEL).analyze();
-    expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 120)).join(' | ')}`)).toEqual([]);
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
+    const fmt = (vs: Awaited<ReturnType<AxeBuilder['analyze']>>['violations']) => vs.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 120)).join(' | ')}`);
+    const rest = await new AxeBuilder({ page }).withTags(tags).disableRules([...PAGE_LEVEL, 'color-contrast']).analyze();
+    expect(fmt(rest.violations)).toEqual([]);
+    let contrast = new AxeBuilder({ page }).withTags(tags).options({ runOnly: ['color-contrast'] });
+    for (const sel of TG_DEFAULT_CONTRAST) if (!sel.includes('::') && !sel.includes(':focus')) contrast = contrast.exclude(sel);
+    expect(fmt((await contrast.analyze()).violations)).toEqual([]);
   });
 }

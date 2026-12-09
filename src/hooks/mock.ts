@@ -70,6 +70,7 @@ export function mockTelegramEnv(opts: MockOptions = {}): MockWebApp {
       removeItem(k, cb) { storage.delete(k); cb?.(null, true); }, getKeys(cb) { cb(null, [...storage.keys()]); },
     },
     showConfirm(_m, cb) { cb?.(true); }, showAlert(_m, cb) { cb?.(); },
+    showPopup(prm, cb) { app.calls.push('popup:' + prm.message); cb?.(prm.buttons?.[0]?.id); },
     openInvoice(_u, cb) { cb?.('paid'); },
     enableClosingConfirmation() { app.isClosingConfirmationEnabled = true; }, disableClosingConfirmation() { app.isClosingConfirmationEnabled = false; },
     enableVerticalSwipes() { app.isVerticalSwipesEnabled = true; }, disableVerticalSwipes() { app.isVerticalSwipesEnabled = false; },

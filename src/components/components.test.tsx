@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { AppRoot, Button, Switch, SegmentedControl, AmountInput, Composer, BottomSheet, useToast, ChatBubble, Cell, Tabs, Avatar, Paywall, Onboarding } from '../index';
+import { AppRoot, Button, Switch, SegmentedControl, AmountInput, Composer, BottomSheet, useToast, ChatBubble, Cell, Tabs, Avatar, Paywall, Onboarding, CellIcon, ChatList } from '../index';
 import { mockTelegramEnv } from '../hooks/mock';
 import { renderToString } from 'react-dom/server';
 import { useState } from 'react';
@@ -149,5 +149,43 @@ describe('keyboard a11y', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     await act(async () => {});
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+});
+
+describe('Telegram-native details', () => {
+  it('CellIcon renders a decorative tile that CSS restyles per platform', () => {
+    const { container } = render(<CellIcon name="bell" tone="red" />);
+    const el = container.querySelector('.tnu-cellicon.tnu-cellicon--red');
+    expect(el).toHaveAttribute('aria-hidden', 'true');
+  });
+  it('ChatBubble draws a tail only on the last bubble of a group and marks joined bubbles', () => {
+    const { container, rerender } = render(<ChatBubble direction="out" text="a" />);
+    expect(container.querySelector('svg.tnu-msg__tail')).not.toBeNull();
+    rerender(<ChatBubble direction="out" text="a" tail={false} joined />);
+    expect(container.querySelector('svg.tnu-msg__tail')).toBeNull();
+    expect(container.querySelector('.tnu-msg--joined')).not.toBeNull();
+  });
+  it('ChatList wallpaper is opt-in', () => {
+    const { container, rerender } = render(<ChatList>x</ChatList>);
+    expect(container.querySelector('.tnu-chatwrap--wallpaper')).toBeNull();
+    rerender(<ChatList wallpaper>x</ChatList>);
+    expect(container.querySelector('.tnu-chatwrap--wallpaper')).not.toBeNull();
+  });
+  it('Composer shows the emoji button only when onEmoji is given and has both send icons for CSS to pick from', () => {
+    const { container, rerender } = render(<Composer onSend={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Emoji' })).toBeNull();
+    expect(container.querySelector('.tnu-composer__field .tnu-composer__input')).not.toBeNull();
+    expect(container.querySelectorAll('.tnu-composer__send .tnu-ico-and, .tnu-composer__send .tnu-ico-ios')).toHaveLength(2);
+    const fn = vi.fn(); rerender(<Composer onSend={() => {}} onEmoji={fn} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Emoji' }));
+    expect(fn).toHaveBeenCalled();
+  });
+  it('AppRoot keeps Telegram colors unless ensureContrast is set', () => {
+    const app = mockTelegramEnv({ colorScheme: 'dark' });
+    const { container, unmount } = render(<AppRoot>x</AppRoot>);
+    expect((container.firstChild as HTMLElement).style.getPropertyValue('--tg-button')).toBe(app.themeParams.button_color);
+    unmount();
+    const r = render(<AppRoot ensureContrast>x</AppRoot>);
+    expect((r.container.firstChild as HTMLElement).style.getPropertyValue('--tg-button')).not.toBe(app.themeParams.button_color);
   });
 });

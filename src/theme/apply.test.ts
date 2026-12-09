@@ -12,11 +12,12 @@ describe('applyTheme', () => {
     expect(el.dataset.platform).toBe('android');
     expect(el.dataset.scheme).toBe('dark');
   });
-  it('keeps the exact Telegram button color when contrast fixing is off, and fixes it by default', () => {
+  it('applies Telegram colors verbatim by default (no contrast nudging) and nudges only when opted in', () => {
     const app = mockTelegramEnv({ colorScheme: 'dark' });
-    const raw = document.createElement('div'); applyTheme(app, raw, { ensureContrast: false });
-    expect(raw.style.getPropertyValue('--tg-button')).toBe('#5288c1');
-    const fixed = document.createElement('div'); applyTheme(app, fixed);
+    const def = document.createElement('div'); applyTheme(app, def);
+    expect(def.style.getPropertyValue('--tg-button')).toBe('#5288c1');
+    expect(def.style.getPropertyValue('--tg-hint')).toBe(app.themeParams.hint_color);
+    const fixed = document.createElement('div'); applyTheme(app, fixed, { ensureContrast: true });
     expect(contrastRatio(fixed.style.getPropertyValue('--tg-button'), '#ffffff')).toBeGreaterThanOrEqual(4.5);
   });
   it('maps safe areas to px variables', () => {

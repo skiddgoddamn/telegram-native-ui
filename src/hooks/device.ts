@@ -89,9 +89,25 @@ export function useSwipeBehavior(disableVerticalSwipes = true) {
   }, [disableVerticalSwipes]);
 }
 
-/** Native popups with graceful fallback to window.confirm/alert. */
+export interface PopupButton { id?: string; type?: 'default' | 'ok' | 'close' | 'cancel' | 'destructive'; text?: string }
+export interface PopupParams { title?: string; message: string; buttons?: PopupButton[] }
+
+/**
+ * Native popups (iOS UIAlertController / Android AlertDialog drawn by Telegram) with graceful fallback to window.confirm/alert.
+ * Prefer these to the kit's `Modal` and `ActionSheet`, which are fallbacks for custom content. `show` resolves with the pressed button id.
+ */
 export function usePopup() {
   return useMemo(() => ({
+    show: (p: PopupParams) => new Promise<string | undefined>((res) => {
+      const app = getWebApp();
+      if (app?.showPopup && supports('6.2')) { app.showPopup(p, res); return; }
+      const buttons = p.buttons ?? [{ id: 'ok', type: 'ok' }];
+      const text = [p.title, p.message].filter(Boolean).join('\n\n');
+      if (typeof window === 'undefined') return res(undefined);
+      if (buttons.length < 2) { window.alert(text); return res(buttons[0]?.id); }
+      const ok = window.confirm(text);
+      res(ok ? (buttons.find((b) => b.type === 'ok' || b.type === 'destructive' || b.type === 'default') ?? buttons[0])?.id : buttons.find((b) => b.type === 'cancel' || b.type === 'close')?.id);
+    }),
     confirm: (message: string) => new Promise<boolean>((res) => {
       const app = getWebApp();
       if (app?.showConfirm && supports('6.2')) app.showConfirm(message, res);

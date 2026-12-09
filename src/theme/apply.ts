@@ -21,13 +21,16 @@ export function normalizePlatform(p: string | undefined): 'ios' | 'android' | 't
 /**
  * Writes theme + safe-area variables with `style.setProperty` (CSSOM: allowed under strict CSP, no <style> injection).
  * Only variables that changed values are touched, so no tree re-render is involved.
+ *
+ * Telegram's own colors are applied verbatim by default, even where they miss WCAG AA (grey hint on white, #0088ff buttons with white text).
+ * Pass `ensureContrast: true` (AppRoot: the `ensureContrast` prop) to opt into the AA nudging of `applyContrastFixes`.
  */
 export function applyTheme(app: TelegramWebApp, el: HTMLElement, opts: { ensureContrast?: boolean } = {}): void {
   for (const [key, cssVar] of Object.entries(THEME_VARS)) {
     const v = app.themeParams[key];
     if (v) el.style.setProperty(cssVar, v);
   }
-  if (opts.ensureContrast !== false) applyContrastFixes(app.themeParams, el);
+  if (opts.ensureContrast === true) applyContrastFixes(app.themeParams, el);
   el.dataset.scheme = app.colorScheme === 'dark' ? 'dark' : 'light';
   el.dataset.platform = normalizePlatform(app.platform);
   const s = app.safeAreaInset, c = app.contentSafeAreaInset;
@@ -38,7 +41,7 @@ export function applyTheme(app: TelegramWebApp, el: HTMLElement, opts: { ensureC
 }
 
 /**
- * WCAG AA safety net: Telegram's own default palette (grey hint, #3390ec buttons) misses 4.5:1 on common surfaces.
+ * Opt-in WCAG AA safety net (off by default so Telegram's look is not distorted): Telegram's own default palette (grey hint, #3390ec buttons) misses 4.5:1 on common surfaces.
  * Text-like theme colors and the button fill are nudged just far enough to pass; colors that already pass are untouched.
  */
 function applyContrastFixes(p: Record<string, string | undefined>, el: HTMLElement): void {

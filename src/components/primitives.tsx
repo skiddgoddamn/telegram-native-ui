@@ -14,7 +14,7 @@ export function List({ className, children, ...p }: HTMLAttributes<HTMLDivElemen
 }
 
 export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> { header?: ReactNode; footer?: ReactNode }
-/** Inset-grouped card (iOS style); children are usually `<Cell>`s. */
+/** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
 export function Section({ header, footer, className, children, ...p }: SectionProps) {
   return (
     <section className={cx('tnu-section', className)} {...p}>
@@ -49,6 +49,12 @@ export function Cell({ before, after, subtitle, description, chevron, href, disa
   if (href) return <a className={cls} href={href} aria-disabled={disabled || undefined} {...(p as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>;
   if (onClick) return <button type="button" className={cls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(p as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>;
   return <div className={cls} {...(p as HTMLAttributes<HTMLDivElement>)}>{body}</div>;
+}
+
+export interface CellIconProps { name: IconName; tone?: 'blue' | 'green' | 'red' | 'orange' | 'purple' | 'teal' | 'pink' | 'gray'; className?: string }
+/** Icon for `<Cell before>`: a colored 29pt tile with a white glyph on iOS, a plain monochrome 24dp icon on Android (decided in CSS). */
+export function CellIcon({ name, tone = 'blue', className }: CellIconProps) {
+  return <span className={cx('tnu-cellicon', `tnu-cellicon--${tone}`, className)} aria-hidden="true"><Icon name={name} size={18} /></span>;
 }
 
 /* ---------- Button ---------- */

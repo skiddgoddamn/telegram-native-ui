@@ -11,12 +11,20 @@ export interface ChatBubbleProps {
   direction: 'in' | 'out'; children?: ReactNode;
   /** Plain text; rendered through `renderText` when provided (plug Markdown here). */
   text?: string; renderText?: (text: string) => ReactNode;
-  time?: string; status?: MessageStatus; tail?: boolean; reactions?: ReactNode; className?: string;
+  time?: string; status?: MessageStatus;
+  /** Last bubble of a same-sender group: square corner on the sender side plus a curved tail. Others get a small corner. Default true. */
+  tail?: boolean;
+  /** Continues the previous bubble of the same sender (small top corner on the sender side). */
+  joined?: boolean; reactions?: ReactNode; className?: string;
 }
-export function ChatBubble({ direction, children, text, renderText, time, status, tail = true, reactions, className }: ChatBubbleProps) {
+/** Own curved tail, drawn for an incoming (left) bubble and mirrored by CSS for outgoing ones. Fill comes from the bubble color tokens. */
+function Tail() { return <svg className="tnu-msg__tail" viewBox="0 0 9 13" aria-hidden="true" focusable="false"><path d="M9 0v13H2.4C.9 13 .3 11.6 1.4 10.6 5.4 7.4 8.4 4.6 9 0Z" /></svg>; }
+
+export function ChatBubble({ direction, children, text, renderText, time, status, tail = true, joined, reactions, className }: ChatBubbleProps) {
   return (
-    <div className={cx('tnu-msg', `tnu-msg--${direction}`, tail && 'tnu-msg--tail', className)} data-status={status}>
+    <div className={cx('tnu-msg', `tnu-msg--${direction}`, tail && 'tnu-msg--tail', joined && 'tnu-msg--joined', className)} data-status={status}>
       <div className="tnu-msg__bubble">
+        {tail && <Tail />}
         <div className="tnu-msg__content">{text !== undefined ? (renderText ? renderText(text) : text) : children}</div>
         {(time || status) && (
           <span className="tnu-msg__meta">
@@ -33,16 +41,20 @@ export function ChatBubble({ direction, children, text, renderText, time, status
 export function DateDivider({ children }: { children: ReactNode }) { return <div className="tnu-datedivider"><span>{children}</span></div>; }
 
 export function TypingIndicator({ label = 'Typing' }: { label?: string }) {
-  return <div className="tnu-msg tnu-msg--in tnu-msg--tail" role="status" aria-label={label}><div className="tnu-msg__bubble tnu-typing"><i /><i /><i /></div></div>;
+  return <div className="tnu-msg tnu-msg--in tnu-msg--tail" role="status" aria-label={label}><div className="tnu-msg__bubble tnu-typing"><Tail /><i /><i /><i /></div></div>;
 }
 
-export interface ChatListProps { children: ReactNode; onLoadOlder?: () => void; hasOlder?: boolean; loadingOlder?: boolean; jumpLabel?: string; className?: string; 'aria-label'?: string }
+export interface ChatListProps {
+  children: ReactNode; onLoadOlder?: () => void; hasOlder?: boolean; loadingOlder?: boolean; jumpLabel?: string; className?: string; 'aria-label'?: string;
+  /** Chat wallpaper behind the bubbles: the kit's own gradient and ring/dot pattern (pure CSS, no image assets). Default off. */
+  wallpaper?: boolean;
+}
 /**
  * Tail-first message list: opens at the bottom, sticks to the bottom while you are near it,
  * shows a "jump to latest" button otherwise, and loads older pages at the top keeping scroll position.
  * Render only the tail you have; use `onLoadOlder` to prepend.
  */
-export function ChatList({ children, onLoadOlder, hasOlder, loadingOlder, jumpLabel = 'Jump to latest', className, ...a }: ChatListProps) {
+export function ChatList({ children, onLoadOlder, hasOlder, loadingOlder, jumpLabel = 'Jump to latest', className, wallpaper, ...a }: ChatListProps) {
   const ref = useRef<HTMLDivElement>(null);
   const near = useRef(true);
   const prevH = useRef(0);
@@ -65,7 +77,7 @@ export function ChatList({ children, onLoadOlder, hasOlder, loadingOlder, jumpLa
 
   const jump = () => { const el = ref.current; if (el) { el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); haptic('light'); } };
   return (
-    <div className={cx('tnu-chatwrap', className)}>
+    <div className={cx('tnu-chatwrap', wallpaper && 'tnu-chatwrap--wallpaper', className)}>
       <div ref={ref} className="tnu-chatlist" onScroll={onScroll} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} {...a}>
         {loadingOlder && <div className="tnu-chatlist__older">…</div>}
         {children}
@@ -113,29 +125,40 @@ const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.fl
 
 export interface ComposerProps {
   onSend: (text: string) => void; onAttach?: () => void; onVoice?: (r: VoiceResult) => void;
-  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string };
+  /** Shows an emoji button in the field (inside left on Android, inside right on iOS). Not shown when omitted. */
+  onEmoji?: () => void;
+  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; emoji?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string };
 }
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 /** Auto-growing input + attach + send; with `onVoice`, an empty field shows a hold-to-record mic (slide left cancels, slide up locks). */
-export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
+export function Composer({ onSend, onAttach, onVoice, onEmoji, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
   const [text, setText] = useState('');
   const ta = useRef<HTMLTextAreaElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   const [hint, setHint] = useState<'none' | 'cancel'>('none');
   const origin = useRef<{ x: number; y: number } | null>(null);
   const recorder = useVoiceRecorder((r) => onVoice?.(r));
   const has = text.trim().length > 0;
-  const L = { send: 'Send', attach: 'Attach', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', recording: 'Recording', lockedHint: 'Recording. Press send to finish or cancel to discard.', ...labels };
+  const L = { send: 'Send', attach: 'Attach', emoji: 'Emoji', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', recording: 'Recording', lockedHint: 'Recording. Press send to finish or cancel to discard.', ...labels };
 
   const send = () => { if (!has || disabled) return; onSend(text.trim()); setText(''); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); haptic('light'); };
+
+  /** Finger offset -> CSS variables on the bar (CSSOM, no re-render): the live mic follows the finger, the padlock closes with --p. */
+  const track = (dx: number, dy: number) => {
+    const s = bar.current?.style; if (!s) return;
+    s.setProperty('--dx', `${clamp(dx, -120, 0)}px`); s.setProperty('--dy', `${clamp(dy, -90, 0)}px`); s.setProperty('--p', String(clamp(-dy / 70, 0, 1)));
+  };
+  const untrack = () => { const s = bar.current?.style; if (s) for (const k of ['--dx', '--dy', '--p']) s.removeProperty(k); };
 
   const down = (e: React.PointerEvent) => { if (recorder.state !== 'idle') return; origin.current = { x: e.clientX, y: e.clientY }; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); void recorder.start(); };
   const move = (e: React.PointerEvent) => {
     const o = origin.current; if (!o || recorder.state !== 'recording') return;
     const dx = e.clientX - o.x, dy = e.clientY - o.y;
-    setHint(dx < -40 ? 'cancel' : 'none');
-    if (dx < -90) { origin.current = null; setHint('none'); recorder.cancel(); }
-    else if (dy < -70) { origin.current = null; setHint('none'); recorder.setState('locked'); haptic('heavy'); }
+    setHint(dx < -40 ? 'cancel' : 'none'); track(dx, dy);
+    if (dx < -90) { origin.current = null; setHint('none'); untrack(); recorder.cancel(); }
+    else if (dy < -70) { origin.current = null; setHint('none'); untrack(); recorder.setState('locked'); haptic('heavy'); }
   };
-  const up = () => { if (!origin.current) return; origin.current = null; setHint('none'); if (recorder.state === 'recording') recorder.finish(); };
+  const up = () => { if (!origin.current) return; origin.current = null; setHint('none'); untrack(); if (recorder.state === 'recording') recorder.finish(); };
 
   const rec = recorder.state !== 'idle';
   const cancelRec = recorder.cancel;
@@ -151,12 +174,17 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') cancelRec(); };
     document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc);
   }, [rec, cancelRec]);
+  /** Paper plane everywhere except iOS, which sends with an up arrow in a circle (the icon is picked by CSS from the platform). */
+  const sendIcon = <><Icon name="paper-plane" size={24} className="tnu-ico-and" /><Icon name="arrow-up" size={22} strokeWidth={2.4} className="tnu-ico-ios" /></>;
   return (
-    <div className={cx('tnu-composer', rec && 'tnu-composer--rec')}>
+    <div ref={bar} className={cx('tnu-composer', rec && 'tnu-composer--rec')}>
       {onAttach && <IconButton icon="paperclip" label={L.attach} onClick={onAttach} disabled={disabled} className="tnu-composer__attach" />}
-      <textarea ref={ta} className="tnu-composer__input" rows={1} value={text} placeholder={placeholder} aria-label={placeholder} disabled={disabled} maxLength={maxLength}
-        onChange={(e) => { setText(e.target.value); fit(e.target); }}
-        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
+      <div className="tnu-composer__field">
+        <textarea ref={ta} className="tnu-composer__input" rows={1} value={text} placeholder={placeholder} aria-label={placeholder} disabled={disabled} maxLength={maxLength}
+          onChange={(e) => { setText(e.target.value); fit(e.target); }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
+        {onEmoji && <button type="button" className="tnu-composer__emoji" aria-label={L.emoji} disabled={disabled} onClick={() => { haptic('light'); onEmoji(); }}><Icon name="emoji" size={24} /></button>}
+      </div>
       {rec && (
         <div className="tnu-rec" role="group" aria-label={L.recording}>
           <span className="tnu-sr" role="status">{recorder.state === 'locked' ? L.lockedHint : L.recording}</span>
@@ -166,10 +194,16 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
             : <button type="button" className="tnu-rec__cancel" onClick={recorder.cancel}>{L.cancel}</button>}
         </div>
       )}
+      {recorder.state === 'recording' && (
+        <div className="tnu-reclock" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5.5" y="11" width="13" height="9.5" rx="2.2" /><path className="tnu-reclock__shackle" d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+          <Icon name="chevron-up" size={16} className="tnu-reclock__arrow" />
+        </div>
+      )}
       {recorder.state === 'locked'
-        ? <button type="button" className="tnu-composer__send" aria-label={L.stop} onClick={recorder.finish}><Icon name="arrow-up" size={22} strokeWidth={2.4} /></button>
+        ? <button type="button" className="tnu-composer__send" aria-label={L.stop} onClick={recorder.finish}>{sendIcon}</button>
         : has || !onVoice
-          ? <button type="button" className="tnu-composer__send" aria-label={L.send} disabled={!has || disabled} onClick={send}><Icon name="arrow-up" size={22} strokeWidth={2.4} /></button>
+          ? <button type="button" className="tnu-composer__send" aria-label={L.send} disabled={!has || disabled} onClick={send}>{sendIcon}</button>
           : <button type="button" className={cx('tnu-composer__mic', rec && 'tnu-composer__mic--live')} aria-label={L.voice} disabled={disabled} {...micProps}><Icon name="mic" size={24} /></button>}
     </div>
   );
@@ -177,9 +211,9 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
 
 /* ---------- VoiceMessage ---------- */
 const DEFAULT_WAVE = [3, 5, 8, 6, 10, 14, 9, 5, 11, 16, 12, 7, 4, 9, 13, 17, 11, 6, 8, 12, 15, 9, 5, 7, 10, 13, 8, 4, 6, 9, 5, 3];
-export interface VoiceMessageProps { src?: string; durationMs?: number; waveform?: number[]; direction?: 'in' | 'out'; className?: string }
+export interface VoiceMessageProps { src?: string; durationMs?: number; waveform?: number[]; direction?: 'in' | 'out'; className?: string; /** Show Telegram's dot for a not yet listened incoming voice message. */ unread?: boolean }
 /** Waveform + playback. Uses an `<audio>` element when `src` is given; otherwise purely presentational via `playing`/`onToggle`. */
-export function VoiceMessage({ src, durationMs = 0, waveform = DEFAULT_WAVE, direction = 'in', className }: VoiceMessageProps) {
+export function VoiceMessage({ src, durationMs = 0, waveform = DEFAULT_WAVE, direction = 'in', className, unread }: VoiceMessageProps) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -196,7 +230,7 @@ export function VoiceMessage({ src, durationMs = 0, waveform = DEFAULT_WAVE, dir
       <svg className="tnu-voice__wave" viewBox={`0 0 ${waveform.length * 4} 24`} preserveAspectRatio="none" role="img" aria-label="Waveform">
         {waveform.map((v, i) => { const h = Math.max(3, (v / max) * 22); return <rect key={i} x={i * 4} y={12 - h / 2} width={2.4} height={h} rx={1.2} className={i < played ? 'tnu-voice__bar tnu-voice__bar--played' : 'tnu-voice__bar'} />; })}
       </svg>
-      <span className="tnu-voice__time">{fmt(playing ? progress * dur : dur)}</span>
+      <span className="tnu-voice__time">{fmt(playing ? progress * dur : dur)}{unread && direction === 'in' && progress === 0 && <i className="tnu-voice__dot" aria-label="Unlistened" role="img" />}</span>
     </div>
   );
 }

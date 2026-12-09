@@ -34,6 +34,9 @@ const PATHS = {
   fingerprint: 'M7 11a5 5 0 0 1 10 0v2.5M5 14.5V11a7 7 0 0 1 14 0v1M9 20c.8-1.7 1-3 1-5v-3.5a2 2 0 0 1 4 0V15c0 2 .4 3.4 1.5 5',
   sparkle: 'M12 3.5 14 10l6.5 2-6.5 2-2 6.5L10 14l-6.5-2L10 10l2-6.5Z',
   bolt: 'M13 3 5 13.5h6L10.5 21 19 10h-6l0-7Z',
+  emoji: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM8.4 14a4.2 4.2 0 0 0 7.2 0M9 9.8h.01M15 9.8h.01',
+  'paper-plane': 'M21 3 3 10.4l6.6 2.5L21 3ZM9.6 12.9 11.2 20l3.2-4.6',
+  'chevron-up': 'm5 14.5 7-7 7 7',
   gift: 'M4 11.5h16V20H4v-8.5ZM3.5 8h17v3.5h-17V8ZM12 8v12M12 8c-1.5-4-5.5-4.5-5.5-2S9 8 12 8Zm0 0c1.5-4 5.5-4.5 5.5-2S15 8 12 8Z',
 } as const;
 export type IconName = keyof typeof PATHS;
