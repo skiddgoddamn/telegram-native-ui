@@ -77,7 +77,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-cell__subtitle { font-size: 12px; line-height: 15px; color: var(--tg-subtitle); display: flex; gap: 6px; align-items: center; }
 .tnu-cell__desc { font-size: 12px; line-height: 15px; color: var(--tg-hint); }
 .tnu-cell__after { display: flex; align-items: center; flex: none; color: var(--tg-hint); font-size: 14px; }
-.tnu-cell__chevron { position: absolute; inset-inline-end: 12px; top: 50%; width: 9px; height: 17px; margin-top: -8.5px; color: var(--tnu-chevron); }
+.tnu-cell__chevron { position: absolute; inset-inline-end: 8px; top: 50%; width: 20px; height: 20px; margin-top: -10px; stroke-width: 2.4; color: var(--tnu-chevron); }
 .tnu-cell__main:has(> .tnu-cell__subtitle, > .tnu-cell__desc) .tnu-cell__title { line-height: 18px; }
 [dir="rtl"] .tnu-cell__chevron { transform: scaleX(-1); }
 /* CellIcon: a plain glyph in the hint color (BotFather has no icon tiles); the tone classes tint it. */
@@ -308,10 +308,11 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-modal__actions .tnu-btn + .tnu-btn { border-left: 1px solid var(--tg-separator); }
 .tnu-modal__actions:has(> :nth-child(3)) .tnu-btn + .tnu-btn { border-left: 0; border-top: 1px solid var(--tg-separator); }
 .tnu-toasts { position: fixed; left: 0; right: 0; bottom: calc(var(--tnu-inset-bottom) + 30px); display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; z-index: 80; pointer-events: none; }
-.tnu-toast { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: var(--tnu-r-toast); background: var(--tnu-toast-bg); color: #fff; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.2); animation: tnu-toast-in .3s var(--tnu-ease); backdrop-filter: blur(12px); }
+.tnu-toast { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: var(--tnu-r-toast); background: var(--tnu-toast-bg); color: #fff; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.2); animation: tnu-toast-up .3s cubic-bezier(.25, .46, .45, .94); backdrop-filter: blur(12px); }
 .tnu-toast { pointer-events: auto; } .tnu-toast__action { margin-inline-start: 6px; padding: 4px 8px; min-height: 32px; border-radius: 6px; color: #8ec5ff; font-weight: 600; } .tnu-toast__action:active { background: rgba(255,255,255,.12); }
 .tnu-toast--success svg { color: #34c759; } .tnu-toast--error svg { color: #ff6b61; }
-@keyframes tnu-toast-in { from { transform: translateY(120%); opacity: 0; } }
+@keyframes tnu-toast-in { from { transform: translateY(16px) scale(.96); opacity: 0; } }
+@keyframes tnu-toast-up { from { transform: translateY(120%); opacity: 0; } }
 .tnu-tooltip { position: relative; display: inline-flex; }
 .tnu-tooltip__bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(calc(-50% + var(--tnu-tip-dx, 0px))); white-space: nowrap; background: #1c1c1e; color: #fff; font-size: 13px; padding: 5px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 20; }
 .tnu-tooltip[data-open] .tnu-tooltip__bubble { opacity: 1; }
