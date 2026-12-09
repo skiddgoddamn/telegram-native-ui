@@ -1,4 +1,4 @@
-import type { TelegramWebApp } from '../hooks/webapp';
+import { onWebAppReady, type TelegramWebApp } from '../hooks/webapp';
 import { contrastRatio, ensureContrast, toHexColor } from './color';
 
 /** themeParams key -> CSS variable. Component CSS only ever reads the `--tg-*` names. */
@@ -25,7 +25,7 @@ export function normalizePlatform(p: string | undefined): 'ios' | 'android' | 't
  * Telegram's own colors are applied verbatim by default, even where they miss WCAG AA (grey hint on white, #0088ff buttons with white text).
  * Pass `ensureContrast: true` (AppRoot: the `ensureContrast` prop) to opt into the AA nudging of `applyContrastFixes`.
  */
-export function applyTheme(app: TelegramWebApp, el: HTMLElement, opts: { ensureContrast?: boolean } = {}): void {
+export function applyTheme(app: TelegramWebApp, el: HTMLElement, opts: { ensureContrast?: boolean; overrides?: ThemeOverrides } = {}): void {
   for (const [key, cssVar] of Object.entries(THEME_VARS)) {
     const v = app.themeParams[key];
     if (v) el.style.setProperty(cssVar, v);
@@ -38,6 +38,57 @@ export function applyTheme(app: TelegramWebApp, el: HTMLElement, opts: { ensureC
     el.style.setProperty(`--tg-safe-${side}`, `${s?.[side] ?? 0}px`);
     el.style.setProperty(`--tg-content-safe-${side}`, `${c?.[side] ?? 0}px`);
   }
+  if (opts.overrides) applyOverrides(el, opts.overrides);
+}
+
+/**
+ * Brand/theme overrides that win over Telegram's `themeParams`. Keys are either themeParams names (`button_color`, `bg_color`, ...) or raw CSS
+ * custom properties (`--tg-accent`, `--tnu-radius`). Re-applied after every sync, so they survive `themeChanged`.
+ */
+export type ThemeOverrides = Record<string, string | undefined>;
+export function applyOverrides(el: HTMLElement, overrides: ThemeOverrides): void {
+  for (const [k, v] of Object.entries(overrides)) {
+    const name = k.startsWith('--') ? k : THEME_VARS[k];
+    if (name && v) el.style.setProperty(name, v);
+  }
+}
+
+export interface ThemeSyncOptions {
+  /** Element that receives the variables. Default `document.documentElement`, so the whole page (and portals outside any `AppRoot`) can read `var(--tg-*)`. */
+  target?: HTMLElement;
+  ensureContrast?: boolean; overrides?: ThemeOverrides;
+  /** Force platform / scheme attributes instead of following Telegram (previews). */
+  platform?: 'ios' | 'android' | 'tdesktop' | 'web'; scheme?: 'light' | 'dark';
+  /** Also push header/background/bottom bar colors to Telegram. Default false here (AppRoot enables it). */
+  syncBars?: boolean;
+}
+const SYNC_EVENTS = ['themeChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged'];
+
+/**
+ * Supported way to mirror Telegram theme, safe-area and viewport height as CSS variables (`--tg-*`, `--tg-safe-*`, `--tg-content-safe-*`, `--tg-vh`)
+ * plus `data-platform` / `data-scheme` on any element, by default the document root. Works with a late-loaded `telegram-web-app.js`, applies
+ * `overrides` after every `themeChanged`, and applies overrides/forced platform immediately when there is no Telegram at all. Returns a cleanup function.
+ * `AppRoot` uses this for its own element; call it directly (or render `<TelegramThemeBridge />`) when you need the variables outside an `AppRoot` subtree.
+ */
+export function syncTelegramTheme(o: ThemeSyncOptions = {}): () => void {
+  if (typeof document === 'undefined') return () => {};
+  const el = o.target ?? document.documentElement;
+  const forced = () => { if (o.platform) el.dataset.platform = normalizePlatform(o.platform); if (o.scheme) el.dataset.scheme = o.scheme; if (o.overrides) applyOverrides(el, o.overrides); };
+  forced();
+  let off = () => {};
+  const cancel = onWebAppReady((app) => {
+    const sync = () => {
+      applyTheme(app, el, { ensureContrast: o.ensureContrast, overrides: o.overrides });
+      if (o.platform) el.dataset.platform = normalizePlatform(o.platform);
+      if (o.scheme) el.dataset.scheme = o.scheme;
+      el.style.setProperty('--tg-vh', `${app.viewportStableHeight || app.viewportHeight}px`);
+      if (o.syncBars) { const t = app.themeParams; applyBarColors(app, { header: t.header_bg_color ?? t.bg_color, background: t.secondary_bg_color ?? t.bg_color, bottom: t.bottom_bar_bg_color ?? t.bg_color }); }
+    };
+    sync();
+    SYNC_EVENTS.forEach((e) => app.onEvent(e, sync));
+    off = () => SYNC_EVENTS.forEach((e) => app.offEvent(e, sync));
+  });
+  return () => { cancel(); off(); };
 }
 
 /**

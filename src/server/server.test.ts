@@ -65,3 +65,24 @@ describe('buildCsp injection', () => {
     expect(() => buildCsp({ nonce: 'abc', imgSrc: ['https://x.com\r\nSet-Cookie: a=b'] })).toThrow();
   });
 });
+
+describe('edge-safe csp module and extra sources', () => {
+  it('generateNonce uses Web Crypto only and is 16 random bytes in base64', async () => {
+    const m = await import('./csp');
+    const n = m.generateNonce();
+    expect(n).toMatch(/^[A-Za-z0-9+/]{22}==$/);
+    expect(n).not.toBe(m.generateNonce());
+  });
+  it('adds script/style/frame sources and the optional style-src-attr allowance', () => {
+    const csp = buildCsp({ nonce: 'abc', scriptSrc: ['https://js.x.com'], styleSrc: ['https://fonts.googleapis.com'], frameSrc: ['https://pay.x.com'], styleAttr: true });
+    expect(csp).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic' https://telegram.org https://js.x.com");
+    expect(csp).toContain("style-src 'self' https://fonts.googleapis.com;");
+    expect(csp).toContain("style-src-attr 'unsafe-inline'");
+    expect(csp).toContain("frame-src 'self' https://pay.x.com");
+    expect(buildCsp({ nonce: 'abc' })).not.toContain('style-src-attr');
+    expect(buildCsp({ nonce: 'abc' })).not.toContain('frame-src');
+  });
+  it('rejects header injection through the new options', () => {
+    for (const k of ['scriptSrc', 'styleSrc', 'frameSrc'] as const) expect(() => buildCsp({ nonce: 'abc', [k]: ['https://x.com; script-src *'] })).toThrow();
+  });
+});

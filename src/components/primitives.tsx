@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
 import { cx } from './util';
@@ -220,9 +220,11 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
 export function Avatar({ src, name = '', size = 44, className }: { src?: string; name?: string; size?: 28 | 36 | 44 | 56 | 72 | 96; className?: string }) {
   const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 7;
   const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+  const [failed, setFailed] = useState<string | undefined>();
+  const showImg = !!src && failed !== src;
   return (
     <span className={cx('tnu-avatar', `tnu-avatar--${size}`, `tnu-avatar--h${hue}`, className)} role="img" aria-label={name || 'Avatar'}>
-      {src ? <img src={src} alt="" loading="lazy" /> : <span aria-hidden="true">{initials}</span>}
+      {showImg ? <img src={src} alt="" loading="lazy" onError={() => setFailed(src)} /> : <span aria-hidden="true">{initials}</span>}
     </span>
   );
 }

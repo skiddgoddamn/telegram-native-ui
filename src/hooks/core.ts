@@ -1,17 +1,19 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { getWebApp, isTMA, supports, type Insets, type TelegramWebApp } from './webapp';
+import { getWebApp, isTMA, onWebAppReady, supports, type Insets, type TelegramWebApp } from './webapp';
 
 /** Reads a value from the WebApp after mount and re-reads on the given Telegram events. SSR/hydration safe: first render uses `fallback`. */
 export function useWebAppState<T>(read: (app: TelegramWebApp) => T, events: string[], fallback: T): T {
   const [value, setValue] = useState<T>(fallback);
   useEffect(() => {
-    const app = getWebApp();
-    if (!app) return;
-    const update = () => setValue(read(app));
-    update();
-    events.forEach((e) => app.onEvent(e, update));
-    return () => events.forEach((e) => app.offEvent(e, update));
+    let off = () => {};
+    const cancel = onWebAppReady((app) => {
+      const update = () => setValue(read(app));
+      update();
+      events.forEach((e) => app.onEvent(e, update));
+      off = () => events.forEach((e) => app.offEvent(e, update));
+    });
+    return () => { cancel(); off(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return value;
@@ -23,12 +25,16 @@ export interface TelegramInfo { ready: boolean; isTMA: boolean; platform: string
 export function useTelegram(): TelegramInfo {
   const [info, setInfo] = useState<TelegramInfo>({ ready: false, isTMA: false, platform: 'unknown', version: '0' });
   useEffect(() => {
-    const app = getWebApp();
-    if (app) { try { app.ready(); app.expand(); } catch { /* ignore */ } }
-    setInfo({
+    const read = (app: TelegramWebApp | undefined) => setInfo({
       ready: true, isTMA: isTMA(), platform: app?.platform ?? 'unknown', version: app?.version ?? '0',
       user: app?.initDataUnsafe?.user, startParam: app?.initDataUnsafe?.start_param,
     });
+    const app = getWebApp();
+    if (app) { try { app.ready(); app.expand(); } catch { /* ignore */ } }
+    read(app);
+    // SDK loaded after mount: `ready` is already true, the Telegram fields fill in once it appears.
+    if (app) return;
+    return onWebAppReady((a) => { try { a.ready(); a.expand(); } catch { /* ignore */ } read(a); });
   }, []);
   return info;
 }
@@ -39,7 +45,7 @@ export function useTelegram(): TelegramInfo {
  */
 export function useInitData(): { raw: string; unsafe: TelegramWebApp['initDataUnsafe'] | undefined } {
   const [v, setV] = useState<{ raw: string; unsafe: TelegramWebApp['initDataUnsafe'] | undefined }>({ raw: '', unsafe: undefined });
-  useEffect(() => { const a = getWebApp(); if (a) setV({ raw: a.initData, unsafe: a.initDataUnsafe }); }, []);
+  useEffect(() => onWebAppReady((a) => setV({ raw: a.initData, unsafe: a.initDataUnsafe })), []);
   return v;
 }
 

@@ -1,0 +1,18 @@
+---
+"telegram-native-ui": minor
+"create-telegram-native-ui": minor
+---
+
+Gaps found while integrating the kit into a real app.
+
+- Build: `dist` ESM now has explicit `.js` specifiers (`./icons.js`, `../hooks/index.js`), so every entry imports in plain Node ESM and in vitest without `server.deps.inline`. `npm run verify` and CI import every entry in Node.
+- `generateNonce` uses `globalThis.crypto.getRandomValues` and lives in an edge-safe module, also importable as `telegram-native-ui/server/csp` (no `node:crypto`).
+- `buildCsp`: new `scriptSrc`, `styleSrc`, `frameSrc` options next to `connectSrc` / `imgSrc`, and `styleAttr: true` for an optional `style-src-attr 'unsafe-inline'`. All values are still checked against header injection.
+- Late-loaded `telegram-web-app.js`: `onWebAppReady(cb)` and every hook (`useTelegram`, `useInitData`, `useColorScheme`, `useThemeParams`, `useSafeArea`, ...) and `AppRoot` now pick up the WebApp when it appears after mount, so no ready gate is needed.
+- `Avatar` falls back to initials when the image fails to load.
+- Radius token: `--tnu-radius` (alias `--tnui-radius`) overrides section, card and button radius.
+- Haptics fall back to `navigator.vibrate` outside Telegram (`configureHaptics({ vibrate: false })` turns it off; `canVibrate()` reports support).
+- `AppRoot` `theme` prop: brand overrides (themeParams keys or raw CSS variables) re-applied after every `themeChanged`; they also apply with no Telegram at all.
+- `syncTelegramTheme()` and `<TelegramThemeBridge />`: supported way to mirror theme, safe-area and viewport variables plus `data-platform` / `data-scheme` onto `<html>` (or any element) outside an `AppRoot` subtree.
+- The `/data` entry has been published since 0.2.0.
+- Tests assert the iOS and Android metric tokens and platform-specific rules from the Telegram style audit, and that `AppRoot` / `mockTelegramEnv` switch them.

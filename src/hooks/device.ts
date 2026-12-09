@@ -1,12 +1,12 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWebAppState } from './core';
-import { getWebApp, haptic, supports } from './webapp';
+import { canVibrate, getWebApp, haptic, supports } from './webapp';
 
 /** Haptics; every method is a no-op outside Telegram or on clients without HapticFeedback (Bot API 6.1). */
 export function useHaptics() {
   return useMemo(() => ({
-    supported: supports('6.1'),
+    supported: supports('6.1') || canVibrate(),
     impact: (s: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' = 'light') => haptic(s),
     notify: (t: 'success' | 'error' | 'warning') => haptic(t),
     selection: () => haptic('selection'),

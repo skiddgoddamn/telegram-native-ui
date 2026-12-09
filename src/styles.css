@@ -47,7 +47,7 @@
   --tnu-fill: color-mix(in srgb, var(--tg-hint) 14%, transparent);
   --tnu-fill-strong: color-mix(in srgb, var(--tg-hint) 24%, transparent);
   --tnu-accent-soft: color-mix(in srgb, var(--tg-accent) 14%, transparent);
-  --tnu-r-section: 10px; --tnu-r-card: 10px; --tnu-r-btn: 8px; --tnu-r-bubble: 15px; --tnu-r-bubble-s: 6px; --tnu-r-sheet: 16px; --tnu-r-toast: 12px;
+  --tnu-r-section: var(--tnui-radius, var(--tnu-radius, 10px)); --tnu-r-card: var(--tnui-radius, var(--tnu-radius, 10px)); --tnu-r-btn: var(--tnui-radius, var(--tnu-radius, 8px)); --tnu-r-bubble: 15px; --tnu-r-bubble-s: 6px; --tnu-r-sheet: 16px; --tnu-r-toast: 12px;
   --tnu-w-strong: 600; --tnu-w-display: 700;
   --tnu-cell-h: 52px; --tnu-sep-inset: 16px; --tnu-sep-inset-icon: 59px; --tnu-cell-px: 16px; --tnu-cell-title: 16px; --tnu-msg-size: 16px;
   --tnu-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -61,11 +61,11 @@
 }
 /* Radii and metrics: iOS from ItemListUI (inset group radius 11, row 44, separator inset 16/59, base font 17), Android from the Cells (row 50dp, 16sp, 21dp insets, header 14sp). */
 .tnu-root[data-platform="ios"] {
-  --tnu-r-section: 11px; --tnu-r-card: 11px; --tnu-r-btn: 12px; --tnu-r-bubble: 17px; --tnu-r-bubble-s: 8px; --tnu-r-sheet: 14px; --tnu-r-toast: 10px;
+  --tnu-r-section: var(--tnui-radius, var(--tnu-radius, 11px)); --tnu-r-card: var(--tnui-radius, var(--tnu-radius, 11px)); --tnu-r-btn: var(--tnui-radius, var(--tnu-radius, 12px)); --tnu-r-bubble: 17px; --tnu-r-bubble-s: 8px; --tnu-r-sheet: 14px; --tnu-r-toast: 10px;
   --tnu-cell-h: 44px; --tnu-cell-title: 17px; --tnu-msg-size: 17px; --tnu-font: -apple-system, "SF Pro Text", system-ui, sans-serif;
 }
 .tnu-root[data-platform="android"] {
-  --tnu-r-section: 0px; --tnu-r-card: 12px; --tnu-r-btn: 8px; --tnu-r-bubble: 18px; --tnu-r-bubble-s: 6px; --tnu-r-sheet: 12px; --tnu-r-toast: 8px;
+  --tnu-r-section: 0px; --tnu-r-card: var(--tnui-radius, var(--tnu-radius, 12px)); --tnu-r-btn: var(--tnui-radius, var(--tnu-radius, 8px)); --tnu-r-bubble: 18px; --tnu-r-bubble-s: 6px; --tnu-r-sheet: 12px; --tnu-r-toast: 8px;
   --tnu-w-strong: 500; --tnu-w-display: 500;
   --tnu-cell-h: 50px; --tnu-sep-inset: 21px; --tnu-sep-inset-icon: 71px; --tnu-cell-px: 21px; --tnu-font: Roboto, system-ui, sans-serif;
 }

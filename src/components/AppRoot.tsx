@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useRef, type HTMLAttributes } from 'react';
-import { getWebApp } from '../hooks/webapp';
-import { applyBarColors, applyTheme, normalizePlatform } from '../theme/apply';
+import { normalizePlatform, syncTelegramTheme, type ThemeOverrides, type ThemeSyncOptions } from '../theme/apply';
 import { ToastProvider } from './overlays';
 import { cx } from './util';
 
@@ -17,30 +16,35 @@ export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
    * shown unchanged, as in the native client, even where they fall short of AA.
    */
   ensureContrast?: boolean;
+  /**
+   * Brand overrides that win over Telegram's theme and survive `themeChanged`. Keys: themeParams names (`button_color`, `bg_color`, ...) or raw
+   * CSS variables (`--tg-accent`, `--tnu-radius`). Pass a stable object (or memoize); changes are re-applied.
+   */
+  theme?: ThemeOverrides;
 }
 
-const EVENTS = ['themeChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged'];
-
-/** Theme + safe-area provider. Renders one wrapper div; all updates happen via CSS variables, never a tree re-render. */
-export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, className, children, ...p }: AppRootProps) {
+/** Theme + safe-area provider. Renders one wrapper div; all updates happen via CSS variables, never a tree re-render. Copes with a late-loaded Telegram SDK. */
+export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, className, children, ...p }: AppRootProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const themeKey = JSON.stringify(theme ?? null);
   useEffect(() => {
-    const app = getWebApp(); const el = ref.current;
-    if (!app || !el) return;
-    const sync = () => {
-      applyTheme(app, el, { ensureContrast });
-      if (platform) el.dataset.platform = platform;
-      if (scheme) el.dataset.scheme = scheme;
-      el.style.setProperty('--tg-vh', `${app.viewportStableHeight || app.viewportHeight}px`);
-      if (syncBars) { const t = app.themeParams; applyBarColors(app, { header: t.header_bg_color ?? t.bg_color, background: t.secondary_bg_color ?? t.bg_color, bottom: t.bottom_bar_bg_color ?? t.bg_color }); }
-    };
-    sync();
-    EVENTS.forEach((e) => app.onEvent(e, sync));
-    return () => EVENTS.forEach((e) => app.offEvent(e, sync));
-  }, [platform, scheme, syncBars, ensureContrast]);
+    const el = ref.current;
+    if (!el) return;
+    return syncTelegramTheme({ target: el, platform, scheme, syncBars, ensureContrast, overrides: theme });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [platform, scheme, syncBars, ensureContrast, themeKey]);
   return (
     <div ref={ref} className={cx('tnu-root', className)} data-platform={platform ? normalizePlatform(platform) : undefined} data-scheme={scheme} {...p}>
       <ToastProvider>{children}</ToastProvider>
     </div>
   );
+}
+
+/** Mirrors Telegram theme/safe-area variables onto `<html>` (or `target`) for apps that read `var(--tg-*)` outside any `AppRoot`. Renders nothing. */
+export function TelegramThemeBridge({ target, ...o }: { target?: HTMLElement } & Omit<ThemeSyncOptions, 'target'>) {
+  const key = JSON.stringify(o);
+  useEffect(() => syncTelegramTheme({ target, ...o }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [target, key]);
+  return null;
 }

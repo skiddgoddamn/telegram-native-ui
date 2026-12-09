@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AppShell, Avatar, Button, Cell, DateField, Drawer, IconButton, InlineEdit, List, Menu, MultiSelect, Page, Section, Sidebar } from '../src';
+import { AppRoot, AppShell, Avatar, Button, Cell, DateField, Drawer, IconButton, InlineEdit, List, Menu, MultiSelect, Page, Section, Sidebar } from '../src';
 import { DataTable, StatCard, StatGrid } from '../src/data';
 
 /** Retensy cabinet kit: shell, drawer, menu, fields, wide table. */
@@ -89,3 +89,19 @@ function Fields({ open }: { open?: boolean }) {
 }
 export const FieldsScreen: S = { render: () => <Fields /> };
 export const MultiselectOpen: S = { render: () => <Fields open /> };
+
+/** Brand overrides via AppRoot `theme` (button color, radius token) and the Avatar image fallback. */
+export const ThemeOverrides: S = {
+  render: (_, ctx) => (
+    <Page>
+      <AppRoot platform={ctx.globals.platform} scheme={ctx.globals.scheme} syncBars={false} theme={{ button_color: '#e11d48', accent_text_color: '#e11d48', '--tnu-radius': '2px' }}>
+        <div className="sb-pad sb-stack">
+          <Avatar name="Ann Lee" src="https://invalid.example/missing.png" size={56} />
+          <Button>Brand button, 2px radius</Button>
+          <Button variant="tinted">Tinted</Button>
+          <MultiSelect label="Tags" options={TAGS} value={['vip']} onChange={() => {}} />
+        </div>
+      </AppRoot>
+    </Page>
+  ),
+};

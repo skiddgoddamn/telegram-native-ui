@@ -91,9 +91,34 @@ export function supports(version: string): boolean {
   try { return !!app?.isVersionAtLeast?.(version); } catch { return false; }
 }
 
-export function haptic(kind: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' | 'success' | 'error' | 'warning' | 'selection'): void {
+/**
+ * Calls `cb(app)` as soon as a WebApp exists: immediately when `telegram-web-app.js` (or a registered adapter) is already there, otherwise when
+ * the script finishes loading later (polls every 100ms for up to 15s and also listens to the window `load` event). Returns a cancel function.
+ * Hooks use this so consumers need no "ready" gate around a late-loaded SDK. SSR-safe: does nothing on the server.
+ */
+export function onWebAppReady(cb: (app: TelegramWebApp) => void): () => void {
+  const now = getWebApp();
+  if (now) { cb(now); return () => {}; }
+  if (typeof window === 'undefined') return () => {};
+  let done = false, tries = 0;
+  const stop = () => { done = true; clearInterval(timer); window.removeEventListener('load', check); };
+  const check = () => { if (done) return; const app = getWebApp(); if (app) { stop(); cb(app); } };
+  const timer = setInterval(() => { if (++tries > 150) stop(); else check(); }, 100);
+  window.addEventListener('load', check);
+  return stop;
+}
+
+type HapticKind = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' | 'success' | 'error' | 'warning' | 'selection';
+const VIBRATE: Record<HapticKind, number | number[]> = { light: 10, medium: 20, heavy: 30, rigid: 15, soft: 8, selection: 5, success: [10, 40, 10], warning: [20, 40, 20], error: [30, 50, 30] };
+let vibrateFallback = true;
+/** Outside Telegram (no `HapticFeedback`) haptics fall back to `navigator.vibrate` where available. Pass `{ vibrate: false }` to turn that off. */
+export function configureHaptics(o: { vibrate?: boolean }): void { if (o.vibrate !== undefined) vibrateFallback = o.vibrate; }
+/** True when `haptic()` can do something: Telegram HapticFeedback, or the vibrate fallback. */
+export function canVibrate(): boolean { return vibrateFallback && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; }
+
+export function haptic(kind: HapticKind): void {
   const h = getWebApp()?.HapticFeedback;
-  if (!h) return;
+  if (!h) { if (canVibrate()) { try { navigator.vibrate(VIBRATE[kind]); } catch { /* ignore */ } } return; }
   if (kind === 'selection') h.selectionChanged();
   else if (kind === 'success' || kind === 'error' || kind === 'warning') h.notificationOccurred(kind);
   else h.impactOccurred(kind);
