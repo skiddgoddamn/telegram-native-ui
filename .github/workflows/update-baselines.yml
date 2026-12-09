@@ -15,6 +15,7 @@ jobs:
       - run: npm run build-storybook
       - run: npx playwright test -c playwright.config.ts tests/visual.spec.ts --update-snapshots=missing
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: linux-baselines
           path: tests/__screenshots__/linux

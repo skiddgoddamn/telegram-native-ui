@@ -133,3 +133,17 @@ export function Pager({ page: pageProp, pageCount, onPage: onPageProp, base = 1,
     </nav>
   );
 }
+
+/* ---------- SearchField (BotFather search: 42px, 8px radius, magnifier left, clear right) ---------- */
+export interface SearchFieldProps { value: string; onChange: (value: string) => void; label?: string; placeholder?: string; clearLabel?: string; className?: string }
+/** Search box with a magnifier and a clear button that appears once there is text. Controlled; a `type="search"` input for assistive tech. */
+export function SearchField({ value, onChange, label = 'Search', placeholder = 'Search', clearLabel = 'Clear', className }: SearchFieldProps) {
+  const field = useRef<HTMLInputElement>(null);
+  return (
+    <div className={cx('tnu-slh__search', className)}>
+      <Icon name="search" size={18} className="tnu-slh__sicon" />
+      <input ref={field} className="tnu-slh__input" type="search" enterKeyHint="search" autoComplete="off" spellCheck={false} aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+      {!!value && <button type="button" className="tnu-slh__clear" aria-label={clearLabel} onClick={() => { onChange(''); field.current?.focus(); }}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
+    </div>
+  );
+}

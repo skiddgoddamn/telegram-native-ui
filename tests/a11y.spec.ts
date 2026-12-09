@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 // Page-level rules are the host app's job (story iframes have no <main>/<h1>), not the kit's.
 const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
 /**
- * Telegram-default contrast exceptions. The fallback palettes are Telegram's own defaults (docs/AUDIT-telegram-style.md) and the kit
+ * Telegram-default contrast exceptions. The fallback palettes are the BotFather Mini App palette (#8794a1 hint on #212a33, white on #248bda: 3.6:1) and Telegram's own defaults (docs/AUDIT-telegram-style.md) and the kit
  * must not alter them, but several of those defaults are below WCAG AA 4.5:1 in the native clients themselves: white text on the
  * accent fill (#0088ff iOS 3.6:1, #229af0 Android 2.9:1), grey hint/subtitle/meta text, accent-blue section headers and links on white,
  * and bubble time/check colors. Those exact elements are excluded from the color-contrast rule only; every other rule still runs on
@@ -12,7 +12,7 @@ const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
  */
 const TG_DEFAULT_CONTRAST = [
   '.tnu-dropzone__hint', '.tnu-pager__total', '.tnu-table__total', '.tnu-choice__desc', '.tnu-card__sub',
-  '.tnu-btn--filled', '.tnu-badge', '.tnu-iconbtn--filled', '.tnu-composer__send', '.tnu-sr:focus-visible', '.tnu-tier__radio',
+  '.tnu-btn--filled', '.tnu-badge', '.tnu-iconbtn--filled', '.tnu-composer__send', '.tnu-sr:focus-visible', '.sb-intro p', '.sb-intro a', '.tnu-tier__radio',
   '.tnu-cell__subtitle', '.tnu-sess[data-selected] .tnu-sess__title', '.tnu-sess__time', '.tnu-sess__preview', '.tnu-slh__label', '.tnu-slh__name small', '.tnu-slh__input::placeholder', '.tnu-slh__input', '.tnu-sl__empty', '.tnu-sess__live', '.tnu-sess__proj', '.tnu-cell__desc', '.tnu-cell__after', '.tnu-field__msg', '.tnu-pagehead__backlabel', '.tnu-pagehead__sub', '.tnu-lb__text small', '.tnu-lb__value--empty', '.tnu-alert__text', '.tnu-switchrow__hint', '.tnu-placeholder__example', '.tnu-menu__hint', '.tnu-inline__saved', '.tnu-progress__value', '.tnu-composer__notice', '.tnu-composer__meta', '.tnu-composer__count', '.tnu-lb__hint', '.tnu-lb__grouphead', '.tnu-modal__footer', '.tnu-checkrow__label a', '.tnu-sidebar__desc', '.tnu-field__label', '.tnu-section__header', '.tnu-section__footer',
   '.tnu-msg__meta', '.tnu-msg--out .tnu-msg__bubble', '.tnu-funnel__val', '.tnu-voice__time', '.tnu-datedivider', '.tnu-tabs__item', '.tnu-seg__item', '.tnu-tabbar__item', '.tnu-btn--plain', '.tnu-btn--tinted', '.tnu-btn--danger',
   '.tnu-actionrow__item', '.tnu-actions__item', '.tnu-actions__cancel', '.tnu-modal__actions .tnu-btn', '.tnu-modal__body', '.tnu-sheet__title',
@@ -22,15 +22,16 @@ const TG_DEFAULT_CONTRAST = [
 ];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
+const botfatherStories = ['bot-list', 'settings-list'];
 const sessionStories = ['session-list-screen', 'session-list-project', 'session-list-loading', 'session-list-empty-search', 'project-sheet-open', 'composer-mic', 'composer-send'];
 const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides', 'chrome-screen', 'listbox-open', 'extras-fields', 'shell-extras', 'shell-rail', 'host-styles', 'third-fields', 'multiselect-tree-open', 'menu-rich-open', 'dialog-open', 'fifth-controls', 'fifth-chat', 'fifth-table', 'listbox-groups-open', 'fifth-overlays', 'sixth-misc', 'seventh-pickers'];
 const wideStories = ['shell-desktop', 'table-wide', 'shell-extras'];
 
-for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...sessionStories, ...cabinetStories]) {
+for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...sessionStories, ...cabinetStories, ...botfatherStories]) {
   test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     if (wideStories.includes(id)) await page.setViewportSize({ width: 1280, height: 800 });
-    const kind = gestureStories.includes(id) ? 'gestures' : sessionStories.includes(id) ? 'sessions' : cabinetStories.includes(id) ? 'cabinet' : 'screens';
+    const kind = botfatherStories.includes(id) ? 'botfather' : gestureStories.includes(id) ? 'gestures' : sessionStories.includes(id) ? 'sessions' : cabinetStories.includes(id) ? 'cabinet' : 'screens';
     await page.goto(`/iframe.html?id=${kind}--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);

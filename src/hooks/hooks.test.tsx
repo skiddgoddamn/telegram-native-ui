@@ -110,3 +110,13 @@ describe('usePopup', () => {
     spy.mockRestore();
   });
 });
+
+import { startPageTransition } from './core';
+describe('startPageTransition', () => {
+  it('runs the update directly without the View Transitions API, and inside it when present', () => {
+    let n = 0; startPageTransition(() => { n++; }); expect(n).toBe(1);
+    const d = document as unknown as { startViewTransition?: (cb: () => void) => void };
+    d.startViewTransition = (cb) => cb(); startPageTransition(() => { n++; }); expect(n).toBe(2);
+    delete d.startViewTransition;
+  });
+});

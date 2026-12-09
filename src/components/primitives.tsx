@@ -374,7 +374,7 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
 }
 
 /* ---------- Display ---------- */
-export function Avatar({ src, name = '', size = 44, className }: { src?: string; name?: string; size?: 28 | 36 | 44 | 56 | 72 | 96; className?: string }) {
+export function Avatar({ src, name = '', size = 44, className }: { src?: string; name?: string; size?: 28 | 34 | 36 | 44 | 56 | 72 | 96; className?: string }) {
   const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 7;
   const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
   const [failed, setFailed] = useState<string | undefined>();

@@ -1,5 +1,12 @@
 # Audit: does telegram-native-ui match Telegram's own style? (2026-12-09)
 
+> **Update (0.10.0): BotFather is now the top-priority reference.** The default look of the kit follows Telegram's official BotFather Mini App
+> (`docs/REFERENCE-botfather.md`): 42/52px rows, 14/12px text, flat rows separated by a 1px gap, 8px group radius, 18/28 sentence-case section titles,
+> 42px search, 9x17 chevron, 36x20 toggle (red when off), pill toast, View-Transitions page change, native popup/MainButton. Colors come from the user's
+> themeParams; the fallbacks are the BotFather palette in dark and an analogous light palette. The iOS ItemListUI and Android Cells values below are kept as history
+> and only still apply where BotFather has no opinion (navigation bars, menus, composer layout, sheets). Where they contradict BotFather, BotFather wins.
+> Side-by-side renders (BotFather vs kit, three iterations) are kept in the gitignored `.audit/botfather/compare/`.
+
 Independent visual/UX audit. Kit code was not changed.
 
 ## Method and evidence

@@ -73,3 +73,14 @@ export function useFullscreen(): { supported: boolean; isFullscreen: boolean; re
     unlockOrientation: useCallback(() => { if (supports('8.0')) getWebApp()?.unlockOrientation?.(); }, []),
   };
 }
+
+/**
+ * Page change the BotFather way: a 200ms cross-fade with a 1.02 -> 1 scale via the View Transitions API (styles in styles.css).
+ * Call it around the state/route update that swaps the screen. Without the API, with reduced motion, or on the server the update just runs.
+ */
+export function startPageTransition(update: () => void): void {
+  const d = typeof document !== 'undefined' ? (document as Document & { startViewTransition?: (cb: () => void) => unknown }) : undefined;
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!d?.startViewTransition || reduced) { update(); return; }
+  d.startViewTransition(update);
+}
