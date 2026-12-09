@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.9.0
+
+### Minor Changes
+
+- bc99a60: `Composer`: new optional `hasAttachments`, `running` + `onStop` (Stop button), `maxVoiceMs`, `labels.stopRun`, and `ComposerHandle.stopRecording()` / `recording`. Defaults are unchanged.
+
 ## 0.8.1
 
 ### Patch Changes
