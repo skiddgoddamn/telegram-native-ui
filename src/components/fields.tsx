@@ -7,33 +7,58 @@ import { renderIcon, type IconLike } from './primitives';
 import { cx } from './util';
 
 /* ---------- MultiSelect ---------- */
-export interface MultiOption<T extends string> { value: T; label: string; disabled?: boolean }
+export interface MultiOption<T extends string> {
+  value: T; label: string; disabled?: boolean;
+  /** Nested options, shown indented under this one. Each is selected independently; chips show the full path ("Parent / Child"). */
+  children?: MultiOption<T>[];
+}
 export interface MultiSelectProps<T extends string> {
   options: MultiOption<T>[]; value: T[]; onChange: (value: T[]) => void; label: string; placeholder?: string; hint?: ReactNode; error?: ReactNode;
+  /** Filter box in the list. `true` always, `'auto'` (default) from 8 options (counting nested ones). */ searchable?: boolean | 'auto';
+  searchPlaceholder?: string; /** Shown when nothing matches the search or there are no options. */ emptyText?: string;
   /** Open on mount (previews, tests). */ defaultOpen?: boolean; className?: string;
   /** Screen-reader text for the chip remove buttons, e.g. `(l) => \`Убрать ${l}\``. */ removeLabel?: (label: string) => string;
 }
-/** Multi-pick field: selected values show as removable chips, the picker is a checkmark listbox in a popover (arrows, Space/Enter toggle, Esc closes). */
-export function MultiSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, defaultOpen = false, className, removeLabel = (l) => `Remove ${l}` }: MultiSelectProps<T>) {
+interface FlatOption<T extends string> { value: T; label: string; path: string; depth: number; disabled?: boolean }
+function flatten<T extends string>(opts: MultiOption<T>[], depth = 0, parents: string[] = []): FlatOption<T>[] {
+  return opts.flatMap((o) => [{ value: o.value, label: o.label, path: [...parents, o.label].join(' / '), depth, disabled: o.disabled }, ...flatten(o.children ?? [], depth + 1, [...parents, o.label])]);
+}
+/**
+ * Multi-pick field: selected values show as removable chips, the picker is a checkmark listbox in a popover (arrows, Space/Enter toggle, Esc closes).
+ * Supports a search box and nested options (indented; nested options are named by their path, chips carry the path).
+ */
+export function MultiSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', defaultOpen = false, className, removeLabel = (l) => `Remove ${l}` }: MultiSelectProps<T>) {
   const [open, setOpen] = useState(defaultOpen);
+  const [q, setQ] = useState('');
   const anchor = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const id = useId();
+  const flat = flatten(options);
+  const showSearch = searchable === true || (searchable === 'auto' && flat.length >= 8);
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? flat.filter((o) => o.path.toLowerCase().includes(needle)) : flat;
   const items = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])') ?? [])];
-  const close = useCallback(() => { setOpen(false); trigger.current?.focus({ preventScroll: true }); }, []);
-  useEffect(() => { if (open) { const it = items(); (it.find((x) => x.getAttribute('aria-selected') === 'true') ?? it[0])?.focus({ preventScroll: true }); } }, [open]);
+  const close = useCallback(() => { setOpen(false); setQ(''); trigger.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    if (!open) return;
+    if (showSearch) { search.current?.focus({ preventScroll: true }); return; }
+    const it = items(); (it.find((x) => x.getAttribute('aria-selected') === 'true') ?? it[0])?.focus({ preventScroll: true });
+  }, [open, showSearch]);
   const toggle = (v: T) => { haptic('selection'); onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]); };
   const onKey = (e: React.KeyboardEvent) => {
     const it = items(), i = it.indexOf(document.activeElement as HTMLElement);
     let n: number | null = null;
-    if (e.key === 'ArrowDown') n = (i + 1) % it.length; else if (e.key === 'ArrowUp') n = (i - 1 + it.length) % it.length;
-    else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = it.length - 1;
-    else if (e.key === 'Tab') { setOpen(false); return; }
-    if (n !== null) { e.preventDefault(); it[n]?.focus(); }
+    if (e.key === 'ArrowDown') n = i < 0 ? 0 : (i + 1) % it.length;
+    else if (e.key === 'ArrowUp') n = i <= 0 ? (showSearch && i === 0 ? -1 : it.length - 1) : i - 1;
+    else if (e.key === 'Home' && i >= 0) n = 0; else if (e.key === 'End' && i >= 0) n = it.length - 1;
+    else if (e.key === 'Tab') { setOpen(false); setQ(''); return; }
+    if (n === null) return;
+    e.preventDefault(); if (n === -1) search.current?.focus(); else it[n]?.focus();
   };
-  const byValue = new Map(options.map((o) => [o.value, o]));
-  const chosen = value.map((v) => byValue.get(v)).filter((o): o is MultiOption<T> => !!o);
+  const byValue = new Map(flat.map((o) => [o.value, o]));
+  const chosen = value.map((v) => byValue.get(v)).filter((o): o is FlatOption<T> => !!o);
   return (
     <div className={cx('tnu-field tnu-ms', error && 'tnu-field--error', className)}>
       <span id={`${id}-l`} className="tnu-field__label">{label}</span>
@@ -41,8 +66,8 @@ export function MultiSelect<T extends string>({ options, value, onChange, label,
         {chosen.length > 0 && (
           <ul className="tnu-ms__chips" aria-label={`${label}: selected`}>
             {chosen.map((o) => (
-              <li key={o.value} className="tnu-chip"><span>{o.label}</span>
-                <button type="button" className="tnu-chip__x" aria-label={removeLabel(o.label)} onClick={() => toggle(o.value)}><Icon name="close" size={12} strokeWidth={2.6} /></button>
+              <li key={o.value} className="tnu-chip"><span>{o.path}</span>
+                <button type="button" className="tnu-chip__x" aria-label={removeLabel(o.path)} onClick={() => toggle(o.value)}><Icon name="close" size={12} strokeWidth={2.6} /></button>
               </li>
             ))}
           </ul>
@@ -55,17 +80,19 @@ export function MultiSelect<T extends string>({ options, value, onChange, label,
       </div>
       {(error || hint) && <p id={`${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
       <Popover open={open} onClose={close} anchor={anchor} matchWidth className="tnu-ms__pop">
+        {showSearch && <input ref={search} type="search" className="tnu-lb__search" value={q} placeholder={searchPlaceholder} aria-label={searchPlaceholder} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} />}
         <div ref={list} id={`${id}-p`} role="listbox" aria-multiselectable="true" aria-labelledby={`${id}-l`} className="tnu-ms__list" onKeyDown={onKey}>
-          {options.map((o) => {
+          {shown.map((o) => {
             const on = value.includes(o.value);
             return (
-              <div key={o.value} role="option" tabIndex={-1} aria-selected={on} aria-disabled={o.disabled || undefined} className="tnu-ms__opt"
+              <div key={o.value} role="option" tabIndex={-1} aria-selected={on} aria-disabled={o.disabled || undefined} aria-label={o.depth ? o.path : undefined} data-depth={o.depth} className="tnu-ms__opt"
                 onClick={() => { if (!o.disabled) toggle(o.value); }}
                 onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!o.disabled) toggle(o.value); } }}>
                 <span className="tnu-ms__tick" aria-hidden="true">{on && <Icon name="check" size={16} strokeWidth={2.6} />}</span><span>{o.label}</span>
               </div>
             );
           })}
+          {shown.length === 0 && <p className="tnu-lb__empty" role="status">{emptyText}</p>}
         </div>
       </Popover>
     </div>
@@ -75,48 +102,60 @@ export function MultiSelect<T extends string>({ options, value, onChange, label,
 /* ---------- InlineEdit ---------- */
 export interface InlineEditProps {
   value: string;
-  /** Called with the trimmed new value when it changed and passed `validate`. Return/resolve normally to leave edit mode. */
+  /** Called with the trimmed new value when it changed and passed validation. */
   onSave: (value: string) => void;
   /** Accessible name of the field, e.g. "Project name". */ label: string;
   placeholder?: string;
   /** Return an error message to keep editing, or nothing when valid. */ validate?: (value: string) => string | undefined | null | false;
+  /** Hard input limit. */ maxLength?: number;
+  /** Allow saving an empty value. Default true; when false an empty value keeps editing with `emptyMessage`. */ allowEmpty?: boolean; emptyMessage?: string;
+  /** Controlled edit mode (e.g. to start editing from a menu item). Pair with `onEditingChange`. */ editing?: boolean; onEditingChange?: (editing: boolean) => void;
+  /** Confirmation shown for 2s after a successful save (announced politely). */ savedMessage?: ReactNode;
   /** Start in edit mode (previews, tests). */ defaultEditing?: boolean; className?: string; editLabel?: string;
 }
 /** Click-to-edit text. Enter or blur saves, Escape cancels; focus returns to the display button after leaving edit mode. */
-export function InlineEdit({ value, onSave, label, placeholder = 'Empty', validate, defaultEditing = false, className, editLabel = 'Edit' }: InlineEditProps) {
-  const [editing, setEditing] = useState(defaultEditing);
+export function InlineEdit({ value, onSave, label, placeholder = 'Empty', validate, maxLength, allowEmpty = true, emptyMessage = 'Required', editing: editingProp, onEditingChange, savedMessage, defaultEditing = false, className, editLabel = 'Edit' }: InlineEditProps) {
+  const [inner, setInner] = useState(defaultEditing);
+  const editing = editingProp ?? inner;
+  const setEditing = (v: boolean) => { setInner(v); onEditingChange?.(v); };
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
   const done = useRef(false);
   const id = useId();
-  useEffect(() => { if (editing) { done.current = false; const el = input.current; el?.focus({ preventScroll: true }); el?.select(); } }, [editing]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (editing) { setDraft(value); done.current = false; const el = input.current; el?.focus({ preventScroll: true }); el?.select(); } }, [editing]);
   useEffect(() => { if (!editing && refocus.current) { refocus.current = false; btn.current?.focus({ preventScroll: true }); } }, [editing]);
-  const start = () => { setDraft(value); setError(null); setEditing(true); };
+  useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 2000); return () => clearTimeout(t); }, [saved]);
+  const start = () => { setDraft(value); setError(null); setSaved(false); setEditing(true); };
   const finish = (save: boolean, restoreFocus: boolean) => {
     if (done.current) return;
     if (save) {
       const next = draft.trim();
-      const msg = next === value ? null : validate?.(next) || null;
+      const msg = next === value ? null : (!allowEmpty && next === '' ? emptyMessage : validate?.(next) || null);
       if (msg) { setError(msg); input.current?.focus(); return; }
       done.current = true; refocus.current = restoreFocus; setEditing(false); setError(null);
-      if (next !== value) { haptic('selection'); onSave(next); }
+      if (next !== value) { haptic('selection'); onSave(next); if (savedMessage) setSaved(true); }
       return;
     }
     done.current = true; refocus.current = restoreFocus; setEditing(false); setError(null);
   };
   if (!editing) {
     return (
-      <button ref={btn} type="button" className={cx('tnu-inline', className)} aria-label={`${editLabel} ${label}: ${value || placeholder}`} onClick={start}>
-        <span className={cx('tnu-inline__text', !value && 'tnu-inline__text--empty')}>{value || placeholder}</span><Icon name="edit" size={16} className="tnu-inline__icon" />
-      </button>
+      <span className={cx('tnu-inline-wrap', className)}>
+        <button ref={btn} type="button" className="tnu-inline" aria-label={`${editLabel} ${label}: ${value || placeholder}`} onClick={start}>
+          <span className={cx('tnu-inline__text', !value && 'tnu-inline__text--empty')}>{value || placeholder}</span><Icon name="edit" size={16} className="tnu-inline__icon" />
+        </button>
+        <span role="status" className="tnu-inline__saved">{saved ? savedMessage : null}</span>
+      </span>
     );
   }
   return (
     <span className={cx('tnu-inline tnu-inline--editing', error && 'tnu-inline--error', className)}>
-      <input ref={input} className="tnu-inline__input" value={draft} aria-label={label} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} placeholder={placeholder}
+      <input ref={input} className="tnu-inline__input" value={draft} maxLength={maxLength} aria-label={label} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} placeholder={placeholder}
         onChange={(e) => { setDraft(e.target.value); if (error) setError(null); }}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true, true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false, true); } }}
         onBlur={() => finish(true, false)} />

@@ -1,0 +1,128 @@
+'use client';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { getWebApp, supports } from '../hooks/webapp';
+import { syncTelegramTheme } from '../theme/apply';
+import { Modal } from './overlays';
+import { Button, Input } from './primitives';
+
+export interface DialogOptions { title?: string; okLabel?: string; cancelLabel?: string; destructive?: boolean }
+export interface PromptOptions extends DialogOptions {
+  defaultValue?: string; placeholder?: string; inputLabel?: string; maxLength?: number; multiline?: never;
+  /** Return an error message to keep the dialog open. */ validate?: (value: string) => string | undefined | null | false;
+}
+export interface Choice<T> { value: T; label: string; destructive?: boolean }
+
+type Item =
+  | { kind: 'alert'; message: string; o: DialogOptions; done: () => void }
+  | { kind: 'confirm'; message: string; o: DialogOptions; done: (v: boolean) => void }
+  | { kind: 'prompt'; message: string; o: PromptOptions; done: (v: string | null) => void }
+  | { kind: 'choice'; message: string; o: DialogOptions; choices: Choice<unknown>[]; done: (v: unknown) => void };
+
+const queue: Item[] = [];
+const listeners = new Set<() => void>();
+let snapshot: Item | undefined;
+let mounted = false;
+const emit = () => { snapshot = queue[0]; listeners.forEach((l) => l()); };
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+function settle(item: Item) { const i = queue.indexOf(item); if (i >= 0) queue.splice(i, 1); emit(); }
+
+/** Mounts the dialog host once, in its own React root: no provider is needed and it works from non-React code. */
+function ensureHost() {
+  if (mounted || typeof document === 'undefined') return;
+  mounted = true;
+  const el = document.createElement('div');
+  el.className = 'tnu-root tnu-dialoghost';
+  document.body.appendChild(el);
+  syncTelegramTheme({ target: el });
+  createRoot(el).render(<DialogHost />);
+}
+function push(item: Item) { queue.push(item); ensureHost(); emit(); }
+
+const nativePopup = () => { const a = getWebApp(); return a?.showPopup && supports('6.2') ? a : undefined; };
+
+export const dialog = {
+  /** Message with one OK button. Resolves when dismissed. Uses Telegram's native popup inside Telegram. */
+  alert(message: string, o: DialogOptions = {}): Promise<void> {
+    if (typeof document === 'undefined') return Promise.resolve();
+    return new Promise((res) => {
+      const tg = nativePopup();
+      if (tg) { tg.showPopup!({ title: o.title, message, buttons: [{ id: 'ok', type: 'ok', text: o.okLabel }] }, () => res()); return; }
+      push({ kind: 'alert', message, o, done: res });
+    });
+  },
+  /** OK/Cancel question. Resolves `true` on OK, `false` on Cancel, Escape or backdrop. `destructive` styles the OK button as destructive. */
+  confirm(message: string, o: DialogOptions = {}): Promise<boolean> {
+    if (typeof document === 'undefined') return Promise.resolve(false);
+    return new Promise((res) => {
+      const tg = nativePopup();
+      if (tg) {
+        tg.showPopup!({ title: o.title, message, buttons: [{ id: 'cancel', type: 'cancel', text: o.cancelLabel ?? 'Cancel' }, { id: 'ok', type: o.destructive ? 'destructive' : 'default', text: o.okLabel ?? 'OK' }] }, (id) => res(id === 'ok'));
+        return;
+      }
+      push({ kind: 'confirm', message, o, done: res });
+    });
+  },
+  /** Text question. Resolves the trimmed text, or `null` when cancelled. Telegram has no native text popup, so this is always the kit's modal. */
+  prompt(message: string, o: PromptOptions = {}): Promise<string | null> {
+    if (typeof document === 'undefined') return Promise.resolve(null);
+    return new Promise((res) => push({ kind: 'prompt', message, o, done: res }));
+  },
+  /** Pick one of several actions. Resolves the chosen `value`, or `null` when cancelled. Up to 3 choices use Telegram's native popup inside Telegram. */
+  choice<T>(message: string, choices: Choice<T>[], o: DialogOptions = {}): Promise<T | null> {
+    if (typeof document === 'undefined') return Promise.resolve(null);
+    return new Promise((res) => {
+      const tg = nativePopup();
+      if (tg && choices.length > 0 && choices.length <= 2) {
+        tg.showPopup!({ title: o.title, message, buttons: [...choices.map((c, i) => ({ id: String(i), type: c.destructive ? 'destructive' : 'default', text: c.label })), { id: 'cancel', type: 'cancel', text: o.cancelLabel ?? 'Cancel' }] },
+          (id) => { const c = id && id !== 'cancel' ? choices[Number(id)] : undefined; res(c ? c.value : null); });
+        return;
+      }
+      push({ kind: 'choice', message, o, choices: choices as Choice<unknown>[], done: res as (v: unknown) => void });
+    });
+  },
+};
+
+/** The same functions as `dialog`, for components. No provider required. */
+export function useDialog() { return dialog; }
+
+function DialogHost() {
+  const item = useSyncExternalStore(subscribe, () => snapshot, () => undefined);
+  const [text, setText] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [lastItem, setLastItem] = useState<Item | undefined>();
+  if (item !== lastItem) { setLastItem(item); if (item?.kind === 'prompt') setText(item.o.defaultValue ?? ''); setError(null); }
+  if (!item) return null;
+  const cancel = () => { if (item.kind === 'alert') item.done(); else if (item.kind === 'confirm') item.done(false); else item.done(null); settle(item); };
+  const ok = () => {
+    if (item.kind === 'alert') item.done();
+    else if (item.kind === 'confirm') item.done(true);
+    else if (item.kind === 'prompt') {
+      const v = text.trim(); const msg = item.o.validate?.(v);
+      if (msg) { setError(msg); return; }
+      item.done(v);
+    }
+    settle(item);
+  };
+  const cancelLabel = item.o.cancelLabel ?? 'Cancel', okLabel = item.o.okLabel ?? 'OK';
+  let body: ReactNode = <p className="tnu-dialog__msg">{item.message}</p>;
+  let actions: ReactNode;
+  if (item.kind === 'choice') {
+    const it = item;
+    actions = <>{it.choices.map((c, i) => <Button key={i} variant={c.destructive ? 'danger' : 'plain'} onClick={() => { it.done(c.value); settle(it); }}>{c.label}</Button>)}<Button variant="plain" onClick={cancel}>{cancelLabel}</Button></>;
+  } else if (item.kind === 'alert') {
+    actions = <Button variant="plain" data-autofocus onClick={ok}>{okLabel}</Button>;
+  } else {
+    actions = <><Button variant="plain" onClick={cancel}>{cancelLabel}</Button><Button variant={item.o.destructive ? 'danger' : 'plain'} data-autofocus={item.kind === 'confirm' ? true : undefined} onClick={ok}>{okLabel}</Button></>;
+  }
+  if (item.kind === 'prompt') {
+    body = (
+      <form className="tnu-dialog__form" onSubmit={(e) => { e.preventDefault(); ok(); }}>
+        <p className="tnu-dialog__msg">{item.message}</p>
+        <Input label={item.o.inputLabel} aria-label={item.o.inputLabel ?? item.message} value={text} placeholder={item.o.placeholder} maxLength={item.o.maxLength} error={error ?? undefined}
+          data-autofocus onChange={(e) => { setText(e.target.value); if (error) setError(null); }} />
+      </form>
+    );
+  }
+  return <Modal open onClose={cancel} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
+}

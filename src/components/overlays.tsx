@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { useSwipeBehavior } from '../hooks/device';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
-import { IconButton, useEscape } from './primitives';
+import { IconButton, renderIcon, useEscape, type IconLike } from './primitives';
 import { cx } from './util';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -199,36 +199,34 @@ export function Popover({ open, onClose, anchor, children, align = 'start', matc
 }
 
 export type MenuEntry =
-  | { label: string; onSelect: () => void; icon?: IconName; destructive?: boolean; disabled?: boolean }
+  | {
+    label: string; onSelect?: () => void;
+    /** Built-in icon name or any node. */ icon?: IconLike;
+    /** Renders the item as a link (`role="menuitem"` anchor). Use `target="_blank"` for new tabs (adds `rel="noopener noreferrer"`). */ href?: string; target?: string;
+    /** Keyboard shortcut hint shown at the end of the row, e.g. `⌘K`. Purely visual (also exposed as `aria-keyshortcuts`). */ hint?: string;
+    destructive?: boolean; disabled?: boolean;
+  }
   | { divider: true };
 /** Props to spread on the trigger element (a `Button`/`IconButton`/native button). */
 export interface MenuTriggerProps {
   ref: RefObject<HTMLButtonElement | null>; id: string; onClick: () => void; onKeyDown: (e: React.KeyboardEvent) => void;
   'aria-haspopup': 'menu'; 'aria-expanded': boolean; 'aria-controls': string | undefined;
 }
-export interface MenuProps {
-  trigger: (p: MenuTriggerProps) => ReactNode; items: MenuEntry[]; label: string; align?: 'start' | 'end'; defaultOpen?: boolean; className?: string;
-}
-/** Dropdown action menu. Arrow keys/Home/End/type-ahead move, Enter/Space select, Esc closes and returns focus to the trigger. */
-export function Menu({ trigger, items, label, align = 'start', defaultOpen = false, className }: MenuProps) {
-  const [open, setOpen] = useState(defaultOpen);
-  const anchor = useRef<HTMLButtonElement>(null);
+
+/** Shared menu surface: popover + roving focus + type-ahead. `onClose(restore)` tells the owner whether to return focus. */
+function MenuPanel({ open, onClose, anchor, align, items, label, id, className, focusAt = 'first' }: {
+  open: boolean; onClose: (restore: boolean) => void; anchor: RefObject<HTMLElement | null>; align?: 'start' | 'end'; items: MenuEntry[]; label: string; id: string; className?: string; focusAt?: 'first' | 'last';
+}) {
   const list = useRef<HTMLDivElement>(null);
-  const id = useId(); const menuId = `${id}-menu`;
-  const focusAt = useRef<'first' | 'last'>('first');
   const enabled = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])];
-  const close = useCallback((restore = true) => { setOpen(false); if (restore) anchor.current?.focus({ preventScroll: true }); }, []);
-  const dismiss = useCallback(() => close(true), [close]);
-  useEffect(() => { if (open) { const it = enabled(); (focusAt.current === 'last' ? it[it.length - 1] : it[0])?.focus({ preventScroll: true }); } }, [open]);
-  const onTriggerKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); focusAt.current = e.key === 'ArrowUp' ? 'last' : 'first'; setOpen(true); }
-  };
+  const dismiss = useCallback(() => onClose(true), [onClose]);
+  useEffect(() => { if (open) { const it = enabled(); (focusAt === 'last' ? it[it.length - 1] : it[0])?.focus({ preventScroll: true }); } }, [open, focusAt]);
   const onKey = (e: React.KeyboardEvent) => {
     const it = enabled(), i = it.indexOf(document.activeElement as HTMLElement);
     let n: number | null = null;
     if (e.key === 'ArrowDown') n = (i + 1) % it.length; else if (e.key === 'ArrowUp') n = (i - 1 + it.length) % it.length;
     else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = it.length - 1;
-    else if (e.key === 'Tab') { close(false); return; }
+    else if (e.key === 'Tab') { onClose(false); return; }
     else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const k = e.key.toLowerCase(), order = [...it.slice(i + 1), ...it.slice(0, i + 1)];
       const hit = order.find((x) => x.textContent?.trim().toLowerCase().startsWith(k)); if (hit) { e.preventDefault(); hit.focus(); } return;
@@ -236,22 +234,73 @@ export function Menu({ trigger, items, label, align = 'start', defaultOpen = fal
     if (n !== null) { e.preventDefault(); it[n]?.focus(); }
   };
   return (
+    <Popover open={open} onClose={dismiss} anchor={anchor} align={align} className={cx('tnu-menu', className)} role="menu" id={id} aria-label={label}>
+      <div ref={list} role="presentation" className="tnu-menu__list" onKeyDown={onKey}>
+        {items.map((it, k) => {
+          if ('divider' in it) return <hr key={`d${k}`} className="tnu-menu__sep" />;
+          const cls = cx('tnu-menu__item', it.destructive && 'tnu-menu__item--danger');
+          const body = (<>{it.icon && <span className="tnu-menu__icon">{renderIcon(it.icon, 20)}</span>}<span className="tnu-menu__label">{it.label}</span>{it.hint && <kbd className="tnu-menu__hint">{it.hint}</kbd>}</>);
+          const act = () => { if (it.disabled) return false; haptic('light'); onClose(!it.href); it.onSelect?.(); return true; };
+          return it.href
+            ? <a key={it.label} role="menuitem" tabIndex={-1} href={it.href} target={it.target} rel={it.target === '_blank' ? 'noopener noreferrer' : undefined} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls}
+              onClick={(e) => { if (!act()) e.preventDefault(); }}>{body}</a>
+            : <button key={it.label} type="button" role="menuitem" tabIndex={-1} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls} onClick={act}>{body}</button>;
+        })}
+      </div>
+    </Popover>
+  );
+}
+
+export interface MenuProps {
+  trigger: (p: MenuTriggerProps) => ReactNode; items: MenuEntry[]; label: string; align?: 'start' | 'end'; defaultOpen?: boolean; className?: string;
+}
+/** Dropdown action menu. Arrow keys/Home/End/type-ahead move, Enter/Space select, Esc closes and returns focus to the trigger. */
+export function Menu({ trigger, items, label, align = 'start', defaultOpen = false, className }: MenuProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const id = useId(); const menuId = `${id}-menu`;
+  const focusAt = useRef<'first' | 'last'>('first');
+  const close = useCallback((restore: boolean) => { setOpen(false); if (restore) anchor.current?.focus({ preventScroll: true }); }, []);
+  const onTriggerKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); focusAt.current = e.key === 'ArrowUp' ? 'last' : 'first'; setOpen(true); }
+  };
+  return (
     <>
       {trigger({ ref: anchor, id, onClick: () => { focusAt.current = 'first'; setOpen((o) => !o); }, onKeyDown: onTriggerKey, 'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': open ? menuId : undefined })}
-      <Popover open={open} onClose={dismiss} anchor={anchor} align={align} className={cx('tnu-menu', className)} role="menu" id={menuId} aria-label={label}>
-        <div ref={list} role="presentation" className="tnu-menu__list" onKeyDown={onKey}>
-          {items.map((it, k) => 'divider' in it
-            ? <hr key={`d${k}`} className="tnu-menu__sep" />
-            : (
-              <button key={it.label} type="button" role="menuitem" tabIndex={-1} aria-disabled={it.disabled || undefined} className={cx('tnu-menu__item', it.destructive && 'tnu-menu__item--danger')}
-                onClick={() => { if (it.disabled) return; haptic('light'); setOpen(false); anchor.current?.focus({ preventScroll: true }); it.onSelect(); }}>
-                {it.icon && <Icon name={it.icon} size={20} />}<span>{it.label}</span>
-              </button>
-            ))}
-        </div>
-      </Popover>
+      <MenuPanel open={open} onClose={close} anchor={anchor} align={align} items={items} label={label} id={menuId} className={className} focusAt={focusAt.current} />
     </>
   );
+}
+
+/**
+ * Context menu on right click, long press and the keyboard (Menu key or Shift+F10). Spread `bind` on the element and render `menu` anywhere:
+ * `const { bind, menu } = useContextMenu(items, 'Row actions'); <div {...bind}>…</div>{menu}`. The menu opens at the pointer; Esc returns focus to the element.
+ */
+export function useContextMenu(items: MenuEntry[], label: string): {
+  bind: { onContextMenu: (e: React.MouseEvent) => void; onKeyDown: (e: React.KeyboardEvent) => void; onTouchStart: (e: React.TouchEvent) => void; onTouchEnd: () => void; onTouchMove: () => void };
+  menu: ReactNode; open: boolean; close: () => void;
+} {
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const id = useId();
+  const anchor = useRef<HTMLElement | null>(null);
+  anchor.current = pos ? ({ getBoundingClientRect: () => new DOMRect(pos.x, pos.y, 0, 0), contains: () => false } as unknown as HTMLElement) : null;
+  const openAt = (x: number, y: number, el: HTMLElement) => { origin.current = el; setPos({ x, y }); };
+  const close = useCallback((restore = false) => { setPos(null); if (restore) origin.current?.focus({ preventScroll: true }); }, []);
+  const stop = () => { clearTimeout(press.current); };
+  return {
+    bind: {
+      onContextMenu: (e) => { e.preventDefault(); openAt(e.clientX, e.clientY, e.currentTarget as HTMLElement); },
+      onKeyDown: (e) => {
+        if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); openAt(r.left + 16, r.top + r.height / 2, e.currentTarget as HTMLElement); }
+      },
+      onTouchStart: (e) => { const t = e.touches[0], el = e.currentTarget as HTMLElement; if (!t) return; press.current = setTimeout(() => { haptic('medium'); openAt(t.clientX, t.clientY, el); }, 500); },
+      onTouchEnd: stop, onTouchMove: stop,
+    },
+    menu: <MenuPanel open={!!pos} onClose={close} anchor={anchor} items={items} label={label} id={`${id}-ctx`} />,
+    open: !!pos, close: () => close(false),
+  };
 }
 
 /* ---------- Modal ---------- */
@@ -333,7 +382,8 @@ export function useToast(): { show: (o: ToastOptions | string) => void } {
 }
 
 /* ---------- Tooltip ---------- */
-export function Tooltip({ text, children }: { text: string; children: ReactNode }) {
+/** Hover/focus tooltip. `placement` is the side of the trigger the bubble appears on (`start`/`end` are inline-start/inline-end for LTR: left/right). */
+export function Tooltip({ text, children, placement = 'top' }: { text: string; children: ReactNode; placement?: 'top' | 'bottom' | 'start' | 'end' }) {
   const id = useId();
-  return <span className="tnu-tooltip" aria-describedby={id}>{children}<span id={id} role="tooltip" className="tnu-tooltip__bubble">{text}</span></span>;
+  return <span className={cx('tnu-tooltip', placement !== 'top' && `tnu-tooltip--${placement}`)} aria-describedby={id}>{children}<span id={id} role="tooltip" className="tnu-tooltip__bubble">{text}</span></span>;
 }

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Section, Sidebar } from '../src';
+import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog } from '../src';
 import { DataTable, StatCard, StatGrid } from '../src/data';
 
 /** Retensy cabinet kit: shell, drawer, menu, fields, wide table. */
@@ -174,4 +174,65 @@ export const HostStyles: S = {
       </div>
     </Page>
   ),
+};
+
+/* ---------- third batch: time fields, tree multiselect, rich menu, switch rows, tabs marks, skeleton, placeholder art, dialogs ---------- */
+const REGIONS = [
+  { value: 'eu', label: 'Europe', children: [{ value: 'de', label: 'Germany', children: [{ value: 'ber', label: 'Berlin' }, { value: 'muc', label: 'Munich' }] }, { value: 'fr', label: 'France' }] },
+  { value: 'as', label: 'Asia' }, { value: 'af', label: 'Africa' }, { value: 'oc', label: 'Oceania' }, { value: 'na', label: 'North America' },
+];
+const Art = () => (
+  <svg width="140" height="96" viewBox="0 0 140 96" aria-hidden="true"><rect x="10" y="14" width="120" height="68" rx="12" fill="none" stroke="currentColor" strokeWidth="2.5" opacity=".5" /><circle cx="46" cy="48" r="12" fill="currentColor" opacity=".35" /><path d="M66 40h44M66 56h28" stroke="currentColor" strokeWidth="4" strokeLinecap="round" opacity=".5" /></svg>
+);
+
+export const ThirdFields: S = {
+  render: () => {
+    const [time, setTime] = useState('09:30');
+    const [when, setWhen] = useState('2026-12-09T09:30');
+    const [tab, setTab] = useState('all');
+    const [seg, setSeg] = useState('a');
+    const [on, setOn] = useState(true);
+    const [regions, setRegions] = useState(['ber']);
+    return (
+      <Page>
+        <div className="sb-pad sb-stack">
+          <DateField mode="time" label="Reminder time" value={time} onChange={setTime} />
+          <DateField mode="datetime-local" label="Send at" value={when} onChange={setWhen} min="2026-12-01T00:00" />
+          <MultiSelect label="Regions" options={REGIONS} value={regions} onChange={setRegions} />
+          <InlineEdit label="Title" value="Spring campaign" onSave={() => {}} maxLength={40} allowEmpty={false} savedMessage="Saved" />
+          <InlineEdit label="Slug" value="" onSave={() => {}} defaultEditing allowEmpty={false} placeholder="my-slug" />
+          <Tabs label="Inbox" value={tab} onChange={setTab} options={[{ value: 'all', label: 'All' }, { value: 'new', label: 'New', badge: 7 }, { value: 'mine', label: 'Mine', dot: true }]} />
+          <SegmentedControl label="View" value={seg} onChange={setSeg} options={[{ value: 'a', label: 'List', badge: 3 }, { value: 'b', label: 'Board', dot: true }]} />
+          <List><Section header="Notifications"><Cell after={<Switch inline checked={on} onChange={setOn} label="Email" />}>Email</Cell><Cell><Switch checked={on} onChange={setOn} label="Digest" hint="One summary every morning" showLabel /></Cell></Section></List>
+          <div className="sb-stack"><Skeleton width="60%" height={16} /><Skeleton variant="circle" width={56} height={56} /><Skeleton variant="block" height={64} radius={20} /></div>
+          <Placeholder art={<Art />} title="No conversations yet" description="Clients will show up here as soon as they write to you." example={'Try searching: "order status"'} />
+        </div>
+      </Page>
+    );
+  },
+};
+
+export const MultiselectTreeOpen: S = {
+  render: () => {
+    const [v, setV] = useState(['ber', 'fr']);
+    return <Page><div className="sb-pad"><MultiSelect label="Regions" options={REGIONS} value={v} onChange={setV} defaultOpen searchable /></div></Page>;
+  },
+};
+
+export const MenuRichOpen: S = {
+  render: () => (
+    <Page>
+      <div className="sb-pad">
+        <Menu label="Rich actions" defaultOpen trigger={(p) => <Button variant="tinted" {...p}>Actions</Button>}
+          items={[{ label: 'Command palette', icon: <Dot />, hint: '⌘K', onSelect() {} }, { label: 'Open docs', icon: 'share', href: 'https://example.com', target: '_blank' }, { label: 'Rename', icon: 'edit', hint: 'F2', onSelect() {} }, { divider: true }, { label: 'Delete', icon: 'trash', destructive: true, onSelect() {} }]} />
+      </div>
+    </Page>
+  ),
+};
+
+export const DialogOpen: S = {
+  render: () => {
+    useEffect(() => { void dialog.prompt('Name of the new segment', { title: 'New segment', inputLabel: 'Segment name', placeholder: 'e.g. VIP clients', okLabel: 'Create' }); }, []);
+    return <Page><div className="sb-pad"><p>Imperative dialog.prompt() opened on mount, without any provider.</p></div></Page>;
+  },
 };

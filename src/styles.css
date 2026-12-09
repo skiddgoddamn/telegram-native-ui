@@ -178,7 +178,8 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-spinner { --tnu-spin: 24px; display: inline-block; flex: none; width: var(--tnu-spin); height: var(--tnu-spin); border-radius: 50%; border: calc(var(--tnu-spin) / 9) solid color-mix(in srgb, currentColor 22%, transparent); border-top-color: currentColor; animation: tnu-spin .8s linear infinite; }
 @keyframes tnu-spin { to { transform: rotate(360deg); } }
 .tnu-skeleton { display: block; background: linear-gradient(90deg, var(--tnu-fill) 25%, var(--tnu-fill-strong) 50%, var(--tnu-fill) 75%); background-size: 200% 100%; animation: tnu-shimmer 1.4s linear infinite; border-radius: 6px; }
-.tnu-skeleton--line { height: 14px; width: 100%; } .tnu-skeleton--circle { width: 44px; height: 44px; border-radius: 50%; } .tnu-skeleton--block { height: 96px; border-radius: var(--tnu-r-card); }
+.tnu-skeleton--line { height: var(--tnu-sk-h, 14px); width: var(--tnu-sk-w, 100%); } .tnu-skeleton--circle { width: var(--tnu-sk-w, 44px); height: var(--tnu-sk-h, 44px); border-radius: var(--tnu-sk-r, 50%); } .tnu-skeleton--block { height: var(--tnu-sk-h, 96px); width: var(--tnu-sk-w, auto); border-radius: var(--tnu-sk-r, var(--tnu-r-card)); }
+.tnu-skeleton--line { border-radius: var(--tnu-sk-r, 6px); }
 @keyframes tnu-shimmer { to { background-position: -200% 0; } }
 .tnu-placeholder { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 32px 28px; }
 .tnu-placeholder__media { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: var(--tnu-accent-soft); color: var(--tg-accent); margin-bottom: 8px; }
@@ -660,3 +661,22 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-color__presets { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 4px 0; }
 .tnu-color__preset { width: 32px; height: 32px; border-radius: 50%; background: var(--tnu-swatch); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
 .tnu-color__preset[aria-pressed="true"] { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
+
+/* Switch with visible label/hint; Tabs/Segmented marks; Placeholder art/example; Tooltip placement */
+.tnu-switchrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; cursor: pointer; }
+.tnu-switchrow__text { display: flex; flex-direction: column; min-width: 0; gap: 1px; } .tnu-switchrow__label { font-size: var(--tnu-cell-title); } .tnu-switchrow__hint { font-size: 13px; color: var(--tg-hint); }
+.tnu-mark { margin-inline-start: 6px; vertical-align: middle; }
+.tnu-tabs__item { display: inline-flex; align-items: center; text-decoration: none; }
+.tnu-placeholder__art { display: grid; place-items: center; max-width: 100%; margin-bottom: 8px; } .tnu-placeholder__art > svg, .tnu-placeholder__art > img { max-width: 100%; height: auto; }
+.tnu-placeholder__example { margin: 0; font-size: 14px; color: var(--tg-hint); font-style: italic; max-width: 320px; }
+.tnu-tooltip--bottom .tnu-tooltip__bubble { bottom: auto; top: calc(100% + 6px); }
+.tnu-tooltip--start .tnu-tooltip__bubble, .tnu-tooltip--end .tnu-tooltip__bubble { bottom: auto; top: 50%; transform: translateY(-50%); left: auto; }
+.tnu-tooltip--start .tnu-tooltip__bubble { right: calc(100% + 6px); } .tnu-tooltip--end .tnu-tooltip__bubble { left: calc(100% + 6px); }
+.tnu-inline-wrap { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; } .tnu-inline__saved { font-size: 13px; color: var(--tnu-green); white-space: nowrap; } .tnu-inline__saved:empty { display: none; }
+.tnu-ms__opt[data-depth="1"] { padding-inline-start: 36px; } .tnu-ms__opt[data-depth="2"] { padding-inline-start: 56px; } .tnu-ms__opt[data-depth="3"] { padding-inline-start: 76px; }
+.tnu-menu__icon { display: grid; flex: none; color: var(--tnu-icon); } .tnu-menu__label { flex: 1; min-width: 0; }
+.tnu-menu__hint { margin-inline-start: 16px; font: inherit; font-size: 13px; color: var(--tg-hint); } a.tnu-menu__item { text-decoration: none; }
+
+/* imperative dialogs */
+.tnu-dialoghost { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; min-height: 0; background: none; overflow: visible; pointer-events: none; } .tnu-dialoghost .tnu-overlay { pointer-events: auto; }
+.tnu-dialog__msg { margin: 0 0 8px; } .tnu-dialog__form { text-align: start; } .tnu-dialog__form .tnu-field { margin-top: 8px; }

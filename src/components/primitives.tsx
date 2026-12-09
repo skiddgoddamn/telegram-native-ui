@@ -2,7 +2,7 @@
 import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
-import { cx } from './util';
+import { cx, useCssVars } from './util';
 
 /** A built-in icon name or any node (your own SVG, an <img>, a component). Strings are always treated as built-in names. */
 export type IconLike = IconName | ReactNode;
@@ -118,15 +118,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ l
 });
 
 export interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'min' | 'max' | 'defaultValue'>, Omit<FieldShell, 'before' | 'after'> {
-  /** ISO date `YYYY-MM-DD`, or `''` when empty. */
+  /** `date` (default), `time` or `datetime-local`. Value formats: `YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`; `''` when empty. */
+  mode?: 'date' | 'time' | 'datetime-local';
   value: string; onChange: (value: string) => void; min?: string; max?: string;
 }
-/** Date input on the platform's native picker (wheel/calendar sheet on phones, popup on desktop), styled as a compact tinted chip on iOS and a plain field on Android. */
-export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({ label, error, hint, className, id, value, onChange, ...p }, ref) {
+/** Date, time or date-time input on the platform's native picker (wheel/calendar sheet on phones, popup on desktop), styled as a compact tinted chip on iOS and a plain field on Android. */
+export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({ label, error, hint, className, id, value, onChange, mode = 'date', ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
   return (
-    <Field id={fid} label={label} error={error} hint={hint} before={<Icon name="calendar" size={20} />}>
-      <input ref={ref} id={fid} type="date" className={cx('tnu-input tnu-date', className)} value={value} onChange={(e) => { haptic('selection'); onChange(e.target.value); }}
+    <Field id={fid} label={label} error={error} hint={hint} before={<Icon name={mode === 'time' ? 'clock' : 'calendar'} size={20} />}>
+      <input ref={ref} id={fid} type={mode} className={cx('tnu-input tnu-date', className)} value={value} onChange={(e) => { haptic('selection'); onChange(e.target.value); }}
         aria-invalid={!!error || undefined} aria-describedby={error || hint ? `${fid}-msg` : undefined} {...p} />
     </Field>
   );
@@ -150,14 +151,29 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   return <Field id={fid} {...{ label, error, hint, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} className={cx('tnu-input tnu-select', className)} {...p}>{children}</select></Field>;
 });
 
-export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> { checked: boolean; onChange: (v: boolean) => void; label: string }
-export function Switch({ checked, onChange, label, className, ...p }: SwitchProps) {
-  return (
-    <label className={cx('tnu-switch', className)}>
-      <input type="checkbox" role="switch" checked={checked} aria-label={label} onChange={(e) => { haptic('selection'); onChange(e.target.checked); }} {...p} />
-      <span className="tnu-switch__track" aria-hidden="true"><span className="tnu-switch__thumb" /></span>
-    </label>
-  );
+export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
+  checked: boolean; onChange: (v: boolean) => void;
+  /** Accessible name. Shown beside the switch when `showLabel` is set. */ label: string;
+  /** Helper text under the label (implies a visible label). Linked with `aria-describedby`. */ hint?: ReactNode; showLabel?: boolean;
+  /** Render the switch as a plain `<span>` instead of its own `<label>`, so it can sit inside a `Cell`, a `<label>` or any other control row without nesting labels. Default false. */
+  inline?: boolean;
+}
+export function Switch({ checked, onChange, label, hint, showLabel, inline, className, ...p }: SwitchProps) {
+  const id = useId();
+  const input = <input type="checkbox" role="switch" checked={checked} aria-label={label} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(e) => { haptic('selection'); onChange(e.target.checked); }} {...p} />;
+  const track = <span className="tnu-switch__track" aria-hidden="true"><span className="tnu-switch__thumb" /></span>;
+  const visible = showLabel || !!hint;
+  if (visible) {
+    const Row = inline ? 'span' : 'label';
+    return (
+      <Row className={cx('tnu-switchrow', className)}>
+        <span className="tnu-switchrow__text"><span className="tnu-switchrow__label">{label}</span>{hint && <small id={`${id}-hint`} className="tnu-switchrow__hint">{hint}</small>}</span>
+        <span className="tnu-switch">{input}{track}</span>
+      </Row>
+    );
+  }
+  const Wrap = inline ? 'span' : 'label';
+  return <Wrap className={cx('tnu-switch', className)}>{input}{track}</Wrap>;
 }
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> { checked: boolean; onChange: (v: boolean) => void; label: string; type?: 'checkbox' | 'radio' }
@@ -171,7 +187,15 @@ export function Checkbox({ checked, onChange, label, type = 'checkbox', classNam
 }
 
 /* ---------- Segmented / Tabs ---------- */
-export interface Option<T extends string> { value: T; label: ReactNode; icon?: IconLike }
+export interface Option<T extends string> {
+  value: T; label: ReactNode; icon?: IconLike;
+  /** Dot-only indicator ("something new"). */ dot?: boolean;
+  /** Count badge. */ badge?: number;
+  /** `Tabs` only: render the tab as a link (client-side routing via `linkComponent`). Activating it still calls `onChange`. */ href?: string;
+}
+function Marks({ o }: { o: { dot?: boolean; badge?: number } }) {
+  return o.badge ? <Badge count={o.badge} className="tnu-mark" /> : o.dot ? <Badge dot className="tnu-mark" /> : null;
+}
 export function SegmentedControl<T extends string>({ options, value, onChange, label, className }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   const group = useRef<HTMLDivElement>(null);
@@ -185,7 +209,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     <div ref={group} className={cx('tnu-seg', className)} role="radiogroup" aria-label={label} data-n={options.length} data-i={i} onKeyDown={onKey}>
       <span className="tnu-seg__thumb" aria-hidden="true" />
       {options.map((o, k) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={k === i ? 0 : -1} className="tnu-seg__item" onClick={() => { if (o.value !== value) { haptic('selection'); onChange(o.value); } }}>{o.label}</button>
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={k === i ? 0 : -1} className="tnu-seg__item" onClick={() => { if (o.value !== value) { haptic('selection'); onChange(o.value); } }}>{o.label}<Marks o={o} /></button>
       ))}
     </div>
   );
@@ -200,8 +224,8 @@ function roveIndex(key: string, i: number, n: number): number | null {
   return null;
 }
 
-/** Underlined top tabs with roving arrow-key navigation. */
-export function Tabs<T extends string>({ options, value, onChange, label }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string }) {
+/** Underlined top tabs with roving arrow-key navigation. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). */
+export function Tabs<T extends string>({ options, value, onChange, label, linkComponent }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
   const list = useRef<HTMLDivElement>(null);
   const onKey = (e: React.KeyboardEvent) => {
     const n = roveIndex(e.key, options.findIndex((o) => o.value === value), options.length);
@@ -211,11 +235,16 @@ export function Tabs<T extends string>({ options, value, onChange, label }: { op
     onChange(o.value);
     requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[n]?.focus());
   };
+  const A = linkComponent ?? 'a';
   return (
     <div ref={list} className="tnu-tabs" role="tablist" aria-label={label} onKeyDown={onKey}>
-      {options.map((o) => (
-        <button key={o.value} type="button" role="tab" aria-selected={o.value === value} tabIndex={o.value === value ? 0 : -1} className="tnu-tabs__item" onClick={() => { haptic('selection'); onChange(o.value); }}>{o.label}</button>
-      ))}
+      {options.map((o) => {
+        const common = { role: 'tab', 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item' } as const;
+        const body = <>{o.label}<Marks o={o} /></>;
+        return o.href
+          ? <A key={o.value} {...common} href={o.href} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</A>
+          : <button key={o.value} type="button" {...common} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</button>;
+      })}
     </div>
   );
 }
@@ -258,17 +287,29 @@ export function Spinner({ size = 24, label = 'Loading' }: { size?: number; label
   return <span ref={ref} className="tnu-spinner" role={label ? 'status' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} />;
 }
 
-export function Skeleton({ variant = 'line', className }: { variant?: 'line' | 'circle' | 'block'; className?: string }) {
-  return <span className={cx('tnu-skeleton', `tnu-skeleton--${variant}`, className)} aria-hidden="true" />;
+export interface SkeletonProps {
+  variant?: 'line' | 'circle' | 'block'; className?: string;
+  /** CSS sizes, e.g. `120px`, `40%`, or a number of px. Override the variant's defaults. */ width?: string | number; height?: string | number; radius?: string | number;
+}
+const px = (v: string | number | undefined) => (typeof v === 'number' ? `${v}px` : v);
+export function Skeleton({ variant = 'line', className, width, height, radius }: SkeletonProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useCssVars(ref, { '--tnu-sk-w': px(width), '--tnu-sk-h': px(height), '--tnu-sk-r': px(radius) });
+  return <span ref={ref} className={cx('tnu-skeleton', `tnu-skeleton--${variant}`, className)} aria-hidden="true" />;
 }
 
-export interface PlaceholderProps { media?: ReactNode; icon?: IconName; title: ReactNode; description?: ReactNode; action?: ReactNode; tone?: 'default' | 'error'; className?: string }
-export function Placeholder({ media, icon, title, description, action, tone = 'default', className }: PlaceholderProps) {
+export interface PlaceholderProps {
+  /** Large illustration slot (SVG, image, Lottie/sticker); replaces the icon bubble. */ art?: ReactNode;
+  media?: ReactNode; icon?: IconLike;
+  /** Example line under the description, e.g. `Try: "order status"`. */ example?: ReactNode; title: ReactNode; description?: ReactNode; action?: ReactNode; tone?: 'default' | 'error'; className?: string }
+export function Placeholder({ art, media, icon, example, title, description, action, tone = 'default', className }: PlaceholderProps) {
   return (
     <div className={cx('tnu-placeholder', tone === 'error' && 'tnu-placeholder--error', className)}>
-      {(media || icon) && <div className="tnu-placeholder__media">{media ?? <Icon name={icon!} size={44} />}</div>}
+      {art && <div className="tnu-placeholder__art">{art}</div>}
+      {!art && (media || icon) && <div className="tnu-placeholder__media">{media ?? renderIcon(icon, 44)}</div>}
       <h3 className="tnu-placeholder__title">{title}</h3>
       {description && <p className="tnu-placeholder__desc">{description}</p>}
+      {example && <p className="tnu-placeholder__example">{example}</p>}
       {action && <div className="tnu-placeholder__action">{action}</div>}
     </div>
   );
