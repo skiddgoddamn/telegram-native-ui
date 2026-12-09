@@ -282,15 +282,15 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--tg-hint); animation: tnu-bounce 1.2s infinite ease-in-out; }
 .tnu-typing i:nth-child(2) { animation-delay: .15s; } .tnu-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes tnu-bounce { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
-.tnu-composer { --tnu-cmp-h: 42px; --tnu-cmp-bd: 2px; --tnu-cmp-lh: 20px; --tnu-cmp-pv: calc((var(--tnu-cmp-h) - var(--tnu-cmp-bd) - var(--tnu-cmp-lh)) / 2); position: relative; display: flex; align-items: flex-end; gap: 6px; padding: 8px 8px calc(var(--tnu-inset-bottom) + 8px); background: var(--tnu-composer-bg); border-top: 1px solid var(--tg-separator); }
+.tnu-composer { --tnu-cmp-pl: max(8px, calc((100% - var(--tnu-composer-max, 860px)) / 2)); --tnu-cmp-h: 42px; --tnu-cmp-bd: 2px; --tnu-cmp-lh: 20px; --tnu-cmp-pv: calc((var(--tnu-cmp-h) - var(--tnu-cmp-bd) - var(--tnu-cmp-lh)) / 2); position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; row-gap: 0; padding: 8px var(--tnu-cmp-pl) calc(var(--tnu-inset-bottom) + 8px); background: var(--tnu-composer-bg); border-top: 1px solid var(--tg-separator); }
 /* One row unit (--tnu-cmp-h) for the field and every button: one line centers the icons on the field, more lines keep them on the last line. */
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-composer { --tnu-cmp-h: 40px; --tnu-cmp-lh: 22px; }
 .tnu-root[data-platform="android"] .tnu-composer { --tnu-cmp-h: 44px; --tnu-cmp-bd: 0px; }
 .tnu-composer > .tnu-iconbtn { width: var(--tnu-cmp-h); height: var(--tnu-cmp-h); flex: none; }
 /* No focus ring on the field: Telegram's input does not change on focus (the caret is the indicator). */
-:where(.tnu-root[data-appearance="cabinet"]) .tnu-composer__field { display: flex; align-items: flex-end; flex: 1; min-width: 0; background: var(--tnu-input-bg); border: 1px solid var(--tnu-input-stroke); border-radius: 18px; }
+:where(.tnu-root[data-appearance="cabinet"]) .tnu-composer__field { display: flex; align-items: flex-end; flex: 1 1 0; min-width: 0; background: var(--tnu-input-bg); border: 1px solid var(--tnu-input-stroke); border-radius: 18px; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-composer__input { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; padding: var(--tnu-cmp-pv) 14px; font-size: var(--tnu-msg-size); line-height: var(--tnu-cmp-lh); max-height: 160px; outline: 0; color: var(--tg-text); }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-composer__field { display: flex; align-items: flex-end; flex: 1; min-width: 0; background: var(--tnu-input-bg); border: 1px solid var(--tnu-input-stroke); border-radius: var(--tnu-r-btn); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-composer__field { display: flex; align-items: flex-end; flex: 1 1 0; min-width: 0; background: var(--tnu-input-bg); border: 1px solid var(--tnu-input-stroke); border-radius: var(--tnu-r-btn); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-composer__input { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; padding: var(--tnu-cmp-pv) 14px; font-size: 14px; line-height: var(--tnu-cmp-lh); max-height: 160px; outline: 0; color: var(--tg-text); }
 .tnu-composer__input::placeholder { color: var(--tg-hint); }
 .tnu-composer__emoji { display: none; place-items: center; flex: none; width: calc(var(--tnu-cmp-h) - var(--tnu-cmp-bd)); height: calc(var(--tnu-cmp-h) - var(--tnu-cmp-bd)); color: var(--tg-hint); }
@@ -729,7 +729,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-msg--avatar.tnu-msg--out { grid-template-columns: minmax(0, 1fr) 32px; } .tnu-msg--avatar.tnu-msg--out .tnu-msg__avatar { order: 2; }
 .tnu-msg__avatar { width: 32px; height: 32px; display: grid; align-items: end; } .tnu-msg--avatar > .tnu-msg__reactions { grid-column: 2; } .tnu-msg--avatar.tnu-msg--out > .tnu-msg__reactions { grid-column: 1; }
 .tnu-composer__notice { padding: 8px 14px; font-size: 13px; color: var(--tg-hint); background: var(--tg-bottom-bar-bg, var(--tg-section-bg)); border-top: 1px solid var(--tg-separator); }
-.tnu-composer__meta { padding: 2px 16px 8px; font-size: 12px; color: var(--tg-hint); }
+.tnu-composer__meta { order: 99; flex: 0 0 100%; min-width: 0; box-sizing: border-box; margin-left: var(--tnu-cmp-fl, 0px); padding: 6px 0 0; font-size: 12px; color: var(--tg-hint); }
 .tnu-composer__count { align-self: flex-end; padding: 0 4px 12px; font-size: 11px; color: var(--tg-hint); font-variant-numeric: tabular-nums; } .tnu-composer__count[data-near] { color: var(--tg-destructive); }
 .tnu-stat__value--success { color: var(--tnu-green); } .tnu-stat__value--warning { color: #b45309; } .tnu-stat__value--danger { color: var(--tg-destructive); }
 .tnu-stat__spark { margin-top: 2px; height: 32px; color: var(--tg-accent); } .tnu-stat__spark > svg { display: block; width: 100%; height: 100%; }
@@ -986,3 +986,13 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 }
 @keyframes tnu-page-out { to { opacity: 0; } }
 @keyframes tnu-page-in { from { opacity: 0; transform: scale(1.02); } }
+
+/* Telegram Desktop: send is a plain filled paper plane in the button color, no circle. Touch devices and iOS/Android keep their own looks. */
+.tnu-ico-desk { display: none; }
+@media (pointer: fine) {
+  .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send { background: transparent; color: var(--tg-button); }
+  .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send:disabled { background: transparent; color: var(--tg-hint); }
+  @media (hover: hover) { .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send:hover:not(:disabled) { color: color-mix(in srgb, #000 12%, var(--tg-button)); } }
+  .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send .tnu-ico-and, .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send .tnu-ico-ios { display: none; }
+  .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send .tnu-ico-desk { display: inline; }
+}

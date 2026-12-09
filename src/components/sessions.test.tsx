@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, within, act, cleanup } from '@testing-library/react';
 import { createRef, useState } from 'react';
@@ -207,5 +208,19 @@ describe('Composer unified action button', () => {
     const ev = vi.fn(); W(<Composer onSend={() => {}} onVoice={() => {}} onVoiceEvent={ev} />);
     fireEvent.keyDown(act1(), { key: 'Enter' });
     expect(ev.mock.calls.map((c) => c[0].type)).toEqual(['start', 'lock']);
+  });
+});
+
+describe('Composer desktop layout', () => {
+  it('renders meta inside the bar, after the controls, and ships the filled desktop plane', () => {
+    render(<Composer onSend={() => {}} onAttach={() => {}} tools={<button>t</button>} meta={<span data-testid="m">chips</span>} defaultValue="hi" />);
+    const bar = document.querySelector('.tnu-composer') as HTMLElement, meta = bar.querySelector('.tnu-composer__meta') as HTMLElement;
+    expect(meta).toBeTruthy(); expect(bar.lastElementChild).toBe(meta); expect(meta.textContent).toBe('chips');
+    expect(bar.querySelector('.tnu-composer__send .tnu-ico-desk')).toBeTruthy();
+  });
+  it('css: plane without a circle only for pointer: fine outside iOS/Android; meta aligns to the field', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    const i = css.indexOf('@media (pointer: fine)'); expect(i).toBeGreaterThan(0); expect(css.slice(i)).toContain('.tnu-composer__send { background: transparent; color: var(--tg-button); }');
+    expect(css).toContain('--tnu-cmp-fl'); expect(css).toContain('--tnu-composer-max');
   });
 });

@@ -184,6 +184,7 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
   const ta = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(inputRef, () => ta.current as HTMLTextAreaElement, []);
   const bar = useRef<HTMLDivElement>(null);
+  const fieldEl = useRef<HTMLDivElement>(null);
   const hp = onHaptic ?? haptic;
   const [hint, setHint] = useState<'none' | 'cancel'>('none');
   const origin = useRef<{ x: number; y: number } | null>(null);
@@ -272,6 +273,8 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
     send();
   };
   const live = recorder.state === 'recording';
+  // The line under the bar (chips, hints) starts at the field's left edge, whatever the attach/tools buttons take.
+  useLayoutEffect(() => { const f = fieldEl.current; if (f && f.offsetParent) { const b = bar.current; if (b) b.style.setProperty('--tnu-cmp-fl', Math.max(0, f.offsetLeft - (parseFloat(getComputedStyle(b).paddingLeft) || 0)) + 'px'); } });
   const label = recorder.state === 'locked' ? (dictating.current ? L.dictating : L.stop) : mode === 'mic' ? L.voice : stopMode ? L.stopRun : canDictate ? L.dictate : L.send;
   return (
     <>
@@ -279,7 +282,7 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
     <div ref={bar} className={cx('tnu-composer', rec && 'tnu-composer--rec', pinned && 'tnu-composer--pinned', glass && 'tnu-composer--glass')}>
       {onAttach && <IconButton icon="paperclip" label={L.attach} onClick={onAttach} disabled={disabled} className="tnu-composer__attach" />}
       {tools}
-      <div className="tnu-composer__field">
+      <div ref={fieldEl} className="tnu-composer__field">
         <textarea ref={ta} className="tnu-composer__input" rows={1} value={text} placeholder={placeholder} aria-label={inputLabel ?? placeholder} title={title} disabled={disabled} readOnly={readOnly} maxLength={maxLength}
           onChange={(e) => { setText(e.target.value); fit(e.target); }}
           onKeyDown={(e) => { onKeyDown?.(e); if (e.defaultPrevented) return; if (e.altKey && e.key === 'Enter' && canDictate) { e.preventDefault(); lockStart(true); return; } if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
@@ -307,11 +310,11 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onKeyDown={onActKey} onClick={onActClick}>
         {stopMode
           ? <span className="tnu-act__ico tnu-act__ico--send" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" focusable="false"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" /></svg></span>
-          : <span className="tnu-act__ico tnu-act__ico--send" aria-hidden="true"><Icon name="paper-plane" size={24} className="tnu-ico-and" /><Icon name="arrow-up" size={22} strokeWidth={2.4} className="tnu-ico-ios" /></span>}
+          : <span className="tnu-act__ico tnu-act__ico--send" aria-hidden="true"><Icon name="paper-plane" size={24} className="tnu-ico-and" /><svg className="tnu-ico-desk" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M3.4 20.4 21.4 12.7a.8.8 0 0 0 0-1.4L3.4 3.6a.8.8 0 0 0-1.1.9l1.6 5.6 9.6 1.9-9.6 1.9-1.6 5.6a.8.8 0 0 0 1.1.9Z" /></svg><Icon name="arrow-up" size={22} strokeWidth={2.4} className="tnu-ico-ios" /></span>}
         <span className="tnu-act__ico tnu-act__ico--mic" aria-hidden="true"><Icon name="mic" size={24} /></span>
       </button>
+      {meta && <div className="tnu-composer__meta">{meta}</div>}
     </div>
-    {meta && <div className="tnu-composer__meta">{meta}</div>}
     </>
   );
 }

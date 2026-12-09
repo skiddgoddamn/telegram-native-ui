@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Composer, SessionList, type ComposerHandle, type SessionItem, type SessionProject } from '../src';
+import { Chip, Composer, IconButton, SessionList, type ComposerHandle, type SessionItem, type SessionProject } from '../src';
 
 const meta: Meta = { title: 'Sessions', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -64,3 +64,24 @@ function ComposerDemo({ text = '' }: { text?: string }) {
 }
 export const ComposerMic: S = { render: () => <ComposerDemo /> };
 export const ComposerSend: S = { render: () => <ComposerDemo text="Ship it" /> };
+
+/** Wide Telegram Desktop window: session list on the left, chat column with a centered, max-width composer; chips in `meta` line up with the field. */
+function DesktopSplit({ text = '' }: { text?: string }) {
+  const [sel, setSel] = useState<string | null>('1');
+  return (
+    <div style={{ display: 'flex', height: '100dvh' }} data-testid="desktop-split">
+      <div style={{ width: 340, flex: 'none', display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--tg-separator)' }}>
+        <SessionList sessions={sessions} projects={projects} projectId={null} onProjectChange={() => {}} query="" onQueryChange={() => {}}
+          selectedId={sel} onSelect={(s) => setSel(s.id)} onNewSession={() => {}} now={NOW} locale="en-US" />
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', background: 'var(--tg-secondary-bg)' }}>
+        <div style={{ flex: 1 }} />
+        <Composer defaultValue={text} onSend={() => {}} onAttach={() => {}} onVoice={() => {}} placeholder="Message... (Enter to send, Shift+Enter for a new line)"
+          tools={<IconButton icon="sparkle" label="Commands" />}
+          meta={<div style={{ display: 'flex', gap: 6 }}><Chip>4 agents</Chip><Chip>Opus 5.5 Low</Chip><Chip>Bypass permissions</Chip></div>} />
+      </div>
+    </div>
+  );
+}
+export const ComposerDesktopMic: S = { render: () => <DesktopSplit />, globals: { platform: 'tdesktop' } };
+export const ComposerDesktopSend: S = { render: () => <DesktopSplit text="Ship it" />, globals: { platform: 'tdesktop' } };
