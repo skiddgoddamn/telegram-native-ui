@@ -1,10 +1,10 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useSwipeBehavior } from '../hooks/device';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
-import { useEscape } from './primitives';
+import { IconButton, useEscape } from './primitives';
 import { cx } from './util';
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -128,6 +128,130 @@ export function BottomSheet({ open, onClose, title, children, snapPoints, classN
         <div className="tnu-sheet__body">{children}</div>
       </div>
     </div>, target);
+}
+
+/* ---------- Drawer (side panel) ---------- */
+export interface DrawerProps {
+  open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode;
+  /** Edge the panel slides from. Default `end` (right in LTR). */
+  side?: 'start' | 'end';
+  /** CSS width of the panel (e.g. `420px`, `40vw`). Capped at the viewport. Default 420px. */
+  width?: string; footer?: ReactNode; className?: string; 'aria-label'?: string; labels?: { close?: string };
+}
+/** Desktop side panel: modal dialog with focus trap, Esc and backdrop close, sticky title and optional footer. */
+export function Drawer({ open, onClose, title, children, side = 'end', width, footer, className, labels, ...a }: DrawerProps) {
+  const target = usePortalTarget();
+  const { mounted, shown } = usePresence(open);
+  const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useDialog(open && shown, onClose, ref);
+  useEffect(() => {
+    const el = ref.current; if (!el || !mounted) return;
+    if (width) el.style.setProperty('--tnu-drawer-w', width); else el.style.removeProperty('--tnu-drawer-w');
+  }, [mounted, target, width]);
+  if (!mounted || !target) return null;
+  return createPortal(
+    <div className={cx('tnu-overlay tnu-overlay--side', `tnu-overlay--${side}`, shown && 'tnu-overlay--shown')}>
+      <div className="tnu-backdrop" onClick={onClose} aria-hidden="true" />
+      <div ref={ref} className={cx('tnu-drawer', className)} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : a['aria-label']} tabIndex={-1}>
+        <div className="tnu-drawer__head">
+          {title && <h2 id={titleId} className="tnu-drawer__title">{title}</h2>}
+          <IconButton icon="close" label={labels?.close ?? 'Close'} onClick={onClose} className="tnu-drawer__close" />
+        </div>
+        <div className="tnu-drawer__body">{children}</div>
+        {footer && <div className="tnu-drawer__foot">{footer}</div>}
+      </div>
+    </div>, target);
+}
+
+/* ---------- Popover / Menu ---------- */
+export interface PopoverProps {
+  open: boolean; onClose: () => void; anchor: RefObject<HTMLElement | null>; children: ReactNode;
+  /** Which edge of the anchor the popover lines up with. */
+  align?: 'start' | 'end'; /** Make the popover at least as wide as the anchor. */ matchWidth?: boolean;
+  role?: string; id?: string; className?: string; 'aria-label'?: string; 'aria-labelledby'?: string;
+}
+/** Anchored floating panel (portal, fixed position, flips above when there is no room below). Esc and outside press close it; focus handling is the caller's. */
+export function Popover({ open, onClose, anchor, children, align = 'start', matchWidth, role, id, className, ...a }: PopoverProps) {
+  const target = usePortalTarget();
+  const ref = useRef<HTMLDivElement>(null);
+  useEscape(open, onClose);
+  const place = useCallback(() => {
+    const el = ref.current, an = anchor.current; if (!el || !an) return;
+    const r = an.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    let x = align === 'end' ? r.right - w : r.left;
+    x = Math.max(8, Math.min(x, vw - w - 8));
+    let y = r.bottom + 6;
+    if (y + h > vh - 8 && r.top - h - 6 >= 8) y = r.top - h - 6;
+    el.style.setProperty('--tnu-pop-x', `${Math.round(x)}px`); el.style.setProperty('--tnu-pop-y', `${Math.round(y)}px`);
+    if (matchWidth) el.style.setProperty('--tnu-pop-w', `${Math.round(r.width)}px`);
+  }, [anchor, align, matchWidth]);
+  useLayoutEffect(() => { if (open && target) place(); }, [open, target, place, children]);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: PointerEvent) => { const t = e.target as Node; if (!ref.current?.contains(t) && !anchor.current?.contains(t)) onClose(); };
+    document.addEventListener('pointerdown', down);
+    window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
+    return () => { document.removeEventListener('pointerdown', down); window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
+  }, [open, onClose, place, anchor]);
+  if (!open || !target) return null;
+  return createPortal(<div ref={ref} id={id} role={role} className={cx('tnu-pop', className)} {...a}>{children}</div>, target);
+}
+
+export type MenuEntry =
+  | { label: string; onSelect: () => void; icon?: IconName; destructive?: boolean; disabled?: boolean }
+  | { divider: true };
+/** Props to spread on the trigger element (a `Button`/`IconButton`/native button). */
+export interface MenuTriggerProps {
+  ref: RefObject<HTMLButtonElement | null>; id: string; onClick: () => void; onKeyDown: (e: React.KeyboardEvent) => void;
+  'aria-haspopup': 'menu'; 'aria-expanded': boolean; 'aria-controls': string | undefined;
+}
+export interface MenuProps {
+  trigger: (p: MenuTriggerProps) => ReactNode; items: MenuEntry[]; label: string; align?: 'start' | 'end'; defaultOpen?: boolean; className?: string;
+}
+/** Dropdown action menu. Arrow keys/Home/End/type-ahead move, Enter/Space select, Esc closes and returns focus to the trigger. */
+export function Menu({ trigger, items, label, align = 'start', defaultOpen = false, className }: MenuProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const anchor = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const id = useId(); const menuId = `${id}-menu`;
+  const focusAt = useRef<'first' | 'last'>('first');
+  const enabled = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])];
+  const close = useCallback((restore = true) => { setOpen(false); if (restore) anchor.current?.focus({ preventScroll: true }); }, []);
+  const dismiss = useCallback(() => close(true), [close]);
+  useEffect(() => { if (open) { const it = enabled(); (focusAt.current === 'last' ? it[it.length - 1] : it[0])?.focus({ preventScroll: true }); } }, [open]);
+  const onTriggerKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); focusAt.current = e.key === 'ArrowUp' ? 'last' : 'first'; setOpen(true); }
+  };
+  const onKey = (e: React.KeyboardEvent) => {
+    const it = enabled(), i = it.indexOf(document.activeElement as HTMLElement);
+    let n: number | null = null;
+    if (e.key === 'ArrowDown') n = (i + 1) % it.length; else if (e.key === 'ArrowUp') n = (i - 1 + it.length) % it.length;
+    else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = it.length - 1;
+    else if (e.key === 'Tab') { close(false); return; }
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const k = e.key.toLowerCase(), order = [...it.slice(i + 1), ...it.slice(0, i + 1)];
+      const hit = order.find((x) => x.textContent?.trim().toLowerCase().startsWith(k)); if (hit) { e.preventDefault(); hit.focus(); } return;
+    }
+    if (n !== null) { e.preventDefault(); it[n]?.focus(); }
+  };
+  return (
+    <>
+      {trigger({ ref: anchor, id, onClick: () => { focusAt.current = 'first'; setOpen((o) => !o); }, onKeyDown: onTriggerKey, 'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-controls': open ? menuId : undefined })}
+      <Popover open={open} onClose={dismiss} anchor={anchor} align={align} className={cx('tnu-menu', className)} role="menu" id={menuId} aria-label={label}>
+        <div ref={list} role="presentation" className="tnu-menu__list" onKeyDown={onKey}>
+          {items.map((it, k) => 'divider' in it
+            ? <hr key={`d${k}`} className="tnu-menu__sep" />
+            : (
+              <button key={it.label} type="button" role="menuitem" tabIndex={-1} aria-disabled={it.disabled || undefined} className={cx('tnu-menu__item', it.destructive && 'tnu-menu__item--danger')}
+                onClick={() => { if (it.disabled) return; haptic('light'); setOpen(false); anchor.current?.focus({ preventScroll: true }); it.onSelect(); }}>
+                {it.icon && <Icon name={it.icon} size={20} />}<span>{it.label}</span>
+              </button>
+            ))}
+        </div>
+      </Popover>
+    </>
+  );
 }
 
 /* ---------- Modal ---------- */

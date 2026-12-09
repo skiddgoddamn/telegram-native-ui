@@ -99,6 +99,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ l
   return <Field id={fid} {...{ label, error, hint, before, after }}><input ref={ref} id={fid} className={cx('tnu-input', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? `${fid}-msg` : undefined} {...p} /></Field>;
 });
 
+export interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'min' | 'max' | 'defaultValue'>, Omit<FieldShell, 'before' | 'after'> {
+  /** ISO date `YYYY-MM-DD`, or `''` when empty. */
+  value: string; onChange: (value: string) => void; min?: string; max?: string;
+}
+/** Date input on the platform's native picker (wheel/calendar sheet on phones, popup on desktop), styled as a compact tinted chip on iOS and a plain field on Android. */
+export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({ label, error, hint, className, id, value, onChange, ...p }, ref) {
+  const auto = useId(); const fid = id ?? auto;
+  return (
+    <Field id={fid} label={label} error={error} hint={hint} before={<Icon name="calendar" size={20} />}>
+      <input ref={ref} id={fid} type="date" className={cx('tnu-input tnu-date', className)} value={value} onChange={(e) => { haptic('selection'); onChange(e.target.value); }}
+        aria-invalid={!!error || undefined} aria-describedby={error || hint ? `${fid}-msg` : undefined} {...p} />
+    </Field>
+  );
+});
+
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldShell { autosize?: boolean }
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, error, hint, before, after, autosize = true, className, id, onInput, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;

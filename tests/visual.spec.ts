@@ -13,3 +13,19 @@ for (const id of stories) for (const [platform, scheme] of combos) {
     await expect(page).toHaveScreenshot(`${id}-${platform}-${scheme}.png`, { fullPage: id !== 'chat-screen' });
   });
 }
+
+// Retensy cabinet kit (AppShell/Sidebar, Drawer, Menu, DateField, MultiSelect, InlineEdit, wide DataTable). Wide stories render at desktop width.
+const cabinet = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open'];
+const wide = ['shell-desktop', 'table-wide'];
+for (const id of cabinet) for (const [platform, scheme] of combos) {
+  test(`cabinet ${id} ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    const isWide = wide.includes(id);
+    if (isWide) await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/iframe.html?id=cabinet--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-platform]');
+    await page.waitForTimeout(500);
+    if (!isWide) await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page).toHaveScreenshot(`cabinet-${id}-${platform}-${scheme}.png`);
+  });
+}

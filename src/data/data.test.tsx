@@ -47,3 +47,14 @@ describe('data entry', () => {
     expect(screen.getByRole('img')).toHaveAttribute('aria-label', 'Rev. Y: 1 to 5.');
   });
 });
+
+describe('DataTable wide layout', () => {
+  it('pins the header and sticky columns, and exposes maxHeight as a CSS variable', () => {
+    const wide = [{ key: 'n', header: 'Name', sticky: true }, ...Array.from({ length: 10 }, (_, i) => ({ key: `c${i}`, header: `Col ${i}` }))];
+    render(<DataTable caption="wide" columns={wide} data={[{ n: 'row', c0: 1 }]} maxHeight="240px" />);
+    expect(screen.getByRole('region', { name: 'wide' })).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('tnu-table--pin');
+    expect(screen.getByRole('cell', { name: 'row' })).toHaveClass('tnu-table--pin');
+    expect(document.querySelector<HTMLElement>('.tnu-table')!.style.getPropertyValue('--tnu-table-h')).toBe('240px');
+  });
+});

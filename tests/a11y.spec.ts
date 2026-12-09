@@ -17,15 +17,19 @@ const TG_DEFAULT_CONTRAST = [
   '.tnu-actionrow__item', '.tnu-actions__item', '.tnu-actions__cancel', '.tnu-modal__actions .tnu-btn', '.tnu-modal__body', '.tnu-sheet__title',
   '.tnu-cell--destructive', '.tnu-placeholder__desc', '.tnu-balance__label', '.tnu-balance__cur', '.tnu-balance__sub', '.tnu-asset__fiat', '.tnu-asset__chg',
   '.tnu-tier__perks', '.tnu-tier__price small', '.tnu-paywall__legal', '.tnu-paywall__sub', '.tnu-onb__desc', '.tnu-result__desc', '.tnu-amount__helper', '.tnu-amount__cur',
-  '.tnu-stat__label', '.tnu-stat__hint', '.tnu-delta', '.tnu-pos', '.tnu-neg', '.tnu-tx__status', '.tnu-tx__amount', '.tnu-table th', '.tnu-table__pager', '.tnu-md__empty', '.tnu-table__empty', '.tnu-chart__tick', '.tnu-areachart__x', '.tnu-input::placeholder', '.tnu-input', '.tnu-rec__hint', '.tnu-skeleton',
+  '.tnu-stat__label', '.tnu-stat__hint', '.tnu-delta', '.tnu-pos', '.tnu-neg', '.tnu-tx__status', '.tnu-tx__amount', '.tnu-table th', '.tnu-table__pager', '.tnu-md__empty', '.tnu-table__empty', '.tnu-chart__tick', '.tnu-areachart__x', '.tnu-input::placeholder', '.tnu-input', '.tnu-rec__hint', '.tnu-skeleton', '.tnu-menu__item--danger', '.tnu-ms__ph', '.tnu-inline__text--empty', '.tnu-sidebar__title', '.tnu-field__msg',
 ];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
+const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open'];
+const wideStories = ['shell-desktop', 'table-wide'];
 
-for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories]) {
+for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...cabinetStories]) {
   test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=${gestureStories.includes(id) ? 'gestures' : 'screens'}--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    if (wideStories.includes(id)) await page.setViewportSize({ width: 1280, height: 800 });
+    const kind = gestureStories.includes(id) ? 'gestures' : cabinetStories.includes(id) ? 'cabinet' : 'screens';
+    await page.goto(`/iframe.html?id=${kind}--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];

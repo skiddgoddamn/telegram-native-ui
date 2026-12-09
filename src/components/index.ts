@@ -7,3 +7,5 @@ export * from './wallet';
 export * from './chat';
 export * from './flows';
 export * from './TelegramScript';
+export * from './fields';
+export * from './shell';
