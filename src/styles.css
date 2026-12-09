@@ -840,3 +840,14 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-card--accent { box-shadow: inset 3px 0 0 var(--tg-accent); } .tnu-card--success { box-shadow: inset 3px 0 0 var(--tnu-green); } .tnu-card--warning { box-shadow: inset 3px 0 0 #b45309; } .tnu-card--danger { box-shadow: inset 3px 0 0 var(--tg-destructive); }
 .tnu-chip2--on { background: color-mix(in srgb, var(--tg-button) 62%, #000); color: #fff; }
 .tnu-choice--on .tnu-choice__mark { background: color-mix(in srgb, var(--tg-button) 62%, #000); border-color: transparent; color: #fff; }
+
+/* === api-gap additions (agent A appends here) === */
+.tnu-sk-list, .tnu-sk-table, .tnu-sk-cards { display: grid; gap: 12px; }
+.tnu-sk-row { display: flex; align-items: center; gap: 12px; }
+.tnu-sk-row__text { flex: 1; display: grid; gap: 8px; }
+.tnu-sk-tr { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 16px; }
+.tnu-sk-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.tnu-sk-card { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--tnu-fill); }
+.tnu-lb__trigger:disabled { opacity: .5; cursor: default; }
+
+/* === cabinet appearance (agent main) is in src/cabinet.css, concatenated into dist/styles.css === */

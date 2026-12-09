@@ -391,6 +391,19 @@ export function Skeleton({ variant = 'line', className, width, height, radius }:
   return <span ref={ref} className={cx('tnu-skeleton', `tnu-skeleton--${variant}`, className)} aria-hidden="true" />;
 }
 
+/** Loading placeholder for a list: avatar + two lines per row. */
+export function SkeletonList({ rows = 5, className }: { rows?: number; className?: string }) {
+  return <div className={cx('tnu-sk-list', className)} aria-hidden="true">{Array.from({ length: rows }, (_, i) => <div key={i} className="tnu-sk-row"><Skeleton variant="circle" width={40} height={40} /><div className="tnu-sk-row__text"><Skeleton width="55%" /><Skeleton width="85%" height={10} /></div></div>)}</div>;
+}
+/** Loading placeholder for a table: a header line and `rows` x `cols` cells. */
+export function SkeletonTable({ rows = 6, cols = 4, className }: { rows?: number; cols?: number; className?: string }) {
+  return <div className={cx('tnu-sk-table', className)} aria-hidden="true">{Array.from({ length: rows + 1 }, (_, r) => <div key={r} className="tnu-sk-tr" data-head={r === 0 || undefined}>{Array.from({ length: cols }, (_, c) => <Skeleton key={c} height={r === 0 ? 10 : 14} width={r === 0 ? '50%' : `${60 + ((r * 7 + c * 13) % 35)}%`} />)}</div>)}</div>;
+}
+/** Loading placeholder for a card grid (optionally with an avatar). */
+export function SkeletonCards({ count = 6, avatar = false, className }: { count?: number; avatar?: boolean; className?: string }) {
+  return <div className={cx('tnu-sk-cards', className)} aria-hidden="true">{Array.from({ length: count }, (_, i) => <div key={i} className="tnu-sk-card">{avatar && <Skeleton variant="circle" width={40} height={40} />}<Skeleton width="60%" /><Skeleton width="90%" height={10} /><Skeleton width="40%" height={10} /></div>)}</div>;
+}
+
 export interface PlaceholderProps {
   /** Large illustration slot (SVG, image, Lottie/sticker); replaces the icon bubble. */ art?: ReactNode;
   media?: ReactNode; icon?: IconLike;

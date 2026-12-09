@@ -1,3 +1,4 @@
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 mkdirSync('dist', { recursive: true });
-copyFileSync('src/styles.css', 'dist/styles.css');
+// styles.css (native Telegram look) + cabinet.css (opt-in appearance="cabinet"), one static sheet.
+writeFileSync('dist/styles.css', readFileSync('src/styles.css', 'utf8') + '\n' + readFileSync('src/cabinet.css', 'utf8'));

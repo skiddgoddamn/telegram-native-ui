@@ -3,7 +3,7 @@ import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { getWebApp, supports } from '../hooks/webapp';
 import { syncTelegramTheme } from '../theme/apply';
-import { Modal, ToastList, setFallbackToast, toastHaptic, type ToastItem, type ToastOptions } from './overlays';
+import { Modal, ToastList, setFallbackToast, sameToast, toastHaptic, type ToastItem, type ToastOptions } from './overlays';
 import { Button, Input } from './primitives';
 
 export interface DialogOptions { title?: string; okLabel?: string; cancelLabel?: string; destructive?: boolean }
@@ -33,6 +33,7 @@ function ensureHost() {
   mounted = true;
   const el = document.createElement('div');
   el.className = 'tnu-root tnu-dialoghost';
+  const ap = document.documentElement.dataset.tnuAppearance; if (ap) { el.dataset.appearance = ap; el.dataset.platform = 'web'; }
   document.body.appendChild(el);
   syncTelegramTheme({ target: el });
   createRoot(el).render(<DialogHost />);
@@ -143,12 +144,12 @@ function showToast(o: ToastOptions | string) {
   if (typeof document === 'undefined') return;
   if (!toastMounted) {
     toastMounted = true;
-    const el = document.createElement('div'); el.className = 'tnu-root tnu-toasthost'; document.body.appendChild(el);
+    const el = document.createElement('div'); el.className = 'tnu-root tnu-toasthost'; const ap = document.documentElement.dataset.tnuAppearance; if (ap) { el.dataset.appearance = ap; el.dataset.platform = 'web'; } document.body.appendChild(el);
     syncTelegramTheme({ target: el }); createRoot(el).render(<ToastHost />);
   }
   const t: ToastItem = { id: ++toastSeq, ...(typeof o === 'string' ? { text: o } : o) };
   toastHaptic(t.tone);
-  toasts = [...toasts.slice(-2), t]; toastEmit();
+  toasts = [...toasts.filter((x) => !sameToast(x, t)).slice(-2), t]; toastEmit();
   const ms = t.duration ?? (t.action ? 6000 : 3000);
   if (ms > 0) setTimeout(() => toastDismiss(t.id), ms);
 }

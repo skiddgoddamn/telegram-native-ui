@@ -254,14 +254,17 @@ function MenuPanel({ open, onClose, anchor, align, items, label, id, className, 
 
 export interface MenuProps {
   trigger: (p: MenuTriggerProps) => ReactNode; items: MenuEntry[]; label: string; align?: 'start' | 'end'; defaultOpen?: boolean; className?: string;
+  /** Controlled open state (e.g. open the menu from a keyboard shortcut). Pair with `onOpenChange`. */ open?: boolean; onOpenChange?: (open: boolean) => void;
 }
 /** Dropdown action menu. Arrow keys/Home/End/type-ahead move, Enter/Space select, Esc closes and returns focus to the trigger. */
-export function Menu({ trigger, items, label, align = 'start', defaultOpen = false, className }: MenuProps) {
-  const [open, setOpen] = useState(defaultOpen);
+export function Menu({ trigger, items, label, align = 'start', defaultOpen = false, className, open: openProp, onOpenChange }: MenuProps) {
+  const [inner, setInner] = useState(defaultOpen);
+  const open = openProp ?? inner;
+  const setOpen = (v: boolean | ((o: boolean) => boolean)) => { const n = typeof v === 'function' ? v(open) : v; setInner(n); if (n !== open) onOpenChange?.(n); };
   const anchor = useRef<HTMLButtonElement>(null);
   const id = useId(); const menuId = `${id}-menu`;
   const focusAt = useRef<'first' | 'last'>('first');
-  const close = useCallback((restore: boolean) => { setOpen(false); if (restore) anchor.current?.focus({ preventScroll: true }); }, []);
+  const close = (restore: boolean) => { setOpen(false); if (restore) anchor.current?.focus({ preventScroll: true }); };
   const onTriggerKey = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); focusAt.current = e.key === 'ArrowUp' ? 'last' : 'first'; setOpen(true); }
   };
@@ -313,8 +316,9 @@ export interface ModalProps {
   beforeClose?: () => boolean | Promise<boolean>;
   /** Extra content under the buttons (a note, a link). */ footer?: ReactNode;
   /** Close (X) button in the corner. Default true; hidden when `dismissible` is false. Styled per platform. */ closeButton?: boolean; closeLabel?: string;
+  /** `false`: Escape and backdrop clicks are ignored but the X button still closes (e.g. a one-time secret not yet saved). Default true. */ dismissOutside?: boolean;
 }
-export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close' }: ModalProps) {
+export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true }: ModalProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open, 200);
   const ref = useRef<HTMLDivElement>(null);
@@ -328,12 +332,13 @@ export function Modal({ open, onClose, title, children, actions, className, size
     busy.current = true;
     r.then((ok) => { if (ok !== false) onClose(); }).finally(() => { busy.current = false; });
   }, [dismissible, beforeClose, onClose]);
-  useDialog(open && shown, requestClose, ref);
+  const closeOutside = useCallback(() => { if (dismissOutside) requestClose(); }, [dismissOutside, requestClose]);
+  useDialog(open && shown, closeOutside, ref);
   const showX = closeButton && dismissible;
   if (!mounted || !target) return null;
   return createPortal(
     <div className={cx('tnu-overlay tnu-overlay--center', shown && 'tnu-overlay--shown')}>
-      <div className="tnu-backdrop" onClick={requestClose} aria-hidden="true" />
+      <div className="tnu-backdrop" onClick={closeOutside} aria-hidden="true" />
       <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, showX && 'tnu-modal--closable', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         {showX && <IconButton icon="close" label={closeLabel} size={18} className="tnu-modal__close" onClick={requestClose} />}
         <h2 id={titleId} className="tnu-modal__title">{title}</h2>
@@ -369,6 +374,8 @@ export interface ToastOptions {
   action?: { label: string; onClick: () => void };
 }
 export interface ToastItem extends ToastOptions { id: number }
+/** Identical text and tone back to back replace each other instead of stacking. */
+export const sameToast = (a: ToastOptions, b: ToastOptions) => a.text === b.text && a.tone === b.tone;
 const TOAST_ICON = { success: 'check', error: 'warning', warning: 'warning', info: 'info' } as const;
 const ToastCtx = createContext<{ show: (o: ToastOptions | string) => void } | null>(null);
 
@@ -398,7 +405,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((o: ToastOptions | string) => {
     const t: ToastItem = { id: ++seq.current, ...(typeof o === 'string' ? { text: o } : o) };
     toastHaptic(t.tone);
-    setItems((l) => [...l.slice(-2), t]);
+    setItems((l) => [...l.filter((x) => !sameToast(x, t)).slice(-2), t]);
     const ms = t.duration ?? (t.action ? 6000 : 3000);
     if (ms > 0) setTimeout(() => dismiss(t.id), ms);
   }, [dismiss]);
