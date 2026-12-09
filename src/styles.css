@@ -1,21 +1,21 @@
 /* telegram-native-ui: single static stylesheet. No runtime CSS-in-JS. Theme values arrive as --tg-* variables (set via CSSOM). */
 .tnu-root {
-  --tg-bg: #fff; --tg-text: #000; --tg-hint: #8e8e93; --tg-link: #007aff; --tg-button: #3390ec; --tg-button-text: #fff;
-  --tg-secondary-bg: #f2f2f7; --tg-header-bg: #fff; --tg-bottom-bar-bg: #fff; --tg-accent: #3390ec; --tg-section-bg: #fff;
-  --tg-section-header: #6d6d72; --tg-separator: #d9d9de; --tg-subtitle: #8e8e93; --tg-destructive: #ff3b30;
-  --tnu-green: #34c759;
+  --tg-bg: #fff; --tg-text: #000; --tg-hint: #606064; --tg-link: #005dc2; --tg-button: #2362a0; --tg-button-text: #fff;
+  --tg-secondary-bg: #f2f2f7; --tg-header-bg: #fff; --tg-bottom-bar-bg: #fff; --tg-accent: #2362a0; --tg-section-bg: #fff;
+  --tg-section-header: #6d6d72; --tg-separator: #d9d9de; --tg-subtitle: #606064; --tg-destructive: #b52a22;
+  --tnu-green: #1d6d31;
 }
 @media (prefers-color-scheme: dark) {
   .tnu-root:not([data-scheme="light"]) {
-    --tg-bg: #17212b; --tg-text: #f5f5f5; --tg-hint: #708499; --tg-link: #6ab3f3; --tg-button: #5288c1; --tg-secondary-bg: #0e1621;
+    --tg-bg: #17212b; --tg-text: #f5f5f5; --tg-hint: #8798a9; --tg-link: #6ab3f3; --tg-button: #4979ac; --tg-secondary-bg: #0e1621;
     --tg-header-bg: #17212b; --tg-bottom-bar-bg: #17212b; --tg-accent: #6ab2f2; --tg-section-bg: #17212b; --tg-section-header: #6ab3f3;
-    --tg-separator: #0e1621; --tg-subtitle: #708499; --tg-destructive: #ec3942;
+    --tg-separator: #0e1621; --tg-subtitle: #8798a9; --tg-destructive: #f16c73; --tnu-green: #34c759;
   }
 }
 .tnu-root[data-scheme="dark"] {
-  --tg-bg: #17212b; --tg-text: #f5f5f5; --tg-hint: #708499; --tg-link: #6ab3f3; --tg-button: #5288c1; --tg-secondary-bg: #0e1621;
+  --tg-bg: #17212b; --tg-text: #f5f5f5; --tg-hint: #8798a9; --tg-link: #6ab3f3; --tg-button: #4979ac; --tg-secondary-bg: #0e1621;
   --tg-header-bg: #17212b; --tg-bottom-bar-bg: #17212b; --tg-accent: #6ab2f2; --tg-section-bg: #17212b; --tg-section-header: #6ab3f3;
-  --tg-separator: #0e1621; --tg-subtitle: #708499; --tg-destructive: #ec3942;
+  --tg-separator: #0e1621; --tg-subtitle: #8798a9; --tg-destructive: #f16c73; --tnu-green: #34c759;
 }
 .tnu-root {
   /* tgui-dashboard / telegram-ui compatibility aliases */
@@ -207,7 +207,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-msg__meta { float: right; margin: 6px 0 -3px 10px; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; opacity: .65; }
 .tnu-msg__status { display: inline-flex; } .tnu-msg__check2 { margin-left: -8px; } .tnu-msg__status--failed { color: var(--tg-destructive); opacity: 1; }
 .tnu-msg__reactions { display: flex; gap: 4px; margin-top: 2px; }
-.tnu-datedivider { align-self: center; margin: 10px 0 6px; padding: 3px 12px; border-radius: 12px; background: var(--tnu-fill-strong); color: var(--tg-hint); font-size: 13px; font-weight: 500; }
+.tnu-datedivider { align-self: center; margin: 10px 0 6px; padding: 3px 12px; border-radius: 12px; background: var(--tnu-fill); color: var(--tg-hint); font-size: 13px; font-weight: 500; }
 .tnu-typing { display: flex; gap: 4px; padding: 12px 14px; }
 .tnu-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--tg-hint); animation: tnu-bounce 1.2s infinite ease-in-out; }
 .tnu-typing i:nth-child(2) { animation-delay: .15s; } .tnu-typing i:nth-child(3) { animation-delay: .3s; }
@@ -294,3 +294,8 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .tnu-root *, .tnu-root *::before, .tnu-root *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* a11y helpers */
+.tnu-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.tnu-sr:focus-visible { width: auto; height: auto; margin: 0; padding: 6px 12px; clip-path: none; top: 6px; right: 12px; z-index: 2; background: var(--tg-button); color: var(--tg-button-text); border-radius: var(--tnu-r-btn); }
+.tnu-sheet__grab[role="button"]:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: -2px; border-radius: 12px; }

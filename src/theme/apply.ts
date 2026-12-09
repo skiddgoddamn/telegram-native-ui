@@ -1,5 +1,5 @@
 import type { TelegramWebApp } from '../hooks/webapp';
-import { contrastRatio, toHexColor } from './color';
+import { contrastRatio, ensureContrast, toHexColor } from './color';
 
 /** themeParams key -> CSS variable. Component CSS only ever reads the `--tg-*` names. */
 export const THEME_VARS: Record<string, string> = {
@@ -22,17 +22,35 @@ export function normalizePlatform(p: string | undefined): 'ios' | 'android' | 't
  * Writes theme + safe-area variables with `style.setProperty` (CSSOM: allowed under strict CSP, no <style> injection).
  * Only variables that changed values are touched, so no tree re-render is involved.
  */
-export function applyTheme(app: TelegramWebApp, el: HTMLElement): void {
+export function applyTheme(app: TelegramWebApp, el: HTMLElement, opts: { ensureContrast?: boolean } = {}): void {
   for (const [key, cssVar] of Object.entries(THEME_VARS)) {
     const v = app.themeParams[key];
     if (v) el.style.setProperty(cssVar, v);
   }
+  if (opts.ensureContrast !== false) applyContrastFixes(app.themeParams, el);
   el.dataset.scheme = app.colorScheme === 'dark' ? 'dark' : 'light';
   el.dataset.platform = normalizePlatform(app.platform);
   const s = app.safeAreaInset, c = app.contentSafeAreaInset;
   for (const side of ['top', 'bottom', 'left', 'right'] as const) {
     el.style.setProperty(`--tg-safe-${side}`, `${s?.[side] ?? 0}px`);
     el.style.setProperty(`--tg-content-safe-${side}`, `${c?.[side] ?? 0}px`);
+  }
+}
+
+/**
+ * WCAG AA safety net: Telegram's own default palette (grey hint, #3390ec buttons) misses 4.5:1 on common surfaces.
+ * Text-like theme colors and the button fill are nudged just far enough to pass; colors that already pass are untouched.
+ */
+function applyContrastFixes(p: Record<string, string | undefined>, el: HTMLElement): void {
+  const surfaces = [p.bg_color, p.secondary_bg_color, p.section_bg_color].filter((x): x is string => !!x);
+  if (surfaces.length) {
+    for (const [key, cssVar] of [['hint_color', '--tg-hint'], ['subtitle_text_color', '--tg-subtitle'], ['link_color', '--tg-link'], ['accent_text_color', '--tg-accent'], ['destructive_text_color', '--tg-destructive'], ['section_header_text_color', '--tg-section-header']] as const) {
+      const v = p[key]; const fixed = v && ensureContrast(v, surfaces); if (fixed) el.style.setProperty(cssVar, fixed);
+    }
+  }
+  if (p.button_color && p.button_text_color) {
+    const fixed = ensureContrast(p.button_color, [p.button_text_color]);
+    if (fixed) { el.style.setProperty('--tg-button', fixed); if (!p.accent_text_color) el.style.setProperty('--tg-accent', fixed); }
   }
 }
 

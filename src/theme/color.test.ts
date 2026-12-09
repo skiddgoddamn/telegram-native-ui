@@ -20,3 +20,17 @@ describe('contrastRatio', () => {
   it('is 21 for black on white', () => { expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 0); });
   it('is 1 for identical colors', () => { expect(contrastRatio('#336699', '#336699')).toBeCloseTo(1, 5); });
 });
+
+import { ensureContrast as _ec } from './color';
+describe('ensureContrast', () => {
+  it('leaves passing colors alone and fixes failing ones', () => {
+    expect(_ec('#000000', ['#ffffff'])).toBe('#000000');
+    const fixed = _ec('#8e8e93', ['#ffffff', '#f2f2f7'])!;
+    expect(contrastRatio(fixed, '#f2f2f7')).toBeGreaterThanOrEqual(4.5);
+  });
+  it('lightens on dark surfaces and rejects non-colors', () => {
+    const fixed = _ec('#708499', ['#17212b'])!;
+    expect(contrastRatio(fixed, '#17212b')).toBeGreaterThanOrEqual(4.5);
+    expect(_ec('nope', ['#fff'])).toBeUndefined();
+  });
+});

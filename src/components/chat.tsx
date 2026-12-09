@@ -113,7 +113,7 @@ const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.fl
 
 export interface ComposerProps {
   onSend: (text: string) => void; onAttach?: () => void; onVoice?: (r: VoiceResult) => void;
-  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string };
+  placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string };
 }
 /** Auto-growing input + attach + send; with `onVoice`, an empty field shows a hold-to-record mic (slide left cancels, slide up locks). */
 export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
@@ -123,7 +123,7 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
   const origin = useRef<{ x: number; y: number } | null>(null);
   const recorder = useVoiceRecorder((r) => onVoice?.(r));
   const has = text.trim().length > 0;
-  const L = { send: 'Send', attach: 'Attach', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', ...labels };
+  const L = { send: 'Send', attach: 'Attach', voice: 'Record voice message', cancel: 'Cancel', slideToCancel: 'Slide to cancel', stop: 'Send voice message', recording: 'Recording', lockedHint: 'Recording. Press send to finish or cancel to discard.', ...labels };
 
   const send = () => { if (!has || disabled) return; onSend(text.trim()); setText(''); requestAnimationFrame(() => { if (ta.current) fit(ta.current); }); haptic('light'); };
 
@@ -138,7 +138,18 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
   const up = () => { if (!origin.current) return; origin.current = null; setHint('none'); if (recorder.state === 'recording') recorder.finish(); };
 
   const rec = recorder.state !== 'idle';
-  const micProps = { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onContextMenu: (e: React.SyntheticEvent) => e.preventDefault() };
+  // Keyboard / screen-reader alternative to hold-and-swipe: Enter, Space or a virtual click starts a locked recording.
+  const lockStart = () => { if (recorder.state !== 'idle') return; origin.current = null; void recorder.start(); recorder.setState('locked'); };
+  const micProps = {
+    onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onContextMenu: (e: React.SyntheticEvent) => e.preventDefault(),
+    onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); lockStart(); } },
+    onClick: (e: React.MouseEvent) => { if (e.detail === 0) lockStart(); },
+  };
+  useEffect(() => {
+    if (!rec) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') recorder.cancel(); };
+    document.addEventListener('keydown', esc); return () => document.removeEventListener('keydown', esc);
+  }, [rec, recorder.cancel]);
   return (
     <div className={cx('tnu-composer', rec && 'tnu-composer--rec')}>
       {onAttach && <IconButton icon="paperclip" label={L.attach} onClick={onAttach} disabled={disabled} className="tnu-composer__attach" />}
@@ -146,7 +157,8 @@ export function Composer({ onSend, onAttach, onVoice, placeholder = 'Message', d
         onChange={(e) => { setText(e.target.value); fit(e.target); }}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
       {rec && (
-        <div className="tnu-rec" role="group" aria-label="Recording">
+        <div className="tnu-rec" role="group" aria-label={L.recording}>
+          <span className="tnu-sr" role="status">{recorder.state === 'locked' ? L.lockedHint : L.recording}</span>
           <span className="tnu-rec__dot" aria-hidden="true" /><span className="tnu-rec__time">{fmt(recorder.ms)}</span>
           {recorder.state === 'recording'
             ? <span className={cx('tnu-rec__hint', hint === 'cancel' && 'tnu-rec__hint--active')}><Icon name="chevron-left" size={16} />{L.slideToCancel}</span>

@@ -65,6 +65,8 @@
     "ui"
   ],
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@changesets/cli": "^3.1.0",
     "@playwright/test": "1.65.2",
     "@storybook/addon-a11y": "11.0.3",
     "@storybook/react-vite": "11.0.3",

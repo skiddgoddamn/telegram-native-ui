@@ -67,3 +67,26 @@ export function contrastRatio(a: string, b: string): number {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
+
+const hex2 = (n: number) => Math.round(clamp(n / 255) * 255).toString(16).padStart(2, '0');
+function mixHex(a: string, b: string, p: number): string {
+  const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+  const ch = (n: number) => [(n >> 16) & 255, (n >> 8) & 255, n & 255] as const;
+  const [ar, ag, ab] = ch(x), [br, bg, bb] = ch(y);
+  return `#${hex2(ar + (br - ar) * p)}${hex2(ag + (bg - ag) * p)}${hex2(ab + (bb - ab) * p)}`;
+}
+
+/**
+ * Nudges `fg` toward black or white (whichever the backgrounds allow) until it reaches `min` contrast on every
+ * background in `bgs`. Returns `fg` untouched when it already passes, `undefined` when an input is not a color.
+ */
+export function ensureContrast(fg: string, bgs: string[], min = 4.5): string | undefined {
+  const f = toHexColor(fg); const b = bgs.map(toHexColor);
+  if (!f || b.some((x) => !x)) return undefined;
+  const list = b as string[];
+  if (list.every((x) => contrastRatio(f, x) >= min)) return f;
+  const dark = list.reduce((s, x) => s + luminance(x), 0) / list.length > 0.4;
+  const target = dark ? '#000000' : '#ffffff';
+  for (let p = 0.02; p <= 1.0001; p += 0.02) { const c = mixHex(f, target, p); if (list.every((x) => contrastRatio(c, x) >= min)) return c; }
+  return target;
+}

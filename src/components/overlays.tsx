@@ -56,8 +56,10 @@ export interface BottomSheetProps {
   open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode;
   /** Height fractions of the viewport, ascending. The sheet opens at the first; drag the handle to change. Default: content height. */
   snapPoints?: number[]; className?: string; 'aria-label'?: string;
+  /** Accessible names for the screen-reader close button and the keyboard resize handle. */
+  labels?: { close?: string; resize?: string };
 }
-export function BottomSheet({ open, onClose, title, children, snapPoints, className, ...a }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, title, children, snapPoints, className, labels, ...a }: BottomSheetProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open);
   const ref = useRef<HTMLDivElement>(null);
@@ -71,8 +73,19 @@ export function BottomSheet({ open, onClose, title, children, snapPoints, classN
   useEffect(() => {
     const el = ref.current; if (!el || !mounted) return;
     if (snapPoints?.length) el.style.height = `${snapPoints[0]! * 100}dvh`; else el.style.removeProperty('height');
-  }, [mounted, snapPoints]);
+  }, [mounted, target, snapPoints]);
 
+  const goSnap = (i: number) => {
+    const el = ref.current; if (!el || !snapPoints) return;
+    snap.current = Math.min(snapPoints.length - 1, Math.max(0, i));
+    el.style.height = `${snapPoints[snap.current]! * 100}dvh`; haptic('light');
+  };
+  const onGrabKey = (e: React.KeyboardEvent) => {
+    const last = (snapPoints?.length ?? 1) - 1;
+    if (e.key === 'ArrowUp') { e.preventDefault(); goSnap(snap.current + 1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (snap.current === 0) onClose(); else goSnap(snap.current - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goSnap(snap.current >= last ? 0 : snap.current + 1); }
+  };
   const onDown = (e: React.PointerEvent) => {
     const el = ref.current; if (!el) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -104,7 +117,10 @@ export function BottomSheet({ open, onClose, title, children, snapPoints, classN
     <div className={cx('tnu-overlay', shown && 'tnu-overlay--shown')}>
       <div className="tnu-backdrop" onClick={onClose} aria-hidden="true" />
       <div ref={ref} className={cx('tnu-sheet', className)} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={a['aria-label']} tabIndex={-1}>
-        <div className="tnu-sheet__grab" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><span className="tnu-sheet__handle" /></div>
+        <button type="button" className="tnu-sr tnu-sheet__close" onClick={onClose}>{labels?.close ?? 'Close'}</button>
+        {snapPoints && snapPoints.length > 1
+          ? <div className="tnu-sheet__grab" role="button" tabIndex={0} aria-label={labels?.resize ?? 'Resize sheet'} aria-description="Arrow up expands, arrow down collapses or closes" onKeyDown={onGrabKey} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><span className="tnu-sheet__handle" /></div>
+          : <div className="tnu-sheet__grab" aria-hidden="true" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}><span className="tnu-sheet__handle" /></div>}
         {title && <h2 id={titleId} className="tnu-sheet__title">{title}</h2>}
         <div className="tnu-sheet__body">{children}</div>
       </div>

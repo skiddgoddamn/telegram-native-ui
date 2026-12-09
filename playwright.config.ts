@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests',
-  testMatch: /visual\.spec\.ts/,
+  testMatch: /(visual|a11y|gestures)\.spec\.ts/,
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
   use: { baseURL: 'http://127.0.0.1:6007', ...devices['iPhone 14'], browserName: 'chromium', deviceScaleFactor: 2 },
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled', caret: 'hide' } },

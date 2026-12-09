@@ -114,3 +114,40 @@ describe('flows', () => {
     expect(fin).toHaveBeenCalled();
   });
 });
+
+describe('keyboard a11y', () => {
+  it('Tabs move focus with arrows and support Home/End', async () => {
+    function T() { const [v, setV] = useState('a'); return <Tabs label="t" value={v} onChange={setV} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }, { value: 'c', label: 'C' }]} />; }
+    render(<T />);
+    screen.getByRole('tab', { name: 'A' }).focus();
+    fireEvent.keyDown(screen.getByRole('tablist'), { key: 'ArrowRight' });
+    await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); });
+    expect(screen.getByRole('tab', { name: 'B' })).toHaveFocus();
+    fireEvent.keyDown(screen.getByRole('tablist'), { key: 'End' });
+    expect(screen.getByRole('tab', { name: 'C' })).toHaveAttribute('aria-selected', 'true');
+  });
+  it('SegmentedControl is a roving radiogroup', () => {
+    const fn = vi.fn();
+    render(<SegmentedControl label="p" value="a" onChange={fn} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
+    expect(screen.getByRole('radio', { name: 'B' })).toHaveAttribute('tabindex', '-1');
+    fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowRight' });
+    expect(fn).toHaveBeenCalledWith('b');
+  });
+  it('BottomSheet exposes a screen-reader close button and a keyboard resize handle', async () => {
+    const onClose = vi.fn();
+    render(<AppRoot><BottomSheet open onClose={onClose} title="T" snapPoints={[0.4, 0.8]}>x</BottomSheet></AppRoot>);
+    const grab = await screen.findByRole('button', { name: 'Resize sheet' });
+    fireEvent.keyDown(grab, { key: 'ArrowUp' });
+    expect(screen.getByRole('dialog').style.height).toBe('80dvh');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+  it('voice button starts a locked recording from the keyboard', async () => {
+    render(<Composer onSend={() => {}} onVoice={() => {}} />);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Record voice message' }), { key: 'Enter' });
+    expect(await screen.findByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await act(async () => {});
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+});

@@ -135,27 +135,45 @@ export function Checkbox({ checked, onChange, label, type = 'checkbox', classNam
 export interface Option<T extends string> { value: T; label: ReactNode; icon?: IconName }
 export function SegmentedControl<T extends string>({ options, value, onChange, label, className }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
+  const group = useRef<HTMLDivElement>(null);
+  const onKey = (e: React.KeyboardEvent) => {
+    const n = roveIndex(e.key, i, options.length); if (n === null) return;
+    e.preventDefault(); const o = options[n]; if (!o) return;
+    haptic('selection'); onChange(o.value);
+    requestAnimationFrame(() => group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[n]?.focus());
+  };
   return (
-    <div className={cx('tnu-seg', className)} role="radiogroup" aria-label={label} data-n={options.length} data-i={i}>
+    <div ref={group} className={cx('tnu-seg', className)} role="radiogroup" aria-label={label} data-n={options.length} data-i={i} onKeyDown={onKey}>
       <span className="tnu-seg__thumb" aria-hidden="true" />
-      {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} className="tnu-seg__item" onClick={() => { if (o.value !== value) { haptic('selection'); onChange(o.value); } }}>{o.label}</button>
+      {options.map((o, k) => (
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={k === i ? 0 : -1} className="tnu-seg__item" onClick={() => { if (o.value !== value) { haptic('selection'); onChange(o.value); } }}>{o.label}</button>
       ))}
     </div>
   );
 }
 
+/** Roving-focus target for arrow/Home/End keys (wraps around); null for other keys. */
+function roveIndex(key: string, i: number, n: number): number | null {
+  if (key === 'ArrowRight' || key === 'ArrowDown') return (i + 1) % n;
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return (i - 1 + n) % n;
+  if (key === 'Home') return 0;
+  if (key === 'End') return n - 1;
+  return null;
+}
+
 /** Underlined top tabs with roving arrow-key navigation. */
 export function Tabs<T extends string>({ options, value, onChange, label }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string }) {
+  const list = useRef<HTMLDivElement>(null);
   const onKey = (e: React.KeyboardEvent) => {
-    const i = options.findIndex((o) => o.value === value);
-    const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
-    if (n === null) return;
+    const n = roveIndex(e.key, options.findIndex((o) => o.value === value), options.length);
+    if (n === null || e.key === 'ArrowUp' || e.key === 'ArrowDown') return;
     e.preventDefault();
-    const o = options[(n + options.length) % options.length]; if (o) onChange(o.value);
+    const o = options[n]; if (!o) return;
+    onChange(o.value);
+    requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[n]?.focus());
   };
   return (
-    <div className="tnu-tabs" role="tablist" aria-label={label} onKeyDown={onKey}>
+    <div ref={list} className="tnu-tabs" role="tablist" aria-label={label} onKeyDown={onKey}>
       {options.map((o) => (
         <button key={o.value} type="button" role="tab" aria-selected={o.value === value} tabIndex={o.value === value ? 0 : -1} className="tnu-tabs__item" onClick={() => { haptic('selection'); onChange(o.value); }}>{o.label}</button>
       ))}
