@@ -196,7 +196,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-avatar--h1 { --a: #ffcd6a; --b: #ffa85c; } .tnu-avatar--h2 { --a: #82b1ff; --b: #665fff; } .tnu-avatar--h3 { --a: #a0de7e; --b: #54cb68; }
 .tnu-avatar--h4 { --a: #53edd6; --b: #28c9b7; } .tnu-avatar--h5 { --a: #72d5fd; --b: #2a9ef1; } .tnu-avatar--h6 { --a: #e0a2f3; --b: #d669ed; }
 .tnu-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; font-size: 12px; font-weight: var(--tnu-w-strong); background: var(--tg-button); color: var(--tg-button-text); }
-.tnu-badge--muted { background: var(--tnu-fill-strong); color: var(--tg-text); } .tnu-badge--danger { background: color-mix(in srgb, var(--tg-destructive) 18%, var(--tg-section-bg)); color: var(--tg-destructive); } .tnu-badge--success { background: color-mix(in srgb, var(--tnu-green) 20%, var(--tg-section-bg)); color: var(--tnu-green); }
+.tnu-badge--muted { background: var(--tnu-fill-strong); color: var(--tg-text); } .tnu-badge--danger { background: color-mix(in srgb, var(--tg-destructive) 16%, var(--tg-section-bg)); color: color-mix(in srgb, var(--tg-destructive) 72%, var(--tg-text)); } .tnu-badge--success { background: color-mix(in srgb, var(--tnu-green) 20%, var(--tg-section-bg)); color: var(--tnu-green); }
 .tnu-badge--dot { min-width: 9px; width: 9px; height: 9px; padding: 0; }
 .tnu-spinner { --tnu-spin: 24px; display: inline-block; flex: none; width: var(--tnu-spin); height: var(--tnu-spin); border-radius: 50%; border: calc(var(--tnu-spin) / 9) solid color-mix(in srgb, currentColor 22%, transparent); border-top-color: currentColor; animation: tnu-spin .8s linear infinite; }
 @keyframes tnu-spin { to { transform: rotate(360deg); } }
