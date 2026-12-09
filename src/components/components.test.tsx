@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { AppRoot, Button, Switch, SegmentedControl, AmountInput, Composer, BottomSheet, useToast, ChatBubble, Cell, Tabs, Avatar, Paywall, Onboarding, CellIcon, ChatList } from '../index';
+import { AppRoot, Button, Switch, SegmentedControl, AmountInput, Composer, BottomSheet, useToast, ChatBubble, Cell, Tabs, Avatar, Paywall, Onboarding, CellIcon, ChatList, Placeholder } from '../index';
 import { mockTelegramEnv } from '../hooks/mock';
 import { renderToString } from 'react-dom/server';
 import { useState } from 'react';
@@ -14,6 +14,10 @@ describe('server rendering is CSP-safe', () => {
 });
 
 describe('primitives', () => {
+  it('Placeholder title heading level is configurable', () => {
+    const { container } = render(<AppRoot><Placeholder title="Hi" level={1} /></AppRoot>);
+    expect(container.querySelector('h1.tnu-placeholder__title')).not.toBeNull();
+  });
   it('Cell accent marks the row as the primary action', () => {
     const { container } = render(<AppRoot><Cell accent before={<span>+</span>} onClick={() => {}}>New order</Cell><Cell accent action={<button type="button">x</button>} onClick={() => {}}>Split</Cell></AppRoot>);
     expect(container.querySelectorAll('.tnu-cell--accent')).toHaveLength(2);
