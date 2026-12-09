@@ -46,3 +46,22 @@ describe('buildCsp', () => {
   it('allows dev eval only when asked', () => { expect(buildCsp({ nonce: 'a', dev: true })).toContain("'unsafe-eval'"); });
   it('nonces are unique base64', () => { expect(generateNonce()).not.toBe(generateNonce()); expect(generateNonce()).toMatch(/^[A-Za-z0-9+/=]+$/); });
 });
+
+describe('validateInitData hardening', () => {
+  it('rejects duplicate keys, non-hex or padded hashes, bad users and an empty token', () => {
+    const ok = sign({ auth_date: String(now), user });
+    expect(validateInitData(ok + '&auth_date=1', TOKEN)).toMatchObject({ ok: false, reason: 'bad_format' });
+    expect(validateInitData(ok + 'zz', TOKEN)).toMatchObject({ ok: false, reason: 'bad_hash' });
+    expect(validateInitData(sign({ auth_date: String(now), user: '"x"' }), TOKEN)).toMatchObject({ ok: false, reason: 'bad_format' });
+    expect(validateInitData(sign({ auth_date: String(now), user: '{"id":"7"}' }), TOKEN)).toMatchObject({ ok: false, reason: 'bad_format' });
+    expect(validateInitData('a=' + 'x'.repeat(9000) + '&hash=00', TOKEN)).toMatchObject({ ok: false, reason: 'bad_format' });
+    expect(() => validateInitData(ok, '')).toThrow();
+  });
+});
+describe('buildCsp injection', () => {
+  it('rejects values that could add directives or split the header', () => {
+    expect(() => buildCsp({ nonce: "a'; script-src *" })).toThrow();
+    expect(() => buildCsp({ nonce: 'abc', connectSrc: ['https://x.com; script-src *'] })).toThrow();
+    expect(() => buildCsp({ nonce: 'abc', imgSrc: ['https://x.com\r\nSet-Cookie: a=b'] })).toThrow();
+  });
+});

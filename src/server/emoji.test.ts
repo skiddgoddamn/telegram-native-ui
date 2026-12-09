@@ -31,3 +31,34 @@ describe('getCustomEmojiPack', () => {
     await expect(getCustomEmojiPack('ok', 0, { botToken: 'SECRET-TOKEN', fetch: f, retries: 0 })).rejects.not.toThrow(/SECRET-TOKEN/);
   });
 });
+
+describe('getCustomEmojiPack hardening', () => {
+  it('refuses traversal-looking file paths and oversize files', async () => {
+    const evil = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.includes('getStickerSet')) return json({ ok: true, result: { stickers: [{ file_id: 'A' }] } });
+      return json({ ok: true, result: { file_path: '../../etc/passwd' } });
+    }) as unknown as typeof fetch;
+    await expect(getCustomEmojiPack('ok', 0, { botToken: 't', fetch: evil })).rejects.toThrow('unexpected file path');
+    const big = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      if (u.includes('getStickerSet')) return json({ ok: true, result: { stickers: [{ file_id: 'A' }] } });
+      if (u.includes('getFile')) return json({ ok: true, result: { file_path: 'a/b.tgs' } });
+      return new Response(new Uint8Array(2_000_000));
+    }) as unknown as typeof fetch;
+    await expect(getCustomEmojiPack('ok2', 0, { botToken: 't', fetch: big })).rejects.toThrow('too large');
+  });
+  it('does not retry definitive 4xx answers and dedupes concurrent loads', async () => {
+    const nf = vi.fn(async () => json({ ok: false, error_code: 400, description: 'STICKERSET_INVALID' })) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
+    await expect(getCustomEmojiPack('nope', 0, { botToken: 't', fetch: nf })).rejects.toThrow('STICKERSET_INVALID');
+    expect((nf as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1);
+    const f = fakeFetch();
+    await Promise.all([getCustomEmojiPack('S', 1, { botToken: 't', fetch: f }), getCustomEmojiPack('S', 1, { botToken: 't', fetch: f })]);
+    const fileCalls = (f as unknown as ReturnType<typeof vi.fn>).mock.calls.filter((c) => !String(c[0]).includes('getStickerSet') && !String(c[0]).includes('getFile'));
+    expect(fileCalls.length).toBe(1);
+  });
+  it('rejects fractional/negative indexes', async () => {
+    await expect(getCustomEmojiPack('ok', 1.5, { botToken: 't', fetch: fakeFetch() })).rejects.toThrow('out of range');
+    await expect(getCustomEmojiPack('ok', -1, { botToken: 't', fetch: fakeFetch() })).rejects.toThrow('out of range');
+  });
+});
