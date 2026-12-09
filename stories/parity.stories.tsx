@@ -185,7 +185,7 @@ export const MenuStory: S = {
   render: () => (
     <div style={{ padding: '20px 24px', minHeight: 260, background: 'var(--tg-secondary-bg)' }}>
       <Menu label="Действия" trigger={(p) => <Button variant="tinted" {...p}>Действия</Button>}
-        items={[{ label: 'Редактировать', icon: 'edit', kbd: 'E', onSelect() {} }, { label: 'Дублировать', onSelect() {} }, { divider: true }, { label: 'Удалить', icon: 'trash', destructive: true, onSelect() {} }, { label: 'Недоступно', disabled: true, onSelect() {} }]} />
+        items={[{ label: 'Редактировать', icon: 'check', kbd: 'E', onSelect() {} }, { label: 'Дублировать', onSelect() {} }, { divider: true }, { label: 'Удалить', destructive: true, onSelect() {} }, { label: 'Недоступно', disabled: true, onSelect() {} }]} />
     </div>
   ),
 };
@@ -211,7 +211,7 @@ export const SectionStory: S = {
   render: () => (
     <Shot><div style={{ width: 560, display: 'grid', gap: 16 }}>
       <Section header="Заголовок секции" footer="Пояснение под секцией"><div style={{ padding: 16 }}>Содержимое карточки</div></Section>
-      <Card title="Просто card"><div style={{ padding: 16 }}>Просто .card</div></Card>
+      <Card><div style={{ padding: 16 }}>Просто .card</div></Card>
     </div></Shot>
   ),
 };
@@ -223,7 +223,7 @@ export const SidebarStory: S = {
     return (
       <AppShell
         sidebar={<Sidebar variant="rail" value={nav} onChange={setNav} header={<Avatar name="Retensy" size={36} />}
-          search={<Input aria-label="Поиск по кабинету" placeholder="Поиск по кабинету" />}
+          searchHint="Ctrl K" search={<Input aria-label="Поиск по кабинету" placeholder="Поиск по кабинету" />}
           groups={[
             { value: 'ai', label: 'Обзор', icon: 'home', items: [{ value: 'dash', label: 'Обзор', icon: 'home' }, { value: 'chats', label: 'Диалоги', icon: 'chat', badge: 12 }, { value: 'clients', label: 'Клиенты', icon: 'user' }] },
             { value: 'acc', label: 'Аккаунт', icon: 'settings', items: [{ value: 'billing', label: 'Тариф', icon: 'wallet' }, { value: 'settings', label: 'Настройки', icon: 'settings' }] },

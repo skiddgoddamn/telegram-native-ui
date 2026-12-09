@@ -78,6 +78,7 @@ export interface SidebarProps {
   /** `list` (default): one column. `rail`: icon + label rail of `groups` and a second panel with the selected group's items. */ variant?: 'list' | 'rail';
   /** Groups for `variant="rail"`. The group that contains `value` is selected at first. */ groups?: SidebarGroup[];
   /** `variant="rail"`: slot at the top of the panel (a search field or command-palette button). */ search?: ReactNode;
+  /** `variant="rail"`: keyboard hint (e.g. `Ctrl K`) shown at the end of the search slot. */ searchHint?: ReactNode;
   /** `variant="rail"`: actions at the bottom of the rail, above the collapse toggle (help, theme switch). */ railFooter?: ReactNode;
   /** `variant="rail"`: group that is shown in the panel (controlled) and its change handler. */ group?: string; onGroupChange?: (group: string) => void; onChange?: (value: string) => void;
   /** Brand/workspace block above the navigation. */ header?: ReactNode; /** Account block pinned to the bottom. */ footer?: ReactNode;
@@ -115,7 +116,7 @@ function SidebarItems({ items, value, rail, Link, pick }: { items: SidebarItem[]
 }
 
 /** Two-column sidebar: an icon + label rail of groups and a panel with the selected group's items; collapses to the rail, the panel then opens as a flyout. */
-function RailSidebar({ groups = [], value, onChange, header, footer, search, railFooter, group, onGroupChange, linkComponent, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className }: SidebarProps) {
+function RailSidebar({ groups = [], value, onChange, header, footer, search, searchHint, railFooter, group, onGroupChange, linkComponent, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className }: SidebarProps) {
   const [inner, setInner] = useState(defaultCollapsed);
   const compact = collapsible && (collapsed ?? inner);
   const activeGroup = groups.find((g) => g.items.some((i) => i.value === value))?.value;
@@ -173,7 +174,7 @@ function RailSidebar({ groups = [], value, onChange, header, footer, search, rai
       </div>
       {showPanel && selected && (
         <div id={panelId} className={cx('tnu-sidebar__pane', compact && 'tnu-sidebar__pane--fly')} role="region" aria-label={selected.label}>
-          {search && <div className="tnu-sidebar__search">{search}</div>}
+          {search && <div className="tnu-sidebar__search">{search}{searchHint && <kbd className="tnu-sidebar__kbd" aria-hidden="true">{searchHint}</kbd>}</div>}
           <div className="tnu-sidebar__ptitle">{selected.label}</div>
           <nav className="tnu-sidebar__plist" aria-label={`${label}: ${selected.label}`}>
             <SidebarItems items={selected.items} value={value} rail={false} Link={Link} pick={pick} />

@@ -16,7 +16,7 @@ export interface MultiSelectProps<T extends string> {
   options: MultiOption<T>[]; value: T[]; onChange: (value: T[]) => void; label: string; placeholder?: string; hint?: ReactNode; error?: ReactNode;
   /** Filter box in the list. `true` always, `'auto'` (default) from 8 options (counting nested ones). */ searchable?: boolean | 'auto';
   searchPlaceholder?: string; /** Shown when nothing matches the search or there are no options. */ emptyText?: string;
-  /** `inline` (default): chips sit inside the field above the trigger. `chips-above`: chips are listed above a separate field whose trigger reads `{addLabel} (n)`. */ layout?: 'inline' | 'chips-above'; /** Trigger text for `chips-above`. Default `Add`; the count of selected values is appended. */ addLabel?: string;
+  /** `inline` (default): chips sit inside the field above the trigger. `chips-above`: chips are listed above a separate field whose trigger reads `{addLabel} (n)`. */ layout?: 'inline' | 'chips-above'; /** Trigger text for `chips-above`. Default `Add`; the total number of options is appended, like `Add (4)`. */ addLabel?: string;
   /** Open on mount (previews, tests). */ defaultOpen?: boolean; className?: string;
   /** Screen-reader text for the chip remove buttons, e.g. `(l) => \`Убрать ${l}\``. */ removeLabel?: (label: string) => string;
 }
@@ -79,7 +79,7 @@ export function MultiSelect<T extends string>({ options, value, onChange, label,
         <button ref={trigger} type="button" id={`${id}-t`} className="tnu-ms__trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
           aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
-          <span className="tnu-ms__ph">{above ? `${addLabel}${chosen.length ? ` (${chosen.length})` : ''}` : chosen.length ? `+ ${placeholder}` : placeholder}</span><Icon name="chevron-down" size={16} />
+          <span className="tnu-ms__ph">{above ? `${addLabel} (${flat.length})` : chosen.length ? `+ ${placeholder}` : placeholder}</span><Icon name="chevron-down" size={16} />
         </button>
       </div>
       {(error || hint) && <p id={`${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
