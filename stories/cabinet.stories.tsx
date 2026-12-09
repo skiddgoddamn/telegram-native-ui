@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast, QrCode, Tooltip, JumpButton, Select } from '../src';
+import { Card, Chip, ChipGroup, ChoiceCard, FilePicker, ToggleChip } from '../src';
 import { DataTable, Sparkline, StatCard, StatGrid } from '../src/data';
 
 /** Retensy cabinet kit: shell, drawer, menu, fields, wide table. */
@@ -344,6 +345,39 @@ export const SixthMisc: S = {
           <Select label="Country" error="Choose a country"><option>Germany</option></Select>
           <div className="sb-row"><QrCode value="https://t.me/retensy_bot?start=invite" label="Invite QR code" size={160} /><QrCode value="https://t.me/retensy_bot?start=invite" tone="classic" size={96} label="Classic QR code" /></div>
           <JumpButton fixed={false} threshold={-1} count={2} label="Jump to latest" direction="up" />
+        </div>
+      </Page>
+    );
+  },
+};
+
+export const SeventhPickers: S = {
+  render: () => {
+    const [plan, setPlan] = useState('pro');
+    const [tags, setTags] = useState(['a']);
+    const [one, setOne] = useState('new');
+    const [on, setOn] = useState(false);
+    const [txt, setTxt] = useState('Dear {name}, your order {id} shipped');
+    return (
+      <Page>
+        <div className="sb-pad sb-stack">
+          <div className="sb-row"><FilePicker accept="image/*" onFiles={() => {}}>Upload image</FilePicker></div>
+          <FilePicker variant="dropzone" accept=".pdf" hint="PDF up to 10 MB" onFiles={() => {}}>Drop a PDF here</FilePicker>
+          <ChipGroup label="Status" value={one} onChange={setOne} options={[{ value: 'new', label: 'New', count: 12 }, { value: 'open', label: 'Open', count: 4 }, { value: 'done', label: 'Done', disabled: true }]} />
+          <ChipGroup label="Tags" multiple removable value={tags} onChange={setTags} options={[{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }, { value: 'c', label: 'Gamma' }]} />
+          <div className="sb-row"><Chip>Static</Chip><ToggleChip selected={on} onToggle={setOn}>Toggle</ToggleChip></div>
+          <ChoiceCard name="plan" checked={plan === 'start'} onChange={() => setPlan('start')} title="Start" description="For a single channel" aside="$9" />
+          <ChoiceCard name="plan" checked={plan === 'pro'} onChange={() => setPlan('pro')} title="Pro" description="Unlimited channels and AI" aside="$29" />
+          <Card title="Spring sale" subtitle="Ends Friday" onClick={() => {}} tone="accent" footer={<Button variant="tinted">Edit</Button>}>Ten products, three channels.</Card>
+          <Cell onClick={() => {}} subtitle="Last seen today" action={<IconButton icon="close" label="Remove" />}>Maria K.</Cell>
+          <Input label="Search" type="search" defaultValue="invoice" />
+          <Input label="Name" error={true} defaultValue="" />
+          <Textarea label="Template" value={txt} onChange={(e) => setTxt(e.target.value)} highlights={[{ start: 5, end: 11, tone: 'accent' }, { start: 24, end: 28 }]} />
+          <Switch label="Auto reply" checked={on} onChange={setOn} count={3} />
+          <Pager page={1} pageCount={5} onPage={() => {}} totalLabel="Total 128" />
+          <Tabs label="Categories" scrollable value="all" onChange={() => {}} options={['all','shoes','coats','hats','bags','belts','socks','gloves','scarves','ties'].map((v) => ({ value: v, label: v[0]!.toUpperCase() + v.slice(1) }))} />
+          <SegmentedControl label="View" value="a" onChange={() => {}} options={[{ value: 'a', label: 'List' }, { value: 'b', label: 'Board', disabled: true, tooltip: 'Coming soon' }]} />
+          <StatCard label="Revenue" value="$4,210" delta={<span>+8% vs last week</span>} />
         </div>
       </Page>
     );

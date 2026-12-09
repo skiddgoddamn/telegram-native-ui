@@ -11,6 +11,7 @@ const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
  * them, and color-contrast still runs on all remaining elements. Apps that need AA opt in with <AppRoot ensureContrast>.
  */
 const TG_DEFAULT_CONTRAST = [
+  '.tnu-dropzone__hint', '.tnu-pager__total', '.tnu-table__total', '.tnu-choice__desc', '.tnu-card__sub',
   '.tnu-btn--filled', '.tnu-badge', '.tnu-iconbtn--filled', '.tnu-composer__send', '.tnu-sr:focus-visible', '.tnu-tier__radio',
   '.tnu-cell__subtitle', '.tnu-cell__desc', '.tnu-cell__after', '.tnu-field__msg', '.tnu-pagehead__backlabel', '.tnu-pagehead__sub', '.tnu-lb__text small', '.tnu-lb__value--empty', '.tnu-alert__text', '.tnu-switchrow__hint', '.tnu-placeholder__example', '.tnu-menu__hint', '.tnu-inline__saved', '.tnu-progress__value', '.tnu-composer__notice', '.tnu-composer__meta', '.tnu-composer__count', '.tnu-lb__hint', '.tnu-lb__grouphead', '.tnu-modal__footer', '.tnu-checkrow__label a', '.tnu-sidebar__desc', '.tnu-field__label', '.tnu-section__header', '.tnu-section__footer',
   '.tnu-msg__meta', '.tnu-msg--out .tnu-msg__bubble', '.tnu-funnel__val', '.tnu-voice__time', '.tnu-datedivider', '.tnu-tabs__item', '.tnu-seg__item', '.tnu-tabbar__item', '.tnu-btn--plain', '.tnu-btn--tinted', '.tnu-btn--danger',
@@ -21,7 +22,7 @@ const TG_DEFAULT_CONTRAST = [
 ];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
-const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides', 'chrome-screen', 'listbox-open', 'extras-fields', 'shell-extras', 'host-styles', 'third-fields', 'multiselect-tree-open', 'menu-rich-open', 'dialog-open', 'fifth-controls', 'fifth-chat', 'fifth-table', 'listbox-groups-open', 'fifth-overlays', 'sixth-misc'];
+const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides', 'chrome-screen', 'listbox-open', 'extras-fields', 'shell-extras', 'host-styles', 'third-fields', 'multiselect-tree-open', 'menu-rich-open', 'dialog-open', 'fifth-controls', 'fifth-chat', 'fifth-table', 'listbox-groups-open', 'fifth-overlays', 'sixth-misc', 'seventh-pickers'];
 const wideStories = ['shell-desktop', 'table-wide', 'shell-extras'];
 
 for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...cabinetStories]) {

@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from '../components/icons';
 import { cx, useCssVars } from '../components/util';
@@ -21,7 +21,7 @@ export type SortState = { key: string; dir: 'asc' | 'desc' } | null;
  * Sortable, paginated table. Rows can be activated by click/Enter. Wide tables scroll horizontally inside a focusable region; the header row is
  * sticky, and with `maxHeight` the body scrolls vertically under it. Mark an identifying column `sticky` to pin it while scrolling sideways.
  */
-export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, empty = 'No data', rowKey, className, maxHeight, renderExpanded, rowClassName, rowTone, sort: sortProp, onSortChange, total, page: pageProp, onPage, mobileCards, labels }: {
+export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, empty = 'No data', rowKey, className, maxHeight, renderExpanded, rowClassName, rowTone, sort: sortProp, onSortChange, total, page: pageProp, onPage, mobileCards, labels, renderRow, totalLabel, children, style, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   columns: Column<T>[]; data: T[]; caption: string; pageSize?: number; onRowClick?: (row: T) => void; empty?: ReactNode; rowKey?: (row: T, i: number) => string | number; className?: string;
   /** CSS max-height of the scroll region (e.g. `480px`, `60dvh`); the header stays pinned. Default: grow with content. */ maxHeight?: string;
   /** Makes rows expandable: a leading toggle column reveals this content in a full-width row under the row. */ renderExpanded?: (row: T) => ReactNode;
@@ -32,6 +32,9 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
   /** Server-side paging: `data` is the current page only; pass the overall `total` rows, the zero-based `page` and `onPage`. */ total?: number; page?: number; onPage?: (page: number) => void;
   /** Below 640px each row becomes a card with "label: value" lines instead of a sideways-scrolling table. */ mobileCards?: boolean;
   labels?: { previous?: string; next?: string; expand?: string; collapse?: string };
+  /** Take over a row: receives the row, its default `<td>` cells and the index; return a full `<tr>` (custom classes, extra attributes, a different layout). */ renderRow?: (row: T, cells: ReactNode, index: number) => ReactNode;
+  /** "Total N" line in the footer. A string gets the number appended; a function receives it. Uses `total` (server paging) or the row count. */ totalLabel?: string | ((total: number) => ReactNode);
+  /** Pre-built `<tr>` rows appended to the body (summary rows, grouped rows, a loading row). */ children?: ReactNode;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const uid = useId();
@@ -61,7 +64,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
   const L = { previous: 'Previous', next: 'Next', expand: 'Expand row', collapse: 'Collapse row', ...labels };
   const span = columns.length + (renderExpanded ? 1 : 0);
   return (
-    <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', className)}>
+    <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', className)} style={style} {...rest}>
       <div className="tnu-table__scroll" role="region" aria-label={caption} tabIndex={0}>
         <table>
           <caption className="tnu-sr">{caption}</caption>
@@ -74,15 +77,15 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
             );
           })}</tr></thead>
           <tbody>
-            {slice.length === 0 && <tr><td colSpan={span} className="tnu-table__empty">{empty}</td></tr>}
+            {slice.length === 0 && !children && <tr><td colSpan={span} className="tnu-table__empty">{empty}</td></tr>}
             {slice.map((r, i) => {
               const key = rowKey ? rowKey(r, i) : cur * pageSize + i;
               const isOpen = !!renderExpanded && open.has(key);
               const tone = rowTone?.(r);
               return (
                 <Fragment key={key}>
-                  <tr className={cx(onRowClick && 'tnu-table__row--click', tone && `tnu-table__row--${tone}`, rowClassName?.(r))} tabIndex={onRowClick ? 0 : undefined}
-                    onClick={onRowClick && (() => { haptic('light'); onRowClick(r); })} onKeyDown={onRowClick && ((e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRowClick(r); } })}>
+                  {(() => {
+                    const cells = (<>
                     {renderExpanded && (
                       <td className="tnu-table__exp">
                         <button type="button" className="tnu-table__expbtn" aria-expanded={isOpen} aria-controls={`${uid}-x${i}`} aria-label={isOpen ? L.collapse : L.expand}
@@ -92,18 +95,27 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
                       </td>
                     )}
                     {columns.map((c) => <td key={c.key} data-label={mobileCards ? (c.label ?? (typeof c.header === 'string' ? c.header : undefined)) : undefined} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
+                    </>);
+                    return renderRow ? renderRow(r, cells, i) : (
+                  <tr className={cx(onRowClick && 'tnu-table__row--click', tone && `tnu-table__row--${tone}`, rowClassName?.(r))} tabIndex={onRowClick ? 0 : undefined}
+                    onClick={onRowClick && (() => { haptic('light'); onRowClick(r); })} onKeyDown={onRowClick && ((e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRowClick(r); } })}>
+                    {cells}
                   </tr>
+                    );
+                  })()}
                   {isOpen && <tr className="tnu-table__expanded"><td id={`${uid}-x${i}`} colSpan={span}>{renderExpanded!(r)}</td></tr>}
                 </Fragment>
               );
             })}
+            {children}
           </tbody>
         </table>
       </div>
-      {pages > 1 && (
+      {(pages > 1 || totalLabel) && (
         <nav className="tnu-table__pager" aria-label={`${caption} pages`}>
-          <span aria-live="polite">{cur + 1} / {pages}</span>
-          <span><button type="button" disabled={cur === 0} onClick={() => goPage(cur - 1)}>{L.previous}</button><button type="button" disabled={cur >= pages - 1} onClick={() => goPage(cur + 1)}>{L.next}</button></span>
+          {totalLabel && <span className="tnu-table__total">{typeof totalLabel === 'function' ? totalLabel(count) : `${totalLabel} ${count.toLocaleString()}`}</span>}
+          {pages > 1 && <span aria-live="polite">{cur + 1} / {pages}</span>}
+          {pages > 1 && <span><button type="button" disabled={cur === 0} onClick={() => goPage(cur - 1)}>{L.previous}</button><button type="button" disabled={cur >= pages - 1} onClick={() => goPage(cur + 1)}>{L.next}</button></span>}
         </nav>
       )}
     </div>

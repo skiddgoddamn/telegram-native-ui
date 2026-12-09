@@ -1,5 +1,5 @@
 'use client';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { cx, useCssVars } from './util';
@@ -71,12 +71,12 @@ export function ProgressBar({ value, max = 100, label, tone = 'accent', showValu
 
 /* ---------- Accordion ---------- */
 export interface AccordionItem { value: string; title: ReactNode; content: ReactNode; disabled?: boolean }
-export interface AccordionProps {
+export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   items: AccordionItem[]; /** Allow several open at once. Default false. */ multiple?: boolean;
   value?: string[]; defaultValue?: string[]; onChange?: (value: string[]) => void; className?: string;
 }
 /** Disclosure list: each title is a button with `aria-expanded` controlling its panel. */
-export function Accordion({ items, multiple, value, defaultValue = [], onChange, className }: AccordionProps) {
+export function Accordion({ items, multiple, value, defaultValue = [], onChange, className, ...rest }: AccordionProps) {
   const [inner, setInner] = useState(defaultValue);
   const open = value ?? inner;
   const id = useId();
@@ -86,7 +86,7 @@ export function Accordion({ items, multiple, value, defaultValue = [], onChange,
     setInner(next); onChange?.(next);
   };
   return (
-    <div className={cx('tnu-accordion', className)}>
+    <div className={cx('tnu-accordion', className)} {...rest}>
       {items.map((it, i) => {
         const on = open.includes(it.value);
         return (
@@ -108,10 +108,11 @@ export function Accordion({ items, multiple, value, defaultValue = [], onChange,
 export interface PagerProps {
   /** Current page. Numbering starts at `base` (default 1). */ page: number; /** Number of pages. */ pageCount: number; onPage: (page: number) => void;
   /** First page number: `1` (default) or `0` for zero-based APIs. Labels still show 1-based numbers. */ base?: 0 | 1;
+  /** Text before the buttons, e.g. `Total 128`. */ totalLabel?: ReactNode;
   /** Pages shown each side of the current one. Default 1. */ siblings?: number; label?: string; labels?: { previous?: string; next?: string; page?: (n: number) => string }; className?: string;
 }
 /** Numbered pagination with ellipses: `1 … 4 5 6 … 20`. The current page carries `aria-current="page"`. */
-export function Pager({ page: pageProp, pageCount, onPage: onPageProp, base = 1, siblings = 1, label = 'Pagination', labels, className }: PagerProps) {
+export function Pager({ page: pageProp, pageCount, onPage: onPageProp, base = 1, siblings = 1, totalLabel, label = 'Pagination', labels, className }: PagerProps) {
   const page = pageProp - base + 1;
   const onPage = (n: number) => onPageProp(n + base - 1);
   const cur = Math.min(Math.max(1, page), Math.max(1, pageCount));
@@ -123,6 +124,7 @@ export function Pager({ page: pageProp, pageCount, onPage: onPageProp, base = 1,
   const go = (n: number) => { if (n >= 1 && n <= pageCount && n !== cur) { haptic('selection'); onPage(n); } };
   return (
     <nav className={cx('tnu-pager', className)} aria-label={label}>
+      {totalLabel && <span className="tnu-pager__total">{totalLabel}</span>}
       <button type="button" className="tnu-pager__btn" aria-label={labels?.previous ?? 'Previous page'} disabled={cur <= 1} onClick={() => go(cur - 1)}><Icon name="chevron-left" size={18} /></button>
       {items.map((n, i) => n === 'gap'
         ? <span key={`g${i}`} className="tnu-pager__gap" aria-hidden="true">…</span>

@@ -38,11 +38,12 @@ export function Divider({ className, ...p }: HTMLAttributes<HTMLHRElement>) { re
 export interface CellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   before?: ReactNode; after?: ReactNode; subtitle?: ReactNode; description?: ReactNode;
   chevron?: boolean; href?: string; disabled?: boolean; destructive?: boolean;
+  /** Trailing interactive control (a button, a menu trigger). The row becomes a main button plus this sibling, so controls are never nested. */ action?: ReactNode;
   /** Single-choice row: shows a checkmark (iOS) or a Material radio (Android) and exposes `role="radio"` + `aria-checked`. Omit for ordinary rows. */ selected?: boolean;
   /** Render as another element or component (e.g. `next/link`); it receives `href`, `className` and the rest of the props. */
   as?: ElementType;
 }
-export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, selected, onClick, as: As, className, children, ...p }: CellProps) {
+export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, selected, action, onClick, as: As, className, children, ...p }: CellProps) {
   const choice = selected !== undefined;
   const body = (
     <>
@@ -58,6 +59,15 @@ export function Cell({ before, after, subtitle, description, chevron, href, disa
     </>
   );
   if (choice) Object.assign(p, { role: 'radio', 'aria-checked': selected });
+  if (action !== undefined && action !== null) {
+    const hitCls = cx('tnu-cell__hit', (onClick || href) && 'tnu-cell--interactive');
+    const { style, id, 'data-testid': tid, ...rest } = p as HTMLAttributes<HTMLElement> & { 'data-testid'?: string };
+    const main = As ? <As className={hitCls} href={href} onClick={onClick} aria-disabled={disabled || undefined} {...rest}>{body}</As>
+      : href ? <a className={hitCls} href={href} aria-disabled={disabled || undefined} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>
+      : onClick ? <button type="button" className={hitCls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>
+      : <div className={hitCls} {...(rest as HTMLAttributes<HTMLDivElement>)}>{body}</div>;
+    return <div id={id} style={style} data-testid={tid} className={cx('tnu-cell tnu-cell--split', destructive && 'tnu-cell--destructive', className)}>{main}<span className="tnu-cell__action">{action}</span></div>;
+  }
   const cls = cx('tnu-cell', (onClick || href) && 'tnu-cell--interactive', choice && 'tnu-cell--choice', destructive && 'tnu-cell--destructive', className);
   if (As) return <As className={cls} href={href} onClick={onClick} aria-disabled={disabled || undefined} {...p}>{body}</As>;
   if (href) return <a className={cls} href={href} aria-disabled={disabled || undefined} {...(p as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>;
@@ -75,9 +85,9 @@ export function CellIcon({ name, tone = 'blue', className }: CellIconProps) {
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'filled' | 'tinted' | 'plain' | 'danger' | 'success' | 'glass'; size?: 's' | 'm' | 'l'; loading?: boolean; stretched?: boolean; before?: ReactNode;
   /** Render as another element or component (e.g. `next/link` with `href`). Disabled/loading then set `aria-disabled` instead of `disabled`. */
-  as?: ElementType; href?: string; target?: '_blank' | '_self' | '_parent' | '_top' | (string & {}); rel?: string;
+  as?: ElementType; href?: string; /** With `as="a"`: download the target (`true` keeps its name, or give a file name). */ download?: boolean | string; target?: '_blank' | '_self' | '_parent' | '_top' | (string & {}); rel?: string;
 }
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ variant = 'filled', size = 'm', loading, stretched, before, className, children, disabled, onClick, type = 'button', as: As, ...p }, ref) {
+export const Button = forwardRef<HTMLElement, ButtonProps>(function Button({ variant = 'filled', size = 'm', loading, stretched, before, className, children, disabled, onClick, type = 'button', as: As, ...p }, ref) {
   const cls = cx('tnu-btn', `tnu-btn--${variant}`, `tnu-btn--${size}`, stretched && 'tnu-btn--stretched', className);
   const inner = (
     <>
@@ -88,16 +98,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const click = (e: React.MouseEvent<HTMLButtonElement>) => { if (As && (disabled || loading)) { e.preventDefault(); return; } haptic('light'); onClick?.(e); };
   if (As) return <As ref={ref} className={cls} rel={p.target === '_blank' && !p.rel ? 'noopener noreferrer' : undefined} aria-disabled={disabled || loading || undefined} aria-busy={loading || undefined} onClick={click} {...p}>{inner}</As>;
   return (
-    <button ref={ref} type={type} className={cls} disabled={disabled || loading} aria-busy={loading || undefined} onClick={click} {...p}>
+    <button ref={ref as React.Ref<HTMLButtonElement>} type={type} className={cls} disabled={disabled || loading} aria-busy={loading || undefined} onClick={click} {...p}>
       {inner}
     </button>
   );
 });
 
-export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> { /** Built-in icon name or any node. */ icon: IconLike; label: string; variant?: 'plain' | 'tinted' | 'filled'; tone?: 'default' | 'danger'; size?: number }
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> { /** Built-in icon name or any node. */ icon: IconLike; label: string; variant?: 'plain' | 'tinted' | 'filled'; tone?: 'default' | 'danger' | 'success'; size?: number }
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ icon, label, variant = 'plain', tone = 'default', size = 22, className, onClick, ...p }, ref) {
   return (
-    <button ref={ref} type="button" aria-label={label} title={label} className={cx('tnu-iconbtn', `tnu-iconbtn--${variant}`, tone === 'danger' && 'tnu-iconbtn--danger', className)} onClick={(e) => { haptic('light'); onClick?.(e); }} {...p}>
+    <button ref={ref} type="button" aria-label={label} title={label} className={cx('tnu-iconbtn', `tnu-iconbtn--${variant}`, tone !== 'default' && `tnu-iconbtn--${tone}`, className)} onClick={(e) => { haptic('light'); onClick?.(e); }} {...p}>
       {renderIcon(icon, size)}
     </button>
   );
@@ -105,7 +115,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 
 /* ---------- Form ---------- */
 interface FieldShell {
-  label?: ReactNode; error?: ReactNode; hint?: ReactNode; before?: ReactNode; after?: ReactNode;
+  label?: ReactNode; /** An error message, or `true` to mark the field invalid without a message (the red outline only). */ error?: ReactNode; hint?: ReactNode; before?: ReactNode; after?: ReactNode;
   /** Class on the outer field wrapper (`className` goes to the control itself). */ fieldClassName?: string;
   /** Style on the outer field wrapper (applied through the CSSOM, CSP-safe). */ fieldStyle?: CSSProperties;
   /** `compact`: a 36px-tall field for toolbars and filters. */ density?: 'default' | 'compact';
@@ -113,11 +123,12 @@ interface FieldShell {
   /** Id of the error/hint message element (default `<id>-msg`). It is wired to `aria-describedby` on the control. */ errorId?: string;
 }
 function Field({ id, label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, children }: FieldShell & { id: string; children: ReactNode }) {
+  const message = error === true ? hint : (error || hint);
   return (
     <div className={cx('tnu-field', error && 'tnu-field--error', density === 'compact' && 'tnu-field--compact', mono && 'tnu-field--mono', fieldClassName)} style={fieldStyle}>
       {label && <label className="tnu-field__label" htmlFor={id}>{label}</label>}
       <div className="tnu-field__control">{before && <span className="tnu-field__side">{before}</span>}{children}{after && <span className="tnu-field__side">{after}</span>}</div>
-      {(error || hint) && <p id={errorId ?? `${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
+      {message && <p id={errorId ?? `${id}-msg`} className="tnu-field__msg" role={error && error !== true ? 'alert' : undefined}>{message}</p>}
     </div>
   );
 }
@@ -126,10 +137,24 @@ export function FieldError({ id, children, className }: { id?: string; children?
   return children ? <p id={id} role="alert" className={cx('tnu-field__msg', 'tnu-field__msg--error', className)}>{children}</p> : null;
 }
 
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement>, FieldShell {}
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, className, id, ...p }, ref) {
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement>, FieldShell {
+  /** Clear (X) button inside the field. Default: on for `type="search"`. */ clearable?: boolean; clearLabel?: string;
+}
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, clearable, clearLabel = 'Clear', className, id, onChange, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
-  return <Field id={fid} {...{ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId }}><input ref={ref} id={fid} className={cx('tnu-input', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? (errorId ?? `${fid}-msg`) : undefined} {...p} /></Field>;
+  const own = useRef<HTMLInputElement | null>(null);
+  const [typed, setTyped] = useState(String(p.defaultValue ?? '').length > 0);
+  const canClear = clearable ?? p.type === 'search';
+  const filled = p.value !== undefined ? String(p.value).length > 0 : typed;
+  const clear = () => {
+    const el = own.current; if (!el) return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '');
+    el.dispatchEvent(new Event('input', { bubbles: true })); el.focus();
+  };
+  const msg = error === true ? hint : (error || hint);
+  const clearBtn = canClear && filled && !p.disabled && !p.readOnly
+    ? <button type="button" className="tnu-field__clear" aria-label={clearLabel} onClick={clear}><Icon name="close" size={14} strokeWidth={2.6} /></button> : null;
+  return <Field id={fid} {...{ label, error, hint, before, fieldClassName, fieldStyle, density, mono, errorId }} after={after || clearBtn ? <>{after}{clearBtn}</> : undefined}><input ref={(el) => { own.current = el; if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; }} id={fid} className={cx('tnu-input', className)} aria-invalid={!!error || undefined} aria-describedby={msg ? (errorId ?? `${fid}-msg`) : undefined} onChange={(e) => { setTyped(e.target.value.length > 0); onChange?.(e); }} {...p} /></Field>;
 });
 
 export interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'min' | 'max' | 'defaultValue'>, Omit<FieldShell, 'before' | 'after'> {
@@ -148,22 +173,44 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
   );
 });
 
-export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldShell { autosize?: boolean }
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, autosize = true, className, id, onInput, ...p }, ref) {
+export interface TextHighlight { start: number; end: number; tone?: 'accent' | 'danger' | 'warning' }
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldShell {
+  autosize?: boolean;
+  /** Colored ranges drawn behind the text (character offsets), e.g. {{variables}}, mentions or spelling issues. The textarea stays a normal textarea. */ highlights?: TextHighlight[];
+}
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, autosize = true, highlights, className, id, onInput, onChange, onScroll, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
+  const mirror = useRef<HTMLDivElement>(null);
+  const [typed, setTyped] = useState(String(p.defaultValue ?? ''));
+  const text = p.value !== undefined ? String(p.value) : typed;
+  const msg = error === true ? hint : (error || hint);
+  const area = (
+    <textarea ref={ref} id={fid} rows={p.rows ?? 2} className={cx('tnu-input tnu-textarea', highlights && 'tnu-textarea--hl', className)} aria-invalid={!!error || undefined} aria-describedby={msg ? (errorId ?? `${fid}-msg`) : undefined}
+      onInput={(e) => { if (autosize) fit(e.currentTarget); onInput?.(e); }} onChange={(e) => { setTyped(e.target.value); onChange?.(e); }}
+      onScroll={(e) => { if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop; onScroll?.(e); }} {...p} />
+  );
   return (
     <Field id={fid} {...{ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId }}>
-      <textarea ref={ref} id={fid} rows={p.rows ?? 2} className={cx('tnu-input tnu-textarea', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? (errorId ?? `${fid}-msg`) : undefined}
-        onInput={(e) => { if (autosize) fit(e.currentTarget); onInput?.(e); }} {...p} />
+      {highlights ? <div className="tnu-hl"><div ref={mirror} className={cx('tnu-hl__mirror', 'tnu-input', 'tnu-textarea')} aria-hidden="true">{renderHighlights(text, highlights)}{'\u200b'}</div>{area}</div> : area}
     </Field>
   );
 });
+function renderHighlights(text: string, ranges: TextHighlight[]): ReactNode {
+  const out: ReactNode[] = []; let at = 0;
+  [...ranges].sort((a, b) => a.start - b.start).forEach((r, i) => {
+    const start = Math.max(at, Math.min(r.start, text.length)), end = Math.min(r.end, text.length);
+    if (end <= start) return;
+    if (start > at) out.push(text.slice(at, start));
+    out.push(<mark key={i} className={cx('tnu-hl__mark', `tnu-hl__mark--${r.tone ?? 'accent'}`)}>{text.slice(start, end)}</mark>); at = end;
+  });
+  out.push(text.slice(at)); return out;
+}
 export function fit(el: HTMLTextAreaElement, max = 160) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, max)}px`; }
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement>, FieldShell {}
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
-  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} className={cx('tnu-input tnu-select', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? (errorId ?? `${fid}-msg`) : undefined} {...p}>{children}</select></Field>;
+  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} className={cx('tnu-input tnu-select', className)} aria-invalid={!!error || undefined} aria-describedby={(error === true ? hint : (error || hint)) ? (errorId ?? `${fid}-msg`) : undefined} {...p}>{children}</select></Field>;
 });
 
 export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
@@ -172,17 +219,19 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   /** Helper text under the label (implies a visible label). Linked with `aria-describedby`. */ hint?: ReactNode; showLabel?: boolean;
   /** Render the switch as a plain `<span>` instead of its own `<label>`, so it can sit inside a `Cell`, a `<label>` or any other control row without nesting labels. Default false. */
   inline?: boolean;
+  /** Content between the label and the switch (a plan badge, a link, a count). Implies a visible label. */ after?: ReactNode; /** A count chip after the label. */ count?: number;
 }
-export function Switch({ checked, onChange, label, hint, showLabel, inline, className, ...p }: SwitchProps) {
+export function Switch({ checked, onChange, label, hint, showLabel, inline, after, count, className, ...p }: SwitchProps) {
   const id = useId();
   const input = <input type="checkbox" role="switch" checked={checked} aria-label={typeof label === 'string' ? label : p['aria-label']} aria-labelledby={typeof label === 'string' || p['aria-label'] ? undefined : `${id}-lbl`} aria-describedby={hint ? `${id}-hint` : undefined} onChange={(e) => { haptic('selection'); onChange(e.target.checked); }} {...p} />;
   const track = <span className="tnu-switch__track" aria-hidden="true"><span className="tnu-switch__thumb" /></span>;
-  const visible = showLabel || !!hint;
+  const visible = showLabel || !!hint || after !== undefined || count !== undefined;
   if (visible) {
     const Row = inline ? 'span' : 'label';
     return (
       <Row className={cx('tnu-switchrow', className)}>
         <span className="tnu-switchrow__text"><span id={`${id}-lbl`} className="tnu-switchrow__label">{label}</span>{hint && <small id={`${id}-hint`} className="tnu-switchrow__hint">{hint}</small>}</span>
+        {count !== undefined && <Badge count={count} tone="muted" className="tnu-switchrow__count" />}{after}
         <span className="tnu-switch">{input}{track}</span>
       </Row>
     );
@@ -193,22 +242,23 @@ export function Switch({ checked, onChange, label, hint, showLabel, inline, clas
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> { checked: boolean; onChange: (v: boolean) => void;
   /** Accessible name. A node renders as a visible label beside the box (links allowed). A string stays hidden unless `showLabel`. */ label: ReactNode; showLabel?: boolean; type?: 'checkbox' | 'radio' }
-export function Checkbox({ checked, onChange, label, showLabel, type = 'checkbox', className, ...p }: CheckboxProps) {
+export function Checkbox({ checked, onChange, label, showLabel, type = 'checkbox', className, style, ...p }: CheckboxProps & { style?: React.CSSProperties }) {
   const id = useId();
   const visible = showLabel || typeof label !== 'string';
   const box = (
-    <span className={cx('tnu-check', type === 'radio' && 'tnu-check--radio', !visible && className)}>
+    <span className={cx('tnu-check', type === 'radio' && 'tnu-check--radio', !visible && className)} style={visible ? undefined : style}>
       <input type={type} checked={checked} aria-label={typeof label === 'string' ? label : p['aria-label']} aria-labelledby={typeof label === 'string' || p['aria-label'] ? undefined : `${id}-lbl`} onChange={(e) => { haptic('selection'); onChange(e.target.checked); }} {...p} />
       <span className="tnu-check__box" aria-hidden="true"><Icon name="check" size={14} strokeWidth={3} /></span>
     </span>
   );
   if (!visible) return box;
-  return <label className={cx('tnu-checkrow', className)}>{box}<span id={`${id}-lbl`} className="tnu-checkrow__label">{label}</span></label>;
+  return <label className={cx('tnu-checkrow', className)} style={style}>{box}<span id={`${id}-lbl`} className="tnu-checkrow__label">{label}</span></label>;
 }
 
 /* ---------- Segmented / Tabs ---------- */
 export interface Option<T extends string> {
   value: T; label: ReactNode; icon?: IconLike;
+  /** Not selectable; skipped by arrow keys. */ disabled?: boolean; /** Native tooltip text (also useful to explain why an option is disabled). */ tooltip?: string;
   /** Dot-only indicator ("something new"). */ dot?: boolean;
   /** Count badge (a number), or any text/node such as a "new" chip. */ badge?: number | ReactNode;
   /** `Tabs` only: extra props for the link element, e.g. `{ replace: true, scroll: false }` for `next/link`. */ linkProps?: Record<string, unknown>;
@@ -223,7 +273,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   const group = useRef<HTMLDivElement>(null);
   const onKey = (e: React.KeyboardEvent) => {
-    const n = roveIndex(e.key, i, options.length); if (n === null) return;
+    const n = roveIndex(e.key, i, options.length, (k) => !!options[k]?.disabled); if (n === null) return;
     e.preventDefault(); const o = options[n]; if (!o) return;
     haptic('selection'); onChange(o.value);
     requestAnimationFrame(() => group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[n]?.focus());
@@ -232,42 +282,62 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     <div ref={group} className={cx('tnu-seg', options.length > 5 && 'tnu-seg--scroll', className)} role="radiogroup" aria-label={label} data-n={options.length} data-i={i} onKeyDown={onKey}>
       <span className="tnu-seg__thumb" aria-hidden="true" />
       {options.map((o, k) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={k === i ? 0 : -1} className="tnu-seg__item" onClick={() => { if (o.value !== value) { haptic('selection'); onChange(o.value); } }}>{o.label}<Marks o={o} /></button>
+        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={k === i ? 0 : -1} className="tnu-seg__item" disabled={o.disabled} title={o.tooltip} onClick={() => { if (o.value !== value) { haptic('selection'); onChange(o.value); } }}>{o.label}<Marks o={o} /></button>
       ))}
     </div>
   );
 }
 
 /** Roving-focus target for arrow/Home/End keys (wraps around); null for other keys. */
-function roveIndex(key: string, i: number, n: number): number | null {
-  if (key === 'ArrowRight' || key === 'ArrowDown') return (i + 1) % n;
-  if (key === 'ArrowLeft' || key === 'ArrowUp') return (i - 1 + n) % n;
-  if (key === 'Home') return 0;
-  if (key === 'End') return n - 1;
+function roveIndex(key: string, i: number, n: number, off?: (k: number) => boolean): number | null {
+  const step = (from: number, d: 1 | -1) => { for (let k = 1; k <= n; k++) { const j = (from + d * k + n * k) % n; if (!off?.(j)) return j; } return null; };
+  if (key === 'ArrowRight' || key === 'ArrowDown') return step(i, 1);
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return step(i, -1);
+  if (key === 'Home') return off?.(0) ? step(0, 1) : 0;
+  if (key === 'End') return off?.(n - 1) ? step(n - 1, -1) : n - 1;
   return null;
 }
 
-/** Underlined top tabs with roving arrow-key navigation. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). */
-export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
+/** Underlined top tabs with roving arrow-key navigation. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). `scrollable` makes a category strip: it scrolls sideways, keeps the active tab in view and shows arrow buttons on desktop pointers. */
+export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
   const list = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
   const onKey = (e: React.KeyboardEvent) => {
-    const n = roveIndex(e.key, options.findIndex((o) => o.value === value), options.length);
+    const n = roveIndex(e.key, options.findIndex((o) => o.value === value), options.length, (k) => !!options[k]?.disabled);
     if (n === null || e.key === 'ArrowUp' || e.key === 'ArrowDown') return;
     e.preventDefault();
     const o = options[n]; if (!o) return;
     onChange(o.value);
     requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[n]?.focus());
   };
+  const measure = () => { const el = list.current; if (el) setEdge({ start: el.scrollLeft > 4, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }); };
+  useEffect(() => {
+    if (!scrollable) return;
+    const el = list.current; if (!el) return;
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null; ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [scrollable, options.length]);
+  useEffect(() => { if (scrollable) list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }, [value, scrollable]);
   const A = linkComponent ?? 'a';
-  return (
-    <div ref={list} className={cx('tnu-tabs', className)} role="tablist" aria-label={label} onKeyDown={onKey}>
+  const scrollBy = (d: 1 | -1) => list.current?.scrollBy({ left: d * Math.max(160, list.current.clientWidth * 0.6), behavior: 'smooth' });
+  const tablist = (
+    <div ref={list} className={cx('tnu-tabs', scrollable && 'tnu-tabs--scroll', !scrollable && className)} role="tablist" aria-label={label} onKeyDown={onKey} onScroll={scrollable ? measure : undefined}>
       {options.map((o) => {
-        const common = { role: 'tab', 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item' } as const;
+        const common = { role: 'tab', 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item', title: o.tooltip, 'aria-disabled': o.disabled || undefined } as const;
         const body = <>{o.label}<Marks o={o} /></>;
-        return o.href
+        return o.href && !o.disabled
           ? <A key={o.value} {...common} {...(o.linkProps as object)} href={o.href} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</A>
-          : <button key={o.value} type="button" {...common} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</button>;
+          : <button key={o.value} type="button" {...common} disabled={o.disabled} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</button>;
       })}
+    </div>
+  );
+  if (!scrollable) return tablist;
+  return (
+    <div className={cx('tnu-tabswrap', edge.start && 'tnu-tabswrap--start', edge.end && 'tnu-tabswrap--end', className)}>
+      <button type="button" className="tnu-tabswrap__arrow tnu-tabswrap__arrow--start" tabIndex={-1} aria-hidden="true" onClick={() => scrollBy(-1)}><Icon name="chevron-left" size={18} /></button>
+      {tablist}
+      <button type="button" className="tnu-tabswrap__arrow tnu-tabswrap__arrow--end" tabIndex={-1} aria-hidden="true" onClick={() => scrollBy(1)}><Icon name="chevron-right" size={18} /></button>
     </div>
   );
 }
