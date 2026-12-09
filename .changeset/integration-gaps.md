@@ -24,3 +24,5 @@ Cabinet additions in the same release:
 - `Toast` actions: `show({ text, action: { label, onClick } })`.
 - `ListboxSelect`: custom single-select listbox with option descriptions/icons, custom rows, search and platform styles (check on iOS, radio on Android).
 - `PageHeader` (nav bar with back button, title, subtitle and actions), `Alert` (info, warning, error, success banner with action and dismiss) and `ColorField` (native picker, validated `#RRGGBB`, presets).
+
+- Resets are zero-specificity: the element resets are now `:where(.tnu-root) :where(button, ...)`, so a host's own styles on bare elements (padding, background, border, focus outline) win regardless of stylesheet load order. Only `.tnu-*` classes style kit parts. A story and a visual baseline show a host-styled button next to kit buttons, and a test guards the selectors.

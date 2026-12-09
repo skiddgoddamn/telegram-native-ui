@@ -69,10 +69,11 @@
   --tnu-w-strong: 500; --tnu-w-display: 500;
   --tnu-cell-h: 50px; --tnu-sep-inset: 21px; --tnu-sep-inset-icon: 71px; --tnu-cell-px: 21px; --tnu-font: Roboto, system-ui, sans-serif;
 }
-.tnu-root *, .tnu-root *::before, .tnu-root *::after { box-sizing: border-box; }
-.tnu-root :where(button, input, textarea, select) { font: inherit; color: inherit; }
-.tnu-root :where(button) { cursor: pointer; -webkit-appearance: none; appearance: none; background: none; border: 0; padding: 0; }
-.tnu-root :where(:focus-visible) { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
+/* Element resets have zero specificity (:where), so host styles on bare elements win regardless of stylesheet order; only the kit's own classes (.tnu-*) style kit parts. */
+:where(.tnu-root) :where(*), :where(.tnu-root) *::before, :where(.tnu-root) *::after { box-sizing: border-box; }
+:where(.tnu-root) :where(button, input, textarea, select) { font: inherit; color: inherit; }
+:where(.tnu-root) :where(button) { cursor: pointer; -webkit-appearance: none; appearance: none; background: none; border: 0; padding: 0; }
+:where(.tnu-root) :where(:focus-visible) { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
 html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 
 /* layout */

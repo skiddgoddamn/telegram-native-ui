@@ -161,3 +161,17 @@ export const ShellExtras: S = {
     </AppShell>
   ),
 };
+
+/** A host app's own button styling next to kit components: the kit reset has zero specificity, so the host look must survive (padding, background, border). */
+export const HostStyles: S = {
+  render: () => (
+    <Page>
+      <div className="sb-pad sb-stack">
+        <button type="button" className="sb-hostbtn">Host button (own padding, background, border)</button>
+        <Button>Kit button</Button>
+        <Button variant="tinted">Kit tinted</Button>
+        <button type="button" className="sb-hostbtn">Another host button</button>
+      </div>
+    </Page>
+  ),
+};

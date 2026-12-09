@@ -5,7 +5,7 @@ import { AppRoot } from '../index';
 import { mockTelegramEnv } from '../hooks/mock';
 
 /** Values from docs/AUDIT-telegram-style.md: iOS ItemListUI (group radius 11, row 44, 17pt, separator inset 16/59), Android Cells (row 50dp, 16sp, 21dp insets, flat sections). */
-const css = readFileSync('src/styles.css', 'utf8');
+const css = readFileSync('src/styles.css', 'utf8').replace(/\r\n/g, '\n');
 /** All rule bodies for exactly this selector (palette block and metrics block), joined. */
 const block = (sel: string) => {
   const out: string[] = []; let i = css.indexOf(`${sel} {`);
