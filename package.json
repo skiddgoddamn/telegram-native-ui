@@ -101,5 +101,13 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skiddgoddamn/telegram-native-ui.git"
+  },
+  "homepage": "https://github.com/skiddgoddamn/telegram-native-ui#readme",
+  "bugs": {
+    "url": "https://github.com/skiddgoddamn/telegram-native-ui/issues"
   }
 }

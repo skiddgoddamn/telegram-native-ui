@@ -23,5 +23,14 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skiddgoddamn/telegram-native-ui.git",
+    "directory": "create-telegram-native-ui"
+  },
+  "homepage": "https://github.com/skiddgoddamn/telegram-native-ui#readme",
+  "bugs": {
+    "url": "https://github.com/skiddgoddamn/telegram-native-ui/issues"
   }
 }
