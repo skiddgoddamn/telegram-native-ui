@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 // Page-level rules are the host app's job (story iframes have no <main>/<h1>), not the kit's.
 const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
 /**
- * Telegram-default contrast exceptions. The fallback palettes are Telegram's own defaults (docs/AUDIT-telegram-style.md) and the kit
+ * Telegram-default contrast exceptions. The fallback palettes are the BotFather Mini App palette (#8794a1 hint on #212a33, white on #248bda: 3.6:1) and Telegram's own defaults (docs/AUDIT-telegram-style.md) and the kit
  * must not alter them, but several of those defaults are below WCAG AA 4.5:1 in the native clients themselves: white text on the
  * accent fill (#0088ff iOS 3.6:1, #229af0 Android 2.9:1), grey hint/subtitle/meta text, accent-blue section headers and links on white,
  * and bubble time/check colors. Those exact elements are excluded from the color-contrast rule only; every other rule still runs on
@@ -22,15 +22,16 @@ const TG_DEFAULT_CONTRAST = [
 ];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
+const botfatherStories = ['bot-list', 'settings-list'];
 const sessionStories = ['session-list-screen', 'session-list-project', 'session-list-loading', 'session-list-empty-search', 'project-sheet-open', 'composer-mic', 'composer-send'];
 const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides', 'chrome-screen', 'listbox-open', 'extras-fields', 'shell-extras', 'shell-rail', 'host-styles', 'third-fields', 'multiselect-tree-open', 'menu-rich-open', 'dialog-open', 'fifth-controls', 'fifth-chat', 'fifth-table', 'listbox-groups-open', 'fifth-overlays', 'sixth-misc', 'seventh-pickers'];
 const wideStories = ['shell-desktop', 'table-wide', 'shell-extras'];
 
-for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...sessionStories, ...cabinetStories]) {
+for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...sessionStories, ...cabinetStories, ...botfatherStories]) {
   test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     if (wideStories.includes(id)) await page.setViewportSize({ width: 1280, height: 800 });
-    const kind = gestureStories.includes(id) ? 'gestures' : sessionStories.includes(id) ? 'sessions' : cabinetStories.includes(id) ? 'cabinet' : 'screens';
+    const kind = botfatherStories.includes(id) ? 'botfather' : gestureStories.includes(id) ? 'gestures' : sessionStories.includes(id) ? 'sessions' : cabinetStories.includes(id) ? 'cabinet' : 'screens';
     await page.goto(`/iframe.html?id=${kind}--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);

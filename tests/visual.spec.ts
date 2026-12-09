@@ -54,3 +54,14 @@ for (const id of sessionShots) for (const [platform, scheme] of combos) {
     await expect(page).toHaveScreenshot(`sessions-${id}-${platform}-${scheme}.png`);
   });
 }
+
+// BotFather-look reference screens (the kit default).
+for (const id of ['bot-list', 'settings-list']) for (const [platform, scheme] of combos) {
+  test(`botfather ${id} ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.goto(`/iframe.html?id=botfather--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-platform]');
+    await page.waitForTimeout(500);
+    await expect(page).toHaveScreenshot(`botfather-${id}-${platform}-${scheme}.png`);
+  });
+}

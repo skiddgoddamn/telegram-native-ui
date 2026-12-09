@@ -100,7 +100,7 @@ export function SessionRow({ session: s, selected, onSelect, onMore, projectName
         onPointerMove={(e) => { if (lp.current && Math.hypot(e.clientX - lp.current.x, e.clientY - lp.current.y) > 10) stop(); }}
         onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop}>
         <span className="tnu-sess__av">
-          <Avatar name={s.title} size={44} />
+          <Avatar name={s.title} size={34} />
           {(state === 'running' || state === 'attention' || state === 'error') && <i className={cx('tnu-sess__dot', `tnu-sess__dot--${state}`)} aria-hidden="true" />}
         </span>
         <span className="tnu-sess__main">
@@ -123,7 +123,7 @@ export function SessionRow({ session: s, selected, onSelect, onMore, projectName
 export function SessionRowSkeleton({ i = 0 }: { i?: number }) {
   return (
     <li className="tnu-sess tnu-sess--skeleton" aria-hidden="true">
-      <span className="tnu-sess__btn"><Skeleton variant="circle" width={44} height={44} />
+      <span className="tnu-sess__btn"><Skeleton variant="circle" width={34} height={34} />
         <span className="tnu-sess__main"><Skeleton width={`${46 + ((i * 37) % 34)}%`} height={15} /><Skeleton width={`${28 + ((i * 23) % 40)}%`} height={13} /></span>
       </span>
     </li>
