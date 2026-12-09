@@ -204,7 +204,7 @@ export type MenuEntry =
     /** Small chip at the end ("new", "soon", a count). */ badge?: ReactNode; /** Any node at the end of the row (a status dot, a toggle indicator). */ after?: ReactNode;
     /** Built-in icon name or any node. */ icon?: IconLike;
     /** Renders the item as a link (`role="menuitem"` anchor). Use `target="_blank"` for new tabs (adds `rel="noopener noreferrer"`). */ href?: string; target?: string;
-    /** Keyboard shortcut hint shown at the end of the row, e.g. `⌘K`. Purely visual (also exposed as `aria-keyshortcuts`). */ hint?: string;
+    /** Keyboard shortcut hint shown at the end of the row, e.g. `⌘K`. Purely visual (also exposed as `aria-keyshortcuts`). */ hint?: string; /** Alias of `hint`, rendered as `<kbd>` at the end of the row. */ kbd?: string;
     destructive?: boolean; disabled?: boolean;
   }
   | { divider: true };
@@ -240,12 +240,12 @@ function MenuPanel({ open, onClose, anchor, align, items, label, id, className, 
         {items.map((it, k) => {
           if ('divider' in it) return <hr key={`d${k}`} className="tnu-menu__sep" />;
           const cls = cx('tnu-menu__item', it.destructive && 'tnu-menu__item--danger');
-          const body = (<>{it.icon && <span className="tnu-menu__icon">{renderIcon(it.icon, 20)}</span>}<span className="tnu-menu__label">{it.label}</span>{it.badge && <span className="tnu-menu__badge">{it.badge}</span>}{it.after}{it.hint && <kbd className="tnu-menu__hint">{it.hint}</kbd>}</>);
+          const body = (<>{it.icon && <span className="tnu-menu__icon">{renderIcon(it.icon, 20)}</span>}<span className="tnu-menu__label">{it.label}</span>{it.badge && <span className="tnu-menu__badge">{it.badge}</span>}{it.after}{(it.kbd ?? it.hint) && <kbd className="tnu-menu__hint">{it.kbd ?? it.hint}</kbd>}</>);
           const act = () => { if (it.disabled) return false; haptic('light'); onClose(!it.href); it.onSelect?.(); return true; };
           return it.href
-            ? <a key={k} role="menuitem" tabIndex={-1} aria-label={it.text} href={it.href} target={it.target} rel={it.target === '_blank' ? 'noopener noreferrer' : undefined} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls}
+            ? <a key={k} role="menuitem" tabIndex={-1} aria-label={it.text} href={it.href} target={it.target} rel={it.target === '_blank' ? 'noopener noreferrer' : undefined} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.kbd ?? it.hint} className={cls}
               onClick={(e) => { if (!act()) e.preventDefault(); }}>{body}</a>
-              : <button key={k} type="button" role="menuitem" tabIndex={-1} aria-label={it.text} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls} onClick={act}>{body}</button>;
+              : <button key={k} type="button" role="menuitem" tabIndex={-1} aria-label={it.text} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.kbd ?? it.hint} className={cls} onClick={act}>{body}</button>;
         })}
       </div>
     </Popover>
@@ -316,9 +316,10 @@ export interface ModalProps {
   beforeClose?: () => boolean | Promise<boolean>;
   /** Extra content under the buttons (a note, a link). */ footer?: ReactNode;
   /** Close (X) button in the corner. Default true; hidden when `dismissible` is false. Styled per platform. */ closeButton?: boolean; closeLabel?: string;
+  /** Badge or icon above the title (see `dialog` `icon`). */ icon?: ReactNode;
   /** `false`: Escape and backdrop clicks are ignored but the X button still closes (e.g. a one-time secret not yet saved). Default true. */ dismissOutside?: boolean;
 }
-export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true }: ModalProps) {
+export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true, icon }: ModalProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open, 200);
   const ref = useRef<HTMLDivElement>(null);
@@ -339,8 +340,9 @@ export function Modal({ open, onClose, title, children, actions, className, size
   return createPortal(
     <div className={cx('tnu-overlay tnu-overlay--center', shown && 'tnu-overlay--shown')}>
       <div className="tnu-backdrop" onClick={closeOutside} aria-hidden="true" />
-      <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, showX && 'tnu-modal--closable', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, showX && 'tnu-modal--closable', icon && 'tnu-modal--icon', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         {showX && <IconButton icon="close" label={closeLabel} size={18} className="tnu-modal__close" onClick={requestClose} />}
+        {icon && <div className="tnu-modal__icon">{icon}</div>}
         <h2 id={titleId} className="tnu-modal__title">{title}</h2>
         {children && <div className="tnu-modal__body">{children}</div>}
         {actions && <div className="tnu-modal__actions">{actions}</div>}

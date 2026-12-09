@@ -4,9 +4,16 @@ import { createRoot } from 'react-dom/client';
 import { getWebApp, supports } from '../hooks/webapp';
 import { syncTelegramTheme } from '../theme/apply';
 import { Modal, ToastList, setFallbackToast, sameToast, toastHaptic, type ToastItem, type ToastOptions } from './overlays';
+import { Icon } from './icons';
 import { Button, Input } from './primitives';
+import { cx } from './util';
 
-export interface DialogOptions { title?: string; okLabel?: string; cancelLabel?: string; destructive?: boolean }
+export interface DialogOptions {
+  title?: string; okLabel?: string; cancelLabel?: string; destructive?: boolean;
+  /** Badge above the title: `'warning'`/`'danger'` draw a tinted circle with a warning icon, any node is shown as given. Default: a danger badge for `destructive` confirms in `appearance="cabinet"`, none otherwise. */
+  icon?: ReactNode | 'warning' | 'danger';
+  /** Corner close (X) button. Default: shown in `appearance="cabinet"`, hidden otherwise. */ closeButton?: boolean;
+}
 export interface PromptOptions extends DialogOptions {
   defaultValue?: string; placeholder?: string; inputLabel?: string; maxLength?: number; multiline?: never;
   /** Return an error message to keep the dialog open. */ validate?: (value: string) => string | undefined | null | false;
@@ -126,7 +133,10 @@ function DialogHost() {
       </form>
     );
   }
-  return <Modal open onClose={cancel} closeButton={false} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
+  const cabinet = typeof document !== 'undefined' && !!document.documentElement.dataset.tnuAppearance;
+  const ic = item.o.icon ?? (cabinet && item.kind === 'confirm' && item.o.destructive ? 'danger' : undefined);
+  const badge = ic === 'warning' || ic === 'danger' ? <span className={cx('tnu-dialog__badge', `tnu-dialog__badge--${ic}`)} aria-hidden="true"><Icon name="warning" size={20} /></span> : ic ? <span className="tnu-dialog__badge" aria-hidden="true">{ic}</span> : null;
+  return <Modal open onClose={cancel} closeButton={item.o.closeButton ?? cabinet} icon={badge} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
 }
 
 /* ---------- toast without a provider ---------- */

@@ -164,6 +164,25 @@ export const ShellExtras: S = {
   ),
 };
 
+export const ShellRail: S = {
+  render: () => (
+    <AppShell
+      sidebar={
+        <Sidebar variant="rail" value="inbox" header={<Avatar name="Ann Lee" size={36} />}
+          search={<Input aria-label="Search" placeholder="Search" />}
+          groups={[
+            { value: 'work', label: 'Work', icon: 'chat', items: [{ value: 'inbox', label: 'Inbox', icon: 'chat', description: 'All conversations' }, { value: 'tasks', label: 'Tasks', icon: 'check', badge: 4 }] },
+            { value: 'admin', label: 'Admin', icon: 'settings', dot: true, items: [{ value: 'users', label: 'Users', icon: 'user' }] },
+          ]}
+          railFooter={<IconButton icon="info" label="Help" />}
+          footer={<Alert tone="info">Follow our channel</Alert>} />
+      }
+      topbar={<PageHeader title="Inbox" actions={<Button loading>Saving</Button>} />}>
+      <div className="sb-cab"><Alert tone="info">Rail + panel sidebar.</Alert></div>
+    </AppShell>
+  ),
+};
+
 /** A host app's own button styling next to kit components: the kit reset has zero specificity, so the host look must survive (padding, background, border). */
 export const HostStyles: S = {
   render: () => (

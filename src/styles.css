@@ -851,3 +851,49 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-lb__trigger:disabled { opacity: .5; cursor: default; }
 
 /* === cabinet appearance (agent main) is in src/cabinet.css, concatenated into dist/styles.css === */
+
+/* formatted DateField text over the native input (locale prop): the native picker and segments stay, their text is made transparent */
+.tnu-date__wrap { position: relative; display: flex; flex: 1; min-width: 0; align-items: center; }
+.tnu-date__wrap > .tnu-date { width: 100%; }
+.tnu-date--fmt { color: transparent; }
+.tnu-date--fmt::-webkit-datetime-edit { color: transparent; }
+.tnu-date--fmt::-webkit-datetime-edit-fields-wrapper, .tnu-date--fmt::-webkit-datetime-edit-text { color: transparent; }
+.tnu-date--fmt:focus { color: transparent; }
+.tnu-date__shown { position: absolute; inset-inline: 0 28px; top: 50%; transform: translateY(-50%); padding-inline: inherit; pointer-events: none; color: var(--tg-text); font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tnu-root[data-platform="ios"] .tnu-date__wrap { flex: none; }
+.tnu-root[data-platform="ios"] .tnu-date__shown { inset-inline-start: 10px; }
+
+/* Sidebar variant="rail": icon + label rail of groups, second panel with the selected group's items, optional search/footer slots, collapse to the rail with a flyout panel */
+.tnu-sidebar--2col { flex-direction: row; gap: 0; padding: 0; min-height: 100%; position: relative; }
+.tnu-sidebar__rail { width: 72px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 12px 6px; overflow-y: auto; scrollbar-width: none; }
+.tnu-sidebar__rail::-webkit-scrollbar { display: none; }
+.tnu-sidebar--2col:not(.tnu-sidebar--compact) .tnu-sidebar__rail { border-inline-end: 1px solid var(--tg-separator); }
+.tnu-sidebar__rhead { display: flex; justify-content: center; padding: 2px 0 8px; }
+.tnu-sidebar__rbtn { position: relative; width: 60px; min-height: 52px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: var(--tnu-r-btn); color: var(--tg-hint); transition: background-color .12s, color .12s; }
+.tnu-sidebar__rbtn:hover { background: var(--tnu-fill); }
+.tnu-sidebar__rbtn--selected { background: var(--tnu-fill); color: var(--tg-text); }
+.tnu-sidebar__rbtn--active { color: var(--tg-accent); }
+.tnu-sidebar__rbtn--active.tnu-sidebar__rbtn--selected { background: var(--tnu-accent-soft); }
+.tnu-sidebar__rbtn .tnu-sidebar__icon { color: inherit; }
+.tnu-sidebar__rlabel { max-width: 100%; font-size: 10.5px; line-height: 1.15; font-weight: 500; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnu-sidebar__rfoot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px; }
+.tnu-sidebar__rbtn--toggle { min-height: 36px; }
+.tnu-sidebar__pane { flex: 1; min-width: 0; width: 220px; display: flex; flex-direction: column; padding: 12px 10px; overflow-y: auto; }
+.tnu-sidebar__pane--fly { position: absolute; inset-block-start: 0; inset-inline-start: 100%; margin-inline-start: 8px; z-index: 50; max-height: 100%; background: var(--tg-section-bg); border: 1px solid var(--tg-separator); border-radius: var(--tnu-r-card); box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+.tnu-sidebar__search { margin-bottom: 8px; }
+.tnu-sidebar__ptitle { padding: 4px 8px 8px; font-size: 14px; font-weight: 500; color: var(--tg-hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tnu-sidebar__plist { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tnu-sidebar__pfoot { margin-top: auto; padding-top: 12px; }
+.tnu-shell__side:has(.tnu-sidebar--2col:not(.tnu-sidebar--compact)) { width: 292px; }
+.tnu-shell__side:has(.tnu-sidebar--2col.tnu-sidebar--compact) { width: 72px; }
+@media (max-width: 839.98px) { .tnu-shell__side:has(.tnu-sidebar--2col) { width: min(320px, 90vw); } }
+@media (min-width: 840px) { .tnu-shell__side:has(.tnu-sidebar--compact) { overflow: visible; } }
+
+/* Modal/dialog icon badge */
+.tnu-modal__icon { margin-bottom: 10px; display: flex; justify-content: center; }
+.tnu-dialog__badge { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tnu-fill); color: var(--tg-accent); }
+.tnu-dialog__badge--danger, .tnu-dialog__badge--warning { background: color-mix(in srgb, var(--tg-destructive) 14%, var(--tg-section-bg)); color: var(--tg-destructive); }
+.tnu-root[data-platform="android"] .tnu-modal__icon { justify-content: flex-start; }
+
+/* MultiSelect layout="chips-above" */
+.tnu-ms--above > .tnu-ms__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; }

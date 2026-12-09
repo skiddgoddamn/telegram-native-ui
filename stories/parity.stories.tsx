@@ -88,7 +88,7 @@ export const Multipicker: S = {
   name: 'multipicker',
   render: () => {
     const [v, setV] = useState(['a', 'c']);
-    return <Shot><div style={{ width: 420 }}><MultiSelect label="Выбор" value={v} onChange={setV} options={[{ value: 'a', label: 'Telegram' }, { value: 'b', label: 'ВКонтакте' }, { value: 'c', label: 'MAX' }, { value: 'd', label: 'Instagram' }]} /></div></Shot>;
+    return <Shot><div style={{ width: 420 }}><MultiSelect label="Выбор" layout="chips-above" addLabel="Добавить" value={v} onChange={setV} options={[{ value: 'a', label: 'Telegram' }, { value: 'b', label: 'ВКонтакте' }, { value: 'c', label: 'MAX' }, { value: 'd', label: 'Instagram' }]} /></div></Shot>;
   },
 };
 
@@ -96,7 +96,7 @@ export const Datefield: S = {
   name: 'datefield',
   render: () => {
     const [d, setD] = useState('2026-12-09'); const [t, setT] = useState('14:30'); const [dt, setDt] = useState('2026-12-09T14:30');
-    return <Shot><div style={{ width: 320, display: 'grid', gap: 14 }}><DateField aria-label="Date" value={d} onChange={setD} /><DateField aria-label="Time" mode="time" value={t} onChange={setT} /><DateField aria-label="Date and time" mode="datetime-local" value={dt} onChange={setDt} /></div></Shot>;
+    return <Shot><div style={{ width: 320, display: 'grid', gap: 14 }}><DateField locale="ru" aria-label="Date" value={d} onChange={setD} /><DateField locale="ru" aria-label="Time" mode="time" value={t} onChange={setT} /><DateField locale="ru" aria-label="Date and time" mode="datetime-local" value={dt} onChange={setDt} /></div></Shot>;
   },
 };
 
@@ -185,7 +185,7 @@ export const MenuStory: S = {
   render: () => (
     <div style={{ padding: '20px 24px', minHeight: 260, background: 'var(--tg-secondary-bg)' }}>
       <Menu label="Действия" trigger={(p) => <Button variant="tinted" {...p}>Действия</Button>}
-        items={[{ label: 'Редактировать', icon: 'edit', onSelect() {} }, { label: 'Дублировать', onSelect() {} }, { divider: true }, { label: 'Удалить', icon: 'trash', destructive: true, onSelect() {} }, { label: 'Недоступно', disabled: true, onSelect() {} }]} />
+        items={[{ label: 'Редактировать', icon: 'edit', kbd: 'E', onSelect() {} }, { label: 'Дублировать', onSelect() {} }, { divider: true }, { label: 'Удалить', icon: 'trash', destructive: true, onSelect() {} }, { label: 'Недоступно', disabled: true, onSelect() {} }]} />
     </div>
   ),
 };
@@ -222,8 +222,14 @@ export const SidebarStory: S = {
     const [nav, setNav] = useState('dash');
     return (
       <AppShell
-        sidebar={<Sidebar value={nav} onChange={setNav} header={<><Avatar name="Retensy" size={28} /><span>Retensy</span></>}
-          sections={[{ items: [{ value: 'dash', label: 'Обзор', icon: 'home' }, { value: 'chats', label: 'Диалоги', icon: 'chat', badge: 12 }, { value: 'clients', label: 'Клиенты', icon: 'user' }] }, { title: 'Аккаунт', items: [{ value: 'billing', label: 'Тариф', icon: 'wallet' }, { value: 'settings', label: 'Настройки', icon: 'settings' }] }]} />}>
+        sidebar={<Sidebar variant="rail" value={nav} onChange={setNav} header={<Avatar name="Retensy" size={36} />}
+          search={<Input aria-label="Поиск по кабинету" placeholder="Поиск по кабинету" />}
+          groups={[
+            { value: 'ai', label: 'Обзор', icon: 'home', items: [{ value: 'dash', label: 'Обзор', icon: 'home' }, { value: 'chats', label: 'Диалоги', icon: 'chat', badge: 12 }, { value: 'clients', label: 'Клиенты', icon: 'user' }] },
+            { value: 'acc', label: 'Аккаунт', icon: 'settings', items: [{ value: 'billing', label: 'Тариф', icon: 'wallet' }, { value: 'settings', label: 'Настройки', icon: 'settings' }] },
+          ]}
+          railFooter={<IconButton icon="info" label="Помощь" />}
+          footer={<Alert tone="info">Новости: Telegram, MAX</Alert>} />}>
         <div style={{ padding: 24 }}>
           <h1 style={{ margin: '0 0 16px' }}>Обзор</h1>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12, marginBottom: 16 }}>
