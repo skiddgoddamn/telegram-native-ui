@@ -80,6 +80,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-cell--interactive:active { background: var(--tnu-pressed); }
 @media (hover: hover) { :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-cell--interactive:hover { background: var(--tnu-pressed); } }
 .tnu-cell--destructive .tnu-cell__title { color: var(--tg-destructive); }
+.tnu-cell--accent .tnu-cell__title, .tnu-cell--accent .tnu-cell__before { color: var(--tg-accent); }
 .tnu-cell__before { display: flex; flex: none; color: var(--tnu-icon); }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-cell__main { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 1px; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-cell__title { font-size: var(--tnu-cell-title); overflow: hidden; text-overflow: ellipsis; }

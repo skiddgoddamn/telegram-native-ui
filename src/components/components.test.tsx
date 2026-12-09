@@ -14,6 +14,10 @@ describe('server rendering is CSP-safe', () => {
 });
 
 describe('primitives', () => {
+  it('Cell accent marks the row as the primary action', () => {
+    const { container } = render(<AppRoot><Cell accent before={<span>+</span>} onClick={() => {}}>New order</Cell><Cell accent action={<button type="button">x</button>} onClick={() => {}}>Split</Cell></AppRoot>);
+    expect(container.querySelectorAll('.tnu-cell--accent')).toHaveLength(2);
+  });
   it('Button fires onClick and haptic', () => {
     const app = mockTelegramEnv(); const fn = vi.fn();
     render(<Button onClick={fn}>Hi</Button>);

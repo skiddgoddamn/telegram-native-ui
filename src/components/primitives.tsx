@@ -38,12 +38,13 @@ export function Divider({ className, ...p }: HTMLAttributes<HTMLHRElement>) { re
 export interface CellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   before?: ReactNode; after?: ReactNode; subtitle?: ReactNode; description?: ReactNode;
   chevron?: boolean; href?: string; disabled?: boolean; destructive?: boolean;
+  /** Primary action row in the BotFather style ("Create a new bot"): accent-colored title and icon. Put it first in the group. */ accent?: boolean;
   /** Trailing interactive control (a button, a menu trigger). The row becomes a main button plus this sibling, so controls are never nested. */ action?: ReactNode;
   /** Single-choice row: shows a checkmark (iOS) or a Material radio (Android) and exposes `role="radio"` + `aria-checked`. Omit for ordinary rows. */ selected?: boolean;
   /** Render as another element or component (e.g. `next/link`); it receives `href`, `className` and the rest of the props. */
   as?: ElementType;
 }
-export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, selected, action, onClick, as: As, className, children, ...p }: CellProps) {
+export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, accent, selected, action, onClick, as: As, className, children, ...p }: CellProps) {
   const choice = selected !== undefined;
   const body = (
     <>
@@ -66,9 +67,9 @@ export function Cell({ before, after, subtitle, description, chevron, href, disa
       : href ? <a className={hitCls} href={href} aria-disabled={disabled || undefined} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>
       : onClick ? <button type="button" className={hitCls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>
       : <div className={hitCls} {...(rest as HTMLAttributes<HTMLDivElement>)}>{body}</div>;
-    return <div id={id} style={style} data-testid={tid} className={cx('tnu-cell tnu-cell--split', destructive && 'tnu-cell--destructive', className)}>{main}<span className="tnu-cell__action">{action}</span></div>;
+    return <div id={id} style={style} data-testid={tid} className={cx('tnu-cell tnu-cell--split', destructive && 'tnu-cell--destructive', accent && 'tnu-cell--accent', className)}>{main}<span className="tnu-cell__action">{action}</span></div>;
   }
-  const cls = cx('tnu-cell', (onClick || href) && 'tnu-cell--interactive', choice && 'tnu-cell--choice', destructive && 'tnu-cell--destructive', className);
+  const cls = cx('tnu-cell', (onClick || href) && 'tnu-cell--interactive', choice && 'tnu-cell--choice', destructive && 'tnu-cell--destructive', accent && 'tnu-cell--accent', className);
   if (As) return <As className={cls} href={href} onClick={onClick} aria-disabled={disabled || undefined} {...p}>{body}</As>;
   if (href) return <a className={cls} href={href} aria-disabled={disabled || undefined} {...(p as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>;
   if (onClick) return <button type="button" className={cls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(p as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>;

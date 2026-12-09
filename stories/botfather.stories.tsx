@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Avatar, Cell, List, Page, SearchField, Section, Switch } from '../src';
+import { Avatar, Cell, Icon, List, Page, SearchField, Section, Switch } from '../src';
 
 const meta: Meta = { title: 'BotFather', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -38,6 +38,7 @@ function Settings() {
         <Section header="Settings" footer="Toggles are 36x20 and red when off, like BotFather.">
           <Cell after={<Switch inline label="Inline mode" checked={a} onChange={setA} />}>Inline mode</Cell>
           <Cell after={<Switch inline label="Join groups" checked={b} onChange={setB} />}>Join groups</Cell>
+          <Cell accent before={<Icon name="plus" size={20} />} onClick={() => {}}>Create a new bot</Cell>
           <Cell chevron onClick={() => {}} subtitle="Edit the bot description">Description</Cell>
           <Cell destructive onClick={() => {}}>Delete bot</Cell>
         </Section>
