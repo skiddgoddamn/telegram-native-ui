@@ -292,19 +292,24 @@ export function ActionSheet({ open, onClose, title, actions, cancelLabel = 'Canc
 }
 
 /* ---------- Toast ---------- */
-export interface ToastOptions { text: ReactNode; tone?: 'default' | 'success' | 'error'; duration?: number; icon?: IconName }
+export interface ToastOptions {
+  text: ReactNode; tone?: 'default' | 'success' | 'error'; duration?: number; icon?: IconName;
+  /** Inline action (Undo, View). Clicking it runs `onClick` and dismisses the toast; with an action the default duration is 6s. */
+  action?: { label: string; onClick: () => void };
+}
 interface ToastItem extends ToastOptions { id: number }
 const ToastCtx = createContext<{ show: (o: ToastOptions | string) => void } | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const seq = useRef(0);
+  const dismiss = useCallback((id: number) => setItems((l) => l.filter((x) => x.id !== id)), []);
   const show = useCallback((o: ToastOptions | string) => {
     const t: ToastItem = { id: ++seq.current, ...(typeof o === 'string' ? { text: o } : o) };
     haptic(t.tone === 'error' ? 'error' : t.tone === 'success' ? 'success' : 'light');
     setItems((l) => [...l.slice(-2), t]);
-    setTimeout(() => setItems((l) => l.filter((x) => x.id !== t.id)), t.duration ?? 3000);
-  }, []);
+    setTimeout(() => dismiss(t.id), t.duration ?? (t.action ? 6000 : 3000));
+  }, [dismiss]);
   const ctx = useMemo(() => ({ show }), [show]);
   return (
     <ToastCtx.Provider value={ctx}>
@@ -314,6 +319,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div key={t.id} className={cx('tnu-toast', t.tone && `tnu-toast--${t.tone}`)}>
             {(t.icon || t.tone === 'success' || t.tone === 'error') && <Icon name={t.icon ?? (t.tone === 'success' ? 'check' : 'warning')} size={20} />}
             <span>{t.text}</span>
+            {t.action && <button type="button" className="tnu-toast__action" onClick={() => { haptic('light'); dismiss(t.id); t.action!.onClick(); }}>{t.action.label}</button>}
           </div>
         ))}
       </div>

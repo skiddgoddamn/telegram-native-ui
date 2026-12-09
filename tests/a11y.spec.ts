@@ -12,7 +12,7 @@ const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
  */
 const TG_DEFAULT_CONTRAST = [
   '.tnu-btn--filled', '.tnu-badge', '.tnu-iconbtn--filled', '.tnu-composer__send', '.tnu-sr:focus-visible', '.tnu-tier__radio',
-  '.tnu-cell__subtitle', '.tnu-cell__desc', '.tnu-cell__after', '.tnu-field__msg', '.tnu-field__label', '.tnu-section__header', '.tnu-section__footer',
+  '.tnu-cell__subtitle', '.tnu-cell__desc', '.tnu-cell__after', '.tnu-field__msg', '.tnu-pagehead__backlabel', '.tnu-pagehead__sub', '.tnu-lb__text small', '.tnu-lb__value--empty', '.tnu-alert__text', '.tnu-field__label', '.tnu-section__header', '.tnu-section__footer',
   '.tnu-msg__meta', '.tnu-msg--out .tnu-msg__bubble', '.tnu-funnel__val', '.tnu-voice__time', '.tnu-datedivider', '.tnu-tabs__item', '.tnu-seg__item', '.tnu-tabbar__item', '.tnu-btn--plain', '.tnu-btn--tinted', '.tnu-btn--danger',
   '.tnu-actionrow__item', '.tnu-actions__item', '.tnu-actions__cancel', '.tnu-modal__actions .tnu-btn', '.tnu-modal__body', '.tnu-sheet__title',
   '.tnu-cell--destructive', '.tnu-placeholder__desc', '.tnu-balance__label', '.tnu-balance__cur', '.tnu-balance__sub', '.tnu-asset__fiat', '.tnu-asset__chg',
@@ -21,8 +21,8 @@ const TG_DEFAULT_CONTRAST = [
 ];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
-const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides'];
-const wideStories = ['shell-desktop', 'table-wide'];
+const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides', 'chrome-screen', 'listbox-open', 'extras-fields', 'shell-extras'];
+const wideStories = ['shell-desktop', 'table-wide', 'shell-extras'];
 
 for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...cabinetStories]) {
   test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {

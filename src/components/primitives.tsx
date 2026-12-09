@@ -1,8 +1,15 @@
 'use client';
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
 import { cx } from './util';
+
+/** A built-in icon name or any node (your own SVG, an <img>, a component). Strings are always treated as built-in names. */
+export type IconLike = IconName | ReactNode;
+/** Renders an `IconLike`: built-in names through `Icon`, nodes as given. */
+export function renderIcon(icon: IconLike, size = 24): ReactNode {
+  return typeof icon === 'string' ? <Icon name={icon as IconName} size={size} /> : icon;
+}
 
 /* ---------- layout ---------- */
 export function Page({ className, children, ...p }: HTMLAttributes<HTMLElement>) {
@@ -31,8 +38,10 @@ export function Divider({ className, ...p }: HTMLAttributes<HTMLHRElement>) { re
 export interface CellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   before?: ReactNode; after?: ReactNode; subtitle?: ReactNode; description?: ReactNode;
   chevron?: boolean; href?: string; disabled?: boolean; destructive?: boolean;
+  /** Render as another element or component (e.g. `next/link`); it receives `href`, `className` and the rest of the props. */
+  as?: ElementType;
 }
-export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, onClick, className, children, ...p }: CellProps) {
+export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, onClick, as: As, className, children, ...p }: CellProps) {
   const body = (
     <>
       {before && <span className="tnu-cell__before">{before}</span>}
@@ -46,28 +55,37 @@ export function Cell({ before, after, subtitle, description, chevron, href, disa
     </>
   );
   const cls = cx('tnu-cell', (onClick || href) && 'tnu-cell--interactive', destructive && 'tnu-cell--destructive', className);
+  if (As) return <As className={cls} href={href} onClick={onClick} aria-disabled={disabled || undefined} {...p}>{body}</As>;
   if (href) return <a className={cls} href={href} aria-disabled={disabled || undefined} {...(p as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>;
   if (onClick) return <button type="button" className={cls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(p as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>;
   return <div className={cls} {...(p as HTMLAttributes<HTMLDivElement>)}>{body}</div>;
 }
 
-export interface CellIconProps { name: IconName; tone?: 'blue' | 'green' | 'red' | 'orange' | 'purple' | 'teal' | 'pink' | 'gray'; className?: string }
+export interface CellIconProps { name: IconLike; tone?: 'blue' | 'green' | 'red' | 'orange' | 'purple' | 'teal' | 'pink' | 'gray'; className?: string }
 /** Icon for `<Cell before>`: a colored 29pt tile with a white glyph on iOS, a plain monochrome 24dp icon on Android (decided in CSS). */
 export function CellIcon({ name, tone = 'blue', className }: CellIconProps) {
-  return <span className={cx('tnu-cellicon', `tnu-cellicon--${tone}`, className)} aria-hidden="true"><Icon name={name} size={18} /></span>;
+  return <span className={cx('tnu-cellicon', `tnu-cellicon--${tone}`, className)} aria-hidden="true">{renderIcon(name, 18)}</span>;
 }
 
 /* ---------- Button ---------- */
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'filled' | 'tinted' | 'plain' | 'danger'; size?: 'm' | 'l'; loading?: boolean; stretched?: boolean; before?: ReactNode;
+  /** Render as another element or component (e.g. `next/link` with `href`). Disabled/loading then set `aria-disabled` instead of `disabled`. */
+  as?: ElementType; href?: string;
 }
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ variant = 'filled', size = 'm', loading, stretched, before, className, children, disabled, onClick, type = 'button', ...p }, ref) {
-  return (
-    <button ref={ref} type={type} className={cx('tnu-btn', `tnu-btn--${variant}`, `tnu-btn--${size}`, stretched && 'tnu-btn--stretched', className)}
-      disabled={disabled || loading} aria-busy={loading || undefined}
-      onClick={(e) => { haptic('light'); onClick?.(e); }} {...p}>
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ variant = 'filled', size = 'm', loading, stretched, before, className, children, disabled, onClick, type = 'button', as: As, ...p }, ref) {
+  const cls = cx('tnu-btn', `tnu-btn--${variant}`, `tnu-btn--${size}`, stretched && 'tnu-btn--stretched', className);
+  const inner = (
+    <>
       {loading ? <Spinner size={size === 'l' ? 22 : 18} label="" /> : before}
       <span className="tnu-btn__label">{children}</span>
+    </>
+  );
+  const click = (e: React.MouseEvent<HTMLButtonElement>) => { if (As && (disabled || loading)) { e.preventDefault(); return; } haptic('light'); onClick?.(e); };
+  if (As) return <As ref={ref} className={cls} aria-disabled={disabled || loading || undefined} aria-busy={loading || undefined} onClick={click} {...p}>{inner}</As>;
+  return (
+    <button ref={ref} type={type} className={cls} disabled={disabled || loading} aria-busy={loading || undefined} onClick={click} {...p}>
+      {inner}
     </button>
   );
 });
@@ -153,7 +171,7 @@ export function Checkbox({ checked, onChange, label, type = 'checkbox', classNam
 }
 
 /* ---------- Segmented / Tabs ---------- */
-export interface Option<T extends string> { value: T; label: ReactNode; icon?: IconName }
+export interface Option<T extends string> { value: T; label: ReactNode; icon?: IconLike }
 export function SegmentedControl<T extends string>({ options, value, onChange, label, className }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   const group = useRef<HTMLDivElement>(null);
@@ -208,7 +226,7 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
     <nav className="tnu-tabbar" aria-label={label}>
       {options.map((o) => (
         <button key={o.value} type="button" className="tnu-tabbar__item" aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
-          <span className="tnu-tabbar__icon">{o.icon && <Icon name={o.icon} size={26} />}{!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}</span>
+          <span className="tnu-tabbar__icon">{o.icon && renderIcon(o.icon, 26)}{!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}</span>
           <span className="tnu-tabbar__label">{o.label}</span>
         </button>
       ))}

@@ -16,3 +16,11 @@ Gaps found while integrating the kit into a real app.
 - `syncTelegramTheme()` and `<TelegramThemeBridge />`: supported way to mirror theme, safe-area and viewport variables plus `data-platform` / `data-scheme` onto `<html>` (or any element) outside an `AppRoot` subtree.
 - The `/data` entry has been published since 0.2.0.
 - Tests assert the iOS and Android metric tokens and platform-specific rules from the Telegram style audit, and that `AppRoot` / `mockTelegramEnv` switch them.
+
+Cabinet additions in the same release:
+
+- Icons: `Sidebar`, `TabBar`, `SegmentedControl`/`Tabs` options and `CellIcon` accept a ReactNode as well as a built-in name (`renderIcon`, `IconLike`).
+- `Sidebar` items: dot-only badge (`dot`), `panel` slot for a contextual list under the nav, and a `linkComponent` (also on `AppShell`) so `next/link` can render `href` items. `Cell` and `Button` take `as={Component}`.
+- `Toast` actions: `show({ text, action: { label, onClick } })`.
+- `ListboxSelect`: custom single-select listbox with option descriptions/icons, custom rows, search and platform styles (check on iOS, radio on Android).
+- `PageHeader` (nav bar with back button, title, subtitle and actions), `Alert` (info, warning, error, success banner with action and dismiss) and `ColorField` (native picker, validated `#RRGGBB`, presets).

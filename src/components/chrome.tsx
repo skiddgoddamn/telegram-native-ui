@@ -1,0 +1,59 @@
+'use client';
+import type { ReactNode } from 'react';
+import { haptic } from '../hooks/webapp';
+import { Icon, type IconName } from './icons';
+import { IconButton, renderIcon, type IconLike } from './primitives';
+import { cx } from './util';
+
+/* ---------- Alert / Banner ---------- */
+export interface AlertProps {
+  tone?: 'info' | 'warning' | 'error' | 'success'; title?: ReactNode; children?: ReactNode;
+  /** Replace the default tone icon. */ icon?: IconLike;
+  /** Action area, usually a `Button size="m" variant="plain"` or a link. */ action?: ReactNode;
+  /** Shows a close button that calls this. */ onDismiss?: () => void; dismissLabel?: string; className?: string;
+}
+const TONE_ICON: Record<NonNullable<AlertProps['tone']>, IconName> = { info: 'info', warning: 'warning', error: 'warning', success: 'check' };
+/** Inline banner. Errors and warnings are announced immediately (`role="alert"`), info and success politely (`role="status"`). */
+export function Alert({ tone = 'info', title, children, icon, action, onDismiss, dismissLabel = 'Dismiss', className }: AlertProps) {
+  return (
+    <div className={cx('tnu-alert', `tnu-alert--${tone}`, className)} role={tone === 'error' || tone === 'warning' ? 'alert' : 'status'}>
+      <span className="tnu-alert__icon" aria-hidden="true">{icon !== undefined ? renderIcon(icon, 22) : <Icon name={TONE_ICON[tone]} size={22} />}</span>
+      <div className="tnu-alert__body">
+        {title && <p className="tnu-alert__title">{title}</p>}
+        {children && <div className="tnu-alert__text">{children}</div>}
+        {action && <div className="tnu-alert__action">{action}</div>}
+      </div>
+      {onDismiss && <IconButton icon="close" label={dismissLabel} size={18} className="tnu-alert__close" onClick={onDismiss} />}
+    </div>
+  );
+}
+
+/* ---------- PageHeader / NavBar ---------- */
+export interface PageHeaderProps {
+  title: ReactNode; subtitle?: ReactNode;
+  /** Back button. `label` is the accessible name and, on iOS, the visible text next to the chevron. Use `href` for links or `onClick`. */
+  back?: { label?: string; onClick?: () => void; href?: string };
+  /** Right-side actions (IconButtons, a Menu trigger, a Button). */ actions?: ReactNode;
+  /** Render the title as a heading of this level. Default 1. */ level?: 1 | 2 | 3;
+  className?: string;
+}
+/** Navigation bar (not a landmark, so it nests safely in an AppShell top bar): back button, title, actions. iOS centers the title with a labelled chevron back; Android left-aligns it next to an arrow. */
+export function PageHeader({ title, subtitle, back, actions, level = 1, className }: PageHeaderProps) {
+  const H = `h${level}` as 'h1' | 'h2' | 'h3';
+  const backLabel = back?.label ?? 'Back';
+  const backBody = (<><Icon name="chevron-left" size={26} className="tnu-pagehead__chev" /><span className="tnu-pagehead__backlabel">{backLabel}</span></>);
+  return (
+    <div className={cx('tnu-pagehead', className)}>
+      <div className="tnu-pagehead__side tnu-pagehead__side--start">
+        {back && (back.href
+          ? <a className="tnu-pagehead__back" href={back.href} aria-label={backLabel} onClick={() => { haptic('light'); back.onClick?.(); }}>{backBody}</a>
+          : <button type="button" className="tnu-pagehead__back" aria-label={backLabel} onClick={() => { haptic('light'); back.onClick?.(); }}>{backBody}</button>)}
+      </div>
+      <div className="tnu-pagehead__titles">
+        <H className="tnu-pagehead__title">{title}</H>
+        {subtitle && <p className="tnu-pagehead__sub">{subtitle}</p>}
+      </div>
+      <div className="tnu-pagehead__side tnu-pagehead__side--end">{actions}</div>
+    </div>
+  );
+}

@@ -9,3 +9,4 @@ export * from './flows';
 export * from './TelegramScript';
 export * from './fields';
 export * from './shell';
+export * from './chrome';

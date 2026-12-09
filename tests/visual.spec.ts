@@ -15,8 +15,8 @@ for (const id of stories) for (const [platform, scheme] of combos) {
 }
 
 // Retensy cabinet kit (AppShell/Sidebar, Drawer, Menu, DateField, MultiSelect, InlineEdit, wide DataTable). Wide stories render at desktop width.
-const cabinet = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides'];
-const wide = ['shell-desktop', 'table-wide'];
+const cabinet = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides', 'chrome-screen', 'listbox-open', 'extras-fields', 'shell-extras'];
+const wide = ['shell-desktop', 'table-wide', 'shell-extras'];
 for (const id of cabinet) for (const [platform, scheme] of combos) {
   test(`cabinet ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });

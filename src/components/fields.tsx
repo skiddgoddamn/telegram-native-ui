@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Popover } from './overlays';
+import { renderIcon, type IconLike } from './primitives';
 import { cx } from './util';
 
 /* ---------- MultiSelect ---------- */
@@ -121,5 +122,119 @@ export function InlineEdit({ value, onSave, label, placeholder = 'Empty', valida
         onBlur={() => finish(true, false)} />
       {error && <span id={`${id}-err`} role="alert" className="tnu-inline__err">{error}</span>}
     </span>
+  );
+}
+
+/* ---------- ListboxSelect (custom single-select) ---------- */
+export interface ListboxOption<T extends string> { value: T; label: string; description?: string; icon?: IconLike; disabled?: boolean }
+export interface ListboxSelectProps<T extends string> {
+  options: ListboxOption<T>[]; value: T | ''; onChange: (value: T) => void; label: string; placeholder?: string; hint?: ReactNode; error?: ReactNode;
+  /** Filter box inside the list. `true` always, `'auto'` (default) from 8 options. */ searchable?: boolean | 'auto'; searchPlaceholder?: string; emptyText?: string;
+  /** Custom row content; the checkmark/radio and selection state are added around it. */ renderOption?: (o: ListboxOption<T>, selected: boolean) => ReactNode;
+  defaultOpen?: boolean; className?: string;
+}
+/**
+ * Single-select dropdown that, unlike the native `Select`, renders its own list: option descriptions/icons, custom rows, optional search.
+ * iOS shows a trailing checkmark, Android a leading radio dot. Arrows, Home/End, type to filter, Enter/Space pick, Esc closes to the trigger.
+ */
+export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, className }: ListboxSelectProps<T>) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [q, setQ] = useState('');
+  const anchor = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const showSearch = searchable === true || (searchable === 'auto' && options.length >= 8);
+  const shown = q ? options.filter((o) => `${o.label} ${o.description ?? ''}`.toLowerCase().includes(q.trim().toLowerCase())) : options;
+  const items = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="option"]:not([aria-disabled="true"])') ?? [])];
+  const close = useCallback((restore = true) => { setOpen(false); setQ(''); if (restore) anchor.current?.focus({ preventScroll: true }); }, []);
+  const dismiss = useCallback(() => close(true), [close]);
+  useEffect(() => {
+    if (!open) return;
+    if (showSearch) { search.current?.focus({ preventScroll: true }); return; }
+    const it = items(); (it.find((x) => x.getAttribute('aria-selected') === 'true') ?? it[0])?.focus({ preventScroll: true });
+  }, [open, showSearch]);
+  const pick = (o: ListboxOption<T>) => { if (o.disabled) return; haptic('selection'); onChange(o.value); close(true); };
+  const onKey = (e: React.KeyboardEvent) => {
+    const it = items(), i = it.indexOf(document.activeElement as HTMLElement);
+    let n: number | null = null;
+    if (e.key === 'ArrowDown') n = i < 0 ? 0 : (i + 1) % it.length; else if (e.key === 'ArrowUp') n = i <= 0 ? (showSearch && i === 0 ? -1 : it.length - 1) : i - 1;
+    else if (e.key === 'Home' && i >= 0) n = 0; else if (e.key === 'End' && i >= 0) n = it.length - 1;
+    else if (e.key === 'Tab') { close(false); return; }
+    if (n === null) return;
+    e.preventDefault(); if (n === -1) search.current?.focus(); else it[n]?.focus();
+  };
+  const cur = options.find((o) => o.value === value);
+  return (
+    <div className={cx('tnu-field tnu-lb', error && 'tnu-field--error', className)}>
+      <span id={`${id}-l`} className="tnu-field__label">{label}</span>
+      <div className="tnu-field__control">
+        <button ref={anchor} type="button" id={`${id}-t`} className="tnu-lb__trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
+          aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} onClick={() => setOpen((o) => !o)}
+          onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
+          <span className={cx('tnu-lb__value', !cur && 'tnu-lb__value--empty')}>{cur ? <>{cur.icon && <span className="tnu-lb__icon">{renderIcon(cur.icon, 20)}</span>}{cur.label}</> : placeholder}</span>
+          <Icon name="chevron-down" size={16} />
+        </button>
+      </div>
+      {(error || hint) && <p id={`${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
+      <Popover open={open} onClose={dismiss} anchor={anchor} matchWidth className="tnu-lb__pop">
+        {showSearch && (
+          <input ref={search} type="search" className="tnu-lb__search" value={q} placeholder={searchPlaceholder} aria-label={searchPlaceholder} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} />
+        )}
+        <div ref={list} id={`${id}-p`} role="listbox" aria-labelledby={`${id}-l`} className="tnu-lb__list" onKeyDown={onKey}>
+          {shown.map((o) => {
+            const on = o.value === value;
+            return (
+              <div key={o.value} role="option" tabIndex={-1} aria-selected={on} aria-disabled={o.disabled || undefined} className="tnu-lb__opt"
+                onClick={() => pick(o)} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(o); } }}>
+                <span className="tnu-lb__radio" aria-hidden="true" />
+                {renderOption ? renderOption(o, on) : (
+                  <>
+                    {o.icon && <span className="tnu-lb__icon">{renderIcon(o.icon, 22)}</span>}
+                    <span className="tnu-lb__text"><span>{o.label}</span>{o.description && <small>{o.description}</small>}</span>
+                  </>
+                )}
+                <span className="tnu-lb__tick" aria-hidden="true">{on && <Icon name="check" size={18} strokeWidth={2.4} />}</span>
+              </div>
+            );
+          })}
+          {shown.length === 0 && <p className="tnu-lb__empty" role="status">{emptyText}</p>}
+        </div>
+      </Popover>
+    </div>
+  );
+}
+
+/* ---------- ColorField ---------- */
+export interface ColorFieldProps {
+  /** `#RRGGBB`, or `''` when empty. */ value: string; onChange: (value: string) => void; label: string; presets?: string[]; hint?: ReactNode; error?: ReactNode; className?: string;
+  /** Accessible name for the native picker swatch. */ pickerLabel?: string; invalidMessage?: string;
+}
+const HEX = /^#[0-9a-f]{6}$/i;
+/** Color input: native picker swatch, a `#RRGGBB` text field that validates as you type, and optional preset swatches. Emits only valid lowercase hex values. */
+export function ColorField({ value, onChange, label, presets, hint, error, className, pickerLabel = 'Pick color', invalidMessage = 'Use a #RRGGBB color' }: ColorFieldProps) {
+  const id = useId();
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  const bad = text !== '' && !HEX.test(text);
+  const msg = error ?? (bad ? invalidMessage : hint);
+  const commit = (v: string) => { setText(v); if (HEX.test(v)) onChange(v.toLowerCase()); };
+  return (
+    <div className={cx('tnu-field tnu-color', (error || bad) && 'tnu-field--error', className)}>
+      <label className="tnu-field__label" htmlFor={`${id}-hex`}>{label}</label>
+      <div className="tnu-field__control">
+        <input type="color" className="tnu-color__swatch" aria-label={`${label}: ${pickerLabel}`} value={HEX.test(value) ? value : '#000000'} onChange={(e) => { haptic('selection'); commit(e.target.value); }} />
+        <input id={`${id}-hex`} className="tnu-input tnu-color__hex" value={text} placeholder="#RRGGBB" maxLength={7} spellCheck={false} autoCapitalize="off" aria-invalid={bad || !!error || undefined}
+          aria-describedby={msg ? `${id}-msg` : undefined} onChange={(e) => commit(e.target.value.startsWith('#') || e.target.value === '' ? e.target.value : `#${e.target.value}`)} />
+      </div>
+      {presets && presets.length > 0 && (
+        <div className="tnu-color__presets" role="group" aria-label={`${label}: presets`}>
+          {presets.map((p) => (
+            <button key={p} type="button" className="tnu-color__preset" data-color={p} aria-label={p} aria-pressed={p.toLowerCase() === value.toLowerCase()} onClick={() => { haptic('selection'); commit(p); }} ref={(el) => el?.style.setProperty('--tnu-swatch', p)} />
+          ))}
+        </div>
+      )}
+      {msg && <p id={`${id}-msg`} className="tnu-field__msg" role={error || bad ? 'alert' : undefined}>{msg}</p>}
+    </div>
   );
 }

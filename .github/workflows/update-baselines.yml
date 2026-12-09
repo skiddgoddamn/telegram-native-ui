@@ -4,7 +4,7 @@ permissions: { contents: read }
 
 jobs:
   baselines:
-    name: regenerate linux screenshots
+    name: add missing linux screenshots
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,7 +13,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build-storybook
-      - run: npx playwright test -c playwright.config.ts tests/visual.spec.ts --update-snapshots=all
+      - run: npx playwright test -c playwright.config.ts tests/visual.spec.ts --update-snapshots=missing
       - uses: actions/upload-artifact@v4
         with:
           name: linux-baselines

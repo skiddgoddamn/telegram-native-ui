@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AppRoot, AppShell, Avatar, Button, Cell, DateField, Drawer, IconButton, InlineEdit, List, Menu, MultiSelect, Page, Section, Sidebar } from '../src';
+import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Section, Sidebar } from '../src';
 import { DataTable, StatCard, StatGrid } from '../src/data';
 
 /** Retensy cabinet kit: shell, drawer, menu, fields, wide table. */
@@ -103,5 +103,61 @@ export const ThemeOverrides: S = {
         </div>
       </AppRoot>
     </Page>
+  ),
+};
+
+/* ---------- second batch: nav bar, banners, custom select, color, shell extras ---------- */
+const PLANS = Array.from({ length: 9 }, (_, i) => ({ value: `p${i}`, label: ['Start', 'Pro', 'Team', 'Business', 'Scale', 'Agency', 'Partner', 'Enterprise', 'Custom'][i]!, description: i < 3 ? ['Up to 3 seats', 'Up to 15 seats', 'Up to 50 seats'][i] : undefined, icon: i === 1 ? ('star' as const) : undefined }));
+const Dot = () => <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="12" r="3" fill="currentColor" /></svg>;
+
+export const ChromeScreen: S = {
+  render: () => (
+    <Page>
+      <PageHeader title="Clients" subtitle="14 total" back={{ label: 'Home', onClick() {} }} actions={<IconButton icon="plus" label="Add client" />} />
+      <div className="sb-pad sb-stack">
+        <Alert tone="info" title="Heads up">Imports run every night at 03:00.</Alert>
+        <Alert tone="success" action={<Button variant="plain" size="m">View</Button>}>Campaign sent to 318 clients.</Alert>
+        <Alert tone="warning" title="Limit almost reached" onDismiss={() => {}}>You have used 92% of your monthly messages.</Alert>
+        <Alert tone="error" title="Payment failed" action={<Button variant="plain" size="m">Update card</Button>}>Your card was declined.</Alert>
+      </div>
+    </Page>
+  ),
+};
+
+export const ListboxOpen: S = {
+  render: () => (
+    <Page><div className="sb-pad"><ListboxSelect label="Plan" options={PLANS} value="p1" onChange={() => {}} defaultOpen /></div></Page>
+  ),
+};
+
+export const ExtrasFields: S = {
+  render: () => {
+    const [color, setColor] = useState('#e11d48');
+    const [plan, setPlan] = useState('p2');
+    return (
+      <Page>
+        <div className="sb-pad sb-stack">
+          <ListboxSelect label="Plan" options={PLANS} value={plan} onChange={setPlan} hint="Billed monthly" />
+          <ColorField label="Brand color" value={color} onChange={setColor} presets={['#e11d48', '#0a7ef8', '#16a34a', '#f59e0b', '#7c3aed']} />
+          <ColorField label="Accent" value="#12" onChange={() => {}} />
+          <List><Section header="Custom icon"><Cell before={<CellIcon name={<Dot />} tone="purple" />} chevron onClick={() => {}}>Your own SVG</Cell></Section></List>
+        </div>
+      </Page>
+    );
+  },
+};
+
+export const ShellExtras: S = {
+  render: () => (
+    <AppShell
+      linkComponent={({ children, ...p }) => <a {...p} data-routed="1">{children}</a>}
+      sidebar={
+        <Sidebar value="inbox" header={<span>Retensy</span>}
+          sections={[{ items: [{ value: 'inbox', label: 'Inbox', icon: <Dot />, dot: true }, { value: 'tasks', label: 'Tasks', icon: 'check', badge: 4 }, { value: 'docs', label: 'Docs', icon: 'copy', href: '#docs' }] }]}
+          panel={<List><Section header="Recent chats"><Cell subtitle="2 min ago">Maria K.</Cell><Cell subtitle="1 h ago">Alex P.</Cell><Cell subtitle="Yesterday">Support</Cell></Section></List>} />
+      }
+      topbar={<PageHeader title="Inbox" actions={<IconButton icon="search" label="Search" />} />}>
+      <div className="sb-cab"><Alert tone="info">The sidebar shows custom icons, a dot badge, a link component and a contextual panel.</Alert></div>
+    </AppShell>
   ),
 };

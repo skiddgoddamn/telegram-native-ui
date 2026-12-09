@@ -1,11 +1,13 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useState, type AnchorHTMLAttributes, type ComponentType, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
-import { Icon, type IconName } from './icons';
-import { Badge, IconButton, useEscape } from './primitives';
+import { Icon } from './icons';
+import { Badge, IconButton, renderIcon, useEscape, type IconLike } from './primitives';
 import { cx } from './util';
 
-interface ShellCtx { closeNav: () => void }
+/** Anchor-like component for client-side routing, e.g. `next/link`. It receives `href`, `className`, `aria-current`, `title`, `onClick` and children. */
+export type LinkComponent = ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>;
+interface ShellCtx { closeNav: () => void; linkComponent?: LinkComponent }
 const Ctx = createContext<ShellCtx | null>(null);
 
 /* ---------- AppShell ---------- */
@@ -17,9 +19,11 @@ export interface AppShellProps {
   mobileNav?: 'drawer' | 'tabbar';
   /** Controlled/initial state of the off-canvas drawer. */ navOpen?: boolean; defaultNavOpen?: boolean; onNavOpenChange?: (open: boolean) => void;
   menuLabel?: string; className?: string; children: ReactNode;
+  /** Used for every `href` item in the sidebar unless the `Sidebar` sets its own (plug in `next/link` here). */
+  linkComponent?: LinkComponent;
 }
 /** Responsive app layout: sidebar + top bar + scrolling content on desktop; on narrow widths the sidebar turns into an off-canvas drawer (or a tab bar). Place inside `AppRoot`. */
-export function AppShell({ sidebar, topbar, tabBar, mobileNav = 'drawer', navOpen, defaultNavOpen = false, onNavOpenChange, menuLabel = 'Menu', className, children }: AppShellProps) {
+export function AppShell({ sidebar, topbar, tabBar, mobileNav = 'drawer', navOpen, defaultNavOpen = false, onNavOpenChange, menuLabel = 'Menu', linkComponent, className, children }: AppShellProps) {
   const [inner, setInner] = useState(defaultNavOpen);
   const open = navOpen ?? inner;
   const setOpen = useCallback((v: boolean) => { setInner(v); onNavOpenChange?.(v); }, [onNavOpenChange]);
@@ -34,7 +38,7 @@ export function AppShell({ sidebar, topbar, tabBar, mobileNav = 'drawer', navOpe
   }, [open, setOpen]);
   const drawer = !!sidebar && mobileNav === 'drawer';
   return (
-    <Ctx.Provider value={{ closeNav }}>
+    <Ctx.Provider value={{ closeNav, linkComponent }}>
       <div className={cx('tnu-shell', `tnu-shell--${mobileNav}`, !topbar && 'tnu-shell--notop', className)} data-nav-open={open || undefined}>
         {sidebar && (
           <>
@@ -58,20 +62,29 @@ export function AppShell({ sidebar, topbar, tabBar, mobileNav = 'drawer', navOpe
 }
 
 /* ---------- Sidebar ---------- */
-export interface SidebarItem { value: string; label: string; icon?: IconName; badge?: number; href?: string; disabled?: boolean }
+export interface SidebarItem {
+  value: string; label: string;
+  /** Built-in icon name or any node (your own SVG/component). */ icon?: IconLike;
+  /** Count badge. */ badge?: number;
+  /** Dot-only badge ("something new" without a number). Ignored when `badge` is set. */ dot?: boolean;
+  href?: string; disabled?: boolean;
+}
 export interface SidebarSection { title?: string; items: SidebarItem[] }
 export interface SidebarProps {
   sections: SidebarSection[]; value: string; onChange?: (value: string) => void;
   /** Brand/workspace block above the navigation. */ header?: ReactNode; /** Account block pinned to the bottom. */ footer?: ReactNode;
+  /** Contextual panel under the navigation (recent chats, history, filters). Scrolls with the sidebar; hidden when collapsed to the rail. */ panel?: ReactNode;
+  /** Overrides the shell's `linkComponent` for `href` items. */ linkComponent?: LinkComponent;
   /** Icon-only rail (desktop). Controlled with `collapsed`, or uncontrolled with `defaultCollapsed`. Set `collapsible={false}` to hide the toggle. */
   collapsed?: boolean; defaultCollapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void; collapsible?: boolean;
   label?: string; labels?: { collapse?: string; expand?: string }; className?: string;
 }
 /** Navigation list with sections, icons and badges. Items are links when `href` is set, otherwise buttons; the active one carries `aria-current="page"`. */
-export function Sidebar({ sections, value, onChange, header, footer, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className }: SidebarProps) {
+export function Sidebar({ sections, value, onChange, header, footer, panel, linkComponent, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className }: SidebarProps) {
   const [inner, setInner] = useState(defaultCollapsed);
   const rail = collapsible && (collapsed ?? inner);
   const ctx = useContext(Ctx);
+  const Link = linkComponent ?? ctx?.linkComponent;
   const pick = (v: string) => { haptic('selection'); onChange?.(v); ctx?.closeNav(); };
   return (
     <div className={cx('tnu-sidebar', rail && 'tnu-sidebar--rail', className)}>
@@ -84,19 +97,21 @@ export function Sidebar({ sections, value, onChange, header, footer, collapsed, 
               const cls = cx('tnu-sidebar__item');
               const body = (
                 <>
-                  {it.icon && <span className="tnu-sidebar__icon"><Icon name={it.icon} size={22} />{rail && !!it.badge && <Badge dot tone="accent" className="tnu-sidebar__dot" />}</span>}
+                  {it.icon && <span className="tnu-sidebar__icon">{renderIcon(it.icon, 22)}{rail && (!!it.badge || it.dot) && <Badge dot tone="accent" className="tnu-sidebar__dot" />}</span>}
                   <span className="tnu-sidebar__label">{it.label}</span>
-                  {!rail && !!it.badge && <Badge count={it.badge} className="tnu-sidebar__badge" />}
+                  {!rail && (it.badge ? <Badge count={it.badge} className="tnu-sidebar__badge" /> : it.dot ? <Badge dot tone="accent" className="tnu-sidebar__badge" /> : null)}
                 </>
               );
               const cur = it.value === value ? 'page' as const : undefined;
+              const A = Link ?? 'a';
               return it.href
-                ? <a key={it.value} className={cls} href={it.href} aria-current={cur} aria-disabled={it.disabled || undefined} title={rail ? it.label : undefined} onClick={() => pick(it.value)}>{body}</a>
+                ? <A key={it.value} className={cls} href={it.href} aria-current={cur} aria-disabled={it.disabled || undefined} title={rail ? it.label : undefined} onClick={() => pick(it.value)}>{body}</A>
                 : <button key={it.value} type="button" className={cls} aria-current={cur} disabled={it.disabled} title={rail ? it.label : undefined} onClick={() => pick(it.value)}>{body}</button>;
             })}
           </div>
         ))}
       </nav>
+      {panel && !rail && <div className="tnu-sidebar__panel">{panel}</div>}
       {(footer || collapsible) && (
         <div className="tnu-sidebar__footer">
           {footer}
