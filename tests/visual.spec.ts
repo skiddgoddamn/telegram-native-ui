@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen'];
+const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen'];
 const combos = [['ios', 'light'], ['ios', 'dark'], ['android', 'light'], ['android', 'dark']] as const;
 
 for (const id of stories) for (const [platform, scheme] of combos) {

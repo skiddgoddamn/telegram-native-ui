@@ -6,6 +6,7 @@ import {
   Skeleton, Switch, TabBar, Tabs, TransactionRow, TypingIndicator, VoiceMessage, Badge, Modal,
 } from '../src';
 import { Sticker, pulseSample } from '../src/sticker';
+import { AreaChart, DataTable, Funnel, MasterDetail, Sparkline, StatCard, StatGrid } from '../src/data';
 
 const meta: Meta = { title: 'Screens', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -124,6 +125,37 @@ function Sheets() {
   );
 }
 export const SheetsScreen: S = { render: () => <Sheets /> };
+
+const REV = [4, 6, 5, 9, 8, 12, 11, 15, 14, 18].map((v, i) => ({ day: `D${i + 1}`, revenue: v * 100, refunds: v * 12 }));
+const ROWS = [
+  { name: 'Alex', plan: 'Pro', spend: 1200 }, { name: 'Maria', plan: 'Free', spend: 0 }, { name: 'Ivan', plan: 'Pro', spend: 840 },
+  { name: 'Dana', plan: 'Team', spend: 3100 }, { name: 'Oleg', plan: 'Free', spend: 15 },
+];
+function Dashboard() {
+  const [sel, setSel] = useState<string | null>(null);
+  return (
+    <Page>
+      <List>
+        <StatGrid>
+          <StatCard label="Revenue" value="12.4k USD" delta={8.2} hint="7 days" />
+          <StatCard label="Users" value="3,482" delta={-1.4} hint="7 days" />
+          <StatCard label="Conversion" value="4.1%" hint="vs 3.8%" />
+          <StatCard label="Sessions" value="" loading />
+        </StatGrid>
+        <Section header="Trend"><Sparkline data={[3, 5, 4, 8, 7, 11, 10, 14]} label="Weekly trend" /></Section>
+        <AreaChart label="Revenue and refunds" data={REV} xKey="day" series={[{ key: 'revenue', label: 'Revenue' }, { key: 'refunds', label: 'Refunds' }]} />
+        <Funnel steps={[{ label: 'Visited', value: 1000 }, { label: 'Signed up', value: 420 }, { label: 'Paid', value: 96 }]} />
+        <DataTable caption="Customers" data={ROWS} pageSize={3} onRowClick={(r) => setSel(String(r.name))} columns={[
+          { key: 'name', header: 'Name', sortable: true },
+          { key: 'plan', header: 'Plan', sortable: true, render: (r) => <Badge tone={r.plan === 'Free' ? 'muted' : 'accent'}>{String(r.plan)}</Badge> },
+          { key: 'spend', header: 'Spend', align: 'end', sortValue: (r) => Number(r.spend), render: (r) => `${r.spend} USD` },
+        ]} />
+        <MasterDetail list={<List><Cell onClick={() => setSel('Alex')}>Alex</Cell><Cell onClick={() => setSel('Maria')}>Maria</Cell></List>} detail={sel ? <Cell subtitle="Pro plan" after={<Button variant="plain" onClick={() => setSel(null)}>Close</Button>}>{sel}</Cell> : undefined} />
+      </List>
+    </Page>
+  );
+}
+export const DashboardScreen: S = { render: () => <Dashboard /> };
 
 /** Dev only: needs `node scripts/fetch-emoji.mjs` (third-party art is never committed). */
 export const EmojiPack: S = { render: () => (

@@ -1,0 +1,89 @@
+'use client';
+import { useId, useState, type PointerEvent } from 'react';
+import { cx } from '../components/util';
+
+const SERIES = ['accent', 'green', 'danger', 'hint'] as const;
+const W = 320;
+const at = <T,>(a: readonly T[], i: number): T => a[i] as T;
+
+function path(pts: ReadonlyArray<readonly [number, number]>): string {
+  return pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
+}
+
+/** Tiny inline trend line. Decorative unless `label` is given. */
+export function Sparkline({ data, tone = 'accent', area = true, label, className }: { data: number[]; tone?: (typeof SERIES)[number]; area?: boolean; label?: string; className?: string }) {
+  if (!data.length) return null;
+  const h = 36, pad = 2, min = Math.min(...data), span = Math.max(...data) - min || 1;
+  const step = data.length > 1 ? (W - pad * 2) / (data.length - 1) : 0;
+  const pts = data.map((v, i) => [pad + i * step, pad + (1 - (v - min) / span) * (h - pad * 2)] as const);
+  const line = path(pts);
+  return (
+    <svg className={cx('tnu-spark', `tnu-tone-${tone}`, className)} viewBox={`0 0 ${W} ${h}`} preserveAspectRatio="none" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+      {area && <path className="tnu-chart__fill" d={`${line}L${at(pts, pts.length - 1)[0].toFixed(1)},${h}L${at(pts, 0)[0].toFixed(1)},${h}Z`} />}
+      <path className="tnu-chart__line" d={line} vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+export interface ChartSeries { key: string; label?: string }
+
+/** Area/line chart for one or more series. Pointer (or touch) shows a readout; the SVG carries a text summary for screen readers. */
+export function AreaChart({ data, xKey, series, height = 200, format = (v) => v.toLocaleString(), label, className }: {
+  data: Array<Record<string, number | string>>; xKey: string; series: ChartSeries[]; height?: number; format?: (v: number) => string; label: string; className?: string;
+}) {
+  const uid = useId();
+  const [active, setActive] = useState<number | null>(null);
+  if (!data.length || !series.length) return null;
+  const top = 8, bottom = 22, left = 4, right = 4, h = height;
+  const vals = series.flatMap((s) => data.map((d) => Number(d[s.key]) || 0));
+  const max = Math.max(...vals, 1), min = Math.min(0, ...vals), span = max - min;
+  const step = data.length > 1 ? (W - left - right) / (data.length - 1) : 0;
+  const x = (i: number) => left + i * step;
+  const y = (v: number) => top + (1 - (v - min) / span) * (h - top - bottom);
+  const lines = series.map((s) => data.map((d, i) => [x(i), y(Number(d[s.key]) || 0)] as const));
+  const ticks = [0, 0.5, 1].map((t) => top + t * (h - top - bottom));
+  const labelEvery = Math.max(1, Math.ceil(data.length / 6));
+  const move = (e: PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setActive(Math.min(data.length - 1, Math.max(0, Math.round(((e.clientX - r.left) / r.width * W - left) / (step || 1)))));
+  };
+  const first = at(data, 0), last = at(data, data.length - 1);
+  const summary = `${label}. ${series.map((s) => `${s.label ?? s.key}: ${format(Number(first[s.key]))} to ${format(Number(last[s.key]))}`).join('; ')}.`;
+  return (
+    <figure className={cx('tnu-areachart', className)}>
+      <p className="tnu-areachart__read" aria-hidden="true">
+        {active === null ? ' ' : <><span className="tnu-areachart__x">{String(at(data, active)[xKey])}</span>{series.map((s, i) => <span key={s.key} className={`tnu-tone-${SERIES[i % 4]}`}><i className="tnu-areachart__dot" />{format(Number(at(data, active)[s.key]))}</span>)}</>}
+      </p>
+      <svg viewBox={`0 0 ${W} ${h}`} role="img" aria-label={summary} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setActive(null)}>
+        {ticks.map((t) => <line key={t} className="tnu-chart__grid" x1={0} x2={W} y1={t} y2={t} />)}
+        {series.map((s, si) => (
+          <g key={s.key} className={`tnu-tone-${SERIES[si % 4]}`}>
+            <defs><linearGradient id={`${uid}${si}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="tnu-chart__stop" /><stop offset="1" className="tnu-chart__stop tnu-chart__stop--end" /></linearGradient></defs>
+            <path d={`${path(at(lines, si))}L${x(data.length - 1).toFixed(1)},${y(0).toFixed(1)}L${x(0).toFixed(1)},${y(0).toFixed(1)}Z`} fill={`url(#${uid}${si})`} />
+            <path className="tnu-chart__line" d={path(at(lines, si))} />
+            {active !== null && <circle className="tnu-chart__point" cx={at(at(lines, si), active)[0]} cy={at(at(lines, si), active)[1]} r={4} />}
+          </g>
+        ))}
+        {active !== null && <line className="tnu-chart__cursor" x1={x(active)} x2={x(active)} y1={top} y2={h - bottom} />}
+        {data.map((d, i) => i % labelEvery === 0 && <text key={i} className="tnu-chart__tick" x={x(i)} y={h - 6} textAnchor={i === 0 ? 'start' : 'middle'}>{String(d[xKey])}</text>)}
+      </svg>
+      {series.length > 1 && <figcaption className="tnu-areachart__legend">{series.map((s, i) => <span key={s.key} className={`tnu-tone-${SERIES[i % 4]}`}><i className="tnu-areachart__dot" />{s.label ?? s.key}</span>)}</figcaption>}
+    </figure>
+  );
+}
+
+export interface FunnelStep { label: string; value: number }
+/** Conversion funnel: one SVG bar per stage scaled to the largest, with % of the first stage. */
+export function Funnel({ steps, className }: { steps: FunnelStep[]; className?: string }) {
+  const max = Math.max(...steps.map((s) => s.value), 1), first = steps[0]?.value || 1;
+  return (
+    <ol className={cx('tnu-funnel', className)}>
+      {steps.map((s, i) => (
+        <li key={s.label}>
+          <p className="tnu-funnel__row"><span>{s.label}</span><span className="tnu-funnel__val">{s.value.toLocaleString()}{i > 0 && ` · ${Math.round((s.value / first) * 100)}%`}</span></p>
+          <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect className="tnu-funnel__track" width="100" height="8" rx="4" /><rect className="tnu-funnel__bar" width={Math.max((s.value / max) * 100, 2)} height="8" rx="4" /></svg>
+        </li>
+      ))}
+    </ol>
+  );
+}

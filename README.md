@@ -53,6 +53,7 @@ import { useBackButton, useHaptics } from 'telegram-native-ui/hooks';
 |---|---|
 | `telegram-native-ui` | components, theme utils (`toHexColor`, `applyTheme`) |
 | `telegram-native-ui/hooks` | Telegram hooks, `MainButton`, `mockTelegramEnv` |
+| `telegram-native-ui/data` | `StatCard`, `StatGrid`, `Delta`, `Sparkline`, `AreaChart`, `Funnel`, `DataTable`, `MasterDetail` (own SVG charts and table, zero extra deps, CSP-safe) |
 | `telegram-native-ui/sticker` | `Sticker`, `CustomEmoji` (Lottie/TGS, lazy `lottie-web`, optional peer) |
 | `telegram-native-ui/server` | `validateInitData`, `buildCsp`, `generateNonce`, `getCustomEmojiPack` |
 | `telegram-native-ui/styles.css` | the one stylesheet |
@@ -77,7 +78,7 @@ Every hook feature-detects by Bot API version and returns `supported: false` (or
 
 ## Theming
 
-`themeParams` become `--tg-*` variables, mirrored as `--tgui--*` aliases, so [`tgui-dashboard`](https://www.npmjs.com/package/tgui-dashboard) and telegram-ui screens keep working. `data-platform="ios|android|tdesktop|web"` switches radii and fonts; safe areas are `--tg-safe-*` / `--tg-content-safe-*`. Header/background bar colors are always converted to `#RRGGBB` (`toHexColor` handles rgb, hsl, oklch). `themeContrastWarnings` flags combos under 4.5:1.
+`themeParams` become `--tg-*` variables (no other variable layer; the kit is not tied to telegram-ui or tgui-dashboard). `data-platform="ios|android|tdesktop|web"` switches radii and fonts; safe areas are `--tg-safe-*` / `--tg-content-safe-*`. Header/background bar colors are always converted to `#RRGGBB` (`toHexColor` handles rgb, hsl, oklch). `themeContrastWarnings` flags combos under 4.5:1.
 
 ## Security
 
@@ -95,7 +96,7 @@ Every hook feature-detects by Bot API version and returns `supported: false` (or
 
 ```bash
 npm test                 # Vitest + Testing Library (hooks, components, server, CSP-safe SSR)
-npm run build && npm run size   # size budget: core < 25 kB gz, hooks < 6 kB gz
+npm run build && npm run size   # size budget: core < 25 kB gz, hooks < 6 kB gz, data < 5 kB gz
 npm run build-storybook && npm run test:visual   # Playwright screenshots, light/dark x ios/android
 npm run test:starter     # builds the starter with strict CSP and fails on violations
 ```

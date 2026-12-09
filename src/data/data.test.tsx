@@ -1,0 +1,49 @@
+import { describe, it, expect } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { AppRoot } from '../components';
+import { AreaChart, DataTable, Delta, Funnel, MasterDetail, Sparkline, StatCard } from './index';
+
+const rows = [{ n: 'b', v: 2 }, { n: 'a', v: 3 }, { n: 'c', v: 1 }];
+const cols = [{ key: 'n', header: 'Name', sortable: true }, { key: 'v', header: 'Val', sortValue: (r: { v: number }) => r.v }];
+
+describe('data entry', () => {
+  it('server markup has no style attributes', () => {
+    const html = renderToString(<AppRoot><StatCard label="L" value="1" delta={2} /><Sparkline data={[1, 2, 3]} /><AreaChart label="c" data={[{ x: 'a', y: 1 }, { x: 'b', y: 2 }]} xKey="x" series={[{ key: 'y' }]} /><Funnel steps={[{ label: 'a', value: 5 }, { label: 'b', value: 2 }]} /><DataTable caption="t" columns={cols} data={rows} /></AppRoot>);
+    expect(html).not.toMatch(/\sstyle=/);
+  });
+  it('Delta shows direction in text', () => {
+    render(<><Delta value={-3} percent /><Delta value="+5" /></>);
+    expect(screen.getByText('3%').parentElement?.textContent).toContain('down');
+    expect(screen.getByText('+5').parentElement?.textContent).toContain('up');
+  });
+  it('DataTable sorts by header and paginates', () => {
+    render(<DataTable caption="t" columns={cols} data={rows} pageSize={2} />);
+    const first = () => screen.getAllByRole('row')[1]?.textContent;
+    expect(first()).toBe('b2');
+    fireEvent.click(screen.getByRole('button', { name: /Name/ }));
+    expect(first()).toBe('a3');
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'ascending');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getAllByRole('row')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  });
+  it('DataTable row click and empty state', () => {
+    let hit = '';
+    const { rerender } = render(<DataTable caption="t" columns={cols} data={rows} onRowClick={(r) => { hit = r.n; }} />);
+    fireEvent.keyDown(screen.getAllByRole('row')[1] as HTMLElement, { key: 'Enter' });
+    expect(hit).toBe('b');
+    rerender(<DataTable caption="t" columns={cols} data={[]} empty="Nothing" />);
+    expect(screen.getByText('Nothing')).toBeInTheDocument();
+  });
+  it('MasterDetail shows empty then detail', () => {
+    const { rerender } = render(<MasterDetail list="L" empty="pick" />);
+    expect(screen.getByText('pick')).toBeInTheDocument();
+    rerender(<MasterDetail list="L" detail="D" />);
+    expect(screen.getByText('D')).toBeInTheDocument();
+  });
+  it('AreaChart exposes a text summary', () => {
+    render(<AreaChart label="Rev" data={[{ x: 'a', y: 1 }, { x: 'b', y: 5 }]} xKey="x" series={[{ key: 'y', label: 'Y' }]} />);
+    expect(screen.getByRole('img')).toHaveAttribute('aria-label', 'Rev. Y: 1 to 5.');
+  });
+});

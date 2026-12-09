@@ -28,6 +28,7 @@ npm run dev
 |---|---|
 | `telegram-native-ui` | компоненты, утилиты темы |
 | `telegram-native-ui/hooks` | хуки Telegram, `MainButton`, `mockTelegramEnv` |
+| `telegram-native-ui/data` | `StatCard`, `StatGrid`, `Delta`, `Sparkline`, `AreaChart`, `Funnel`, `DataTable`, `MasterDetail` (свои SVG-графики и таблица, без доп. зависимостей, совместимо со строгим CSP) |
 | `telegram-native-ui/sticker` | `Sticker`, `CustomEmoji` (Lottie/TGS, `lottie-web` подгружается лениво) |
 | `telegram-native-ui/server` | `validateInitData`, `buildCsp`, `getCustomEmojiPack` |
 | `telegram-native-ui/styles.css` | единственный файл стилей |

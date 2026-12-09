@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 // Page-level rules are the host app's job (story iframes have no <main>/<h1>), not the kit's.
 const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
-const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'emoji-pack'];
+const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
 
 for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories]) {

@@ -1,7 +1,7 @@
 # Implementation plan (v0.1)
 
 Decisions (from spec open questions): raw `window.Telegram.WebApp` adapter is first class; `registerWebApp()` lets
-`@tma.js/sdk` users plug theirs in; tgui-dashboard stays separate (shares `--tgui--*` vars); own MIT SVG icons;
+`@tma.js/sdk` users plug theirs in; no tgui-dashboard dependency or `--tgui--*` aliases (v0.2); data components live in the `/data` entry; own MIT SVG icons;
 chat Markdown via `renderText` slot; Lottie/TGS in separate `/sticker` entry (lottie-web light canvas, lazy, optional peer).
 Custom emoji pack `RestrictedEmoji` is fetched at runtime with the project's own bot token, never committed.
 

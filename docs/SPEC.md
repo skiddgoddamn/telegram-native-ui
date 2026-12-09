@@ -3,7 +3,7 @@
 Status: draft design spec, 2026-12-09. No code, no repo yet.
 
 ## 1. Goal
-One MIT kit that gives any React project a beautiful, native-feeling Telegram Mini App interface (Wallet-grade) with zero hunting: components + Telegram bridge hooks + Next 16 starter. Reused across pocket-agent, retensy-bots, getatom etc. Data-dense components (tables, charts, KPI, BalanceHeader, AssetList, Skeleton) stay in `tgui-dashboard` (dependency, not duplicated).
+One MIT kit that gives any React project a beautiful, native-feeling Telegram Mini App interface (Wallet-grade) with zero hunting: components + Telegram bridge hooks + Next 16 starter. Reused across pocket-agent, retensy-bots, getatom etc. Data-dense components (KPI, charts, table, funnel, master-detail) ship in the same package as the optional `telegram-native-ui/data` entry, implemented from scratch in the kit's own design language (v0.2). There is no dependency on, or compatibility layer for, tgui-dashboard or telegram-ui.
 
 ## 2. Market check (npm, 2026-12-09)
 | Package | Latest | Last publish | Notes |
@@ -19,7 +19,7 @@ Conclusion: nothing covers React 19 + Next 16 SSR + strict CSP + Wallet-style sc
 
 ## 3. Key decision: own components, telegram-ui NOT a dependency
 - telegram-ui peer is React 18 and unmaintained; depending on it means forcing `--legacy-peer-deps` forever.
-- We keep visual compatibility: our tokens expose the same `--tgui--*` variable names as aliases, so `tgui-dashboard` (which reads `--tgui--*`) works unchanged and existing telegram-ui apps can migrate screen by screen.
+- Tokens are `--tg-*` (from `themeParams`) plus `--tnu-*`. The former `--tgui--*` alias layer was removed in 0.2.0.
 - Bridge: build on `@tma.js/sdk` (peer, optional) for signals/types; fallback adapter over raw `window.Telegram.WebApp` (what retensy-bots/pocket-agent already do) so apps not using tma.js still work. Do not re-implement the bridge protocol.
 - Konsta not used (Tailwind lock-in, not Telegram-themed); copy patterns, not code.
 
@@ -28,7 +28,7 @@ Conclusion: nothing covers React 19 + Next 16 SSR + strict CSP + Wallet-style sc
 - `<name>/hooks` (subpath) Telegram hooks.
 - `create-<name>` Next 16 starter template (`npm create <name>`).
 - docs site (apps/docs) and Storybook (apps/storybook), not published.
-Peers: `react >=19`, `react-dom >=19`, optional `@tma.js/sdk >=3`, optional `tgui-dashboard >=0.3`.
+Peers: `react >=19`, `react-dom >=19`, optional `@tma.js/sdk >=3`.
 
 ## 5. Runtime constraints
 - React 19, Next 16 App Router: every component is either pure (server-safe, no `window`) or marked `'use client'` at the file top; nothing touches `window` at import time.
@@ -37,7 +37,7 @@ Peers: `react >=19`, `react-dom >=19`, optional `@tma.js/sdk >=3`, optional `tgu
 - Works outside Telegram (browser preview) with a mock theme and `isTMA()` false; dev `mockTelegramEnv()`.
 
 ## 6. Theming
-- Source of truth: live `themeParams` -> CSS vars `--tg-*` plus `--tgui--*` aliases, updated on `themeChanged`.
+- Source of truth: live `themeParams` -> CSS vars `--tg-*` updated on `themeChanged`.
 - Light/dark from `colorScheme`; platform class `data-platform="ios|android|tdesktop|web"` switches radii, fonts (SF vs Roboto), list insets, haptic defaults, back-arrow style.
 - Header/bottom/background bar colors only as `#RRGGBB` (Telegram rejects other formats; seen in pocket-agent) -> `toHexColor()` util converting tokens/oklch.
 - Brand layer: app can override accent tokens; retensy-bots tokens.css maps 1:1 as a reference theme.
@@ -48,8 +48,9 @@ useTelegram (WebApp + isTMA), useLaunchParams/initData (raw string for backend v
 Rule: every hook feature-detects by Bot API version and returns `supported: false` instead of throwing.
 
 ## 8. Components
-Primitives: AppRoot (theme+safe-area provider), Page, Section, List, Cell (+switch/checkbox/radio/chevron), Button, IconButton, Input, Textarea, Select, SegmentedControl, Tabs, Avatar, Badge (reuse tgui-dashboard), Divider, Spinner, Skeleton (re-export tgui-dashboard), Placeholder.
-Wallet-style: BalanceHeader (re-export/compose tgui-dashboard), ActionButtonsRow (round icon buttons: Send/Receive/Swap/Buy), AssetRow/AssetList (tgui-dashboard), TransactionRow, AmountInput (big centered numeric with currency switch), ConfirmScreen, ResultScreen (success/fail with sticker/Lottie slot).
+Primitives: AppRoot (theme+safe-area provider), Page, Section, List, Cell (+switch/checkbox/radio/chevron), Button, IconButton, Input, Textarea, Select, SegmentedControl, Tabs, Avatar, Badge, Divider, Spinner, Skeleton, Placeholder.
+Data (`telegram-native-ui/data`): StatCard + StatGrid (KPI, delta, loading), Delta, Sparkline, AreaChart (multi-series, pointer readout, text summary for AT), Funnel, DataTable (sort, pagination, row activation, focusable scroll region; no TanStack), MasterDetail. Own SVG, no Recharts, no inline styles.
+Wallet-style: BalanceHeader, ActionButtonsRow (round icon buttons: Send/Receive/Swap/Buy), AssetRow/AssetList, TransactionRow, AmountInput (big centered numeric with currency switch), ConfirmScreen, ResultScreen (success/fail with sticker/Lottie slot).
 Chat: ChatBubble (in/out, tails, time, status, reactions slot, markdown slot), ChatList (virtualized, tail-first, stick to bottom), TypingIndicator, DateDivider, Composer (autosize, attach, send, voice record with swipe-up to lock and swipe-left to cancel, pocket-agent behavior), VoiceMessage (waveform, playback).
 Overlays: BottomSheet (drag, snap points, respects safe area, disables TG vertical swipe while open), Modal, ActionSheet, Toast/Snackbar (queue, haptic), Tooltip.
 Flows: Paywall (Stars price tiers, invoice via useStarsPayment), Onboarding (pager with progress dots, MainButton integration), EmptyState, ErrorState, PermissionPrompt (biometrics, notifications, home screen).
@@ -62,7 +63,7 @@ Next 16 App Router, `proxy.ts` with nonce CSP (pocket-agent pattern), `<Telegram
 - Docs site (Next, static export) with live preview in a phone frame, theme/platform switcher, copyable snippets; Storybook for visual review and Chromatic-like screenshot diffs (Playwright snapshots, light/dark x ios/android).
 - Unit: Vitest + Testing Library (hooks with mocked WebApp, feature detection, hex conversion). E2E: Playwright on the starter. CSP test: run starter with strict CSP and fail on any violation report.
 - Accessibility: real buttons/labels, focus rings, roles for sheets/dialogs (focus trap, Esc), aria-live for toasts and chat, 44px touch targets, contrast check of theme combos (warn when themeParams contrast < 4.5).
-- Bundle: ESM only + types, `sideEffects: ["*.css"]`, per-component subpaths, budget core < 25 kB gz, hooks < 6 kB gz, size-limit in CI. No heavy deps (no framer-motion; virtualization via small lib or own).
+- Bundle: ESM only + types, `sideEffects: ["*.css"]`, per-component subpaths, budget core < 25 kB gz, hooks < 6 kB gz, data < 5 kB gz, size-limit in CI. No heavy deps (no framer-motion; virtualization via small lib or own).
 
 ## 11. License, versioning, release
 MIT. SemVer, changesets, 0.x until API freeze after use in 2 real projects (pocket-agent, retensy-bots TMA). Bot API support matrix in README; deprecations kept one minor. CI: GitHub Actions (typecheck, test, size, build docs), npm provenance.
@@ -79,7 +80,7 @@ Taken/blocked: tgkit, tma-kit, tma-ui (unpublished, blocked), tg-ui-kit (unpubli
 
 ## 13. Open questions
 1. Hard require @tma.js/sdk or keep raw-WebApp adapter as first class?
-2. Should tgui-dashboard be pulled into the monorepo later (single release train) or stay separate?
+2. (Resolved in 0.2) tgui-dashboard is dropped; its useful data components were re-implemented in `/data`.
 3. Icons: own SF/Material-like set vs lucide peer?
 4. Chat Markdown renderer included or slot only?
 5. Lottie/TGS sticker support for result/empty screens (adds size)?

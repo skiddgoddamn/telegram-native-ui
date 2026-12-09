@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 const budgets = [
   { name: 'core (components + theme), JS', entry: 'dist/index.js', max: 25 },
   { name: 'hooks, JS', entry: 'dist/hooks/index.js', max: 6 },
+  { name: 'data (charts, table, stats), JS', entry: 'dist/data/index.js', max: 5 },
   { name: 'sticker (excl. lottie-web), JS', entry: 'dist/sticker/index.js', max: 3 },
 ];
 let failed = false;

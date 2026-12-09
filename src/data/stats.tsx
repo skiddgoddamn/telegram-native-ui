@@ -1,0 +1,46 @@
+'use client';
+import type { ReactNode } from 'react';
+import { cx } from '../components/util';
+
+/** Signed change readout: green up / red down. Numbers get an automatic sign and arrow; strings are shown as-is. */
+export function Delta({ value, percent, className }: { value: number | string; percent?: boolean; className?: string }) {
+  const num = typeof value === 'number';
+  const positive = num ? value >= 0 : !/^[-−]/.test(value.trim());
+  const text = num ? `${Math.abs(value).toLocaleString()}${percent ? '%' : ''}` : `${value}${percent ? '%' : ''}`;
+  return (
+    <span className={cx('tnu-delta', positive ? 'tnu-pos' : 'tnu-neg', className)}>
+      <span aria-hidden="true">{positive ? '▲' : '▼'}</span>
+      <span className="tnu-sr">{positive ? 'up ' : 'down '}</span>{text}
+    </span>
+  );
+}
+
+/** KPI tile. Put several in a `StatGrid`. */
+export function StatCard({ label, value, delta, hint, icon, loading, className }: {
+  label: ReactNode; value: ReactNode; delta?: number | string; hint?: ReactNode; icon?: ReactNode; loading?: boolean; className?: string;
+}) {
+  return (
+    <div className={cx('tnu-stat', className)} aria-busy={loading || undefined}>
+      <p className="tnu-stat__label">{icon && <span className="tnu-stat__icon" aria-hidden="true">{icon}</span>}{label}</p>
+      {loading ? <span className="tnu-skeleton tnu-stat__skel" aria-hidden="true" /> : <p className="tnu-stat__value">{value}</p>}
+      {!loading && (delta !== undefined || hint) && (
+        <p className="tnu-stat__sub">{delta !== undefined && <Delta value={delta} percent={typeof delta === 'number'} />}{hint && <span className="tnu-stat__hint">{hint}</span>}</p>
+      )}
+    </div>
+  );
+}
+
+/** Responsive grid for StatCards (2 columns on phones). */
+export function StatGrid({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cx('tnu-statgrid', className)}>{children}</div>;
+}
+
+/** Two-pane master-detail. Collapses to the list only on narrow screens when nothing is selected, detail only when selected. */
+export function MasterDetail({ list, detail, empty = 'Select an item', className }: { list: ReactNode; detail?: ReactNode; empty?: ReactNode; className?: string }) {
+  return (
+    <div className={cx('tnu-md', detail ? 'tnu-md--open' : '', className)}>
+      <div className="tnu-md__list">{list}</div>
+      <div className="tnu-md__detail">{detail ?? <p className="tnu-md__empty">{empty}</p>}</div>
+    </div>
+  );
+}
