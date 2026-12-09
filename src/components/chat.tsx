@@ -141,16 +141,22 @@ export interface ComposerProps {
   /** Banner above the bar (reply preview, an offline notice). */ notice?: ReactNode;
   /** Disable only the send button (e.g. while the text is invalid). */ sendDisabled?: boolean;
   /** Typing and sending are blocked but the field looks normal (use while a message is being sent). */ readOnly?: boolean;
+  /** Ref to the textarea (focus it after a reply is chosen, read the selection, ...). */ inputRef?: React.Ref<HTMLTextAreaElement>;
+  /** Called before the built-in Enter-to-send handling; call `preventDefault()` to take over the key. */ onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  /** Accessible name of the field (default: the placeholder) and a tooltip. */ inputLabel?: string; title?: string;
+  /** Stick to the bottom of the scroll container, above the safe area (replaces a hand-made pinned panel). */ pinned?: boolean;
+  /** Translucent blurred bar (best with `pinned`, over scrolling content). */ glass?: boolean;
   /** Show a `length/maxLength` counter in the field (needs `maxLength`). */ counter?: boolean;
   placeholder?: string; disabled?: boolean; maxLength?: number; labels?: { send?: string; attach?: string; emoji?: string; voice?: string; cancel?: string; slideToCancel?: string; stop?: string; recording?: string; lockedHint?: string };
 }
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 /** Auto-growing input + attach + send; with `onVoice`, an empty field shows a hold-to-record mic (slide left cancels, slide up locks). */
-export function Composer({ onSend, onAttach, onVoice, onEmoji, value, onChange, tools, meta, notice, sendDisabled, readOnly, counter, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
+export function Composer({ onSend, onAttach, onVoice, onEmoji, value, onChange, tools, meta, notice, sendDisabled, readOnly, counter, inputRef, onKeyDown, inputLabel, title, pinned, glass, placeholder = 'Message', disabled, maxLength, labels = {} }: ComposerProps) {
   const [inner, setInner] = useState('');
   const text = value ?? inner;
   const setText = (v: string) => { setInner(v); onChange?.(v); };
   const ta = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(inputRef, () => ta.current as HTMLTextAreaElement, []);
   const bar = useRef<HTMLDivElement>(null);
   const [hint, setHint] = useState<'none' | 'cancel'>('none');
   const origin = useRef<{ x: number; y: number } | null>(null);
@@ -197,13 +203,13 @@ export function Composer({ onSend, onAttach, onVoice, onEmoji, value, onChange, 
   return (
     <>
     {notice && <div className="tnu-composer__notice">{notice}</div>}
-    <div ref={bar} className={cx('tnu-composer', rec && 'tnu-composer--rec')}>
+    <div ref={bar} className={cx('tnu-composer', rec && 'tnu-composer--rec', pinned && 'tnu-composer--pinned', glass && 'tnu-composer--glass')}>
       {onAttach && <IconButton icon="paperclip" label={L.attach} onClick={onAttach} disabled={disabled} className="tnu-composer__attach" />}
       {tools}
       <div className="tnu-composer__field">
-        <textarea ref={ta} className="tnu-composer__input" rows={1} value={text} placeholder={placeholder} aria-label={placeholder} disabled={disabled} readOnly={readOnly} maxLength={maxLength}
+        <textarea ref={ta} className="tnu-composer__input" rows={1} value={text} placeholder={placeholder} aria-label={inputLabel ?? placeholder} title={title} disabled={disabled} readOnly={readOnly} maxLength={maxLength}
           onChange={(e) => { setText(e.target.value); fit(e.target); }}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
+          onKeyDown={(e) => { onKeyDown?.(e); if (e.defaultPrevented) return; if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); send(); } }} />
         {onEmoji && <button type="button" className="tnu-composer__emoji" aria-label={L.emoji} disabled={disabled} onClick={() => { haptic('light'); onEmoji(); }}><Icon name="emoji" size={24} /></button>}
         {counter && maxLength && <span className="tnu-composer__count" aria-hidden="true" data-near={text.length >= maxLength * 0.9 || undefined}>{text.length}/{maxLength}</span>}
       </div>

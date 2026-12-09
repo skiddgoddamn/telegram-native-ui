@@ -10,7 +10,7 @@ import { cx } from './util';
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /** Initial focus skips the screen-reader-only close button and the resize handle so no focus ring pops up on open. */
-const FOCUSABLE_VISIBLE = FOCUSABLE.split(',').map((x) => `${x}:not(.tnu-sr):not(.tnu-sheet__grab)`).join(',');
+const FOCUSABLE_VISIBLE = FOCUSABLE.split(',').map((x) => `${x}:not(.tnu-sr):not(.tnu-sheet__grab):not(.tnu-modal__close)`).join(',');
 
 /** Portal target inside the themed root so CSS variables apply; falls back to body. */
 function usePortalTarget(): HTMLElement | null {
@@ -200,7 +200,8 @@ export function Popover({ open, onClose, anchor, children, align = 'start', matc
 
 export type MenuEntry =
   | {
-    label: string; onSelect?: () => void;
+    /** Text or any node. With a node, set `text` for type-ahead and the accessible name. */ label: ReactNode; /** Plain-text name used for type-ahead and `aria-label` when `label` is a node. */ text?: string; onSelect?: () => void;
+    /** Small chip at the end ("new", "soon", a count). */ badge?: ReactNode; /** Any node at the end of the row (a status dot, a toggle indicator). */ after?: ReactNode;
     /** Built-in icon name or any node. */ icon?: IconLike;
     /** Renders the item as a link (`role="menuitem"` anchor). Use `target="_blank"` for new tabs (adds `rel="noopener noreferrer"`). */ href?: string; target?: string;
     /** Keyboard shortcut hint shown at the end of the row, e.g. `⌘K`. Purely visual (also exposed as `aria-keyshortcuts`). */ hint?: string;
@@ -229,7 +230,7 @@ function MenuPanel({ open, onClose, anchor, align, items, label, id, className, 
     else if (e.key === 'Tab') { onClose(false); return; }
     else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const k = e.key.toLowerCase(), order = [...it.slice(i + 1), ...it.slice(0, i + 1)];
-      const hit = order.find((x) => x.textContent?.trim().toLowerCase().startsWith(k)); if (hit) { e.preventDefault(); hit.focus(); } return;
+      const hit = order.find((x) => (x.getAttribute('aria-label') ?? x.textContent ?? '').trim().toLowerCase().startsWith(k)); if (hit) { e.preventDefault(); hit.focus(); } return;
     }
     if (n !== null) { e.preventDefault(); it[n]?.focus(); }
   };
@@ -239,12 +240,12 @@ function MenuPanel({ open, onClose, anchor, align, items, label, id, className, 
         {items.map((it, k) => {
           if ('divider' in it) return <hr key={`d${k}`} className="tnu-menu__sep" />;
           const cls = cx('tnu-menu__item', it.destructive && 'tnu-menu__item--danger');
-          const body = (<>{it.icon && <span className="tnu-menu__icon">{renderIcon(it.icon, 20)}</span>}<span className="tnu-menu__label">{it.label}</span>{it.hint && <kbd className="tnu-menu__hint">{it.hint}</kbd>}</>);
+          const body = (<>{it.icon && <span className="tnu-menu__icon">{renderIcon(it.icon, 20)}</span>}<span className="tnu-menu__label">{it.label}</span>{it.badge && <span className="tnu-menu__badge">{it.badge}</span>}{it.after}{it.hint && <kbd className="tnu-menu__hint">{it.hint}</kbd>}</>);
           const act = () => { if (it.disabled) return false; haptic('light'); onClose(!it.href); it.onSelect?.(); return true; };
           return it.href
-            ? <a key={it.label} role="menuitem" tabIndex={-1} href={it.href} target={it.target} rel={it.target === '_blank' ? 'noopener noreferrer' : undefined} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls}
+            ? <a key={k} role="menuitem" tabIndex={-1} aria-label={it.text} href={it.href} target={it.target} rel={it.target === '_blank' ? 'noopener noreferrer' : undefined} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls}
               onClick={(e) => { if (!act()) e.preventDefault(); }}>{body}</a>
-            : <button key={it.label} type="button" role="menuitem" tabIndex={-1} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls} onClick={act}>{body}</button>;
+              : <button key={k} type="button" role="menuitem" tabIndex={-1} aria-label={it.text} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.hint} className={cls} onClick={act}>{body}</button>;
         })}
       </div>
     </Popover>
@@ -311,8 +312,9 @@ export interface ModalProps {
   /** Runs before Escape/backdrop closes it; return `false` (or a promise of `false`) to keep it open, e.g. `() => !dirty || dialog.confirm('Discard changes?')`. Not called for `onClose` you trigger yourself. */
   beforeClose?: () => boolean | Promise<boolean>;
   /** Extra content under the buttons (a note, a link). */ footer?: ReactNode;
+  /** Close (X) button in the corner. Default true; hidden when `dismissible` is false. Styled per platform. */ closeButton?: boolean; closeLabel?: string;
 }
-export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer }: ModalProps) {
+export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close' }: ModalProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open, 200);
   const ref = useRef<HTMLDivElement>(null);
@@ -327,11 +329,13 @@ export function Modal({ open, onClose, title, children, actions, className, size
     r.then((ok) => { if (ok !== false) onClose(); }).finally(() => { busy.current = false; });
   }, [dismissible, beforeClose, onClose]);
   useDialog(open && shown, requestClose, ref);
+  const showX = closeButton && dismissible;
   if (!mounted || !target) return null;
   return createPortal(
     <div className={cx('tnu-overlay tnu-overlay--center', shown && 'tnu-overlay--shown')}>
       <div className="tnu-backdrop" onClick={requestClose} aria-hidden="true" />
-      <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, showX && 'tnu-modal--closable', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+        {showX && <IconButton icon="close" label={closeLabel} size={18} className="tnu-modal__close" onClick={requestClose} />}
         <h2 id={titleId} className="tnu-modal__title">{title}</h2>
         {children && <div className="tnu-modal__body">{children}</div>}
         {actions && <div className="tnu-modal__actions">{actions}</div>}
@@ -416,8 +420,49 @@ let fallbackToast: { show: (o: ToastOptions | string) => void } = { show: () => 
 export function setFallbackToast(f: typeof fallbackToast) { fallbackToast = f; }
 
 /* ---------- Tooltip ---------- */
-/** Hover/focus tooltip. `placement` is the side of the trigger the bubble appears on (`start`/`end` are inline-start/inline-end for LTR: left/right). */
-export function Tooltip({ text, children, placement = 'top' }: { text: string; children: ReactNode; placement?: 'top' | 'bottom' | 'start' | 'end' }) {
+type Side = 'top' | 'bottom' | 'start' | 'end';
+export interface TooltipProps {
+  text: string; children: ReactNode;
+  /** Preferred side of the trigger. It flips to the opposite side when there is no room; `auto` picks whichever side fits (top first). Default `top`. `start`/`end` are inline-start/inline-end for LTR: left/right. */
+  placement?: Side | 'auto';
+  /** Hover delay in ms before showing (keyboard focus and long-press show immediately). Default 0. */ delay?: number;
+}
+/** Hover, focus and touch long-press tooltip. Esc dismisses; the bubble stays inside the viewport (flips sides and slides sideways). */
+export function Tooltip({ text, children, placement = 'top', delay = 0 }: TooltipProps) {
   const id = useId();
-  return <span className={cx('tnu-tooltip', placement !== 'top' && `tnu-tooltip--${placement}`)} aria-describedby={id}>{children}<span id={id} role="tooltip" className="tnu-tooltip__bubble">{text}</span></span>;
+  const [open, setOpen] = useState(false);
+  const [side, setSide] = useState<Side>(placement === 'auto' ? 'top' : placement);
+  const wrap = useRef<HTMLSpanElement>(null);
+  const bubble = useRef<HTMLSpanElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const show = (ms: number) => { clearTimeout(timer.current); if (ms <= 0) setOpen(true); else timer.current = setTimeout(() => setOpen(true), ms); };
+  const hide = useCallback(() => { clearTimeout(timer.current); setOpen(false); }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') hide(); };
+    document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
+  }, [open, hide]);
+  useLayoutEffect(() => {
+    const w = wrap.current, b = bubble.current;
+    if (!open || !w || !b) return;
+    const r = w.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, gap = 6, vw = window.innerWidth, vh = window.innerHeight;
+    const fits: Record<Side, boolean> = { top: r.top - bh - gap >= 0, bottom: r.bottom + bh + gap <= vh, start: r.left - bw - gap >= 0, end: r.right + bw + gap <= vw };
+    const opposite: Record<Side, Side> = { top: 'bottom', bottom: 'top', start: 'end', end: 'start' };
+    let next: Side = placement === 'auto' ? 'top' : placement;
+    if (!fits[next]) { if (placement === 'auto') next = fits.bottom ? 'bottom' : fits.end ? 'end' : fits.start ? 'start' : 'top'; else if (fits[opposite[next]]) next = opposite[next]; }
+    setSide(next);
+    if (next === 'top' || next === 'bottom') {
+      const left = r.left + r.width / 2 - bw / 2;
+      b.style.setProperty('--tnu-tip-dx', `${Math.min(Math.max(left, 8), Math.max(8, vw - bw - 8)) - left}px`);
+    } else b.style.removeProperty('--tnu-tip-dx');
+  }, [open, placement, text]);
+  return (
+    <span ref={wrap} className={cx('tnu-tooltip', side !== 'top' && `tnu-tooltip--${side}`)} data-open={open || undefined} aria-describedby={id}
+      onMouseEnter={() => show(delay)} onMouseLeave={hide} onFocus={() => show(0)} onBlur={hide}
+      onTouchStart={() => { clearTimeout(timer.current); timer.current = setTimeout(() => { setOpen(true); timer.current = setTimeout(() => setOpen(false), 2500); }, 500); }}
+      onTouchEnd={() => { if (!open) clearTimeout(timer.current); }} onTouchMove={() => { if (!open) clearTimeout(timer.current); }}>
+      {children}<span ref={bubble} id={id} role="tooltip" className="tnu-tooltip__bubble">{text}</span>
+    </span>
+  );
 }

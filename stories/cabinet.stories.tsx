@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast } from '../src';
+import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast, QrCode, Tooltip, JumpButton, Select } from '../src';
 import { DataTable, Sparkline, StatCard, StatGrid } from '../src/data';
 
 /** Retensy cabinet kit: shell, drawer, menu, fields, wide table. */
@@ -321,6 +321,30 @@ export const FifthOverlays: S = {
         <Modal open={open} onClose={() => setOpen(false)} title="Edit order" size="l" footer="Changes are saved when you press Save" actions={<><Button variant="plain" onClick={() => setOpen(false)}>Cancel</Button><Button variant="plain" onClick={() => setOpen(false)}>Save</Button></>}>
           <Input label="Customer" defaultValue="Maria K." />
         </Modal>
+      </Page>
+    );
+  },
+};
+
+export const SixthMisc: S = {
+  render: () => {
+    const [bio, setBio] = useState('Short bio\nin two lines');
+    const [tab, setTab] = useState('all');
+    return (
+      <Page>
+        <div className="sb-pad sb-stack">
+          <div className="sb-row">
+            <Menu label="Actions" defaultOpen={false} trigger={(p) => <Button variant="tinted" {...p}>Actions</Button>} items={[{ label: 'Export', badge: 'new', onSelect() {} }, { label: 'Automations', badge: 'soon', onSelect() {} }]} />
+            <Tooltip text="Copy the invite link" placement="auto" delay={200}><IconButton icon="copy" label="Copy link" /></Tooltip>
+          </div>
+          <Tabs label="Inbox" value={tab} onChange={setTab} options={[{ value: 'all', label: 'All', badge: 'new' }, { value: 'mine', label: 'Mine', badge: 3 }]} />
+          <InlineEdit label="Bio" value={bio} multiline onSave={async (v) => { setBio(v); }} renderValue={(v) => <span>{v}</span>} />
+          <InlineEdit label="Slug" value="spring-sale" defaultEditing onSave={() => Promise.reject(new Error('This slug is already taken'))} />
+          <Input label="Email" error="Enter a valid email" defaultValue="maria@" />
+          <Select label="Country" error="Choose a country"><option>Germany</option></Select>
+          <div className="sb-row"><QrCode value="https://t.me/retensy_bot?start=invite" label="Invite QR code" size={160} /><QrCode value="https://t.me/retensy_bot?start=invite" tone="classic" size={96} label="Classic QR code" /></div>
+          <JumpButton fixed={false} threshold={-1} count={2} label="Jump to latest" direction="up" />
+        </div>
       </Page>
     );
   },

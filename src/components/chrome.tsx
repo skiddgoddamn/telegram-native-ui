@@ -1,8 +1,8 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
-import { IconButton, renderIcon, type IconLike } from './primitives';
+import { Badge, IconButton, renderIcon, type IconLike } from './primitives';
 import type { LinkComponent } from './shell';
 import { cx } from './util';
 
@@ -60,5 +60,45 @@ export function PageHeader({ title, subtitle, back, actions, level = 1, sticky, 
       </div>
       <div className="tnu-pagehead__side tnu-pagehead__side--end">{actions}</div>
     </div>
+  );
+}
+
+/* ---------- JumpButton (scroll to bottom / top) ---------- */
+export interface JumpButtonProps {
+  /** Scrolling element. Omit to follow the page (window) scroll. */ scroller?: RefObject<HTMLElement | null>;
+  /** `down` jumps to the end (new items, long feeds), `up` back to the top. Default `down`. */ direction?: 'down' | 'up';
+  /** Distance from the edge in px before the button appears. Default 240. */ threshold?: number;
+  /** Count shown on the button (e.g. unread items). */ count?: number; label?: string;
+  /** Replace the default smooth scroll. */ onClick?: () => void;
+  /** Pin to the viewport corner above the safe area and tab bar (default). Set false to position it yourself inside a relative container. */ fixed?: boolean; className?: string;
+}
+/** Floating "jump to latest" / "back to top" button for long non-chat lists. Appears once you are `threshold` px away from the edge. */
+export function JumpButton({ scroller, direction = 'down', threshold = 240, count, label, onClick, fixed = true, className }: JumpButtonProps) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = scroller?.current ?? null;
+    const target: HTMLElement | Window = el ?? window;
+    const read = () => {
+      const top = el ? el.scrollTop : window.scrollY;
+      const max = el ? el.scrollHeight - el.clientHeight : document.documentElement.scrollHeight - window.innerHeight;
+      setShown((direction === 'down' ? max - top : top) > threshold);
+    };
+    read();
+    target.addEventListener('scroll', read, { passive: true }); window.addEventListener('resize', read);
+    return () => { target.removeEventListener('scroll', read); window.removeEventListener('resize', read); };
+  }, [scroller, direction, threshold]);
+  if (!shown) return null;
+  const name = label ?? (direction === 'down' ? 'Jump to latest' : 'Back to top');
+  const go = () => {
+    haptic('light');
+    if (onClick) { onClick(); return; }
+    const el = scroller?.current ?? null, behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const top = direction === 'down' ? (el ? el.scrollHeight : document.documentElement.scrollHeight) : 0;
+    if (el) el.scrollTo({ top, behavior }); else window.scrollTo({ top, behavior });
+  };
+  return (
+    <button type="button" className={cx('tnu-chatjump', 'tnu-jump', fixed && 'tnu-jump--fixed', className)} aria-label={count ? `${name} (${count})` : name} onClick={go}>
+      <Icon name={direction === 'down' ? 'chevron-down' : 'chevron-up'} size={22} />{!!count && <Badge count={count} className="tnu-chatjump__badge" />}
+    </button>
   );
 }

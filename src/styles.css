@@ -327,8 +327,8 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-toast--success svg { color: #34c759; } .tnu-toast--error svg { color: #ff6b61; }
 @keyframes tnu-toast-in { from { transform: translateY(16px) scale(.96); opacity: 0; } }
 .tnu-tooltip { position: relative; display: inline-flex; }
-.tnu-tooltip__bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #1c1c1e; color: #fff; font-size: 13px; padding: 5px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 20; }
-.tnu-tooltip:hover .tnu-tooltip__bubble, .tnu-tooltip:focus-within .tnu-tooltip__bubble { opacity: 1; }
+.tnu-tooltip__bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(calc(-50% + var(--tnu-tip-dx, 0px))); white-space: nowrap; background: #1c1c1e; color: #fff; font-size: 13px; padding: 5px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 20; }
+.tnu-tooltip[data-open] .tnu-tooltip__bubble { opacity: 1; }
 
 /* flows */
 .tnu-paywall { display: flex; flex-direction: column; gap: 12px; padding: 24px 16px 16px; }
@@ -775,3 +775,18 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-pager__btn:disabled { opacity: .35; } .tnu-pager__btn:active:not(:disabled) { background: var(--tnu-fill); }
 .tnu-pager__btn[aria-current="page"] { background: var(--tg-button); color: var(--tg-button-text); font-weight: var(--tnu-w-strong); }
 .tnu-pager__gap { min-width: 20px; text-align: center; color: var(--tg-hint); }
+
+/* ---- 0.6.0 ---- */
+.tnu-field__msg--error { color: var(--tg-destructive); }
+.tnu-modal__close { position: absolute; top: 6px; inset-inline-end: 6px; width: 32px; height: 32px; color: var(--tg-hint); background: var(--tnu-fill); }
+.tnu-modal--closable .tnu-modal__title { padding-inline: 28px; }
+.tnu-root[data-platform="android"] .tnu-modal__close { background: transparent; top: 8px; inset-inline-end: 8px; }
+.tnu-root[data-platform="android"] .tnu-modal--closable .tnu-modal__title { padding-inline: 0 32px; }
+.tnu-menu__badge { flex: none; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--tnu-accent-soft); color: var(--tg-accent); }
+.tnu-composer--pinned { position: sticky; bottom: 0; z-index: 10; }
+.tnu-composer--glass { background: color-mix(in srgb, var(--tg-bottom-bar-bg, var(--tg-bg)) 72%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); border-top-color: transparent; }
+.tnu-inline--multi { align-items: flex-start; } .tnu-inline__input--multi { width: 100%; min-height: 72px; resize: vertical; font: inherit; line-height: 1.35; }
+.tnu-inline--multi .tnu-inline__text { white-space: pre-wrap; text-align: start; }
+.tnu-jump--fixed { position: fixed; right: 16px; bottom: calc(var(--tnu-inset-bottom) + 76px); z-index: 30; }
+.tnu-qr { display: block; max-width: 100%; height: auto; } .tnu-qr__bg { fill: var(--tg-section-bg); } .tnu-qr__fg { fill: var(--tg-text); }
+.tnu-qr--classic .tnu-qr__bg { fill: #fff; } .tnu-qr--classic .tnu-qr__fg { fill: #000; }

@@ -14,10 +14,10 @@ export interface PromptOptions extends DialogOptions {
 export interface Choice<T> { value: T; label: string; destructive?: boolean }
 
 type Item =
-  | { kind: 'alert'; message: string; o: DialogOptions; done: () => void }
-  | { kind: 'confirm'; message: string; o: DialogOptions; done: (v: boolean) => void }
-  | { kind: 'prompt'; message: string; o: PromptOptions; done: (v: string | null) => void }
-  | { kind: 'choice'; message: string; o: DialogOptions; choices: Choice<unknown>[]; done: (v: unknown) => void };
+  | { kind: 'alert'; message: ReactNode; o: DialogOptions; done: () => void }
+  | { kind: 'confirm'; message: ReactNode; o: DialogOptions; done: (v: boolean) => void }
+  | { kind: 'prompt'; message: ReactNode; o: PromptOptions; done: (v: string | null) => void }
+  | { kind: 'choice'; message: ReactNode; o: DialogOptions; choices: Choice<unknown>[]; done: (v: unknown) => void };
 
 const queue: Item[] = [];
 const listeners = new Set<() => void>();
@@ -39,42 +39,43 @@ function ensureHost() {
 }
 function push(item: Item) { queue.push(item); ensureHost(); emit(); }
 
-const nativePopup = () => { const a = getWebApp(); return a?.showPopup && supports('6.2') ? a : undefined; };
+/** Telegram's native popup only shows plain text, so a node message goes to the kit's own modal. */
+const nativePopup = (message: ReactNode) => { const a = getWebApp(); return typeof message === 'string' && a?.showPopup && supports('6.2') ? a : undefined; };
 
 export const dialog = {
-  /** Message with one OK button. Resolves when dismissed. Uses Telegram's native popup inside Telegram. */
-  alert(message: string, o: DialogOptions = {}): Promise<void> {
+  /** Message (text or any node) with one OK button. Resolves when dismissed. Uses Telegram's native popup inside Telegram. */
+  alert(message: ReactNode, o: DialogOptions = {}): Promise<void> {
     if (typeof document === 'undefined') return Promise.resolve();
     return new Promise((res) => {
-      const tg = nativePopup();
-      if (tg) { tg.showPopup!({ title: o.title, message, buttons: [{ id: 'ok', type: 'ok', text: o.okLabel }] }, () => res()); return; }
+      const tg = nativePopup(message);
+      if (tg) { tg.showPopup!({ title: o.title, message: message as string, buttons: [{ id: 'ok', type: 'ok', text: o.okLabel }] }, () => res()); return; }
       push({ kind: 'alert', message, o, done: res });
     });
   },
   /** OK/Cancel question. Resolves `true` on OK, `false` on Cancel, Escape or backdrop. `destructive` styles the OK button as destructive. */
-  confirm(message: string, o: DialogOptions = {}): Promise<boolean> {
+  confirm(message: ReactNode, o: DialogOptions = {}): Promise<boolean> {
     if (typeof document === 'undefined') return Promise.resolve(false);
     return new Promise((res) => {
-      const tg = nativePopup();
+      const tg = nativePopup(message);
       if (tg) {
-        tg.showPopup!({ title: o.title, message, buttons: [{ id: 'cancel', type: 'cancel', text: o.cancelLabel ?? 'Cancel' }, { id: 'ok', type: o.destructive ? 'destructive' : 'default', text: o.okLabel ?? 'OK' }] }, (id) => res(id === 'ok'));
+        tg.showPopup!({ title: o.title, message: message as string, buttons: [{ id: 'cancel', type: 'cancel', text: o.cancelLabel ?? 'Cancel' }, { id: 'ok', type: o.destructive ? 'destructive' : 'default', text: o.okLabel ?? 'OK' }] }, (id) => res(id === 'ok'));
         return;
       }
       push({ kind: 'confirm', message, o, done: res });
     });
   },
   /** Text question. Resolves the trimmed text, or `null` when cancelled. Telegram has no native text popup, so this is always the kit's modal. */
-  prompt(message: string, o: PromptOptions = {}): Promise<string | null> {
+  prompt(message: ReactNode, o: PromptOptions = {}): Promise<string | null> {
     if (typeof document === 'undefined') return Promise.resolve(null);
     return new Promise((res) => push({ kind: 'prompt', message, o, done: res }));
   },
   /** Pick one of several actions. Resolves the chosen `value`, or `null` when cancelled. Up to 3 choices use Telegram's native popup inside Telegram. */
-  choice<T>(message: string, choices: Choice<T>[], o: DialogOptions = {}): Promise<T | null> {
+  choice<T>(message: ReactNode, choices: Choice<T>[], o: DialogOptions = {}): Promise<T | null> {
     if (typeof document === 'undefined') return Promise.resolve(null);
     return new Promise((res) => {
-      const tg = nativePopup();
+      const tg = nativePopup(message);
       if (tg && choices.length > 0 && choices.length <= 2) {
-        tg.showPopup!({ title: o.title, message, buttons: [...choices.map((c, i) => ({ id: String(i), type: c.destructive ? 'destructive' : 'default', text: c.label })), { id: 'cancel', type: 'cancel', text: o.cancelLabel ?? 'Cancel' }] },
+        tg.showPopup!({ title: o.title, message: message as string, buttons: [...choices.map((c, i) => ({ id: String(i), type: c.destructive ? 'destructive' : 'default', text: c.label })), { id: 'cancel', type: 'cancel', text: o.cancelLabel ?? 'Cancel' }] },
           (id) => { const c = id && id !== 'cancel' ? choices[Number(id)] : undefined; res(c ? c.value : null); });
         return;
       }
@@ -119,12 +120,12 @@ function DialogHost() {
     body = (
       <form className="tnu-dialog__form" onSubmit={(e) => { e.preventDefault(); ok(); }}>
         <p className="tnu-dialog__msg">{item.message}</p>
-        <Input label={item.o.inputLabel} aria-label={item.o.inputLabel ?? item.message} value={text} placeholder={item.o.placeholder} maxLength={item.o.maxLength} error={error ?? undefined}
+        <Input label={item.o.inputLabel} aria-label={item.o.inputLabel ?? (typeof item.message === 'string' ? item.message : 'Value')} value={text} placeholder={item.o.placeholder} maxLength={item.o.maxLength} error={error ?? undefined}
           data-autofocus onChange={(e) => { setText(e.target.value); if (error) setError(null); }} />
       </form>
     );
   }
-  return <Modal open onClose={cancel} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
+  return <Modal open onClose={cancel} closeButton={false} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
 }
 
 /* ---------- toast without a provider ---------- */

@@ -110,21 +110,26 @@ interface FieldShell {
   /** Style on the outer field wrapper (applied through the CSSOM, CSP-safe). */ fieldStyle?: CSSProperties;
   /** `compact`: a 36px-tall field for toolbars and filters. */ density?: 'default' | 'compact';
   /** Monospace text for codes, tokens and ids. */ mono?: boolean;
+  /** Id of the error/hint message element (default `<id>-msg`). It is wired to `aria-describedby` on the control. */ errorId?: string;
 }
-function Field({ id, label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, children }: FieldShell & { id: string; children: ReactNode }) {
+function Field({ id, label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, children }: FieldShell & { id: string; children: ReactNode }) {
   return (
     <div className={cx('tnu-field', error && 'tnu-field--error', density === 'compact' && 'tnu-field--compact', mono && 'tnu-field--mono', fieldClassName)} style={fieldStyle}>
       {label && <label className="tnu-field__label" htmlFor={id}>{label}</label>}
       <div className="tnu-field__control">{before && <span className="tnu-field__side">{before}</span>}{children}{after && <span className="tnu-field__side">{after}</span>}</div>
-      {(error || hint) && <p id={`${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
+      {(error || hint) && <p id={errorId ?? `${id}-msg`} className="tnu-field__msg" role={error ? 'alert' : undefined}>{error ?? hint}</p>}
     </div>
   );
 }
+/** Standalone error line for custom controls: announces itself (`role="alert"`); point the control's `aria-describedby` at its `id`. */
+export function FieldError({ id, children, className }: { id?: string; children?: ReactNode; className?: string }) {
+  return children ? <p id={id} role="alert" className={cx('tnu-field__msg', 'tnu-field__msg--error', className)}>{children}</p> : null;
+}
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement>, FieldShell {}
-export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, className, id, ...p }, ref) {
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, className, id, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
-  return <Field id={fid} {...{ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono }}><input ref={ref} id={fid} className={cx('tnu-input', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? `${fid}-msg` : undefined} {...p} /></Field>;
+  return <Field id={fid} {...{ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId }}><input ref={ref} id={fid} className={cx('tnu-input', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? (errorId ?? `${fid}-msg`) : undefined} {...p} /></Field>;
 });
 
 export interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'min' | 'max' | 'defaultValue'>, Omit<FieldShell, 'before' | 'after'> {
@@ -144,11 +149,11 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
 });
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldShell { autosize?: boolean }
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, autosize = true, className, id, onInput, ...p }, ref) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, autosize = true, className, id, onInput, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
   return (
-    <Field id={fid} {...{ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono }}>
-      <textarea ref={ref} id={fid} rows={p.rows ?? 2} className={cx('tnu-input tnu-textarea', className)} aria-invalid={!!error || undefined}
+    <Field id={fid} {...{ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId }}>
+      <textarea ref={ref} id={fid} rows={p.rows ?? 2} className={cx('tnu-input tnu-textarea', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? (errorId ?? `${fid}-msg`) : undefined}
         onInput={(e) => { if (autosize) fit(e.currentTarget); onInput?.(e); }} {...p} />
     </Field>
   );
@@ -156,9 +161,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
 export function fit(el: HTMLTextAreaElement, max = 160) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, max)}px`; }
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement>, FieldShell {}
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, error, hint, fieldClassName, fieldStyle, density, mono, className, id, children, ...p }, ref) {
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
-  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} className={cx('tnu-input tnu-select', className)} {...p}>{children}</select></Field>;
+  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} className={cx('tnu-input tnu-select', className)} aria-invalid={!!error || undefined} aria-describedby={error || hint ? (errorId ?? `${fid}-msg`) : undefined} {...p}>{children}</select></Field>;
 });
 
 export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
@@ -205,11 +210,14 @@ export function Checkbox({ checked, onChange, label, showLabel, type = 'checkbox
 export interface Option<T extends string> {
   value: T; label: ReactNode; icon?: IconLike;
   /** Dot-only indicator ("something new"). */ dot?: boolean;
-  /** Count badge. */ badge?: number;
+  /** Count badge (a number), or any text/node such as a "new" chip. */ badge?: number | ReactNode;
+  /** `Tabs` only: extra props for the link element, e.g. `{ replace: true, scroll: false }` for `next/link`. */ linkProps?: Record<string, unknown>;
   /** `Tabs` only: render the tab as a link (client-side routing via `linkComponent`). Activating it still calls `onChange`. */ href?: string;
 }
-function Marks({ o }: { o: { dot?: boolean; badge?: number } }) {
-  return o.badge ? <Badge count={o.badge} className="tnu-mark" /> : o.dot ? <Badge dot className="tnu-mark" /> : null;
+function Marks({ o }: { o: { dot?: boolean; badge?: number | ReactNode } }) {
+  if (typeof o.badge === 'number') return o.badge ? <Badge count={o.badge} className="tnu-mark" /> : null;
+  if (o.badge) return <Badge className="tnu-mark">{o.badge}</Badge>;
+  return o.dot ? <Badge dot className="tnu-mark" /> : null;
 }
 export function SegmentedControl<T extends string>({ options, value, onChange, label, className }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
@@ -240,7 +248,7 @@ function roveIndex(key: string, i: number, n: number): number | null {
 }
 
 /** Underlined top tabs with roving arrow-key navigation. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). */
-export function Tabs<T extends string>({ options, value, onChange, label, linkComponent }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
+export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
   const list = useRef<HTMLDivElement>(null);
   const onKey = (e: React.KeyboardEvent) => {
     const n = roveIndex(e.key, options.findIndex((o) => o.value === value), options.length);
@@ -252,12 +260,12 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
   };
   const A = linkComponent ?? 'a';
   return (
-    <div ref={list} className="tnu-tabs" role="tablist" aria-label={label} onKeyDown={onKey}>
+    <div ref={list} className={cx('tnu-tabs', className)} role="tablist" aria-label={label} onKeyDown={onKey}>
       {options.map((o) => {
         const common = { role: 'tab', 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item' } as const;
         const body = <>{o.label}<Marks o={o} /></>;
         return o.href
-          ? <A key={o.value} {...common} href={o.href} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</A>
+          ? <A key={o.value} {...common} {...(o.linkProps as object)} href={o.href} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</A>
           : <button key={o.value} type="button" {...common} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</button>;
       })}
     </div>
@@ -265,7 +273,7 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
 }
 
 /** Bottom navigation bar (safe-area aware). */
-export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: (Option<T> & { badge?: number })[]; value: T; onChange: (v: T) => void; label?: string }) {
+export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: (Omit<Option<T>, 'badge'> & { badge?: number })[]; value: T; onChange: (v: T) => void; label?: string }) {
   return (
     <nav className="tnu-tabbar" aria-label={label}>
       {options.map((o) => (
@@ -291,9 +299,9 @@ export function Avatar({ src, name = '', size = 44, className }: { src?: string;
   );
 }
 
-export function Badge({ count, dot, tone = 'accent', max = 99, className, children }: { count?: number; dot?: boolean; tone?: 'accent' | 'muted' | 'danger' | 'success' | 'warning'; max?: number; className?: string; children?: ReactNode }) {
+export function Badge({ count, dot, tone = 'accent', max = 99, className, children }: { count?: number; dot?: boolean; tone?: 'accent' | 'muted' | 'danger' | 'success' | 'warning' | 'warn'; max?: number; className?: string; children?: ReactNode }) {
   if (!dot && !children && !count) return null;
-  return <span className={cx('tnu-badge', `tnu-badge--${tone}`, dot && 'tnu-badge--dot', className)}>{dot ? null : children ?? (count! > max ? `${max}+` : count)}</span>;
+  return <span className={cx('tnu-badge', `tnu-badge--${tone === 'warn' ? 'warning' : tone}`, dot && 'tnu-badge--dot', className)}>{dot ? null : children ?? (count! > max ? `${max}+` : count)}</span>;
 }
 
 export function Spinner({ size = 24, label = 'Loading' }: { size?: number; label?: string }) {

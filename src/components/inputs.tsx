@@ -106,11 +106,14 @@ export function Accordion({ items, multiple, value, defaultValue = [], onChange,
 
 /* ---------- Pager ---------- */
 export interface PagerProps {
-  /** Current page, starting at 1. */ page: number; pageCount: number; onPage: (page: number) => void;
+  /** Current page. Numbering starts at `base` (default 1). */ page: number; /** Number of pages. */ pageCount: number; onPage: (page: number) => void;
+  /** First page number: `1` (default) or `0` for zero-based APIs. Labels still show 1-based numbers. */ base?: 0 | 1;
   /** Pages shown each side of the current one. Default 1. */ siblings?: number; label?: string; labels?: { previous?: string; next?: string; page?: (n: number) => string }; className?: string;
 }
 /** Numbered pagination with ellipses: `1 … 4 5 6 … 20`. The current page carries `aria-current="page"`. */
-export function Pager({ page, pageCount, onPage, siblings = 1, label = 'Pagination', labels, className }: PagerProps) {
+export function Pager({ page: pageProp, pageCount, onPage: onPageProp, base = 1, siblings = 1, label = 'Pagination', labels, className }: PagerProps) {
+  const page = pageProp - base + 1;
+  const onPage = (n: number) => onPageProp(n + base - 1);
   const cur = Math.min(Math.max(1, page), Math.max(1, pageCount));
   const nums = new Set<number>([1, pageCount]);
   for (let n = cur - siblings; n <= cur + siblings; n++) if (n >= 1 && n <= pageCount) nums.add(n);

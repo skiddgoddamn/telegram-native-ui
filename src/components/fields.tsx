@@ -102,26 +102,33 @@ export function MultiSelect<T extends string>({ options, value, onChange, label,
 /* ---------- InlineEdit ---------- */
 export interface InlineEditProps {
   value: string;
-  /** Called with the trimmed new value when it changed and passed validation. */
-  onSave: (value: string) => void;
+  /**
+   * Called with the trimmed new value when it changed and passed validation. May return a promise: the field then stays in edit mode (disabled, `aria-busy`)
+   * until it resolves; if it rejects, the error message is shown and editing continues.
+   */
+  onSave: (value: string) => void | Promise<unknown>;
   /** Accessible name of the field, e.g. "Project name". */ label: string;
   placeholder?: string;
   /** Return an error message to keep editing, or nothing when valid. */ validate?: (value: string) => string | undefined | null | false;
   /** Hard input limit. */ maxLength?: number;
   /** Allow saving an empty value. Default true; when false an empty value keeps editing with `emptyMessage`. */ allowEmpty?: boolean; emptyMessage?: string;
+  /** Shown when an async `onSave` rejects and the rejection has no message. */ saveErrorMessage?: string;
+  /** Edit in a textarea: Enter adds a line, Ctrl/Cmd+Enter or leaving the field saves. */ multiline?: boolean; rows?: number;
+  /** Custom display of the value in view mode (a link, a formatted number, Markdown). The edit button still carries the plain value in its label. */ renderValue?: (value: string) => ReactNode;
   /** Controlled edit mode (e.g. to start editing from a menu item). Pair with `onEditingChange`. */ editing?: boolean; onEditingChange?: (editing: boolean) => void;
   /** Confirmation shown for 2s after a successful save (announced politely). */ savedMessage?: ReactNode;
   /** Start in edit mode (previews, tests). */ defaultEditing?: boolean; className?: string; editLabel?: string;
 }
 /** Click-to-edit text. Enter or blur saves, Escape cancels; focus returns to the display button after leaving edit mode. */
-export function InlineEdit({ value, onSave, label, placeholder = 'Empty', validate, maxLength, allowEmpty = true, emptyMessage = 'Required', editing: editingProp, onEditingChange, savedMessage, defaultEditing = false, className, editLabel = 'Edit' }: InlineEditProps) {
+export function InlineEdit({ value, onSave, label, placeholder = 'Empty', validate, maxLength, allowEmpty = true, emptyMessage = 'Required', saveErrorMessage = 'Could not save', multiline, rows = 3, renderValue, editing: editingProp, onEditingChange, savedMessage, defaultEditing = false, className, editLabel = 'Edit' }: InlineEditProps) {
   const [inner, setInner] = useState(defaultEditing);
   const editing = editingProp ?? inner;
   const setEditing = (v: boolean) => { setInner(v); onEditingChange?.(v); };
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const [saving, setSaving] = useState(false);
+  const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
   const done = useRef(false);
@@ -131,34 +138,49 @@ export function InlineEdit({ value, onSave, label, placeholder = 'Empty', valida
   useEffect(() => { if (!editing && refocus.current) { refocus.current = false; btn.current?.focus({ preventScroll: true }); } }, [editing]);
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 2000); return () => clearTimeout(t); }, [saved]);
   const start = () => { setDraft(value); setError(null); setSaved(false); setEditing(true); };
+  const leave = (restoreFocus: boolean) => { done.current = true; refocus.current = restoreFocus; setEditing(false); setError(null); };
   const finish = (save: boolean, restoreFocus: boolean) => {
-    if (done.current) return;
-    if (save) {
-      const next = draft.trim();
-      const msg = next === value ? null : (!allowEmpty && next === '' ? emptyMessage : validate?.(next) || null);
-      if (msg) { setError(msg); input.current?.focus(); return; }
-      done.current = true; refocus.current = restoreFocus; setEditing(false); setError(null);
-      if (next !== value) { haptic('selection'); onSave(next); if (savedMessage) setSaved(true); }
+    if (done.current || saving) return;
+    if (!save) { leave(restoreFocus); return; }
+    const next = draft.trim();
+    const msg = next === value ? null : (!allowEmpty && next === '' ? emptyMessage : validate?.(next) || null);
+    if (msg) { setError(msg); input.current?.focus(); return; }
+    if (next === value) { leave(restoreFocus); return; }
+    haptic('selection');
+    const result = onSave(next);
+    if (result && typeof (result as Promise<unknown>).then === 'function') {
+      done.current = true; setSaving(true); setError(null);
+      (result as Promise<unknown>).then(
+        () => { setSaving(false); leave(restoreFocus); if (savedMessage) setSaved(true); },
+        (e: unknown) => { done.current = false; setSaving(false); setError(e instanceof Error && e.message ? e.message : saveErrorMessage); requestAnimationFrame(() => input.current?.focus()); },
+      );
       return;
     }
-    done.current = true; refocus.current = restoreFocus; setEditing(false); setError(null);
+    leave(restoreFocus); if (savedMessage) setSaved(true);
   };
   if (!editing) {
     return (
       <span className={cx('tnu-inline-wrap', className)}>
-        <button ref={btn} type="button" className="tnu-inline" aria-label={`${editLabel} ${label}: ${value || placeholder}`} onClick={start}>
-          <span className={cx('tnu-inline__text', !value && 'tnu-inline__text--empty')}>{value || placeholder}</span><Icon name="edit" size={16} className="tnu-inline__icon" />
+        <button ref={btn} type="button" className={cx('tnu-inline', multiline && 'tnu-inline--multi')} aria-label={`${editLabel} ${label}: ${value || placeholder}`} onClick={start}>
+          <span className={cx('tnu-inline__text', !value && 'tnu-inline__text--empty')}>{value ? (renderValue ? renderValue(value) : value) : placeholder}</span><Icon name="edit" size={16} className="tnu-inline__icon" />
         </button>
         <span role="status" className="tnu-inline__saved">{saved ? savedMessage : null}</span>
       </span>
     );
   }
+  const common = {
+    ref: input, className: cx('tnu-inline__input', multiline && 'tnu-inline__input--multi'), value: draft, maxLength, 'aria-label': label, 'aria-invalid': !!error || undefined, 'aria-busy': saving || undefined,
+    'aria-describedby': error ? `${id}-err` : undefined, placeholder, disabled: saving,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => { setDraft(e.target.value); if (error) setError(null); },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' && (!multiline || e.ctrlKey || e.metaKey)) { e.preventDefault(); finish(true, true); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false, true); }
+    },
+    onBlur: () => finish(true, false),
+  };
   return (
-    <span className={cx('tnu-inline tnu-inline--editing', error && 'tnu-inline--error', className)}>
-      <input ref={input} className="tnu-inline__input" value={draft} maxLength={maxLength} aria-label={label} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} placeholder={placeholder}
-        onChange={(e) => { setDraft(e.target.value); if (error) setError(null); }}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true, true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false, true); } }}
-        onBlur={() => finish(true, false)} />
+    <span className={cx('tnu-inline tnu-inline--editing', multiline && 'tnu-inline--multi', error && 'tnu-inline--error', className)}>
+      {multiline ? <textarea {...common} rows={rows} /> : <input {...common} />}
       {error && <span id={`${id}-err`} role="alert" className="tnu-inline__err">{error}</span>}
     </span>
   );
