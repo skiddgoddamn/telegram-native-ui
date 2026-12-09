@@ -1,6 +1,6 @@
 {
   "name": "create-telegram-native-ui",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Scaffold a Next 16 Telegram Mini App with telegram-native-ui, nonce CSP and server-side initData validation.",
   "license": "MIT",
   "type": "module",
