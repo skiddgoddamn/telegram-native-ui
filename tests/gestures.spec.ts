@@ -85,7 +85,9 @@ test.describe('bottom sheet snap', () => {
   test('keyboard: arrows resize, arrow down at the lowest point closes', async ({ page }) => {
     await open(page, 'sheet-snap');
     const vh = page.viewportSize()!.height;
-    await page.getByRole('button', { name: 'Resize sheet' }).focus();
+    const grab = page.getByRole('button', { name: 'Resize sheet' });
+    await page.waitForTimeout(400); // let the open transition and its initial focus settle so the first key press measures from the resting snap
+    await expect(async () => { await grab.focus(); await expect(grab).toBeFocused(); }).toPass();
     await page.keyboard.press('ArrowUp');
     await expect.poll(() => h(page)).toBeGreaterThan(vh * 0.76);
     await page.keyboard.press('ArrowDown');
