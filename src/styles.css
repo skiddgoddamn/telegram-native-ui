@@ -962,7 +962,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-slh__newtxt { font-size: 16px; font-weight: 500; line-height: 1.25; }
 .tnu-slh__proj:active { background: var(--tnu-pressed); } .tnu-slh__proj:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 1px; }
 @media (hover: hover) { .tnu-slh__proj:hover { background: var(--tnu-fill); } }
-.tnu-slh__name { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--tg-accent); }
+.tnu-slh__name { min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--tg-text); }
 .tnu-slh__name small { margin-inline-start: 6px; font-size: 13px; font-weight: 400; color: var(--tg-hint); }
 .tnu-slh__chev { flex: none; color: var(--tg-accent); }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-slh__search { position: relative; display: flex; align-items: center; height: 36px; border-radius: 18px; background: var(--tnu-input-bg, var(--tnu-fill)); }
