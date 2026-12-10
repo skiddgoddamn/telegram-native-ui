@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.json", "include": ["src", "variants", "vite.config.ts"], "compilerOptions": { "noEmit": true, "rootDir": ".." } }
