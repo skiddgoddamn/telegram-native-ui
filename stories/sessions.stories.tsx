@@ -17,7 +17,7 @@ const projects: SessionProject[] = [
   { id: 'kit', name: 'telegram-native-ui', path: 'D:/projects/telegram-native-ui' },
 ];
 const sessions: SessionItem[] = [
-  { id: '1', projectId: 'kit', title: 'Session list and unified composer button', state: 'running', at: at(0, 14, 58) },
+  { id: '1', projectId: 'kit', title: 'Session list and unified composer button', state: 'running', at: at(0, 14, 58), timeLabel: 'now' },
   { id: '2', projectId: 'api', title: 'Fix refund webhook retries', preview: 'Waiting for your decision on the migration', state: 'attention', at: at(0, 14, 31) },
   { id: '3', projectId: 'web', title: 'Cart page layout on small screens', preview: 'Done. Updated 4 files, all tests pass.', state: 'done', unread: 2, at: at(0, 11, 5) },
   { id: '4', projectId: 'api2', title: 'Invoice PDF numbering', preview: 'Which prefix should the numbers use?', at: at(1, 18, 20) },
@@ -27,7 +27,7 @@ const sessions: SessionItem[] = [
   { id: '8', projectId: 'api2', title: 'Rate limits', preview: 'Added a token bucket', at: new Date(2025, 10, 20, 12, 0).getTime() },
 ];
 
-function Screen({ initialProject = null, loading, initialQuery = '' }: { initialProject?: string | null; loading?: boolean; initialQuery?: string }) {
+function Screen({ initialProject = null, loading, initialQuery = '', density }: { initialProject?: string | null; loading?: boolean; initialQuery?: string; density?: 'comfortable' | 'compact' }) {
   const [project, setProject] = useState<string | null>(initialProject);
   const [query, setQuery] = useState(initialQuery);
   const [sel, setSel] = useState<string | null>('2');
@@ -35,13 +35,14 @@ function Screen({ initialProject = null, loading, initialQuery = '' }: { initial
   return (
     <div className="sb-chat" data-testid="sessions">
       <SessionList sessions={sessions} projects={projects} projectId={project} onProjectChange={setProject} query={query} onQueryChange={setQuery}
-        selectedId={sel} onSelect={(s) => setSel(s.id)} onNewSession={() => {}} onMore={(x) => setMore(x.id)} loading={loading} now={NOW} locale="en-US" />
+        selectedId={sel} onSelect={(s) => setSel(s.id)} onNewSession={() => {}} onMore={(x) => setMore(x.id)} loading={loading} now={NOW} locale="en-US" density={density} />
       {more && <div data-testid="more">more:{more}</div>}
     </div>
   );
 }
 export const SessionListScreen: S = { render: () => <Screen /> };
 export const SessionListProject: S = { render: () => <Screen initialProject="api2" /> };
+export const SessionListCompact: S = { render: () => <div style={{ width: 300 }}><Screen density="compact" /></div>, globals: { platform: 'tdesktop' } };
 export const SessionListLoading: S = { render: () => <Screen loading /> };
 export const SessionListEmptySearch: S = { render: () => <Screen initialQuery="zzz" /> };
 export const ProjectSheetOpen: S = {

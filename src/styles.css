@@ -945,6 +945,21 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-sess[data-selected] .tnu-sess__dot { border-color: var(--tg-button); } .tnu-sess[data-selected] .tnu-sess__done { background: var(--tg-button-text); }
 .tnu-sess[data-selected] .tnu-sess__badge { background: var(--tg-button-text); color: var(--tg-button); }
 .tnu-sess[data-selected] .tnu-sess__btn::before, .tnu-sess[data-selected] + .tnu-sess .tnu-sess__btn::before { opacity: 0; }
+/* compact density: one line per session like a desktop IDE list (state dot, title, time), for wide side panes */
+.tnu-sl--compact .tnu-sl__list { padding-inline: 6px; }
+.tnu-sl--compact .tnu-sess.tnu-sess--compact { background: transparent; }
+.tnu-sess--compact .tnu-sess__btn, .tnu-sl--compact .tnu-sl__list > .tnu-sess--compact .tnu-sess__btn { min-height: 30px; padding: 4px 10px; gap: 8px; border-radius: 8px; }
+.tnu-sess--compact .tnu-sess__btn::before { display: none; }
+.tnu-sess--compact .tnu-sess__title { font-size: 13px; line-height: 20px; font-weight: 400; }
+.tnu-sess--compact .tnu-sess__time { font-size: 12px; min-width: 2.6em; text-align: end; }
+.tnu-sess__cdot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: transparent; }
+.tnu-sess__cdot--running { background: var(--tnu-green); animation: tnu-sess-pulse 1.6s infinite; } .tnu-sess__cdot--attention { background: #f59e0b; } .tnu-sess__cdot--error { background: var(--tg-destructive); } .tnu-sess__cdot--done { background: var(--tg-accent); }
+.tnu-sess--compact .tnu-sess__more { top: 50%; right: 6px; width: 26px; height: 26px; transform: translateY(-50%); }
+.tnu-sess--compact[data-selected] .tnu-sess__btn, .tnu-sess--compact[data-selected] .tnu-sess__btn:active { background: color-mix(in srgb, var(--tg-button) 18%, transparent); color: inherit; }
+@media (hover: hover) { .tnu-sess--compact[data-selected] .tnu-sess__btn:hover { background: color-mix(in srgb, var(--tg-button) 24%, transparent); } }
+.tnu-sess--compact[data-selected] .tnu-sess__title { font-weight: var(--tnu-w-strong); }
+.tnu-sess--compact[data-selected] .tnu-sess__time { color: var(--tg-hint); }
+.tnu-sess--compact[data-selected] .tnu-sess__cdot { box-shadow: none; }
 .tnu-sess--skeleton .tnu-sess__btn { pointer-events: none; } .tnu-sess--skeleton .tnu-sess__main { gap: 9px; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-sl__empty { padding: 48px 24px; text-align: center; color: var(--tg-hint); font-size: 15px; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-sl__empty { padding: 32px 14px; text-align: center; color: var(--tg-hint); font-size: 13px; line-height: 18px; }

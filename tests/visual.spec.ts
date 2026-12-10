@@ -44,7 +44,7 @@ for (const id of parity) for (const scheme of ['light', 'dark'] as const) {
 }
 
 // Session list + unified composer button (Sessions stories).
-const sessionShots = ['session-list-screen', 'session-list-project', 'session-list-loading', 'session-list-empty-search', 'project-sheet-open', 'composer-mic', 'composer-send'];
+const sessionShots = ['session-list-screen', 'session-list-project', 'session-list-loading', 'session-list-empty-search', 'session-list-compact', 'project-sheet-open', 'composer-mic', 'composer-send'];
 for (const id of sessionShots) for (const [platform, scheme] of combos) {
   test(`sessions ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
