@@ -29,14 +29,17 @@ export function App() {
     setSaved((s) => ({ ...s, [cur.id]: { ...body, ts: new Date().toISOString() } }));
     await fetch('/api/choice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   };
-  const done = Object.keys(saved).length;
+  const inBatch = REGISTRY.filter((e) => e.batch === cur.batch);
+  const done = inBatch.filter((e) => saved[e.id]).length;
+  const totalB = inBatch.length;
+  const posB = inBatch.indexOf(cur) + 1;
   const pick = saved[cur.id]?.choice as "A" | "B" | "C";
 
   return (
     <div className={'rv-app' + (dark ? ' rv-app--dark' : '')}>
       <header className="rv-top">
         <div className="rv-title"><b>{cur.title}</b><span>{cur.hint}</span></div>
-        <div className="rv-progress"><span>{i + 1}/{total}</span><i><b style={{ width: `${(done / total) * 100}%` }} /></i><span>{done} chosen</span></div>
+        <div className="rv-progress"><span>Batch {cur.batch}: {posB}/{totalB}</span><i><b style={{ width: `${(done / totalB) * 100}%` }} /></i><span>{done} chosen</span></div>
         <button className="rv-toggle" onClick={() => setDark(!dark)}>{dark ? 'Dark' : 'Light'}</button>
       </header>
       <main className="rv-grid">

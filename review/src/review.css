@@ -29,3 +29,14 @@ html,body{margin:0}
 .v-blue{color:var(--tg-accent)}
 .v-ico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:16px;flex:none}
 .v button{font:inherit;cursor:pointer}
+
+/* batch 2 helpers */
+@keyframes rv-spin{to{transform:rotate(360deg)}}
+@keyframes rv-wave{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes rv-pulse{50%{opacity:.45}}
+.v-h{padding:0 16px 6px;font-size:13px;color:var(--tg-hint);text-transform:uppercase;letter-spacing:.2px}
+.v-stack{display:flex;flex-direction:column;gap:18px;padding:16px}
+.sk-b{position:relative;overflow:hidden;background:color-mix(in srgb,var(--tg-hint) 22%,transparent);border-radius:6px}
+.sk-b::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent,rgba(255,255,255,.2) 50%,transparent);animation:rv-wave 2s cubic-bezier(.4,0,.6,1) infinite}
+.sk-p{background:color-mix(in srgb,var(--tg-hint) 22%,transparent);border-radius:6px;animation:rv-pulse 1.4s ease-in-out infinite}
+.tw-spin{width:40px;height:40px;animation:rv-spin 1s linear infinite}
