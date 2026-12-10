@@ -1,0 +1,31 @@
+html,body{margin:0}
+.rv-app{min-height:100vh;background:#e9ecef;color:#111;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+.rv-app--dark{background:#0e1216;color:#eee}
+.rv-top{display:flex;align-items:center;gap:24px;padding:14px 24px;position:sticky;top:0;z-index:5;background:inherit;border-bottom:1px solid #8884}
+.rv-title{display:flex;flex-direction:column;flex:1}.rv-title b{font-size:20px}.rv-title span{opacity:.6;font-size:13px}
+.rv-progress{display:flex;align-items:center;gap:10px;font-size:13px}.rv-progress i{width:160px;height:6px;border-radius:3px;background:#8883;overflow:hidden}.rv-progress i b{display:block;height:100%;background:#2aabee}
+.rv-toggle,.rv-foot button{font:inherit;padding:8px 18px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit;cursor:pointer}
+.rv-grid{display:flex;gap:28px;justify-content:center;padding:24px;flex:1;flex-wrap:wrap}
+.rv-col{width:390px;display:flex;flex-direction:column;gap:10px}
+.rv-col h3{margin:0;font-size:22px}.rv-col h3 small{font-size:13px;font-weight:500;opacity:.7;margin-left:8px}.rv-col h3 em{font-style:normal;margin-left:8px;background:#2aabee;color:#fff;padding:1px 8px;border-radius:9px;font-size:11px}
+.rv-phone{width:390px;height:500px;border-radius:28px;overflow:hidden;border:1px solid #8886;box-shadow:0 8px 30px #0003;transform:translateZ(0);position:relative;background:#000}
+.rv-phone__root{height:100%!important;min-height:0!important;overflow:auto;position:relative}
+.rv-note{margin:0;font-size:13px;opacity:.7;min-height:36px}
+.rv-pick{font:700 30px/1 system-ui;padding:10px;border-radius:16px;border:2px solid #2aabee;background:transparent;color:#2aabee;cursor:pointer}
+.rv-pick:hover{background:#2aabee22}.rv-pick--on{background:#2aabee;color:#fff}
+.rv-foot{display:flex;gap:12px;padding:14px 24px;border-top:1px solid #8884;position:sticky;bottom:0;background:inherit}
+.rv-foot input{flex:1;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid #8886;background:transparent;color:inherit}
+.rv-foot .rv-next{background:#2aabee;color:#fff;border-color:#2aabee}.rv-foot button:disabled{opacity:.4;cursor:default}
+
+/* variant helpers: all read the kit's --tg-* theme vars */
+.v{font-family:-apple-system,"SF Pro Text",Roboto,system-ui,sans-serif;color:var(--tg-text);background:var(--tg-secondary-bg);min-height:100%;padding:16px 0;box-sizing:border-box}
+.v-card{background:var(--tg-section-bg);border-radius:11px;margin:0 16px 16px;overflow:hidden}
+.v-pad{padding:0 16px 16px}
+.v-cap{padding:0 32px 6px;font-size:13px;color:var(--tg-hint);text-transform:uppercase;letter-spacing:.2px}
+.v-lbl{padding:10px 16px 4px;font-size:12px;color:var(--tg-hint)}
+.v-row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;position:relative}
+.v-row+.v-row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--tg-separator)}
+.v-row .t{flex:1}.v-row .val{color:var(--tg-hint)}
+.v-blue{color:var(--tg-accent)}
+.v-ico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:16px;flex:none}
+.v button{font:inherit;cursor:pointer}
