@@ -1,18 +1,31 @@
-# telegram-native-ui
+<p align="center"><img src=".github/assets/banner.png" alt="telegram-native-ui: Wallet, chat, settings, sessions, paywall and dashboard screens in light and dark" width="100%"></p>
 
-Native-feeling Telegram Mini App UI kit for **React 19** and **Next 16**: components, Telegram hooks and a theme that follows `themeParams`, built to run under a **strict CSP** (no inline styles, no eval).
+<h1 align="center">telegram-native-ui</h1>
 
-[Русская версия](README.ru.md)
+<p align="center">
+  <a href="https://www.npmjs.com/package/telegram-native-ui"><img src="https://img.shields.io/npm/v/telegram-native-ui?color=2481cc" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/telegram-native-ui"><img src="https://img.shields.io/npm/dm/telegram-native-ui" alt="npm downloads"></a>
+  <a href="https://bundlephobia.com/package/telegram-native-ui"><img src="https://img.shields.io/bundlephobia/minzip/telegram-native-ui" alt="bundle size"></a>
+  <a href="https://github.com/skiddgoddamn/telegram-native-ui/actions/workflows/ci.yml"><img src="https://github.com/skiddgoddamn/telegram-native-ui/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/telegram-native-ui" alt="license"></a>
+</p>
 
-| Wallet | Chat | Settings | Paywall |
-|---|---|---|---|
-| ![wallet](docs/screenshots/wallet-home-ios-light.png) | ![chat](docs/screenshots/chat-screen-ios-dark.png) | ![settings](docs/screenshots/settings-screen-android-light.png) | ![paywall](docs/screenshots/paywall-screen-android-dark.png) |
+<p align="center"><a href="https://skiddgoddamn.github.io/telegram-native-ui/">Storybook</a> | <a href="https://www.npmjs.com/package/telegram-native-ui">npm</a> | <a href="README.ru.md">Русская версия</a></p>
 
-Light/dark and iOS/Android variants of every screen live in `tests/__screenshots__` and are enforced by Playwright.
+Native-feeling Telegram Mini App UI kit for **React 19** and **Next 16**: components, Telegram hooks and a theme that follows `themeParams`, built to run under a **strict CSP** (no inline styles, no eval). One static stylesheet, no runtime CSS-in-JS, iOS and Android looks, light and dark.
 
-## Why
+`@telegram-apps/telegram-ui` targets React 18 and is not maintained; nothing else covers React 19 + Next 16 SSR + strict CSP + Wallet-style screens + chat/composer. This kit does.
 
-`@telegram-apps/telegram-ui` targets React 18 and is not maintained; nothing else covers React 19 + Next 16 SSR + strict CSP + Wallet-style screens + chat/composer. This kit does, with one static stylesheet and no runtime CSS-in-JS.
+## Features
+
+- 80+ components: primitives, wallet, chat and composer, sessions, overlays, fields, data views, flows (Stars paywall, onboarding).
+- Telegram hooks for the Bot API 6.1 - 9.x, feature-detected, no throwing on older clients.
+- Real Telegram palettes and per-platform layout (iOS inset lists, Android Material sections), `themeParams` take over inside Telegram.
+- Strict-CSP safe: no `style=""` in server HTML (covered by a test), nonce helpers and `buildCsp`.
+- Server helpers: `validateInitData`, `buildCsp`, `generateNonce`.
+- Accessibility: every story checked with axe (WCAG 2.1 AA), keyboard alternatives for gestures.
+- Visual regression: light/dark x iOS/Android baselines enforced in CI.
+- Tiny: core < 25 kB gz, hooks < 6 kB gz, data < 5 kB gz (size budget in CI).
 
 ## Quick start
 
@@ -22,7 +35,7 @@ cd my-app && npm install && cp .env.example .env.local   # set BOT_TOKEN
 npm run dev
 ```
 
-Or add to an existing app:
+Or add it to an existing app:
 
 ```bash
 npm i telegram-native-ui
@@ -47,29 +60,38 @@ import { AppRoot, Page, BalanceHeader, ActionButtonsRow } from 'telegram-native-
 import { useBackButton, useHaptics } from 'telegram-native-ui/hooks';
 ```
 
+Wrap your screens in `<AppRoot>` (it applies the theme and syncs the header/background bars), then compose `Page`, `Section`, `Cell`, `Button` and the rest.
+
+## Components
+
+| Group | Components |
+|---|---|
+| Primitives | `AppRoot Page List Section Cell CellIcon Button IconButton Input Textarea Select DateField Switch Checkbox SegmentedControl Tabs TabBar Avatar Badge Divider Spinner Skeleton Placeholder EmptyState ErrorState` |
+| Fields and inputs | `MultiSelect ListboxSelect InlineEdit ColorField Stepper Slider ProgressBar Accordion Pager SearchField FilePicker UploadButton` |
+| Pickers and cards | `Chip ToggleChip ChipGroup ChoiceCard Card QrCode` |
+| Wallet | `BalanceHeader ActionButtonsRow AssetRow TransactionRow AmountInput ConfirmScreen ResultScreen` |
+| Chat | `ChatBubble ChatList DateDivider TypingIndicator Composer VoiceMessage` |
+| Sessions | `SessionList SessionRow SessionListHeader` (project selector, search, running/unread states, skeleton, compact density) |
+| Overlays | `BottomSheet Drawer Popover Menu Modal ActionSheet Toast/useToast Tooltip` |
+| Shell and chrome | `AppShell Sidebar PageHeader Alert JumpButton` |
+| Flows | `Paywall (Stars) Onboarding PermissionPrompt` |
+| Data (`/data`) | `StatCard StatGrid Delta Sparkline AreaChart Funnel DataTable MasterDetail` |
+| Stickers (`/sticker`) | `Sticker CustomEmoji` |
+
+`Composer` is built for agent chats: hold-to-record (slide left cancels, slide up locks), `hasAttachments`, `running` + `onStop`, `maxVoiceMs`, `handle.stopRecording()`.
+
+Every component is documented with live examples in the [Storybook](https://skiddgoddamn.github.io/telegram-native-ui/). All components are `'use client'` where they use hooks and emit **no `style=""` attributes** in server HTML; dynamic values go through CSS variables set with the CSSOM.
+
 ## Entry points
 
 | Import | Contents |
 |---|---|
 | `telegram-native-ui` | components, theme utils (`toHexColor`, `applyTheme`) |
 | `telegram-native-ui/hooks` | Telegram hooks, `MainButton`, `mockTelegramEnv` |
-| `telegram-native-ui/data` | `StatCard`, `StatGrid`, `Delta`, `Sparkline`, `AreaChart`, `Funnel`, `DataTable`, `MasterDetail` (own SVG charts and table, zero extra deps, CSP-safe) |
+| `telegram-native-ui/data` | own SVG charts and table, zero extra deps, CSP-safe |
 | `telegram-native-ui/sticker` | `Sticker`, `CustomEmoji` (Lottie/TGS, lazy `lottie-web`, optional peer) |
 | `telegram-native-ui/server` | `validateInitData`, `buildCsp`, `generateNonce`, `getCustomEmojiPack` |
 | `telegram-native-ui/styles.css` | the one stylesheet |
-
-## Components
-
-Primitives: `AppRoot Page List Section Cell Button IconButton Input Textarea Select Switch Checkbox SegmentedControl Tabs TabBar Avatar Badge Divider Spinner Skeleton Placeholder EmptyState ErrorState`
-Wallet: `BalanceHeader ActionButtonsRow AssetRow TransactionRow AmountInput ConfirmScreen ResultScreen`
-Sessions: `SessionList SessionRow SessionListHeader` (project selector, search, running/unread states, skeleton)
-
-Chat: `ChatBubble ChatList DateDivider TypingIndicator Composer (hold-to-record, slide left cancels, slide up locks) VoiceMessage`
-- `Composer` agent-chat props: `hasAttachments` (Send with an empty field), `running` + `onStop` (Stop button), `maxVoiceMs` (auto-finish recording), `handle.stopRecording()`.
-Overlays: `BottomSheet (drag, snap points, focus trap) Modal ActionSheet Toast/useToast Tooltip`
-Flows: `Paywall (Stars) Onboarding PermissionPrompt`
-
-All components are `'use client'` where they use hooks and emit **no `style=""` attributes** in server HTML (covered by a test). Dynamic values go through CSS variables set with the CSSOM.
 
 ## Hooks
 
@@ -95,21 +117,6 @@ Every hook feature-detects by Bot API version and returns `supported: false` (or
 
 `<CustomEmoji index={3} />` loads from your server route (`/api/emoji/RestrictedEmoji/3` in the starter). The server fetches the set with **your own bot token** via `getCustomEmojiPack`. The kit never ships third-party emoji artwork; the repo contains only own sample animations. For local development run `node scripts/fetch-emoji.mjs` (output is git-ignored).
 
-## Development
-
-```bash
-npm test                 # Vitest + Testing Library (hooks, components, server, CSP-safe SSR)
-npm run build && npm run size   # size budget: core < 25 kB gz, hooks < 6 kB gz, data < 5 kB gz
-npm run build-storybook && npm run test:visual   # Playwright screenshots, light/dark x ios/android
-npm run test:starter     # builds the starter with strict CSP and fails on violations
-```
-
-Bot API support: hooks target Bot API 6.1 - 9.x and degrade on older clients.
-
-## License
-
-MIT. Third-party emoji/sticker sets keep their authors' rights and are never bundled.
-
 ## Native look per platform
 
 Fallback palettes (outside Telegram: SSR first paint, browser, Storybook) are Telegram's real defaults, separate for iOS light/dark, Android light/dark and Web/Desktop, with sources in [docs/AUDIT-telegram-style.md](docs/AUDIT-telegram-style.md). Inside Telegram `themeParams` take over. Layout follows the platform: iOS inset-grouped lists (radius 11, 44pt rows, colored `CellIcon` tiles, hairline separators, round checkboxes, trailing-checkmark radios); Android full-width sections with blue sentence-case headers, plain icons, no chevrons, 50dp rows, a Material switch, tabs instead of the segmented control, a flat composer with the emoji button inside left and a paper-plane send. Chat bubbles use Telegram's bubble colors, a real tail and grouped corners; `<ChatList wallpaper>` adds the kit's own pattern.
@@ -120,6 +127,16 @@ Popups: use Telegram's native ones first, `usePopup().confirm / alert / show` (U
 
 Every story is checked with axe (WCAG 2.1 AA) in light and dark on iOS and Android (`npm run test:a11y`). Telegram's own colors are applied unchanged by default, even where Telegram's defaults miss 4.5:1 (white on the accent fill, grey hints, bubble time stamps). Those exact elements are listed as Telegram-default exceptions in `tests/a11y.spec.ts` (color-contrast only; every other rule still runs on them). Opt into AA with `<AppRoot ensureContrast>` (or `applyTheme(app, el, { ensureContrast: true })`), which nudges text-like colors and the button fill just far enough to pass. Swipe gestures have keyboard and screen-reader alternatives: the voice button starts a locked recording on Enter/Space (Escape cancels), `BottomSheet` snap points resize with arrow keys on the handle and close via an off-screen button, `Tabs` and `SegmentedControl` use roving arrow/Home/End navigation.
 
-## Development
+## Documentation
 
-`npm run verify` (lint, types, unit tests, build), `npm run test:a11y` (axe + touch gestures against Storybook), `npm run test:visual`, `npm run test:starter`, `npm run test:cli` (packs both packages, scaffolds an app from the tarballs, builds it and runs its strict-CSP e2e). Releases go through changesets (`npm run changeset`); the release workflow publishes with provenance and needs the `NPM_TOKEN` repository secret.
+- [Storybook](https://skiddgoddamn.github.io/telegram-native-ui/) - every component, light/dark, iOS/Android
+- [docs/SPEC.md](docs/SPEC.md), [docs/AUDIT-telegram-style.md](docs/AUDIT-telegram-style.md), [docs/REFERENCE-botfather.md](docs/REFERENCE-botfather.md)
+- [CHANGELOG](CHANGELOG.md)
+
+## Contributing
+
+Issues and PRs are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Quick check before a PR: `npm run verify` (lint, types, unit tests, build). Bot API support: hooks target 6.1 - 9.x and degrade on older clients.
+
+## License
+
+[MIT](LICENSE). Third-party emoji/sticker sets keep their authors' rights and are never bundled.
