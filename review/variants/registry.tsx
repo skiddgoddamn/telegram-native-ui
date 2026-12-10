@@ -3,9 +3,10 @@ import * as C from './controls';
 import * as L from './lists';
 import * as O from './overlays';
 import * as B from './batch2';
+import * as R from './refine';
 
 export interface Variant { label: string; note: string; current?: boolean; Comp: ComponentType }
-export interface Entry { batch?: 1 | 2; id: string; title: string; hint: string; variants: [Variant, Variant, Variant] }
+export interface Entry { batch?: 1 | 2 | 3; id: string; title: string; hint: string; variants: [Variant, Variant, Variant] }
 
 /** Batch 1 (most used first). To add a batch: create variants in a new file, append entries here. */
 const BATCH1: Entry[] = [
@@ -109,4 +110,37 @@ const BATCH2: Entry[] = [
     { label: 'iOS stepper', note: 'iOS UIStepper capsule (Telegram iOS has no stepper; platform convention).', Comp: B.StepB },
     { label: 'Round buttons', note: 'Material quantity: round outlined buttons around the value.', Comp: B.StepC } ] },
 ];
-export const REGISTRY: Entry[] = [...BATCH1.map((e) => ({ ...e, batch: 1 as const })), ...BATCH2.map((e) => ({ ...e, batch: 2 as const }))];
+
+/** Refine batch (shown first): all options stay in the current kit's visual language. Ids are prefixed refine-. */
+const REFINE: Entry[] = [
+  { id: 'refine-section', title: 'Refine: Section header + footer', hint: 'your pick: iOS uppercase', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Section as is (18/28 bold header).', Comp: R.SecA },
+    { label: 'Kit + iOS uppercase', note: 'Taken from iOS B: 13px uppercase hint header, 13px footer, 16px inset, 18px between groups. Kit rows, radius and separators unchanged.', Comp: R.SecB },
+    { label: 'Kit + light touch', note: 'Taken from iOS B: small hint-colored header and footer inset 16px, 18px group spacing. Header stays sentence case, 14px semibold.', Comp: R.SecC } ] },
+  { id: 'refine-empty', title: 'Refine: Empty state', hint: 'your pick: big emoji + wide CTA', variants: [
+    { label: 'Current kit', current: true, note: 'Kit EmptyState as is.', Comp: R.EmpA },
+    { label: 'Kit + big emoji + wide CTA', note: 'Taken from B: 96px emoji art, no bubble, full-width 50px action. Kit title, text colours and radius.', Comp: R.EmpB },
+    { label: 'Kit + light touch', note: 'Taken from B: icon without the tinted bubble and 260px text width. Normal kit button.', Comp: R.EmpC } ] },
+  { id: 'refine-checkbox', title: 'Refine: Checkbox / radio', hint: 'your pick: iOS list with trailing check', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Checkbox rows.', Comp: R.ChkA },
+    { label: 'Kit selectable cells', note: 'Taken from iOS list: whole row selects, trailing blue check. Built from kit Section + Cell selected.', Comp: R.ChkB },
+    { label: 'Kit cells + trailing box', note: 'Taken from iOS list: whole row toggles and the control sits at the end. Kit checkbox box kept.', Comp: R.ChkC } ] },
+  { id: 'refine-date', title: 'Refine: Date picker', hint: 'your pick: iOS wheels', variants: [
+    { label: 'Current kit', current: true, note: 'Kit DateField.', Comp: R.DatA },
+    { label: 'Kit wheels', note: 'Taken from iOS wheels: three scrolling columns with a highlight band, in kit Section, soft accent band and kit text size.', Comp: R.DatB },
+    { label: 'Kit row + inline wheels', note: 'Taken from iOS wheels: kit Cell showing the date, wheels expand under it on tap.', Comp: R.DatC } ] },
+  { id: 'refine-banner', title: 'Refine: Banner / info card', hint: 'your pick: Web K pinned strip', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Alert and Card.', Comp: R.BanA },
+    { label: 'Kit pinned strip', note: 'Taken from Web K strip: 2px accent line, accent title, hint text, close icon. Kit radius, fill and Card.', Comp: R.BanB },
+    { label: 'Kit Alert + accent edge', note: 'Taken from Web K strip: flat fill with a 3px accent edge on the kit Alert, no outline.', Comp: R.BanC } ] },
+  { id: 'refine-mainbutton', title: 'Refine: Bottom main button', hint: 'your pick: split buttons + loading', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Button stretched in a bar.', Comp: R.MbA },
+    { label: 'Kit split + loading', note: 'Taken from Android split: Cancel and primary side by side, loading state. Kit Button size l and radius.', Comp: R.MbB },
+    { label: 'Kit primary + plain', note: 'Taken from the split idea: wide primary and a plain secondary, no pills.', Comp: R.MbC } ] },
+  { id: 'refine-tooltip', title: 'Refine: Tooltip', hint: 'your pick: Web K dark tooltip with arrow', variants: [
+    { label: 'Current kit', current: true, note: 'Kit tooltip bubble (shown open).', Comp: R.TipA },
+    { label: 'Kit + blur + arrow', note: 'Taken from Web K: translucent dark blur bubble, arrow, soft shadow. Kit radius and 13px type.', Comp: R.TipB },
+    { label: 'Kit + arrow', note: 'Taken from Web K: only the arrow pointer added to the kit bubble.', Comp: R.TipC } ] },
+];
+
+export const REGISTRY: Entry[] = [...REFINE.map((e) => ({ ...e, batch: 3 as const })), ...BATCH1.map((e) => ({ ...e, batch: 1 as const })), ...BATCH2.map((e) => ({ ...e, batch: 2 as const }))];
