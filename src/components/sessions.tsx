@@ -18,7 +18,10 @@ export interface SessionItem {
   projectId?: string;
   /** `running` pulses a green dot on the avatar, `attention` waits for the user, `done` and `error` mark an unseen result. */ state?: SessionState;
   /** Unread counter (blue badge). */ unread?: number;
+  /** Replaces the date text computed from `at` (e.g. a localized "now" while the session runs). `at` still fills the `<time dateTime>`. */ timeLabel?: string;
 }
+/** `comfortable`: avatar and two lines (title, preview). `compact`: one dense line like a desktop IDE list (state dot, title, time), for wide side panes. */
+export type SessionDensity = 'comfortable' | 'compact';
 export interface SessionListLabels {
   project?: string; pickPath?: string; allProjects?: string; newSession?: string; search?: string; clear?: string; empty?: string; emptySearch?: string;
   running?: string; attention?: string; done?: string; error?: string; more?: string; list?: string; close?: string;
@@ -75,8 +78,9 @@ export interface SessionRowProps {
   /** Long press (touch), right click or the hover-only "more" button. Open your menu here. */ onMore?: (s: SessionItem) => void;
   /** Project name shown before the preview (used when the list shows all projects). */ projectName?: string;
   now?: number | Date; locale?: string; labels?: SessionListLabels; className?: string;
+  density?: SessionDensity;
 }
-export function SessionRow({ session: s, selected, onSelect, onMore, projectName, now, locale, labels, className }: SessionRowProps) {
+export function SessionRow({ session: s, selected, onSelect, onMore, projectName, now, locale, labels, className, density = 'comfortable' }: SessionRowProps) {
   const L = { ...LABELS, ...labels };
   const lp = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const swallow = useRef(false);
@@ -84,10 +88,11 @@ export function SessionRow({ session: s, selected, onSelect, onMore, projectName
   useEffect(() => stop, []);
   const state = s.state;
   const stateText = state && state !== 'running' ? L[state] : undefined;
-  const time = formatSessionTime(s.at, now, locale);
+  const time = s.timeLabel || formatSessionTime(s.at, now, locale);
+  const compact = density === 'compact';
   const preview = state === 'running' ? <span className="tnu-sess__live">{L.running}<i aria-hidden="true">...</i></span> : s.preview;
   return (
-    <li className={cx('tnu-sess', className)} data-state={state} data-selected={selected || undefined}>
+    <li className={cx('tnu-sess', compact && 'tnu-sess--compact', className)} title={compact ? s.title : undefined} data-state={state} data-selected={selected || undefined}>
       <button type="button" className="tnu-sess__btn" aria-current={selected ? 'true' : undefined}
         onClick={() => { if (swallow.current) { swallow.current = false; return; } haptic('selection'); onSelect?.(s); }}
         onContextMenu={onMore ? (e) => { e.preventDefault(); onMore(s); } : undefined}
@@ -99,20 +104,21 @@ export function SessionRow({ session: s, selected, onSelect, onMore, projectName
         } : undefined}
         onPointerMove={(e) => { if (lp.current && Math.hypot(e.clientX - lp.current.x, e.clientY - lp.current.y) > 10) stop(); }}
         onPointerUp={stop} onPointerCancel={stop} onPointerLeave={stop}>
-        <span className="tnu-sess__av">
+        {compact ? <i className={cx('tnu-sess__cdot', state && `tnu-sess__cdot--${state}`)} aria-hidden="true" />
+        : <span className="tnu-sess__av">
           <Avatar name={s.title} size={34} />
           {(state === 'running' || state === 'attention' || state === 'error') && <i className={cx('tnu-sess__dot', `tnu-sess__dot--${state}`)} aria-hidden="true" />}
-        </span>
+        </span>}
         <span className="tnu-sess__main">
           <span className="tnu-sess__row">
             <span className="tnu-sess__title">{s.title}</span>
-            {time && <time className="tnu-sess__time" dateTime={new Date(toMs(s.at)).toISOString()}>{time}</time>}
+            {time && <time className="tnu-sess__time" dateTime={Number.isNaN(toMs(s.at)) ? undefined : new Date(toMs(s.at)).toISOString()}>{time}</time>}
           </span>
-          <span className="tnu-sess__row">
+          {!compact && <span className="tnu-sess__row">
             <span className="tnu-sess__preview">{projectName && <span className="tnu-sess__proj">{projectName}</span>}{preview}</span>
             {state === 'attention' ? <Badge tone="warning" className="tnu-sess__badge">!</Badge> : !!s.unread && <Badge count={s.unread} className="tnu-sess__badge" />}
             {state === 'done' && !s.unread && <span className="tnu-sess__done" aria-hidden="true" />}
-          </span>
+          </span>}
         </span>
         {stateText && <span className="tnu-sr">{stateText}</span>}
       </button>
@@ -196,8 +202,9 @@ export interface SessionListProps extends Omit<SessionListHeaderProps, 'classNam
   /** Set to `false` when you filter by project and query yourself (e.g. on the server). Default: the list filters by `projectId` and `query`. */ filter?: boolean;
   /** Shown when there is nothing to list; a default is used otherwise. */ empty?: ReactNode;
   now?: number | Date; locale?: string; className?: string;
+  /** Row layout; `compact` drops avatars and previews for wide desktop panes. Default `comfortable`. */ density?: SessionDensity;
 }
-export function SessionList({ sessions, selectedId, onSelect, onMore, loading, skeletonRows = 8, filter = true, empty, now, locale, className, ...head }: SessionListProps) {
+export function SessionList({ sessions, selectedId, onSelect, onMore, loading, skeletonRows = 8, filter = true, empty, now, locale, className, density = 'comfortable', ...head }: SessionListProps) {
   const L = { ...LABELS, ...head.labels };
   const { projectId = null, query = '' } = head;
   const projects = head.projects ?? NO_PROJECTS;
@@ -206,11 +213,11 @@ export function SessionList({ sessions, selectedId, onSelect, onMore, loading, s
   const rows = filter ? sessions.filter((s) => (!projectId || s.projectId === projectId) && (!q || s.title.toLowerCase().includes(q) || (typeof s.preview === 'string' && s.preview.toLowerCase().includes(q)))) : sessions;
   const hasHead = projects.length > 0 || !!head.onNewSession || !!head.onQueryChange;
   return (
-    <div className={cx('tnu-sl', className)}>
+    <div className={cx('tnu-sl', density === 'compact' && 'tnu-sl--compact', className)}>
       {hasHead && <SessionListHeader {...head} />}
       <ul className="tnu-sl__list" aria-label={L.list} aria-busy={loading || undefined}>
         {loading ? Array.from({ length: skeletonRows }, (_, i) => <SessionRowSkeleton key={i} i={i} />)
-          : rows.map((s) => <SessionRow key={s.id} session={s} selected={s.id === selectedId} onSelect={onSelect} onMore={onMore} now={now} locale={locale} labels={head.labels}
+          : rows.map((s) => <SessionRow key={s.id} session={s} selected={s.id === selectedId} onSelect={onSelect} onMore={onMore} now={now} locale={locale} labels={head.labels} density={density}
               projectName={!projectId && projects.length > 1 && s.projectId ? names.get(s.projectId) && [names.get(s.projectId)!.name, names.get(s.projectId)!.hint].filter(Boolean).join(' \u00b7 ') : undefined} />)}
       </ul>
       {!loading && rows.length === 0 && <div className="tnu-sl__empty" role="status">{empty ?? (q ? L.emptySearch : L.empty)}</div>}

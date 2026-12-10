@@ -239,3 +239,41 @@ describe('SessionList onPickPath', () => {
     expect(screen.queryByText('Choose a folder...')).toBeNull();
   });
 });
+
+describe('SessionRow time label and density', () => {
+  const rows: SessionItem[] = [
+    { id: 'r', title: 'Running one', preview: 'p1', state: 'running', at: d(0, 14, 59), timeLabel: 'now' },
+    { id: 'o', title: 'Older one', preview: 'p2', state: 'done', at: d(2) },
+  ];
+  it('timeLabel replaces the computed date text and keeps the machine-readable dateTime', () => {
+    const { container } = W(<SessionList sessions={rows} now={NOW} locale="en-US" />);
+    const times = container.querySelectorAll('time.tnu-sess__time');
+    expect(times[0]!.textContent).toBe('now');
+    expect(times[0]!.getAttribute('datetime')).toBe(new Date(d(0, 14, 59)).toISOString());
+    expect(times[1]!.textContent).toBe('Mon');
+  });
+  it('a timeLabel without `at` still renders and has no dateTime', () => {
+    const { container } = W(<SessionList sessions={[{ id: 'x', title: 'No date', timeLabel: 'now' }]} />);
+    const t = container.querySelector('time.tnu-sess__time')!;
+    expect(t.textContent).toBe('now'); expect(t.hasAttribute('datetime')).toBe(false);
+  });
+  it('compact density is one line: state dot, title, time; no avatar, no preview', () => {
+    const onSel = vi.fn();
+    const { container } = W(<SessionList sessions={rows} density="compact" selectedId="o" onSelect={onSel} now={NOW} locale="en-US" />);
+    expect(container.querySelector('.tnu-sl--compact')).toBeTruthy();
+    expect(container.querySelectorAll('.tnu-sess--compact')).toHaveLength(2);
+    expect(container.querySelector('.tnu-sess__av')).toBeNull();
+    expect(container.querySelector('.tnu-sess__preview')).toBeNull();
+    expect(container.querySelector('.tnu-sess__cdot--running')).toBeTruthy();
+    expect(container.querySelector('.tnu-sess__cdot--done')).toBeTruthy();
+    expect(container.querySelector('.tnu-sess--compact')!.getAttribute('title')).toBe('Running one');
+    expect(container.querySelector('[data-selected] .tnu-sess__title')!.textContent).toBe('Older one');
+    fireEvent.click(screen.getByRole('button', { name: /Older one/ }));
+    expect(onSel).toHaveBeenCalledWith(rows[1]);
+  });
+  it('comfortable stays the default with avatars and previews', () => {
+    const { container } = W(<SessionList sessions={rows} now={NOW} />);
+    expect(container.querySelector('.tnu-sl--compact')).toBeNull();
+    expect(container.querySelectorAll('.tnu-sess__av')).toHaveLength(2);
+  });
+});
