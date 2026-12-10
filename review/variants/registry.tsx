@@ -62,51 +62,51 @@ const BATCH1: Entry[] = [
 const BATCH2: Entry[] = [
   { id: 'checkbox', title: 'Checkbox / radio', hint: 'multi and single choice', variants: [
     { label: 'Kit Checkbox', current: true, note: 'Kit Checkbox + radio in Sections.', Comp: B.CheckA },
-    { label: 'Web K square', note: 'MATCHES Telegram Web K: 20px square, 5px radius, 2px grey border, fill + check draw 0.2s.', Comp: B.CheckB },
-    { label: 'iOS checkmark list', note: 'MATCHES Telegram iOS: single choice = trailing blue check; multi = round fill.', Comp: B.CheckC } ] },
+    { label: 'iOS list', note: 'MATCHES Telegram iOS (ItemListUI): 16px left inset, hairline separators, 44px rows, 17px text, trailing blue check for single choice.', Comp: B.CheckC },
+    { label: 'Web K square', note: 'Telegram Web K: 20px square, 5px radius, 2px grey border, fill + check draw 0.2s.', Comp: B.CheckB }] },
   { id: 'slider', title: 'Slider', hint: 'volume, ranges', variants: [
     { label: 'Kit Slider', current: true, note: 'Kit Slider with label and value.', Comp: B.SliderA },
-    { label: 'Web K range', note: 'MATCHES Telegram Web K: 5px track, accent fill, small round thumb.', Comp: B.SliderB },
-    { label: 'iOS slider', note: 'MATCHES Telegram iOS: 4px track, 28px white thumb with shadow, end icons.', Comp: B.SliderC } ] },
+    { label: 'iOS slider', note: 'MATCHES Telegram iOS: thin track, large white thumb with shadow, end icons.', Comp: B.SliderC },
+    { label: 'Web K range', note: 'Telegram Web K: 5px track, accent fill, small round thumb.', Comp: B.SliderB }] },
   { id: 'progress', title: 'Progress / spinner', hint: 'upload, loading', variants: [
     { label: 'Kit ProgressBar + Spinner', current: true, note: 'Kit ProgressBar, indeterminate, Spinner.', Comp: B.ProgA },
-    { label: 'Web K preloader', note: 'MATCHES Telegram Web K: 5px bar; spinner is a 75% arc, 3px round stroke, 1s linear.', Comp: B.ProgB },
-    { label: 'Material ring + bar', note: 'MATCHES Telegram Android: 4px indeterminate bar, ring with percent.', Comp: B.ProgC } ] },
+    { label: 'iOS indicator', note: 'MATCHES Telegram iOS (ActivityIndicator): 22px ring, 2px line, 30deg cutout, slow spin; thin bar.', Comp: B.ProgIos },
+    { label: 'Web K preloader', note: 'Telegram Web K: 5px bar; spinner is a 75% arc, 3px round stroke, 1s linear.', Comp: B.ProgB }] },
   { id: 'skeleton', title: 'Skeleton / loading list', hint: 'placeholder while loading', variants: [
     { label: 'Kit SkeletonList', current: true, note: 'Kit SkeletonList.', Comp: B.SkelA },
-    { label: 'Shimmer wave', note: 'MATCHES Telegram Web K: light band sweeps 2s cubic-bezier(.4,0,.6,1), band alpha .2.', Comp: B.SkelB },
-    { label: 'Pulse', note: 'Opacity pulse (Telegram Android style placeholders), no sweeping band.', Comp: B.SkelC } ] },
+    { label: 'iOS shimmer rows', note: 'iOS-style rows, 16px inset, hairline separators, soft grey sweep (approximate, not measured).', Comp: B.SkelIos },
+    { label: 'Web K shimmer', note: 'Telegram Web K: light band sweeps 2s cubic-bezier(.4,0,.6,1), band alpha .2.', Comp: B.SkelB }] },
   { id: 'chips', title: 'Chips / tags / filters', hint: 'filter lists, pick tags', variants: [
     { label: 'Kit ChipGroup', current: true, note: 'Kit ChipGroup with counts.', Comp: B.ChipsA },
-    { label: 'Folder pills', note: 'MATCHES Telegram Web K chat folders: 40px bar, 14px pills, counts in accent.', Comp: B.ChipsB },
-    { label: 'Material filter chips', note: 'MATCHES Telegram Android / Material: 32px, 8px radius, outlined, check when on.', Comp: B.ChipsC } ] },
+    { label: 'iOS folder tabs', note: 'iOS chat-folder text tabs with count badge and underline (approximate, not measured).', Comp: B.ChipsIos },
+    { label: 'Web K folder pills', note: 'Telegram Web K chat folders: 40px bar, 14px pills, counts in accent.', Comp: B.ChipsB }] },
   { id: 'search', title: 'Search field', hint: 'filter chats and lists', variants: [
     { label: 'Kit SearchField', current: true, note: 'Kit SearchField.', Comp: B.SearchA },
-    { label: 'Web K pill', note: 'MATCHES Telegram Web K: 44px, fully round, 1px border, accent border on focus.', Comp: B.SearchB },
-    { label: 'iOS grey + Cancel', note: 'MATCHES Telegram iOS: 36px grey field, 10px radius, Cancel link on focus.', Comp: B.SearchC } ] },
+    { label: 'iOS grey + Cancel', note: 'MATCHES Telegram iOS (SearchBarNode): 36px field, ~10.5px radius, 17px text, semibold-less Cancel link on focus.', Comp: B.SearchC },
+    { label: 'Web K pill', note: 'Telegram Web K: 44px, fully round, 1px border, accent border on focus.', Comp: B.SearchB }] },
   { id: 'menu', title: 'Context menu', hint: 'long press / right click', variants: [
     { label: 'Kit Menu', current: true, note: 'Kit Menu (opened).', Comp: B.MenuA },
-    { label: 'Web K menu', note: 'MATCHES Telegram Web K: 16px radius, icon left, 180px min, blur, soft shadow.', Comp: B.MenuB },
-    { label: 'iOS context menu', note: 'MATCHES Telegram iOS: 250px blurred card, icon right, hairline separators.', Comp: B.MenuC } ] },
+    { label: 'iOS context menu', note: 'MATCHES Telegram iOS: 250px blurred card, icon right, hairline separators.', Comp: B.MenuC },
+    { label: 'Web K menu', note: 'Telegram Web K: 16px radius, icon left, 180px min, blur, soft shadow.', Comp: B.MenuB }] },
   { id: 'date', title: 'Date picker', hint: 'choose a date', variants: [
     { label: 'Kit DateField', current: true, note: 'Kit DateField.', Comp: B.DateA },
-    { label: 'Calendar popup', note: 'MATCHES Telegram Web K date popup: month header 20px, round day cells, text buttons.', Comp: B.DateB },
-    { label: 'iOS wheels', note: 'MATCHES Telegram iOS: three scrolling wheels with a highlight band.', Comp: B.DateC } ] },
+    { label: 'iOS wheels', note: 'MATCHES Telegram iOS: three scrolling wheels with a highlight band.', Comp: B.DateC },
+    { label: 'Calendar popup', note: 'Telegram Web K date popup: month header 20px, round day cells, text buttons.', Comp: B.DateB }] },
   { id: 'banner', title: 'Banner / info card', hint: 'pinned info, promo', variants: [
     { label: 'Kit Alert + Card', current: true, note: 'Kit Alert and Card.', Comp: B.BannerA },
-    { label: 'Pinned strip + card', note: 'MATCHES Telegram Web K: 2px accent line, title + hint text, close; flat 16px card.', Comp: B.BannerB },
-    { label: 'Promo + notification card', note: 'MATCHES Telegram iOS / Android: gradient promo, floating card with action.', Comp: B.BannerC } ] },
+    { label: 'iOS promo + notification card', note: 'MATCHES Telegram iOS: gradient promo card, floating notification card with action.', Comp: B.BannerC },
+    { label: 'Web K pinned strip', note: 'Telegram Web K: 2px accent line, title + hint text, close; flat 16px card.', Comp: B.BannerB }] },
   { id: 'mainbutton', title: 'Bottom main button', hint: 'WebApp MainButton + secondary', variants: [
     { label: 'Kit Button in bar', current: true, note: 'Kit Button stretched in a bottom bar.', Comp: B.MainA },
-    { label: 'Main + secondary stacked', note: 'MATCHES Telegram WebApp iOS: 50px / 12px radius, secondary below.', Comp: B.MainB },
-    { label: 'Split pills + progress', note: 'MATCHES Telegram WebApp Android: side-by-side pills, loading state.', Comp: B.MainC } ] },
+    { label: 'Main + secondary stacked', note: 'MATCHES Telegram WebApp iOS (WebApp docs, not measured from iOS source): 50px / 12px radius, secondary below.', Comp: B.MainB },
+    { label: 'Split pills + progress', note: 'Android-style alternative: side-by-side pills, loading state.', Comp: B.MainC } ] },
   { id: 'tooltip', title: 'Tooltip / popover', hint: 'hints and confirmations', variants: [
     { label: 'Kit Tooltip', current: true, note: 'Kit Tooltip (hover/focus the button).', Comp: B.TipA },
-    { label: 'Web K tooltip', note: 'MATCHES Telegram Web K: dark 74% blur, 15px radius, 9/16 padding, 19x8 arrow.', Comp: B.TipB },
-    { label: 'iOS callout + Android tooltip', note: 'MATCHES Telegram iOS callout card and Android plain tooltip.', Comp: B.TipC } ] },
+    { label: 'iOS callout + Android tooltip', note: 'MATCHES Telegram iOS callout card (plus Android plain tooltip).', Comp: B.TipC },
+    { label: 'Web K tooltip', note: 'Telegram Web K: dark 74% blur, 15px radius, 9/16 padding, 19x8 arrow.', Comp: B.TipB }] },
   { id: 'stepper', title: 'Stepper / quantity', hint: 'counts in carts and forms', variants: [
     { label: 'Kit Stepper', current: true, note: 'Kit Stepper.', Comp: B.StepA },
-    { label: 'iOS stepper', note: 'iOS UIStepper capsule (Telegram has no stepper; platform convention).', Comp: B.StepB },
+    { label: 'iOS stepper', note: 'iOS UIStepper capsule (Telegram iOS has no stepper; platform convention).', Comp: B.StepB },
     { label: 'Round buttons', note: 'Material quantity: round outlined buttons around the value.', Comp: B.StepC } ] },
 ];
 export const REGISTRY: Entry[] = [...BATCH1.map((e) => ({ ...e, batch: 1 as const })), ...BATCH2.map((e) => ({ ...e, batch: 2 as const }))];

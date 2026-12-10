@@ -55,6 +55,19 @@ export function ProgC() {
     <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>{ring(62)}{ring(15)}<Arc size={32} w={4} /></div><div style={{ fontSize: 13, color: hint }}>Material: 4px bar and ring with percent.</div></Col>;
 }
 
+export function ProgIos() {
+  const Ring = ({ d = 22 }: { d?: number }) => <svg className="tw-spin" style={{ width: d, height: d, animationDuration: '1.2s' }} viewBox="0 0 22 22"><path d="M21 11a10 10 0 1 1-4.9-8.6" fill="none" stroke={acc} strokeWidth="2" strokeLinecap="round" transform="rotate(30 11 11)" /></svg>;
+  return <Col><div style={{ height: 2, borderRadius: 1, background: 'color-mix(in srgb,var(--tg-hint) 25%,transparent)' }}><div style={{ width: '62%', height: '100%', background: acc, borderRadius: 1 }} /></div><div style={{ display: 'flex', gap: 24, alignItems: 'center' }}><Ring /><Ring d={37} /><span style={{ fontSize: 13, color: hint }}>22px ring, 2px line, 30deg cutout</span></div></Col>;
+}
+export function SkelIos() {
+  const R = ({ i }: { i: number }) => <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '10px 16px', position: 'relative' }}><div className="sk-b" style={{ width: 54, height: 54, borderRadius: '50%' }} /><div style={{ flex: 1, display: 'grid', gap: 9 }}><div className="sk-b" style={{ height: 14, width: `${50 + (i % 3) * 8}%` }} /><div className="sk-b" style={{ height: 12, width: '80%' }} /></div>{i > 0 && <i style={{ position: 'absolute', top: 0, left: 82, right: 0, height: .5, background: sep }} />}</div>;
+  return <div className="v" style={{ padding: 0, background: card }}>{[0, 1, 2, 3, 4, 5].map((i) => <R key={i} i={i} />)}</div>;
+}
+export function ChipsIos() {
+  const [s, setS] = useState('a');
+  return <Col pad={0}><div style={{ display: 'flex', gap: 20, padding: '10px 16px 0', background: card, borderBottom: `.5px solid ${sep}`, overflowX: 'auto' }}>{[['a', 'All', 0], ['b', 'Personal', 3], ['c', 'Work', 12], ['d', 'Bots', 0]].map(([k, t, n]) => <button key={k as string} onClick={() => setS(k as string)} style={{ border: 0, background: 'none', padding: '0 0 8px', fontSize: 15, fontWeight: 500, color: s === k ? acc : hint, borderBottom: `2.5px solid ${s === k ? acc : 'transparent'}`, display: 'inline-flex', gap: 6, whiteSpace: 'nowrap' }}>{t}{!!n && <span style={{ background: s === k ? acc : hint, color: '#fff', borderRadius: 9, fontSize: 12, padding: '0 6px', lineHeight: '18px' }}>{n}</span>}</button>)}</div></Col>;
+}
+
 /* ---------- 4 skeleton ---------- */
 const Row = ({ cls }: { cls: string }) => <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 16px' }}><div className={cls} style={{ width: 48, height: 48, borderRadius: '50%' }} /><div style={{ flex: 1, display: 'grid', gap: 8 }}><div className={cls} style={{ height: 14, width: '55%' }} /><div className={cls} style={{ height: 12, width: '85%' }} /></div></div>;
 export function SkelA() { return <div className="v" style={{ padding: 0 }}><SkeletonList rows={6} /></div>; }
@@ -84,7 +97,7 @@ export function SearchB() {
 export function SearchC() {
   const [v, setV] = useState(''); const [f, setF] = useState(false);
   return <Col><div style={{ display: 'flex', alignItems: 'center', gap: 12 }}><div style={{ position: 'relative', flex: 1 }}><span style={{ position: 'absolute', left: 8, top: 8, color: hint, fontSize: 14 }}>🔍</span>
-    <input value={v} onChange={(e) => setV(e.target.value)} onFocus={() => setF(true)} onBlur={() => setF(false)} placeholder="Search" style={{ width: '100%', boxSizing: 'border-box', height: 36, borderRadius: 10, border: 0, background: 'color-mix(in srgb,var(--tg-hint) 18%,transparent)', color: 'inherit', padding: '0 8px 0 30px', fontSize: 17, outline: 'none' }} /></div>{(f || v) && <button onMouseDown={(e) => e.preventDefault()} onClick={() => setV('')} style={{ border: 0, background: 'none', color: acc, fontSize: 17 }}>Cancel</button>}</div></Col>;
+    <input value={v} onChange={(e) => setV(e.target.value)} onFocus={() => setF(true)} onBlur={() => setF(false)} placeholder="Search" style={{ width: '100%', boxSizing: 'border-box', height: 36, borderRadius: 10.5, border: 0, background: 'color-mix(in srgb,var(--tg-hint) 18%,transparent)', color: 'inherit', padding: '0 8px 0 30px', fontSize: 17, outline: 'none' }} /></div>{(f || v) && <button onMouseDown={(e) => e.preventDefault()} onClick={() => setV('')} style={{ border: 0, background: 'none', color: acc, fontSize: 17 }}>Cancel</button>}</div></Col>;
 }
 
 /* ---------- 7 context menu ---------- */
