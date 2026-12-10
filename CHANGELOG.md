@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.15.0
+
+### Minor Changes
+
+- ef6e237: SessionItem `timeLabel`: replaces the date text of a session row (for example "now" for a session that is active right now). Without it the row keeps the Telegram-style time.
+
 ## 0.14.0
 
 ### Minor Changes
