@@ -38,12 +38,13 @@ export function Divider({ className, ...p }: HTMLAttributes<HTMLHRElement>) { re
 export interface CellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   before?: ReactNode; after?: ReactNode; subtitle?: ReactNode; description?: ReactNode;
   chevron?: boolean; href?: string; disabled?: boolean; destructive?: boolean;
+  /** Primary action row in the BotFather style ("Create a new bot"): accent-colored title and icon. Put it first in the group. */ accent?: boolean;
   /** Trailing interactive control (a button, a menu trigger). The row becomes a main button plus this sibling, so controls are never nested. */ action?: ReactNode;
   /** Single-choice row: shows a checkmark (iOS) or a Material radio (Android) and exposes `role="radio"` + `aria-checked`. Omit for ordinary rows. */ selected?: boolean;
   /** Render as another element or component (e.g. `next/link`); it receives `href`, `className` and the rest of the props. */
   as?: ElementType;
 }
-export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, selected, action, onClick, as: As, className, children, ...p }: CellProps) {
+export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, accent, selected, action, onClick, as: As, className, children, ...p }: CellProps) {
   const choice = selected !== undefined;
   const body = (
     <>
@@ -66,9 +67,9 @@ export function Cell({ before, after, subtitle, description, chevron, href, disa
       : href ? <a className={hitCls} href={href} aria-disabled={disabled || undefined} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>
       : onClick ? <button type="button" className={hitCls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>
       : <div className={hitCls} {...(rest as HTMLAttributes<HTMLDivElement>)}>{body}</div>;
-    return <div id={id} style={style} data-testid={tid} className={cx('tnu-cell tnu-cell--split', destructive && 'tnu-cell--destructive', className)}>{main}<span className="tnu-cell__action">{action}</span></div>;
+    return <div id={id} style={style} data-testid={tid} className={cx('tnu-cell tnu-cell--split', destructive && 'tnu-cell--destructive', accent && 'tnu-cell--accent', className)}>{main}<span className="tnu-cell__action">{action}</span></div>;
   }
-  const cls = cx('tnu-cell', (onClick || href) && 'tnu-cell--interactive', choice && 'tnu-cell--choice', destructive && 'tnu-cell--destructive', className);
+  const cls = cx('tnu-cell', (onClick || href) && 'tnu-cell--interactive', choice && 'tnu-cell--choice', destructive && 'tnu-cell--destructive', accent && 'tnu-cell--accent', className);
   if (As) return <As className={cls} href={href} onClick={onClick} aria-disabled={disabled || undefined} {...p}>{body}</As>;
   if (href) return <a className={cls} href={href} aria-disabled={disabled || undefined} {...(p as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>;
   if (onClick) return <button type="button" className={cls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(p as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>;
@@ -424,13 +425,15 @@ export function SkeletonCards({ count = 6, avatar = false, className }: { count?
 export interface PlaceholderProps {
   /** Large illustration slot (SVG, image, Lottie/sticker); replaces the icon bubble. */ art?: ReactNode;
   media?: ReactNode; icon?: IconLike;
-  /** Example line under the description, e.g. `Try: "order status"`. */ example?: ReactNode; title: ReactNode; description?: ReactNode; action?: ReactNode; tone?: 'default' | 'error'; className?: string }
-export function Placeholder({ art, media, icon, example, title, description, action, tone = 'default', className }: PlaceholderProps) {
+  /** Example line under the description, e.g. `Try: "order status"`. */ example?: ReactNode; title: ReactNode; description?: ReactNode; action?: ReactNode; tone?: 'default' | 'error'; className?: string;
+  /** Heading level of the title (default 3). Use 1 when the placeholder is the page's intro. */ level?: 1 | 2 | 3 }
+export function Placeholder({ art, media, icon, example, title, description, action, tone = 'default', className, level = 3 }: PlaceholderProps) {
+  const H = `h${level}` as 'h1' | 'h2' | 'h3';
   return (
     <div className={cx('tnu-placeholder', tone === 'error' && 'tnu-placeholder--error', className)}>
       {art && <div className="tnu-placeholder__art">{art}</div>}
       {!art && (media || icon) && <div className="tnu-placeholder__media">{media ?? renderIcon(icon, 44)}</div>}
-      <h3 className="tnu-placeholder__title">{title}</h3>
+      <H className="tnu-placeholder__title">{title}</H>
       {description && <p className="tnu-placeholder__desc">{description}</p>}
       {example && <p className="tnu-placeholder__example">{example}</p>}
       {action && <div className="tnu-placeholder__action">{action}</div>}
