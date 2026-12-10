@@ -39,7 +39,7 @@ export function App() {
     <div className={'rv-app' + (dark ? ' rv-app--dark' : '')}>
       <header className="rv-top">
         <div className="rv-title"><b>{cur.title}</b><span>{cur.hint}</span></div>
-        <div className="rv-progress"><span>Batch {cur.batch}: {posB}/{totalB}</span><i><b style={{ width: `${(done / totalB) * 100}%` }} /></i><span>{done} chosen</span></div>
+        <div className="rv-progress"><span>{cur.batch === 3 ? 'Refine' : 'Batch ' + cur.batch}: {posB}/{totalB}</span><i><b style={{ width: `${(done / totalB) * 100}%` }} /></i><span>{done} chosen</span></div>
         <button className="rv-toggle" onClick={() => setDark(!dark)}>{dark ? 'Dark' : 'Light'}</button>
       </header>
       <main className="rv-grid">
