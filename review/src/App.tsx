@@ -8,6 +8,8 @@ const KEYS = ['A', 'B', 'C'] as const;
 export function App() {
   const [i, setI] = useState(0);
   const [dark, setDark] = useState(false);
+  const [desk, setDesk] = useState(() => localStorage.getItem('rv-mode') === 'desktop');
+  const setMode = (d: boolean) => { setDesk(d); localStorage.setItem('rv-mode', d ? 'desktop' : 'phone'); };
   const [saved, setSaved] = useState<Record<string, Choice>>({});
   const [comment, setComment] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -40,14 +42,15 @@ export function App() {
       <header className="rv-top">
         <div className="rv-title"><b>{cur.title}</b><span>{cur.hint}</span></div>
         <div className="rv-progress"><span>{cur.batch === 3 ? 'Refine' : 'Batch ' + cur.batch}: {posB}/{totalB}</span><i><b style={{ width: `${(done / totalB) * 100}%` }} /></i><span>{done} chosen</span></div>
+        <div className="rv-seg" role="group" aria-label="View"><button className={desk ? '' : 'on'} onClick={() => setMode(false)}>Phone 390</button><button className={desk ? 'on' : ''} onClick={() => setMode(true)}>Desktop</button></div>
         <button className="rv-toggle" onClick={() => setDark(!dark)}>{dark ? 'Dark' : 'Light'}</button>
       </header>
-      <main className="rv-grid">
+      <main className={'rv-grid' + (desk ? ' rv-grid--desk' : '')}>
         {cur.variants.map((v, k) => (
           <section key={v.label} className="rv-col">
             <h3>{KEYS[k]} <small>{v.label}{v.current && <em>current kit</em>}</small></h3>
-            <div className="rv-phone">
-              <AppRoot platform="ios" scheme={dark ? 'dark' : 'light'} syncBars={false} className="rv-phone__root"><v.Comp /></AppRoot>
+            <div className={desk ? 'rv-desk' : 'rv-phone'}>
+              <AppRoot {...(desk ? { platform: 'tdesktop' as const, appearance: 'cabinet' as const } : { platform: 'ios' as const })} scheme={dark ? 'dark' : 'light'} syncBars={false} className="rv-phone__root"><div className={'rv-screen' + (desk ? ' rv-screen--desk' : '')}><v.Comp /></div></AppRoot>
             </div>
             <p className="rv-note">{v.note}</p>
             <button className={'rv-pick' + (pick === KEYS[k] ? ' rv-pick--on' : '')} onClick={() => save(KEYS[k])}>{KEYS[k]}</button>
