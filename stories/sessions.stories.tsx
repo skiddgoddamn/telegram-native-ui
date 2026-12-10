@@ -85,3 +85,13 @@ function DesktopSplit({ text = '' }: { text?: string }) {
 }
 export const ComposerDesktopMic: S = { render: () => <DesktopSplit />, globals: { platform: 'tdesktop' } };
 export const ComposerDesktopSend: S = { render: () => <DesktopSplit text="Ship it" />, globals: { platform: 'tdesktop' } };
+
+/** Phone: the chips row sits right under the field, the bar background runs to the bottom (safe area counted once). */
+export const ComposerMobileChips: S = {
+  render: () => (
+    <div className="sb-chat"><div style={{ flex: 1, background: 'var(--tg-secondary-bg)' }} />
+      <Composer onSend={() => {}} onAttach={() => {}} onVoice={() => {}} tools={<IconButton icon="sparkle" label="Commands" />}
+        meta={<div style={{ display: 'flex', gap: 6 }}><Chip>Opus 5.5 Low</Chip><Chip>Bypass permissions</Chip></div>} />
+    </div>
+  ),
+};

@@ -20,11 +20,11 @@ export interface SessionItem {
   /** Unread counter (blue badge). */ unread?: number;
 }
 export interface SessionListLabels {
-  project?: string; allProjects?: string; newSession?: string; search?: string; clear?: string; empty?: string; emptySearch?: string;
+  project?: string; pickPath?: string; allProjects?: string; newSession?: string; search?: string; clear?: string; empty?: string; emptySearch?: string;
   running?: string; attention?: string; done?: string; error?: string; more?: string; list?: string; close?: string;
 }
 const LABELS: Required<SessionListLabels> = {
-  project: 'Project', allProjects: 'All projects', newSession: 'New session', search: 'Search', clear: 'Clear', empty: 'No sessions yet', emptySearch: 'Nothing found',
+  project: 'Project', pickPath: 'Choose a folder...', allProjects: 'All projects', newSession: 'New session', search: 'Search', clear: 'Clear', empty: 'No sessions yet', emptySearch: 'Nothing found',
   running: 'Working', attention: 'Needs your decision', done: 'Done', error: 'Failed', more: 'Actions', list: 'Sessions', close: 'Close',
 };
 
@@ -139,9 +139,10 @@ export interface SessionListHeaderProps {
   /** Adds the "New session" cell at the top. It receives the project: the filtered one, or, with several projects and no filter, the one picked in a sheet first. */ onNewSession?: (projectId: string | null) => void;
   query?: string; onQueryChange?: (q: string) => void;
   /** Hide the "All projects" choice (every new session needs a project). */ requireProject?: boolean;
+  /** Adds a "Choose a folder..." cell at the bottom of the project sheet (a project that is not in the list yet). The sheet then opens even with a single project. */ onPickPath?: () => void;
   labels?: SessionListLabels; className?: string;
 }
-export function SessionListHeader({ projects = NO_PROJECTS, projectId = null, onProjectChange, onNewSession, query, onQueryChange, requireProject, labels, className }: SessionListHeaderProps) {
+export function SessionListHeader({ projects = NO_PROJECTS, projectId = null, onProjectChange, onNewSession, query, onQueryChange, requireProject, onPickPath, labels, className }: SessionListHeaderProps) {
   const L = { ...LABELS, ...labels };
   const [sheet, setSheet] = useState<null | 'filter' | 'new'>(null);
   const names = useMemo(() => projectLabels(projects), [projects]);
@@ -170,7 +171,7 @@ export function SessionListHeader({ projects = NO_PROJECTS, projectId = null, on
           {!!query && <button type="button" className="tnu-slh__clear" aria-label={L.clear} onClick={() => { onQueryChange(''); field.current?.focus(); }}><Icon name="close" size={14} strokeWidth={2.6} /></button>}
         </div>
       )}
-      {projects.length > 1 && (
+      {(projects.length > 1 || (!!onPickPath && projects.length > 0)) && (
         <button type="button" className="tnu-slh__proj" aria-haspopup="dialog" aria-expanded={!!sheet} onClick={() => setSheet('filter')}>
           <Icon name="folder" size={16} />
           <span className="tnu-slh__name">{cur ? <>{cur.name}{cur.hint && <small>{cur.hint}</small>}</> : L.allProjects}</span>
@@ -182,6 +183,7 @@ export function SessionListHeader({ projects = NO_PROJECTS, projectId = null, on
           {!requireProject && sheet !== 'new' && <Cell selected={projectId === null} onClick={() => pick(null)} before={<Icon name="folder" size={22} />}>{L.allProjects}</Cell>}
           {projects.map((p) => { const n = names.get(p.id)!; return <Cell key={p.id} selected={sheet !== 'new' && projectId === p.id} subtitle={n.hint} onClick={() => pick(p.id)} before={<Icon name="folder" size={22} />}>{n.name}</Cell>; })}
         </div>
+      {onPickPath && <Cell onClick={() => { haptic('light'); setSheet(null); onPickPath(); }} before={<Icon name="plus" size={22} />}>{L.pickPath}</Cell>}
       </BottomSheet>
     </div>
   );

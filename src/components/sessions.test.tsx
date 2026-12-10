@@ -224,3 +224,18 @@ describe('Composer desktop layout', () => {
     expect(css).toContain('--tnu-cmp-fl'); expect(css).toContain('--tnu-composer-max');
   });
 });
+
+describe('SessionList onPickPath', () => {
+  it('adds a folder cell to the project sheet that closes it and calls back', () => {
+    const pick = vi.fn();
+    W(<SessionList sessions={[]} projects={[{ id: 'a', name: 'a', path: '/a' }]} onPickPath={pick} labels={{ pickPath: 'Set path' }} />);
+    fireEvent.click(document.querySelector('.tnu-slh__proj') as HTMLElement);
+    fireEvent.click(screen.getByText('Set path'));
+    expect(pick).toHaveBeenCalledTimes(1);
+  });
+  it('shows no folder cell without the prop', () => {
+    W(<SessionList sessions={[]} projects={[{ id: 'a', name: 'a', path: '/a' }, { id: 'b', name: 'b', path: '/b' }]} />);
+    fireEvent.click(document.querySelector('.tnu-slh__proj') as HTMLElement);
+    expect(screen.queryByText('Choose a folder...')).toBeNull();
+  });
+});
