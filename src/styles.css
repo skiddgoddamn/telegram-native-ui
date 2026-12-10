@@ -62,11 +62,13 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-section__body { background: var(--tg-section-bg); border-radius: var(--tnu-r-section); overflow: hidden; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-page { min-height: 100dvh; padding: max(12px, var(--tnu-inset-top)) var(--tnu-inset-right) calc(var(--tnu-inset-bottom) + 12px) var(--tnu-inset-left); display: flex; flex-direction: column; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-list { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
-/* Section: BotFather title (18/28, bold, sentence case, theme text color) above a flat list. Rows are separated by a 1px gap that shows the page color. */
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__header { margin: 0; padding: 9px 12px; font-size: 18px; line-height: 28px; font-weight: 700; color: var(--tg-section-header); }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__footer { margin: 0; padding: 8px 12px 0; font-size: 13px; line-height: 18px; color: var(--tg-hint); }
+/* Section: iOS grouped list. Small uppercase hint-colored header (13px) and 13px footer sit 16px inside the card. Rows are separated by a 1px gap that shows the page color. */
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__header { margin: 0; padding: 0 16px 6px; font-size: 13px; line-height: 18px; font-weight: 400; text-transform: uppercase; letter-spacing: .2px; color: var(--tg-hint); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__footer { margin: 0; padding: 6px 16px 0; font-size: 13px; line-height: 18px; color: var(--tg-hint); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__body { display: flex; flex-direction: column; gap: var(--tnu-gap); background: var(--tg-secondary-bg); border-radius: var(--tnu-r-section); overflow: hidden; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__body > * { background: var(--tg-section-bg); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section + .tnu-section { margin-top: 18px; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-list > .tnu-section + .tnu-section { margin-top: 0; }
 .tnu-divider { border: 0; height: 1px; margin: 0; background: var(--tg-separator); }
 
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-cell { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tnu-cell-h); padding: 8px var(--tnu-cell-px); text-align: left; text-decoration: none; color: inherit; position: relative; }
@@ -204,11 +206,12 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-skeleton--line { height: var(--tnu-sk-h, 14px); width: var(--tnu-sk-w, 100%); } .tnu-skeleton--circle { width: var(--tnu-sk-w, 44px); height: var(--tnu-sk-h, 44px); border-radius: var(--tnu-sk-r, 50%); } .tnu-skeleton--block { height: var(--tnu-sk-h, 96px); width: var(--tnu-sk-w, auto); border-radius: var(--tnu-sk-r, var(--tnu-r-card)); }
 .tnu-skeleton--line { border-radius: var(--tnu-sk-r, 6px); }
 @keyframes tnu-shimmer { to { background-position: -200% 0; } }
-.tnu-placeholder { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 32px 28px; }
-.tnu-placeholder__media { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: var(--tnu-accent-soft); color: var(--tg-accent); margin-bottom: 8px; }
-.tnu-placeholder--error .tnu-placeholder__media { background: color-mix(in srgb, var(--tg-destructive) 14%, transparent); color: var(--tg-destructive); }
-.tnu-placeholder__title { margin: 0; font-size: 22px; font-weight: var(--tnu-w-display); } .tnu-placeholder__desc { margin: 0; color: var(--tg-hint); font-size: 16px; max-width: 320px; }
+.tnu-placeholder { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 32px; }
+.tnu-placeholder__media { display: grid; place-items: center; min-width: 96px; height: 96px; font-size: 96px; line-height: 1; color: var(--tg-accent); margin-bottom: 4px; }
+.tnu-placeholder--error .tnu-placeholder__media { color: var(--tg-destructive); }
+.tnu-placeholder__title { margin: 8px 0 0; font-size: 22px; font-weight: var(--tnu-w-display); } .tnu-placeholder__desc { margin: 0; color: var(--tg-hint); font-size: 16px; max-width: 260px; }
 .tnu-placeholder__action { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 360px; margin-top: 12px; }
+.tnu-placeholder__action .tnu-btn:not(.tnu-btn--plain) { width: 100%; min-height: 50px; padding: 0 20px; border-radius: 12px; font-size: 17px; font-weight: 600; }
 .tnu-pos { color: var(--tnu-green); } .tnu-neg { color: var(--tg-destructive); }
 
 /* wallet */

@@ -18,6 +18,13 @@ describe('primitives', () => {
     const { container } = render(<AppRoot><Placeholder title="Hi" level={1} /></AppRoot>);
     expect(container.querySelector('h1.tnu-placeholder__title')).not.toBeNull();
   });
+  it('Placeholder keeps its public API: art, icon, action render', () => {
+    const { container } = render(<AppRoot><Placeholder art={<span>🪁</span>} title="No chats" description="d" action={<button type="button">Go</button>} /><Placeholder icon="plus" title="Icon" /></AppRoot>);
+    expect(container.querySelectorAll('.tnu-placeholder')).toHaveLength(2);
+    expect(container.querySelector('.tnu-placeholder__art')?.textContent).toBe('🪁');
+    expect(container.querySelector('.tnu-placeholder__media svg')).not.toBeNull();
+    expect(container.querySelector('.tnu-placeholder__action button')?.textContent).toBe('Go');
+  });
   it('Cell accent marks the row as the primary action', () => {
     const { container } = render(<AppRoot><Cell accent before={<span>+</span>} onClick={() => {}}>New order</Cell><Cell accent action={<button type="button">x</button>} onClick={() => {}}>Split</Cell></AppRoot>);
     expect(container.querySelectorAll('.tnu-cell--accent')).toHaveLength(2);

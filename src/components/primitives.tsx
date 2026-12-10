@@ -435,7 +435,7 @@ export function Placeholder({ art, media, icon, example, title, description, act
   return (
     <div className={cx('tnu-placeholder', tone === 'error' && 'tnu-placeholder--error', className)}>
       {art && <div className="tnu-placeholder__art">{art}</div>}
-      {!art && (media || icon) && <div className="tnu-placeholder__media">{media ?? renderIcon(icon, 44)}</div>}
+      {!art && (media || icon) && <div className="tnu-placeholder__media">{media ?? renderIcon(icon, 72)}</div>}
       <H className="tnu-placeholder__title">{title}</H>
       {description && <p className="tnu-placeholder__desc">{description}</p>}
       {example && <p className="tnu-placeholder__example">{example}</p>}

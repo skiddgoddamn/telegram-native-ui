@@ -137,6 +137,19 @@ export const PlaceholderStory: S = {
   ),
 };
 
+export const IosSectionAndEmptyStory: S = {
+  name: 'ios section + big empty state',
+  render: () => (
+    <Shot><div style={{ display: 'grid', gap: 24, width: 'min(420px, 100%)' }}>
+      <div style={{ display: 'grid', gap: 18, padding: '0 16px' }}>
+        <Section header="Alerts" footer="Choose how you are notified about new messages."><Cell after="On">Sound</Cell><Cell after="Default">Vibration</Cell></Section>
+        <Section header="Account" footer="Changes apply on all devices."><Cell chevron>Phone number</Cell><Cell chevron>Username</Cell></Section>
+      </div>
+      <Placeholder art={<span style={{ fontSize: 96, lineHeight: 1 }}>🪁</span>} title="No chats yet" description="Start a conversation and it will show up here." action={<Button>Start messaging</Button>} />
+    </div></Shot>
+  ),
+};
+
 export const AlertStory: S = {
   name: 'alert',
   render: () => (
