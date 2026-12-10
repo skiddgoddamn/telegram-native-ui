@@ -15,7 +15,7 @@ const Row = ({ children, label }: { children: ReactNode; label?: string }) => (
   <div style={{ marginBottom: 20 }}>{label && <div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6 }}>{label}</div>}<div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>{children}</div></div>
 );
 const Shot = ({ children }: { children: ReactNode }) => (
-  <div id="shot" style={{ padding: 28, background: 'var(--tg-bg)', color: 'var(--tg-text)', display: 'inline-block', width: 'fit-content', minWidth: 480 }}>{children}</div>
+  <div id="shot" style={{ padding: 28, background: 'var(--tg-bg)', color: 'var(--tg-text)', display: 'inline-block', width: 'fit-content', minWidth: 'min(480px, 100%)', maxWidth: '100%', boxSizing: 'border-box' }}>{children}</div>
 );
 const Behind = () => <div style={{ padding: 24, background: 'var(--tg-secondary-bg)', color: 'var(--tg-text)', minHeight: '100vh' }}>Page content behind</div>;
 const Plus = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
@@ -42,7 +42,7 @@ export const Inputs: S = {
     const [s, setS] = useState('b');
     return (
       <Shot>
-        <div style={{ width: 420, display: 'grid', gap: 14 }}>
+        <div style={{ width: 'min(420px, 100%)', display: 'grid', gap: 14 }}>
           <Input aria-label="Placeholder" placeholder="Input placeholder" />
           <Input aria-label="Filled" defaultValue="Filled value" />
           <Input aria-label="Disabled" disabled defaultValue="Disabled" />
@@ -75,7 +75,7 @@ export const Inlineedit: S = {
     const [v, setV] = useState('Название бота');
     return (
       <Shot>
-        <div style={{ width: 420, display: 'grid', gap: 20 }}>
+        <div style={{ width: 'min(420px, 100%)', display: 'grid', gap: 20 }}>
           <div><div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6 }}>view</div><InlineEdit value={v} onSave={setV} label="Название" /></div>
           <div><div style={{ fontSize: 11, opacity: 0.55, marginBottom: 6 }}>edit</div><InlineEdit value="Редактируемое имя" onSave={() => {}} label="Название" defaultEditing /></div>
         </div>
@@ -88,7 +88,7 @@ export const Multipicker: S = {
   name: 'multipicker',
   render: () => {
     const [v, setV] = useState(['a', 'c']);
-    return <Shot><div style={{ width: 420 }}><MultiSelect label="Выбор" layout="chips-above" addLabel="Добавить" value={v} onChange={setV} options={[{ value: 'a', label: 'Telegram' }, { value: 'b', label: 'ВКонтакте' }, { value: 'c', label: 'MAX' }, { value: 'd', label: 'Instagram' }]} /></div></Shot>;
+    return <Shot><div style={{ width: 'min(420px, 100%)' }}><MultiSelect label="Выбор" layout="chips-above" addLabel="Добавить" value={v} onChange={setV} options={[{ value: 'a', label: 'Telegram' }, { value: 'b', label: 'ВКонтакте' }, { value: 'c', label: 'MAX' }, { value: 'd', label: 'Instagram' }]} /></div></Shot>;
   },
 };
 
@@ -96,7 +96,7 @@ export const Datefield: S = {
   name: 'datefield',
   render: () => {
     const [d, setD] = useState('2026-12-09'); const [t, setT] = useState('14:30'); const [dt, setDt] = useState('2026-12-09T14:30');
-    return <Shot><div style={{ width: 320, display: 'grid', gap: 14 }}><DateField locale="ru" aria-label="Date" value={d} onChange={setD} /><DateField locale="ru" aria-label="Time" mode="time" value={t} onChange={setT} /><DateField locale="ru" aria-label="Date and time" mode="datetime-local" value={dt} onChange={setDt} /></div></Shot>;
+    return <Shot><div style={{ width: 'min(320px, 100%)', display: 'grid', gap: 14 }}><DateField locale="ru" aria-label="Date" value={d} onChange={setD} /><DateField locale="ru" aria-label="Time" mode="time" value={t} onChange={setT} /><DateField locale="ru" aria-label="Date and time" mode="datetime-local" value={dt} onChange={setDt} /></div></Shot>;
   },
 };
 
@@ -106,7 +106,7 @@ export const SwitchStory: S = {
     const [a, setA] = useState(true); const [b, setB] = useState(false);
     return (
       <Shot>
-        <div style={{ width: 460 }}>
+        <div style={{ width: 'min(460px, 100%)' }}>
           <Row label="Switch"><Switch label="a" checked={a} onChange={setA} /><Switch label="b" checked={b} onChange={setB} /><Switch label="c" checked disabled onChange={() => {}} /><Switch label="d" checked={false} disabled onChange={() => {}} /></Row>
           <Section>
             <Cell after={<Switch inline label="Автоответ" checked={a} onChange={setA} />} subtitle="Отвечать клиентам вне рабочих часов">Автоответ</Cell>
@@ -121,7 +121,7 @@ export const SwitchStory: S = {
 export const SkeletonStory: S = {
   name: 'skeleton',
   render: () => (
-    <Shot><div style={{ width: 520, display: 'grid', gap: 16 }}>
+    <Shot><div style={{ width: 'min(520px, 100%)', display: 'grid', gap: 16 }}>
       <Skeleton width="60%" height="16px" /><Skeleton width="100%" height="44px" radius="12px" /><SkeletonCards count={1} /><SkeletonList rows={3} />
     </div></Shot>
   ),
@@ -130,7 +130,7 @@ export const SkeletonStory: S = {
 export const PlaceholderStory: S = {
   name: 'placeholder',
   render: () => (
-    <Shot><div style={{ display: 'grid', gap: 24, width: 560 }}>
+    <Shot><div style={{ display: 'grid', gap: 24, width: 'min(560px, 100%)' }}>
       <Placeholder icon="plus" title="Пока ничего нет" description="Создайте первого бота, чтобы начать." action={<Button>Создать бота</Button>} />
       <Placeholder title="Нет клиентов" description="Клиенты появятся после первого диалога." example="Например: «Привет»" action={<Button>Подключить канал</Button>} />
     </div></Shot>
@@ -140,7 +140,7 @@ export const PlaceholderStory: S = {
 export const AlertStory: S = {
   name: 'alert',
   render: () => (
-    <Shot><div style={{ width: 560, display: 'grid', gap: 10 }}>
+    <Shot><div style={{ width: 'min(560px, 100%)', display: 'grid', gap: 10 }}>
       {(['info', 'success', 'warning', 'error'] as const).map((v) => <Alert key={v} tone={v}>Это сообщение варианта {v}</Alert>)}
       <Alert tone="info" action={<Button variant="plain" size="s">Обновить</Button>}>Доступна новая версия</Alert>
     </div></Shot>
@@ -209,7 +209,7 @@ export const Iconbutton: S = {
 export const SectionStory: S = {
   name: 'section',
   render: () => (
-    <Shot><div style={{ width: 560, display: 'grid', gap: 16 }}>
+    <Shot><div style={{ width: 'min(560px, 100%)', display: 'grid', gap: 16 }}>
       <Section header="Заголовок секции" footer="Пояснение под секцией"><div style={{ padding: 16 }}>Содержимое карточки</div></Section>
       <Card><div style={{ padding: 16 }}>Просто .card</div></Card>
     </div></Shot>

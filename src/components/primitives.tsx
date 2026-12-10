@@ -225,10 +225,13 @@ function renderHighlights(text: string, ranges: TextHighlight[]): ReactNode {
 }
 export function fit(el: HTMLTextAreaElement, max = 160) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, max)}px`; }
 
-export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement>, FieldShell {}
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, ...p }, ref) {
+export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement>, FieldShell {
+  /** Shorthand for `<option>` children. */ options?: { value: string; label: ReactNode; disabled?: boolean }[];
+  /** Value-first change handler (called alongside `onChange`). */ onValueChange?: (value: string) => void;
+}
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, options, onValueChange, onChange, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
-  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} className={cx('tnu-input tnu-select', className)} aria-invalid={!!error || undefined} aria-describedby={(error === true ? hint : (error || hint)) ? (errorId ?? `${fid}-msg`) : undefined} {...p}>{children}</select></Field>;
+  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} onChange={(e) => { onChange?.(e); onValueChange?.(e.target.value); }} className={cx('tnu-input tnu-select', className)} aria-invalid={!!error || undefined} aria-describedby={(error === true ? hint : (error || hint)) ? (errorId ?? `${fid}-msg`) : undefined} {...p}>{options?.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}{children}</select></Field>;
 });
 
 export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
@@ -317,7 +320,7 @@ function roveIndex(key: string, i: number, n: number, off?: (k: number) => boole
 }
 
 /** Underlined top tabs with roving arrow-key navigation. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). `scrollable` makes a category strip: it scrolls sideways, keeps the active tab in view and shows arrow buttons on desktop pointers. */
-export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
+export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable, variant = 'underline', wrap }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; /** `pills`: rounded filled pills instead of the underline (cabinet look; the native Telegram look is already pill-like). */ variant?: 'underline' | 'pills'; /** Wrap tabs onto several lines instead of clipping/scrolling (use on mobile for a few long labels). Ignored with `scrollable`. */ wrap?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
   const list = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
   const onKey = (e: React.KeyboardEvent) => {
@@ -340,7 +343,7 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
   const A = linkComponent ?? 'a';
   const scrollBy = (d: 1 | -1) => list.current?.scrollBy({ left: d * Math.max(160, list.current.clientWidth * 0.6), behavior: 'smooth' });
   const tablist = (
-    <div ref={list} className={cx('tnu-tabs', scrollable && 'tnu-tabs--scroll', !scrollable && className)} role="tablist" aria-label={label} onKeyDown={onKey} onScroll={scrollable ? measure : undefined}>
+    <div ref={list} className={cx('tnu-tabs', scrollable && 'tnu-tabs--scroll', variant === 'pills' && 'tnu-tabs--pills', wrap && !scrollable && 'tnu-tabs--wrap', !scrollable && className)} role="tablist" aria-label={label} onKeyDown={onKey} onScroll={scrollable ? measure : undefined}>
       {options.map((o) => {
         const common = { role: 'tab', 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item', title: o.tooltip, 'aria-disabled': o.disabled || undefined } as const;
         const body = <>{o.label}<Marks o={o} /></>;

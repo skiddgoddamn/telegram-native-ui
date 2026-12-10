@@ -314,7 +314,7 @@ export function useContextMenu(items: MenuEntry[], label: string): {
 
 /* ---------- Modal ---------- */
 export interface ModalProps {
-  open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; actions?: ReactNode; className?: string;
+  open: boolean; onClose?: () => void; /** Radix-style alternative to `onClose`: called with `false` when it closes. */ onOpenChange?: (open: boolean) => void; title: ReactNode; children?: ReactNode; actions?: ReactNode; className?: string;
   /** Width: `s` 240px, `m` (default) the platform dialog width, `l` 520px, `full` fills the screen. */ size?: 's' | 'm' | 'l' | 'full';
   /** `false` ignores Escape and backdrop clicks, so only your own buttons close it (forced choices, saving). Default true. */ dismissible?: boolean;
   /** Runs before Escape/backdrop closes it; return `false` (or a promise of `false`) to keep it open, e.g. `() => !dirty || dialog.confirm('Discard changes?')`. Not called for `onClose` you trigger yourself. */
@@ -324,12 +324,13 @@ export interface ModalProps {
   /** Badge or icon above the title (see `dialog` `icon`). */ icon?: ReactNode;
   /** `false`: Escape and backdrop clicks are ignored but the X button still closes (e.g. a one-time secret not yet saved). Default true. */ dismissOutside?: boolean;
 }
-export function Modal({ open, onClose, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true, icon }: ModalProps) {
+export function Modal({ open, onClose: onCloseProp, onOpenChange, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true, icon }: ModalProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open, 200);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const busy = useRef(false);
+  const onClose = useCallback(() => { onCloseProp?.(); onOpenChange?.(false); }, [onCloseProp, onOpenChange]);
   const requestClose = useCallback(() => {
     if (!dismissible || busy.current) return;
     if (!beforeClose) { onClose(); return; }

@@ -423,3 +423,34 @@ export const ApiGaps: S = {
     );
   },
 };
+
+/** Tabs: underline (cabinet default) vs filled pills; `wrap` lays long labels on several lines on a phone instead of clipping them. */
+export const PillTabs: S = {
+  globals: { appearance: 'cabinet' },
+  render: () => {
+    const [a, setA] = useState('all'); const [b, setB] = useState('mine'); const [c, setC] = useState('all');
+    const opts = [{ value: 'all', label: 'All conversations' }, { value: 'new', label: 'New', badge: 7 }, { value: 'mine', label: 'Assigned to me', dot: true }, { value: 'closed', label: 'Closed this month' }, { value: 'spam', label: 'Spam and blocked' }];
+    return (
+      <Page><div className="sb-pad sb-stack">
+        <Tabs label="Underline" value={a} onChange={setA} options={opts.slice(0, 3)} />
+        <Tabs label="Pills" variant="pills" value={b} onChange={setB} options={opts.slice(0, 3)} />
+        <Tabs label="Pills wrapped" variant="pills" wrap value={c} onChange={setC} options={opts} />
+      </div></Page>
+    );
+  },
+};
+
+/** `AppRoot embedded`: inherits the host page font, size and background instead of forcing its own. */
+export const EmbeddedRoot: S = {
+  parameters: { ownRoot: true },
+  render: () => (
+    <div style={{ fontFamily: 'Georgia, serif', fontSize: 17, background: '#fff7e6', padding: 16, color: '#222' }}>
+      <p>Host page paragraph in the host font.</p>
+      <AppRoot embedded scheme="light" appearance="cabinet" syncBars={false}>
+        <p>Embedded root text keeps the host font and background.</p>
+        <Select label="Plan" options={[{ value: 'free', label: 'Free' }, { value: 'pro', label: 'Pro' }]} defaultValue="pro" onValueChange={() => {}} />
+        <Button variant="filled">Save</Button>
+      </AppRoot>
+    </div>
+  ),
+};

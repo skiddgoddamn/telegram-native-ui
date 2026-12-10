@@ -730,7 +730,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-msg--avatar.tnu-msg--out { grid-template-columns: minmax(0, 1fr) 32px; } .tnu-msg--avatar.tnu-msg--out .tnu-msg__avatar { order: 2; }
 .tnu-msg__avatar { width: 32px; height: 32px; display: grid; align-items: end; } .tnu-msg--avatar > .tnu-msg__reactions { grid-column: 2; } .tnu-msg--avatar.tnu-msg--out > .tnu-msg__reactions { grid-column: 1; }
 .tnu-composer__notice { padding: 8px 14px; font-size: 13px; color: var(--tg-hint); background: var(--tg-bottom-bar-bg, var(--tg-section-bg)); border-top: 1px solid var(--tg-separator); }
-.tnu-composer__meta { order: 99; flex: 0 0 100%; min-width: 0; box-sizing: border-box; margin-left: var(--tnu-cmp-fl, 0px); padding: 6px 0 0; font-size: 12px; color: var(--tg-hint); }
+.tnu-composer__meta { order: 99; flex: 0 0 calc(100% - var(--tnu-cmp-fl, 0px)); min-width: 0; box-sizing: border-box; margin-left: var(--tnu-cmp-fl, 0px); padding: 6px 0 0; font-size: 12px; color: var(--tg-hint); }
 .tnu-composer__count { align-self: flex-end; padding: 0 4px 12px; font-size: 11px; color: var(--tg-hint); font-variant-numeric: tabular-nums; } .tnu-composer__count[data-near] { color: var(--tg-destructive); }
 .tnu-stat__value--success { color: var(--tnu-green); } .tnu-stat__value--warning { color: #b45309; } .tnu-stat__value--danger { color: var(--tg-destructive); }
 .tnu-stat__spark { margin-top: 2px; height: 32px; color: var(--tg-accent); } .tnu-stat__spark > svg { display: block; width: 100%; height: 100%; }
@@ -1012,3 +1012,15 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send .tnu-ico-and, .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send .tnu-ico-ios { display: none; }
   .tnu-root:not([data-platform="ios"]):not([data-platform="android"]) .tnu-composer__send .tnu-ico-desk { display: inline; }
 }
+
+/* Tabs: `variant="pills"` (filled rounded pills, works in the cabinet look too) and `wrap` (several lines instead of clipping). */
+.tnu-tabs--pills { gap: 8px; padding: 4px 16px; border-bottom: 0; }
+.tnu-tabs--pills .tnu-tabs__item { min-height: 36px; margin-bottom: 0; padding: 6px 14px; border-radius: 18px; font-size: 14px; line-height: 20px; font-weight: var(--tnu-w-strong); color: var(--tg-hint); background: var(--tnu-fill); }
+.tnu-tabs--pills .tnu-tabs__item::after { display: none; }
+.tnu-tabs--pills .tnu-tabs__item[aria-selected="true"] { color: var(--tg-button-text); background: var(--tg-button); }
+@media (hover: hover) { .tnu-tabs--pills .tnu-tabs__item[aria-selected="false"]:hover:not(:disabled) { background: var(--tnu-fill-strong); color: var(--tg-text); } }
+.tnu-tabs--wrap { flex-wrap: wrap; overflow-x: visible; row-gap: 8px; }
+.tnu-tabs--wrap .tnu-tabs__item { white-space: normal; text-align: left; }
+
+/* AppRoot `embedded`: inherit font, size, background and height from the host page. */
+.tnu-root[data-embedded] { font-family: inherit; font-size: inherit; line-height: inherit; background: transparent; min-height: 0; }
