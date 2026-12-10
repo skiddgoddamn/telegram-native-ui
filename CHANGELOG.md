@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.13.0
+
+### Minor Changes
+
+- 2e8b3a0: Cell `accent` prop (blue primary cell), Placeholder `level` prop, tinted success and danger badges with AA contrast.
+
 ## 0.12.0
 
 ### Minor Changes
