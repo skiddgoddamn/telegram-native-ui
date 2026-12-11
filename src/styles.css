@@ -1053,4 +1053,4 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 @media (hover: hover) { .tnu-field__clear:hover, .tnu-slh__clear:hover { opacity: .8; } }
 
 /* ListboxSelect plain: no field frame, the host styles the trigger */
-.tnu-lb--plain { gap: 0; } .tnu-lb--plain > .tnu-field__control { padding: 0; border: 0; border-radius: 0; background: none; min-height: 0; box-shadow: none; } .tnu-lb--plain .tnu-lb__trigger { min-height: 0; width: 100%; font: inherit; }
+.tnu-lb--plain { gap: 0; } .tnu-lb--plain > .tnu-field__control, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control:focus-within, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control:has(:disabled) { padding: 0; border: 0; border-radius: 0; background: none; min-height: 0; box-shadow: none; } .tnu-lb--plain .tnu-lb__trigger { min-height: 0; width: 100%; font: inherit; }
