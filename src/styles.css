@@ -776,7 +776,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-pager__btn { display: grid; place-items: center; min-width: 36px; height: 40px; padding: 0 4px; border-radius: var(--tnu-r-btn); font-size: 15px; font-variant-numeric: tabular-nums; color: var(--tg-text); }
 .tnu-pager__btn:disabled { opacity: .35; } .tnu-pager__btn:active:not(:disabled) { background: var(--tnu-fill); }
 .tnu-pager__btn[aria-current="page"] { background: var(--tg-button); color: var(--tg-button-text); font-weight: var(--tnu-w-strong); }
-.tnu-field__count { text-align: end; font-size: 13px; color: var(--tg-hint); padding: 4px 4px 0; font-variant-numeric: tabular-nums; }
+.tnu-field__count { text-align: end; font-size: 13px; color: color-mix(in srgb, var(--tg-text) 70%, var(--tg-secondary-bg)); padding: 4px 4px 0; font-variant-numeric: tabular-nums; }
 @media (max-width: 430px) { .tnu-pager__btn { min-width: 32px; } .tnu-pager__total { margin-inline-end: 4px; } }
 .tnu-pager__gap { min-width: 20px; text-align: center; color: var(--tg-hint); }
 
