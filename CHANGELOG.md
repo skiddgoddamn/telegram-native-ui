@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.18.0
+
+### Minor Changes
+
+- 7cbcbc5: Textarea gets an opt-in `counter` prop (shows `length / maxLength` under the field). Pager now fits a 390px phone with a total label and siblings (tighter buttons under 430px).
+
 ## 0.17.0
 
 ### Minor Changes
