@@ -132,6 +132,12 @@ export const ListboxOpen: S = {
   ),
 };
 
+export const ListboxPlain: S = {
+  render: () => (
+    <Page><div className="sb-pad"><ListboxSelect plain triggerClassName="sb-plain-trigger" label="Plan" labelHidden options={PLANS} value="p1" onChange={() => {}} /></div></Page>
+  ),
+};
+
 export const ExtrasFields: S = {
   render: () => {
     const [color, setColor] = useState('#e11d48');

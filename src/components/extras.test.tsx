@@ -82,6 +82,11 @@ function Lb({ onChange }: { onChange?: (v: string) => void }) {
   return <AppRoot><ListboxSelect label="Plan" options={opts} value={v} onChange={(n) => { setV(n); onChange?.(n); }} /></AppRoot>;
 }
 describe('ListboxSelect', () => {
+  it('plain drops the field frame class hook and puts triggerClassName on the trigger', () => {
+    const { container } = render(<AppRoot><ListboxSelect plain triggerClassName="host-trigger" label="Plan" options={opts} value="v1" onChange={() => {}} /></AppRoot>);
+    expect(container.querySelector('.tnu-lb--plain')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /Plan/ })).toHaveClass('tnu-lb__trigger', 'host-trigger');
+  });
   it('opens a labelled listbox with a search box (9 options), filters and picks', () => {
     const fn = vi.fn(); render(<Lb onChange={fn} />);
     const t = screen.getByRole('button', { name: /Plan/ }); expect(t).toHaveTextContent('Option 1');
