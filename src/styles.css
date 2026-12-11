@@ -1044,12 +1044,10 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-wheel__opt[aria-selected="true"] { opacity: 1; font-weight: 600; }
 
 /* Desktop pointer feedback: controls that only had :active get a quiet hover with the existing fill tokens. */
-@media (hover: hover) {
-  .tnu-tabs__item[aria-selected="false"]:hover:not(:disabled), .tnu-tabbar__item:not([aria-current="page"]):hover, .tnu-composer__emoji:hover { color: var(--tg-text); }
-  .tnu-seg__item[aria-checked="false"]:hover:not(:disabled), .tnu-stepper__btn:hover:not(:disabled), .tnu-pager__btn:not([aria-current="page"]):hover:not(:disabled), button.tnu-chip2__main:hover { background: var(--tnu-fill); }
-  .tnu-accordion__btn:hover:not(:disabled), .tnu-actionrow__item:hover:not(:disabled), .tnu-tier[aria-checked="false"]:hover, .tnu-card--click:has(.tnu-card__hit:hover) { background: var(--tnu-pressed); }
-  .tnu-root[data-appearance="cabinet"] .tnu-iconbtn--plain:hover:not(:disabled) { background: var(--tnu-fill); }
-  .tnu-toast__action:hover { background: rgba(255,255,255,.12); }
-  .tnu-pagehead__back:hover { opacity: .7; }
-  .tnu-field__clear:hover, .tnu-slh__clear:hover { opacity: .8; }
-}
+@media (hover: hover) { .tnu-tabs__item[aria-selected="false"]:hover:not(:disabled), .tnu-tabbar__item:not([aria-current="page"]):hover, .tnu-composer__emoji:hover { color: var(--tg-text); } }
+@media (hover: hover) { .tnu-seg__item[aria-checked="false"]:hover:not(:disabled), .tnu-stepper__btn:hover:not(:disabled), .tnu-pager__btn:not([aria-current="page"]):hover:not(:disabled), button.tnu-chip2__main:hover { background: var(--tnu-fill); } }
+@media (hover: hover) { .tnu-accordion__btn:hover:not(:disabled), .tnu-actionrow__item:hover:not(:disabled), .tnu-tier[aria-checked="false"]:hover, .tnu-card--click:has(.tnu-card__hit:hover) { background: var(--tnu-pressed); } }
+@media (hover: hover) { .tnu-root[data-appearance="cabinet"] .tnu-iconbtn--plain:hover:not(:disabled) { background: var(--tnu-fill); } }
+@media (hover: hover) { .tnu-toast__action:hover { background: rgba(255,255,255,.12); } }
+@media (hover: hover) { .tnu-pagehead__back:hover { opacity: .7; } }
+@media (hover: hover) { .tnu-field__clear:hover, .tnu-slh__clear:hover { opacity: .8; } }
