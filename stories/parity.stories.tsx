@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Alert, AppRoot, AppShell, Avatar, Button, Cell, DateField, Drawer, IconButton, Input, InlineEdit, Menu, Modal, MultiSelect, Placeholder, SegmentedControl, Section, Select, Sidebar, Skeleton, SkeletonCards, SkeletonList, Switch, Textarea, Tooltip, dialog, toast, Card } from '../src';
+import { Banner, DateWheels, Alert, AppRoot, AppShell, Avatar, Button, Cell, DateField, Drawer, IconButton, Input, InlineEdit, Menu, Modal, MultiSelect, Placeholder, SegmentedControl, Section, Select, Sidebar, Skeleton, SkeletonCards, SkeletonList, Switch, Textarea, Tooltip, dialog, toast, Card } from '../src';
 
 /** Parity with Retensy's original cabinet UI: kit components under appearance="cabinet" (see .scratch/kit-retheme). */
 const meta: Meta = {
@@ -133,6 +133,18 @@ export const PlaceholderStory: S = {
     <Shot><div style={{ display: 'grid', gap: 24, width: 'min(560px, 100%)' }}>
       <Placeholder icon="plus" title="Пока ничего нет" description="Создайте первого бота, чтобы начать." action={<Button>Создать бота</Button>} />
       <Placeholder title="Нет клиентов" description="Клиенты появятся после первого диалога." example="Например: «Привет»" action={<Button>Подключить канал</Button>} />
+    </div></Shot>
+  ),
+};
+
+export const ChoiceWheelsBannerStory: S = {
+  name: 'selectable cells, date wheels, banner',
+  render: () => (
+    <Shot><div style={{ display: 'grid', gap: 18, width: 'min(420px, 100%)', padding: '0 16px' }}>
+      <Banner title="Pinned message" onDismiss={() => {}}>Release notes for 0.17</Banner>
+      <Section header="Who can see"><Cell selected={false} onClick={() => {}}>Everybody</Cell><Cell selected onClick={() => {}}>My contacts</Cell><Cell selected={false} onClick={() => {}}>Nobody</Cell></Section>
+      <Section header="Notify about"><Cell selected multiple onClick={() => {}}>Messages</Cell><Cell selected={false} multiple onClick={() => {}}>Mentions</Cell></Section>
+      <DateWheels label="Date" value="2026-12-24" onChange={() => {}} locale="en" />
     </div></Shot>
   ),
 };

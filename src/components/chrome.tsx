@@ -29,6 +29,26 @@ export function Alert({ tone = 'info', title, children, icon, action, onDismiss,
   );
 }
 
+export interface BannerProps {
+  title?: ReactNode; children?: ReactNode;
+  /** Trailing action (a plain Button or link). */ action?: ReactNode;
+  /** Shows a close button that calls this. */ onDismiss?: () => void; dismissLabel?: string; className?: string;
+}
+/** Quiet pinned strip: 2px accent line, accent title, hint text (pinned message, announcement). Use `Alert` for tones. */
+export function Banner({ title, children, action, onDismiss, dismissLabel = 'Dismiss', className }: BannerProps) {
+  return (
+    <div className={cx('tnu-banner', className)} role="status">
+      <span className="tnu-banner__bar" aria-hidden="true" />
+      <div className="tnu-banner__body">
+        {title && <p className="tnu-banner__title">{title}</p>}
+        {children && <div className="tnu-banner__text">{children}</div>}
+      </div>
+      {action && <div className="tnu-banner__action">{action}</div>}
+      {onDismiss && <IconButton icon="close" label={dismissLabel} size={18} className="tnu-banner__close" onClick={onDismiss} />}
+    </div>
+  );
+}
+
 /* ---------- PageHeader / NavBar ---------- */
 export interface PageHeaderProps {
   title: ReactNode; subtitle?: ReactNode;

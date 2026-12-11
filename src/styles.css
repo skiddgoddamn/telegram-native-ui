@@ -1024,3 +1024,18 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 
 /* AppRoot `embedded`: inherit font, size, background and height from the host page. */
 .tnu-root[data-embedded] { font-family: inherit; font-size: inherit; line-height: inherit; background: transparent; min-height: 0; }
+
+/* Banner: pinned strip */
+.tnu-banner { display: flex; align-items: stretch; gap: 12px; padding: 8px 14px; background: var(--tg-section-bg); border-radius: var(--tnu-r-card); }
+.tnu-banner__bar { flex: none; width: 2px; background: var(--tg-accent); border-radius: 1px; }
+.tnu-banner__body { flex: 1; min-width: 0; }
+.tnu-banner__title { margin: 0; color: var(--tg-accent); font-size: 14px; font-weight: 600; }
+.tnu-banner__text { font-size: 14px; color: var(--tg-hint); }
+.tnu-banner__action, .tnu-banner__close { align-self: center; flex: none; }
+/* DateWheels: three snap columns, 34px rows, 5 visible, accent-soft band on the centre row */
+.tnu-wheels { position: relative; display: flex; height: 170px; padding: 0 8px; overflow: hidden; background: var(--tg-section-bg); border-radius: var(--tnu-r-section); }
+.tnu-wheels::before { content: ""; position: absolute; left: 8px; right: 8px; top: 68px; height: 34px; border-radius: var(--tnu-r-card); background: var(--tnu-accent-soft); pointer-events: none; }
+.tnu-wheel { position: relative; flex: 1; overflow-y: auto; scroll-snap-type: y mandatory; padding: 68px 0; scrollbar-width: none; text-align: center; outline-offset: -2px; }
+.tnu-wheel::-webkit-scrollbar { display: none; }
+.tnu-wheel__opt { height: 34px; line-height: 34px; scroll-snap-align: center; font-size: var(--tnu-cell-title); cursor: pointer; user-select: none; opacity: .4; }
+.tnu-wheel__opt[aria-selected="true"] { opacity: 1; font-weight: 600; }
