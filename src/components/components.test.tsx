@@ -14,6 +14,15 @@ describe('server rendering is CSP-safe', () => {
 });
 
 describe('primitives', () => {
+  it('Avatar hue and initials override the name-derived look', () => {
+    const { container } = render(<AppRoot><Avatar name="Claude" /><Avatar name="Codex" hue={4} initials="Cx" /><Avatar name="Ann Lee" initials="xyz" /></AppRoot>);
+    const [a, b, c] = Array.from(container.querySelectorAll('.tnu-avatar')) as HTMLElement[];
+    expect(a!.className).toContain('tnu-avatar--h2');
+    expect(b!.className).toContain('tnu-avatar--h4');
+    expect(b!.textContent).toBe('Cx');
+    expect(b!.getAttribute('aria-label')).toBe('Codex');
+    expect(c!.textContent).toBe('xy');
+  });
   it('Placeholder title heading level is configurable', () => {
     const { container } = render(<AppRoot><Placeholder title="Hi" level={1} /></AppRoot>);
     expect(container.querySelector('h1.tnu-placeholder__title')).not.toBeNull();

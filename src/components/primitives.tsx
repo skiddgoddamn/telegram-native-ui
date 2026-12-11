@@ -381,9 +381,14 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
 }
 
 /* ---------- Display ---------- */
-export function Avatar({ src, name = '', size = 44, className }: { src?: string; name?: string; size?: 28 | 34 | 36 | 44 | 56 | 72 | 96; className?: string }) {
-  const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 7;
-  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
+export type AvatarHue = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export function Avatar({ src, name = '', size = 44, className, hue: hueProp, initials: initialsProp }: {
+  src?: string; name?: string; size?: 28 | 34 | 36 | 44 | 56 | 72 | 96; className?: string;
+  /** Fixed gradient (0-6) instead of the one derived from `name`: keeps distinct colors for names that hash alike (Claude / Codex). */ hue?: AvatarHue;
+  /** Letters shown instead of the name's initials (at most 2 are shown). */ initials?: string;
+}) {
+  const hue = hueProp ?? [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 7;
+  const initials = initialsProp != null ? [...initialsProp.trim()].slice(0, 2).join('') : name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('');
   const [failed, setFailed] = useState<string | undefined>();
   const showImg = !!src && failed !== src;
   return (
