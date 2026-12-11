@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { AppRoot, Modal, Select, Tabs } from '../index';
+import { AppRoot, Modal, Select, Tabs, Textarea } from '../index';
 
 describe('Tabs pills and wrap', () => {
   it('adds the pills and wrap modifiers, default stays underline', () => {
@@ -35,5 +35,16 @@ describe('AppRoot embedded', () => {
   it('sets data-embedded', () => {
     const { container } = render(<AppRoot embedded>x</AppRoot>);
     expect(container.querySelector('.tnu-root')?.hasAttribute('data-embedded')).toBe(true);
+  });
+});
+
+describe('Textarea counter', () => {
+  it('shows length / maxLength only when opted in', () => {
+    const { rerender } = render(<AppRoot><Textarea label="Bio" counter maxLength={70} defaultValue="Hello" /></AppRoot>);
+    expect(screen.getByText('5 / 70')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Bio'), { target: { value: 'Hello!!' } });
+    expect(screen.getByText('7 / 70')).toBeTruthy();
+    rerender(<AppRoot><Textarea label="Bio" maxLength={70} defaultValue="Hello" /></AppRoot>);
+    expect(screen.queryByText(/\/ 70/)).toBeNull();
   });
 });

@@ -275,6 +275,7 @@ export const FifthControls: S = {
           <Input label="Search" density="compact" placeholder="Compact field" />
           <Input label="API key" mono defaultValue="sk_live_4f9a0c1d" />
           <Textarea label="Note" mono defaultValue={'{ "retry": 3 }'} />
+          <Textarea label="Bio" counter maxLength={70} defaultValue="Hello" />
           <Checkbox checked={ok} onChange={setOk} label={<>I accept the <a href="https://example.com">terms</a></>} />
           <SegmentedControl label="Range" value={seg} onChange={setSeg} options={Array.from({ length: 7 }, (_, i) => ({ value: `s${i}`, label: `Range ${i + 1}` }))} />
           <div className="sb-row"><Stepper label="Quantity" value={qty} onChange={setQty} min={0} max={9} /><span>{qty} pcs</span></div>

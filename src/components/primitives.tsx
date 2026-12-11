@@ -195,9 +195,10 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
 export interface TextHighlight { start: number; end: number; tone?: 'accent' | 'danger' | 'warning' }
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FieldShell {
   autosize?: boolean;
+  /** Show a `length / maxLength` counter under the field (needs `maxLength`). */ counter?: boolean;
   /** Colored ranges drawn behind the text (character offsets), e.g. {{variables}}, mentions or spelling issues. The textarea stays a normal textarea. */ highlights?: TextHighlight[];
 }
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, autosize = true, highlights, className, id, onInput, onChange, onScroll, ...p }, ref) {
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea({ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId, autosize = true, counter, highlights, className, id, onInput, onChange, onScroll, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
   const mirror = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState(String(p.defaultValue ?? ''));
@@ -208,11 +209,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       onInput={(e) => { if (autosize) fit(e.currentTarget); onInput?.(e); }} onChange={(e) => { setTyped(e.target.value); onChange?.(e); }}
       onScroll={(e) => { if (mirror.current) mirror.current.scrollTop = e.currentTarget.scrollTop; onScroll?.(e); }} {...p} />
   );
-  return (
+  const field = (
     <Field id={fid} {...{ label, error, hint, before, after, fieldClassName, fieldStyle, density, mono, errorId }}>
       {highlights ? <div className="tnu-hl"><div ref={mirror} className={cx('tnu-hl__mirror', 'tnu-input', 'tnu-textarea')} aria-hidden="true">{renderHighlights(text, highlights)}{'\u200b'}</div>{area}</div> : area}
     </Field>
   );
+  return counter && p.maxLength ? <div>{field}<div className="tnu-field__count">{text.length} / {p.maxLength}</div></div> : field;
 });
 function renderHighlights(text: string, ranges: TextHighlight[]): ReactNode {
   const out: ReactNode[] = []; let at = 0;
