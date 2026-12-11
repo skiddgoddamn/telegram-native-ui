@@ -55,15 +55,16 @@ export function Slider({ value, onChange, label, min = 0, max = 100, step = 1, s
 export interface ProgressBarProps {
   /** Current amount. Omit for an indeterminate bar. */ value?: number; max?: number; label: string;
   tone?: 'accent' | 'success' | 'warning' | 'danger'; /** Show the percentage at the end. */ showValue?: boolean; /** Hide the visible label (kept as the accessible name). */ labelHidden?: boolean; className?: string;
+  /** Text shown at the end of the label row instead of the percentage, e.g. an absolute count ("1 040"). Implies a value column. */ valueText?: ReactNode;
 }
 /** Determinate or indeterminate progress. The visible label sits above the bar. */
-export function ProgressBar({ value, max = 100, label, tone = 'accent', showValue, labelHidden, className }: ProgressBarProps) {
+export function ProgressBar({ value, max = 100, label, tone = 'accent', showValue, labelHidden, className, valueText }: ProgressBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const pct = value === undefined ? undefined : Math.round(Math.min(1, Math.max(0, value / max)) * 100);
   useCssVars(ref, { '--tnu-pct': pct === undefined ? undefined : `${pct}%` });
   return (
     <div ref={ref} className={cx('tnu-progress', `tnu-progress--${tone}`, pct === undefined && 'tnu-progress--indeterminate', className)}>
-      {(!labelHidden || showValue) && <div className="tnu-progress__head"><span className={cx('tnu-progress__label', labelHidden && 'tnu-sr')}>{label}</span>{showValue && pct !== undefined && <span className="tnu-progress__value">{pct}%</span>}</div>}
+      {(!labelHidden || showValue || valueText !== undefined) && <div className="tnu-progress__head"><span className={cx('tnu-progress__label', labelHidden && 'tnu-sr')}>{label}</span>{valueText !== undefined ? <span className="tnu-progress__value">{valueText}</span> : showValue && pct !== undefined && <span className="tnu-progress__value">{pct}%</span>}</div>}
       <div className="tnu-progress__track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}><span className="tnu-progress__bar" /></div>
     </div>
   );

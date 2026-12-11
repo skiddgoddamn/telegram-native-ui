@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Avatar, Cell, Icon, List, Page, SearchField, Section, Switch } from '../src';
+import { Avatar, Cell, Icon, List, Page, ProgressBar, SearchField, Section, SegmentedControl, Switch } from '../src';
 
 const meta: Meta = { title: 'BotFather', parameters: { layout: 'fullscreen' } };
 export default meta;
@@ -60,3 +60,30 @@ export const AvatarHues: S = {
     </Page>
   ),
 };
+
+/** Controls placed straight in a section card: segmented control with card gutters, a limit bar joined to its cell (no separator), bar rows with an absolute value, inline switches (neutral off). */
+function CardControls() {
+  const [r, setR] = useState('7'); const [m, setM] = useState('acc'); const [on, setOn] = useState(false);
+  const rows = [['5 Dec', 7], ['6 Dec', 14], ['7 Dec', 8], ['8 Dec', 1040]] as const;
+  const max = Math.max(...rows.map((x) => x[1]));
+  return (
+    <Page>
+      <List>
+        <Section header="New per day">
+          <SegmentedControl label="Range" value={r} onChange={setR} options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} />
+          {rows.map(([d, v]) => <ProgressBar key={d} label={d} value={v} max={max} valueText={v.toLocaleString('ru-RU')} />)}
+        </Section>
+        <Section header="Sign-in method"><SegmentedControl label="Method" value={m} onChange={setM} options={[{ value: 'acc', label: 'Account' }, { value: 'key', label: 'API key' }, { value: 'loc', label: 'Local' }]} /></Section>
+        <Section footer="Resets in 10 days">
+          <Cell subtitle="333 of 333 min left">Voice input</Cell>
+          <ProgressBar label="Voice input" labelHidden value={10} />
+        </Section>
+        <Section>
+          <Cell after={<Switch inline label="Open in VS Code" checked={on} onChange={setOn} />}>Open in VS Code</Cell>
+          <Cell chevron after="412">Users</Cell>
+        </Section>
+      </List>
+    </Page>
+  );
+}
+export const CardControlsStory: S = { name: 'Card controls', render: () => <CardControls /> };
