@@ -203,12 +203,13 @@ export interface ListboxSelectProps<T extends string> {
   /** Custom row content; the checkmark/radio and selection state are added around it. */ renderOption?: (o: ListboxOption<T>, selected: boolean) => ReactNode;
   /** Not openable; dimmed. */ disabled?: boolean; /** Adds a hidden input with the current value so the field posts with a native `<form>`. */ name?: string;
   defaultOpen?: boolean; className?: string;
+  /** Drop the field frame (border, fill, padding) so the host styles the trigger itself; the list and keyboard behaviour stay the same. */ plain?: boolean; /** Extra class on the trigger button (use with `plain`). */ triggerClassName?: string;
 }
 /**
  * Single-select dropdown that, unlike the native `Select`, renders its own list: option descriptions/icons, custom rows, optional search.
  * iOS shows a trailing checkmark, Android a leading radio dot. Arrows, Home/End, type to filter, Enter/Space pick, Esc closes to the trigger.
  */
-export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, name, className }: ListboxSelectProps<T>) {
+export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, name, className, plain, triggerClassName }: ListboxSelectProps<T>) {
   const [open, setOpen] = useState(defaultOpen);
   const [q, setQ] = useState('');
   const anchor = useRef<HTMLButtonElement>(null);
@@ -249,10 +250,10 @@ export function ListboxSelect<T extends string>({ options, value, onChange, labe
   };
   const cur = flat.find((o) => o.value === value);
   return (
-    <div className={cx('tnu-field tnu-lb', error && 'tnu-field--error', compact && 'tnu-field--compact', className)}>
+    <div className={cx('tnu-field tnu-lb', error && 'tnu-field--error', compact && 'tnu-field--compact', plain && 'tnu-lb--plain', className)}>
       <span id={`${id}-l`} className={cx('tnu-field__label', labelHidden && 'tnu-sr')}>{label}</span>
       <div className="tnu-field__control">
-        <button ref={anchor} type="button" id={`${id}-t`} className="tnu-lb__trigger" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
+        <button ref={anchor} type="button" id={`${id}-t`} className={cx('tnu-lb__trigger', triggerClassName)} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
           aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} disabled={disabled} onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
           <span className={cx('tnu-lb__value', !cur && 'tnu-lb__value--empty')}>{cur ? <>{cur.icon && <span className="tnu-lb__icon">{renderIcon(cur.icon, 20)}</span>}{cur.label}</> : placeholder}</span>
