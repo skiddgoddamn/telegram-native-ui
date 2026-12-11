@@ -41,7 +41,7 @@ export function App() {
     <div className={'rv-app' + (dark ? ' rv-app--dark' : '')}>
       <header className="rv-top">
         <div className="rv-title"><b>{cur.title}</b><span>{cur.hint}</span></div>
-        <div className="rv-progress"><span>{cur.batch === 3 ? 'Refine' : 'Batch ' + cur.batch}: {posB}/{totalB}</span><i><b style={{ width: `${(done / totalB) * 100}%` }} /></i><span>{done} chosen</span></div>
+        <div className="rv-progress"><span>{cur.batch === 3 ? 'Refine' : cur.batch === 4 ? 'Batch 3' : 'Batch ' + cur.batch}: {posB}/{totalB}</span><i><b style={{ width: `${(done / totalB) * 100}%` }} /></i><span>{done} chosen</span></div>
         <div className="rv-seg" role="group" aria-label="View"><button className={desk ? '' : 'on'} onClick={() => setMode(false)}>Phone 390</button><button className={desk ? 'on' : ''} onClick={() => setMode(true)}>Desktop</button></div>
         <button className="rv-toggle" onClick={() => setDark(!dark)}>{dark ? 'Dark' : 'Light'}</button>
       </header>
