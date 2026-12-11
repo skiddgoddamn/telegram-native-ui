@@ -4,9 +4,10 @@ import * as L from './lists';
 import * as O from './overlays';
 import * as B from './batch2';
 import * as R from './refine';
+import * as D from './batch4';
 
 export interface Variant { label: string; note: string; current?: boolean; Comp: ComponentType }
-export interface Entry { batch?: 1 | 2 | 3; id: string; title: string; hint: string; variants: [Variant, Variant, Variant] }
+export interface Entry { batch?: 1 | 2 | 3 | 4; id: string; title: string; hint: string; variants: [Variant, Variant, Variant] }
 
 /** Batch 1 (most used first). To add a batch: create variants in a new file, append entries here. */
 const BATCH1: Entry[] = [
@@ -143,4 +144,36 @@ const REFINE: Entry[] = [
     { label: 'Kit + arrow', note: 'Taken from Web K: only the arrow pointer added to the kit bubble.', Comp: R.TipC } ] },
 ];
 
-export const REGISTRY: Entry[] = [...REFINE.map((e) => ({ ...e, batch: 3 as const })), ...BATCH1.map((e) => ({ ...e, batch: 1 as const })), ...BATCH2.map((e) => ({ ...e, batch: 2 as const }))];
+/** Batch 4: components not covered by earlier batches. */
+const BATCH4: Entry[] = [
+  { id: 'textarea', title: 'Textarea', hint: 'multiline input', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Textarea with label, hint, error.', Comp: D.TxtA },
+    { label: 'Kit + counter', note: 'Taken from Telegram caption fields: live character counter under the field, kit Textarea unchanged.', Comp: D.TxtB },
+    { label: 'Kit + light hint', note: 'Taken from iOS footers: helper text 13px hint, inset 16px, error stays red.', Comp: D.TxtC } ] },
+  { id: 'badge', title: 'Badge / unread counter', hint: 'counts and labels', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Badge tones and counts in cells.', Comp: D.BadA },
+    { label: 'Kit + Telegram pill', note: 'Taken from the Telegram unread pill: 20px high, 6px side padding, bold 13px, same kit tones.', Comp: D.BadB },
+    { label: 'Kit on avatar corner', note: 'Taken from chat list: badge pinned to the avatar corner with a ring in the section colour.', Comp: D.BadC } ] },
+  { id: 'accordion', title: 'Accordion / FAQ', hint: 'expandable rows', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Accordion.', Comp: D.AccA },
+    { label: 'Kit in a card', note: 'Taken from iOS grouped lists: one rounded card, 1px separators, accent titles.', Comp: D.AccB },
+    { label: 'Kit multi-open + light', note: 'Several panels open, hint-colored body text, lighter title weight.', Comp: D.AccC } ] },
+  { id: 'choicecard', title: 'Choice card / plan picker', hint: 'pick one plan or option', variants: [
+    { label: 'Current kit', current: true, note: 'Kit ChoiceCard.', Comp: D.ChoA },
+    { label: 'Kit + icon tile', note: 'Taken from iOS settings: accent icon tile at the start; selected card gets an accent outline.', Comp: D.ChoB },
+    { label: 'Kit flat', note: 'Taken from iOS lists: no outline, flat row, only the check marks the selection.', Comp: D.ChoC } ] },
+  { id: 'actionsheet', title: 'Action sheet', hint: 'choose an action', variants: [
+    { label: 'Current kit', current: true, note: 'Kit ActionSheet (static mock of its markup).', Comp: D.ActA },
+    { label: 'Kit separated cancel', note: 'Taken from iOS: action group and Cancel as two separate cards with a gap.', Comp: D.ActB },
+    { label: 'Kit centered labels', note: 'Centered labels, no icons, bold Cancel.', Comp: D.ActC } ] },
+  { id: 'pager', title: 'Pagination', hint: 'long lists, tables', variants: [
+    { label: 'Current kit', current: true, note: 'Kit Pager.', Comp: D.PagA },
+    { label: 'Kit pill current', note: 'Taken from Web K chips: current page as a filled accent pill.', Comp: D.PagB },
+    { label: 'Kit compact', note: 'Siblings 0, hint-colored numbers, accent current page.', Comp: D.PagC } ] },
+  { id: 'filepicker', title: 'File picker / dropzone', hint: 'upload', variants: [
+    { label: 'Current kit', current: true, note: 'Kit FilePicker button + dropzone.', Comp: D.FilA },
+    { label: 'Kit dashed accent zone', note: 'Taken from Telegram attach: dashed accent border, soft accent fill.', Comp: D.FilB },
+    { label: 'Kit plain zone', note: 'Solid hint border, no fill.', Comp: D.FilC } ] },
+];
+
+export const REGISTRY: Entry[] = [...BATCH4.map((e) => ({ ...e, batch: 4 as const })), ...REFINE.map((e) => ({ ...e, batch: 3 as const })), ...BATCH1.map((e) => ({ ...e, batch: 1 as const })), ...BATCH2.map((e) => ({ ...e, batch: 2 as const }))];
