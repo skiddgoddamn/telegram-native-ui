@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.19.0
+
+### Minor Changes
+
+- 8f589b4: Avatar: `hue` (0-6) pins the gradient instead of deriving it from `name`, and `initials` sets the letters. Use them when names hash to the same color or start with the same letter (Claude / Codex / Copilot).
+
 ## 0.18.1
 
 ### Patch Changes
