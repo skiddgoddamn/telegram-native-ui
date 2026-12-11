@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { AppRoot, Modal, Select, Tabs, Textarea } from '../index';
@@ -46,5 +47,19 @@ describe('Textarea counter', () => {
     expect(screen.getByText('7 / 70')).toBeTruthy();
     rerender(<AppRoot><Textarea label="Bio" maxLength={70} defaultValue="Hello" /></AppRoot>);
     expect(screen.queryByText(/\/ 70/)).toBeNull();
+  });
+});
+
+describe('desktop widths', () => {
+  const css = readFileSync('src/styles.css', 'utf8');
+  it('centres the chat feed on the composer column and caps paywall and onboarding', () => {
+    expect(css).toMatch(/\.tnu-chatlist \{[^}]*padding: 8px max\(16px, calc\(\(100% - var\(--tnu-composer-max, 860px\)\) \/ 2\)\)/);
+    expect(css).toMatch(/\.tnu-paywall \{[^}]*max-width: 480px; margin-inline: auto/);
+    expect(css).toMatch(/\.tnu-onb > \* \{ width: 100%; max-width: 480px; margin-inline: auto; \}/);
+  });
+  it('gives pointer hover to controls that only had :active', () => {
+    const block = css.slice(css.indexOf('Desktop pointer feedback'));
+    for (const sel of ['.tnu-seg__item', '.tnu-stepper__btn', '.tnu-pager__btn', '.tnu-accordion__btn', '.tnu-tier', '.tnu-actionrow__item', '.tnu-toast__action', '.tnu-tabs__item']) expect(block).toContain(`${sel}`);
+    expect(block.startsWith('Desktop pointer feedback')).toBe(true);
   });
 });
