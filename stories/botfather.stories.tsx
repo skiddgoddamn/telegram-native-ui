@@ -47,3 +47,16 @@ function Settings() {
   );
 }
 export const SettingsList: S = { render: () => <Settings /> };
+
+const AGENTS = [{ name: 'Claude', hue: 1 }, { name: 'Codex', hue: 2, initials: 'Cx' }, { name: 'Gemini', hue: 5 }, { name: 'Copilot', hue: 6, initials: 'Co' }] as const;
+export const AvatarHues: S = {
+  render: () => (
+    <Page>
+      <List>
+        <Section header="Avatar hue and initials" footer="Names that hash alike get fixed colors and own letters.">
+          {AGENTS.map((a) => <Cell key={a.name} before={<Avatar name={a.name} size={34} hue={a.hue} initials={'initials' in a ? a.initials : undefined} />}>{a.name}</Cell>)}
+        </Section>
+      </List>
+    </Page>
+  ),
+};
