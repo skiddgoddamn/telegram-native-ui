@@ -1,5 +1,12 @@
 # telegram-native-ui
 
+## 0.17.0
+
+### Minor Changes
+
+- f515350: Tabs: `variant="pills"` and `wrap` (pill tabs that wrap on phones). AppRoot: `embedded` (inherit host font, size, background and height). Select: `options` and `onValueChange`. Modal: `onOpenChange` (`onClose` now optional). Fix: Composer `meta` row overflowed the container by its left offset.
+- dd22a25: Added `Banner` (pinned strip: 2px accent line, accent title, hint text, optional action and close) and `DateWheels` (iOS-style month/day/year wheels with a highlight band, ISO `YYYY-MM-DD` value). `Cell` gets `multiple`: with `selected` it renders the same trailing check but exposes `role="checkbox"` for multi-choice lists. No breaking changes.
+
 ## 0.16.0
 
 ### Minor Changes
