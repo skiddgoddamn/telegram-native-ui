@@ -638,7 +638,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-root:not([data-platform="android"]) .tnu-pagehead__chev { margin-inline-end: -2px; }
 
 /* ListboxSelect */
-.tnu-lb__trigger { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 17px; text-align: start; color: var(--tg-text); }
+.tnu-lb__trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .tnu-lb__trigger:not(.tnu-lb__trigger--bare) { flex: 1; min-height: 48px; font-size: 17px; text-align: start; color: var(--tg-text); }
 .tnu-lb__value { display: flex; align-items: center; gap: 10px; min-width: 0; } .tnu-lb__value--empty { color: var(--tg-hint); }
 .tnu-lb__icon { display: grid; flex: none; color: var(--tnu-icon); }
 .tnu-lb__search { display: block; width: calc(100% - 16px); margin: 2px 8px 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--tnu-fill); color: var(--tg-text); font: inherit; font-size: 16px; outline: 0; }
@@ -1053,7 +1053,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 @media (hover: hover) { .tnu-field__clear:hover, .tnu-slh__clear:hover { opacity: .8; } }
 
 /* ListboxSelect plain: no field frame, the host styles the trigger */
-.tnu-lb--plain { gap: 0; } .tnu-lb--plain > .tnu-field__control, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control:focus-within, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control:has(:disabled) { padding: 0; border: 0; border-radius: 0; background: none; min-height: 0; box-shadow: none; } .tnu-lb--plain .tnu-lb__trigger { min-height: 0; width: 100%; font: inherit; }
+.tnu-lb--plain { gap: 0; } .tnu-lb--plain > .tnu-field__control, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control:focus-within, .tnu-root[data-appearance] .tnu-lb--plain > .tnu-field__control:has(:disabled) { padding: 0; border: 0; border-radius: 0; background: none; min-height: 0; box-shadow: none; } .tnu-lb--plain .tnu-lb__trigger { font: inherit; }
 
 /* ListboxSelect plain: wrappers vanish so the trigger is the host's own flex child; value fills, chevron is a quiet hint-coloured 14px */
 .tnu-lb--plain, .tnu-lb--plain > .tnu-field__control { display: contents; } .tnu-lb--plain .tnu-lb__trigger { justify-content: space-between; } .tnu-lb--plain .tnu-lb__value { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tnu-lb--plain .tnu-lb__trigger > svg { flex: none; width: 14px; height: 14px; color: var(--tg-hint); transition: transform .2s; } .tnu-lb--plain .tnu-lb__trigger[aria-expanded="true"] > svg { transform: rotate(180deg); }
