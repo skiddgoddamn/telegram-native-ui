@@ -7,7 +7,7 @@
  * flow through. The desktop "cabinet" look (src/cabinet.css) is a separate opt-in appearance with its own tokens. Sources: docs/AUDIT-telegram-style.md. */
 .tnu-root {
   --tg-bg: #ffffff; --tg-text: #10161c; --tg-hint: #66737f; --tg-link: #1b78c4; --tg-button: #248bda; --tg-button-text: #ffffff; --tg-secondary-bg: #edf0f3; --tg-header-bg: #ffffff; --tg-bottom-bar-bg: #ffffff; --tg-accent: #1b78c4; --tg-section-bg: #ffffff; --tg-section-header: #10161c; --tg-separator: #dde2e7; --tg-subtitle: #66737f; --tg-destructive: #d63c31;
-  --tnu-green: #1d6d31; --tnu-switch-off: #e3695d; --tnu-toast-bg: #2b3641; --tnu-pill-text: #ffffff;
+  --tnu-green: #1d6d31; --tnu-switch-off: color-mix(in srgb, var(--tg-hint, #8e8e93) 45%, transparent); --tnu-toast-bg: #2b3641; --tnu-pill-text: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   .tnu-root:not([data-scheme="light"]) {
@@ -75,7 +75,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-cell + .tnu-cell:has(> .tnu-cell__before .tnu-cellicon)::before { left: var(--tnu-sep-inset-icon); }
 /* cell: min 42 (52 with a 34px avatar), padding 9/14, chevron 9x17 at right 12 */
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-cell { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tnu-cell-h); padding: 9px var(--tnu-cell-px); text-align: left; text-decoration: none; color: inherit; position: relative; }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-cell:has(> .tnu-cell__chevron) { padding-inline-end: 24px; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-cell:has(> .tnu-cell__chevron) { padding-inline-end: 32px; }
 .tnu-cell--interactive { transition: background-color .12s; }
 .tnu-cell--interactive:active { background: var(--tnu-pressed); }
 @media (hover: hover) { :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-cell--interactive:hover { background: var(--tnu-pressed); } }
@@ -143,7 +143,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-textarea { padding: 11px 0; line-height: 20px; }
 .tnu-select { appearance: none; -webkit-appearance: none; }
 .tnu-switch { position: relative; display: inline-flex; flex: none; }
-.tnu-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.tnu-switch > input[type] { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; appearance: none; -webkit-appearance: none; cursor: pointer; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-switch__track { width: 51px; height: 31px; border-radius: 16px; background: var(--tnu-switch-off); transition: background-color .2s; position: relative; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-switch__thumb { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.25); transition: transform .22s var(--tnu-ease); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-switch__track { width: 36px; height: 20px; border-radius: 10px; background: var(--tnu-switch-off); transition: background-color .1s ease-in; position: relative; }
@@ -162,11 +162,13 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 
 /* segmented / tabs */
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-seg { --n: 2; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; background: var(--tnu-fill); border-radius: 10px; }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg { --n: 2; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: 0; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg { --n: 2; --tnu-seg-pad: 4px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: var(--tnu-seg-pad); border-radius: 20px; }
+/* inside a section card the control keeps the card's inner gutters, like a cell */
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__body > .tnu-seg { border-radius: 0; padding: 8px var(--tnu-cell-px); --tnu-seg-pad: 8px; --tnu-seg-padx: var(--tnu-cell-px); }
 .tnu-seg[data-n="3"] { --n: 3; } .tnu-seg[data-n="4"] { --n: 4; } .tnu-seg[data-n="5"] { --n: 5; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-seg__thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n)); border-radius: 8px; background: var(--tg-section-bg); box-shadow: 0 1px 4px rgba(0,0,0,.15); transition: transform .25s var(--tnu-ease); }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__thumb { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n)); transition: transform .25s var(--tnu-ease); }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__thumb::after { content: ""; position: absolute; inset: 0 4px; border-radius: 20px; background: color-mix(in srgb, var(--tg-hint) 20%, var(--tg-secondary-bg)); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__thumb { position: absolute; top: var(--tnu-seg-pad); bottom: var(--tnu-seg-pad); left: var(--tnu-seg-padx, var(--tnu-seg-pad)); width: calc((100% - 2 * var(--tnu-seg-padx, var(--tnu-seg-pad))) / var(--n)); transition: transform .25s var(--tnu-ease); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__thumb::after { content: ""; position: absolute; inset: 0 2px; border-radius: 16px; background: color-mix(in srgb, var(--tg-hint) 20%, var(--tg-secondary-bg)); }
 .tnu-seg[data-i="1"] .tnu-seg__thumb { transform: translateX(100%); } .tnu-seg[data-i="2"] .tnu-seg__thumb { transform: translateX(200%); }
 .tnu-seg[data-i="3"] .tnu-seg__thumb { transform: translateX(300%); } .tnu-seg[data-i="4"] .tnu-seg__thumb { transform: translateX(400%); }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-seg__item { position: relative; z-index: 1; min-height: 32px; font-size: 14px; font-weight: 500; border-radius: 8px; color: var(--tg-text); }
@@ -175,7 +177,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-tabs__item { position: relative; min-height: 44px; font-weight: 500; color: var(--tg-hint); margin-bottom: -1px; white-space: nowrap; transition: color .15s; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-tabs__item::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: transparent; transition: background-color .15s; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-tabs__item[aria-selected="true"] { color: var(--tg-accent); } :where(.tnu-root[data-appearance="cabinet"]) .tnu-tabs__item[aria-selected="true"]::after { background: var(--tg-accent); }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__item { position: relative; z-index: 1; min-height: 32px; padding: 5px 10px; font-size: 13px; line-height: 17px; font-weight: var(--tnu-w-strong); border-radius: 20px; color: var(--tg-hint); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__item { position: relative; z-index: 1; min-height: 28px; padding: 4px 10px; font-size: 13px; line-height: 17px; font-weight: var(--tnu-w-strong); border-radius: 16px; color: var(--tg-hint); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__item[aria-checked="true"] { color: var(--tg-text); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-tabs { display: flex; gap: 8px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-tabs__item { position: relative; min-height: 32px; padding: 5px 10px; border-radius: 20px; font-size: 13px; line-height: 17px; font-weight: var(--tnu-w-strong); color: var(--tg-hint); white-space: nowrap; transition: color .15s, background-color .15s; }
@@ -760,6 +762,10 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-slider__input:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 2px; border-radius: 4px; }
 .tnu-slider { --tnu-pct: 0%; } .tnu-slider__input { --tnu-pct: inherit; }
 .tnu-progress { display: flex; flex-direction: column; gap: 6px; }
+/* A progress bar placed straight in a section gets cell gutters; right under a cell it joins that cell's row (no separator). */
+.tnu-section__body > .tnu-progress { padding: 10px var(--tnu-cell-px) 12px; }
+.tnu-section__body > .tnu-cell + .tnu-progress { padding-top: 0; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__body > .tnu-cell + .tnu-progress { margin-top: calc(-1 * var(--tnu-gap)); }
 .tnu-progress__head { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; } .tnu-progress__value { font-variant-numeric: tabular-nums; color: var(--tg-hint); }
 .tnu-progress__track { position: relative; height: 6px; border-radius: 3px; background: var(--tnu-fill-strong); overflow: hidden; }
 .tnu-progress__bar { position: absolute; inset: 0 auto 0 0; width: var(--tnu-pct, 0%); border-radius: 3px; background: var(--tg-accent); transition: width .3s var(--tnu-ease); }

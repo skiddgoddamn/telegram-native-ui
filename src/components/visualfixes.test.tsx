@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { AppRoot, Modal, Select, Tabs, Textarea } from '../index';
+import { AppRoot, Cell, Modal, ProgressBar, Section, Select, Switch, Tabs, Textarea } from '../index';
 
 describe('Tabs pills and wrap', () => {
   it('adds the pills and wrap modifiers, default stays underline', () => {
@@ -61,5 +61,34 @@ describe('desktop widths', () => {
     const block = css.slice(css.indexOf('Desktop pointer feedback'));
     for (const sel of ['.tnu-seg__item', '.tnu-stepper__btn', '.tnu-pager__btn', '.tnu-accordion__btn', '.tnu-tier', '.tnu-actionrow__item', '.tnu-toast__action', '.tnu-tabs__item']) expect(block).toContain(`${sel}`);
     expect(block.startsWith('Desktop pointer feedback')).toBe(true);
+  });
+});
+
+describe('controls inside a section card', () => {
+  const css = readFileSync('src/styles.css', 'utf8');
+  it('inline switch toggles: input sits above the track and wins over app-global checkbox styles', () => {
+    const onChange = vi.fn();
+    render(<AppRoot><Section><Cell after={<Switch inline label="vsc" checked={false} onChange={onChange} />}>vsc</Cell></Section></AppRoot>);
+    fireEvent.click(screen.getByRole('switch'));
+    expect(onChange).toHaveBeenCalledWith(true);
+    expect(css).toMatch(/\.tnu-switch > input\[type\] \{[^}]*z-index: 1;[^}]*appearance: none/);
+  });
+  it('switch off state is neutral, not red', () => {
+    expect(css).not.toMatch(/--tnu-switch-off: #e3695d/);
+    expect(css).toMatch(/--tnu-switch-off: color-mix\(in srgb, var\(--tg-hint/);
+  });
+  it('segmented control has an inset track and card gutters in a section', () => {
+    expect(css).toMatch(/\.tnu-seg \{ --n: 2; --tnu-seg-pad: 4px;[^}]*padding: var\(--tnu-seg-pad\)/);
+    expect(css).toMatch(/\.tnu-section__body > \.tnu-seg \{[^}]*padding: 8px var\(--tnu-cell-px\)/);
+    expect(css).toMatch(/\.tnu-seg__thumb \{[^}]*top: var\(--tnu-seg-pad\)/);
+  });
+  it('progress in a section gets gutters and joins the cell above without a separator', () => {
+    expect(css).toMatch(/\.tnu-section__body > \.tnu-progress \{ padding: 10px var\(--tnu-cell-px\) 12px; \}/);
+    expect(css).toMatch(/\.tnu-section__body > \.tnu-cell \+ \.tnu-progress \{ margin-top: calc\(-1 \* var\(--tnu-gap\)\); \}/);
+  });
+  it('ProgressBar valueText replaces the percentage', () => {
+    render(<AppRoot><ProgressBar label="5 Dec" value={3} max={10} valueText="1 040" showValue /></AppRoot>);
+    expect(screen.getByText('1 040')).toBeTruthy();
+    expect(screen.queryByText('30%')).toBeNull();
   });
 });
