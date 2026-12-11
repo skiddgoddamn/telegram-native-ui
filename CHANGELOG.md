@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.20.2
+
+### Patch Changes
+
+- 89ded8c: ListboxSelect `plain`: the trigger sits directly in the host layout, the value fills the width and the chevron is a quiet 14px hint-coloured icon at the right edge.
+
 ## 0.20.1
 
 ### Patch Changes
