@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.20.3
+
+### Patch Changes
+
+- 59492f0: ListboxSelect `plain`: the trigger carries no kit flex, height or font-size, so the host class decides its layout regardless of stylesheet order.
+
 ## 0.20.2
 
 ### Patch Changes
