@@ -168,6 +168,15 @@ export const ModalStory: S = {
   ),
 };
 
+export const ModalSheetOnPhone: S = {
+  name: 'modal sheet on phone',
+  render: () => (
+    <><Behind /><Modal open sheetOnPhone size="l" title="Категории" onClose={() => {}} actions={<><Button variant="tinted">Отмена</Button><Button>Готово</Button></>}>
+      <p>On a phone this docks to the bottom as a sheet; on desktop it stays centred.</p><Input aria-label="Поле" placeholder="Поле" />
+    </Modal></>
+  ),
+};
+
 export const Dialogs: S = {
   name: 'dialogs',
   render: () => {

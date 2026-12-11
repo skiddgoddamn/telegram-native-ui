@@ -323,8 +323,9 @@ export interface ModalProps {
   /** Close (X) button in the corner. Default true; hidden when `dismissible` is false. Styled per platform. */ closeButton?: boolean; closeLabel?: string;
   /** Badge or icon above the title (see `dialog` `icon`). */ icon?: ReactNode;
   /** `false`: Escape and backdrop clicks are ignored but the X button still closes (e.g. a one-time secret not yet saved). Default true. */ dismissOutside?: boolean;
+  /** Under 600px wide the dialog docks to the bottom as a sheet (slides up, rounded top corners) instead of floating in the middle. Default false. */ sheetOnPhone?: boolean;
 }
-export function Modal({ open, onClose: onCloseProp, onOpenChange, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true, icon }: ModalProps) {
+export function Modal({ open, onClose: onCloseProp, onOpenChange, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true, icon, sheetOnPhone }: ModalProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open, 200);
   const ref = useRef<HTMLDivElement>(null);
@@ -344,7 +345,7 @@ export function Modal({ open, onClose: onCloseProp, onOpenChange, title, childre
   const showX = closeButton && dismissible;
   if (!mounted || !target) return null;
   return createPortal(
-    <div className={cx('tnu-overlay tnu-overlay--center', shown && 'tnu-overlay--shown')}>
+    <div className={cx('tnu-overlay tnu-overlay--center', sheetOnPhone && 'tnu-overlay--phonesheet', shown && 'tnu-overlay--shown')}>
       <div className="tnu-backdrop" onClick={closeOutside} aria-hidden="true" />
       <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, showX && 'tnu-modal--closable', icon && 'tnu-modal--icon', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         {showX && <IconButton icon="close" label={closeLabel} size={18} className="tnu-modal__close" onClick={requestClose} />}

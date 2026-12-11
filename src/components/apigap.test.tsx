@@ -5,6 +5,17 @@ import { AppRoot, InlineEdit, ListboxSelect, Menu, Modal, SkeletonCards, Skeleto
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 
+describe('Modal sheetOnPhone', () => {
+  it('marks the overlay so the stylesheet can dock it to the bottom on phones', () => {
+    W(<Modal open onClose={() => {}} title="Form" sheetOnPhone>x</Modal>);
+    expect(document.querySelector('.tnu-overlay')).toHaveClass('tnu-overlay--phonesheet');
+  });
+  it('does not mark it by default', () => {
+    W(<Modal open onClose={() => {}} title="Form">x</Modal>);
+    expect(document.querySelector('.tnu-overlay')).not.toHaveClass('tnu-overlay--phonesheet');
+  });
+});
+
 describe('Modal dismissOutside', () => {
   it('ignores Escape and backdrop but the X closes', () => {
     const onClose = vi.fn();
