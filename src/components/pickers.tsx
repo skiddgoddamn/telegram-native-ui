@@ -1,5 +1,5 @@
 'use client';
-import { useId, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentType, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentType, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Button, renderIcon, type ButtonProps, type IconLike } from './primitives';
@@ -147,5 +147,43 @@ export function Card({ media, title, subtitle, footer, href, onClick, as, tone, 
       </div>
       {footer && <div className="tnu-card__footer">{footer}</div>}
     </article>
+  );
+}
+
+/* ---------- DateWheels ---------- */
+const ROW = 34;
+function Wheel({ label, items, index, onIndex }: { label: string; items: string[]; index: number; onIndex: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useLayoutEffect(() => { const el = ref.current; if (el && Math.abs(el.scrollTop - index * ROW) > 1) el.scrollTop = index * ROW; }, [index, items.length]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const go = (i: number) => { const n = Math.min(items.length - 1, Math.max(0, i)); if (n !== index) { haptic('selection'); onIndex(n); } };
+  return (
+    <div ref={ref} className="tnu-wheel" role="listbox" aria-label={label} tabIndex={0}
+      onScroll={(e) => { const el = e.currentTarget; clearTimeout(timer.current); timer.current = setTimeout(() => go(Math.round(el.scrollTop / ROW)), 80); }}
+      onKeyDown={(e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); go(index + (e.key === 'ArrowDown' ? 1 : -1)); } }}>
+      {items.map((t, i) => <div key={i} role="option" aria-selected={i === index} className="tnu-wheel__opt" onClick={() => go(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(i); } }}>{t}</div>)}
+    </div>
+  );
+}
+export interface DateWheelsProps {
+  /** ISO date `YYYY-MM-DD`. */ value: string; onChange: (value: string) => void;
+  /** Accessible name of the group. */ label?: string; locale?: string; minYear?: number; maxYear?: number; className?: string;
+  /** Accessible names of the three columns. */ labels?: { month?: string; day?: string; year?: string };
+}
+/** iOS-style date wheels: month, day and year columns with a highlight band. Scroll or use Up/Down on a focused column; the day clamps to the month length. */
+export function DateWheels({ value, onChange, label = 'Date', locale, minYear, maxYear, className, labels }: DateWheelsProps) {
+  const [now] = useState(() => new Date().getFullYear());
+  const [y0 = now, m0 = 1, d0 = 1] = value.split('-').map(Number);
+  const lo = minYear ?? Math.min(y0, now - 100), hi = maxYear ?? Math.max(y0, now + 20);
+  const dim = new Date(y0, m0, 0).getDate();
+  const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(2000, i, 1)));
+  const emit = (y: number, m: number, d: number) => { const n = new Date(y, m, 0).getDate(); onChange(`${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(Math.min(d, n)).padStart(2, '0')}`); };
+  return (
+    <div className={cx('tnu-wheels', className)} role="group" aria-label={label}>
+      <Wheel label={labels?.month ?? 'Month'} items={months} index={m0 - 1} onIndex={(i) => emit(y0, i + 1, d0)} />
+      <Wheel label={labels?.day ?? 'Day'} items={Array.from({ length: dim }, (_, i) => String(i + 1))} index={Math.min(d0, dim) - 1} onIndex={(i) => emit(y0, m0, i + 1)} />
+      <Wheel label={labels?.year ?? 'Year'} items={Array.from({ length: hi - lo + 1 }, (_, i) => String(lo + i))} index={y0 - lo} onIndex={(i) => emit(lo + i, m0, d0)} />
+    </div>
   );
 }

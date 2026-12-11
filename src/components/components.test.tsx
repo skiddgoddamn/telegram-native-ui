@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { AppRoot, Button, Switch, SegmentedControl, AmountInput, Composer, BottomSheet, useToast, ChatBubble, Cell, Tabs, Avatar, Paywall, Onboarding, CellIcon, ChatList, Placeholder } from '../index';
+import { AppRoot, Button, Switch, SegmentedControl, AmountInput, Composer, BottomSheet, useToast, ChatBubble, Cell, Tabs, Avatar, Paywall, Onboarding, CellIcon, ChatList, Placeholder, Banner, DateWheels, Section } from '../index';
 import { mockTelegramEnv } from '../hooks/mock';
 import { renderToString } from 'react-dom/server';
 import { useState } from 'react';
@@ -17,6 +17,29 @@ describe('primitives', () => {
   it('Placeholder title heading level is configurable', () => {
     const { container } = render(<AppRoot><Placeholder title="Hi" level={1} /></AppRoot>);
     expect(container.querySelector('h1.tnu-placeholder__title')).not.toBeNull();
+  });
+  it('Cell selected + multiple exposes role=checkbox, plain selected stays radio', () => {
+    const { container } = render(<AppRoot><Section><Cell selected>One</Cell><Cell selected={false} multiple>Two</Cell></Section></AppRoot>);
+    expect(container.querySelectorAll('[role="radio"]')).toHaveLength(1);
+    const box = container.querySelector('[role="checkbox"]');
+    expect(box?.getAttribute('aria-checked')).toBe('false');
+  });
+  it('Banner renders title, text, action and a working close button', () => {
+    const onDismiss = vi.fn();
+    const { container } = render(<AppRoot><Banner title="Pinned" action={<button type="button">Open</button>} onDismiss={onDismiss}>Release notes</Banner></AppRoot>);
+    expect(container.querySelector('.tnu-banner__title')?.textContent).toBe('Pinned');
+    expect(container.querySelector('.tnu-banner__text')?.textContent).toBe('Release notes');
+    (container.querySelector('.tnu-banner__close') as HTMLElement).click();
+    expect(onDismiss).toHaveBeenCalled();
+  });
+  it('DateWheels shows the value, clamps the day on month change and handles keys', () => {
+    const onChange = vi.fn();
+    const { container, getByRole } = render(<AppRoot><DateWheels value="2026-01-31" onChange={onChange} locale="en" /></AppRoot>);
+    expect(container.querySelectorAll('.tnu-wheel')).toHaveLength(3);
+    expect(container.querySelector('.tnu-wheel__opt[aria-selected="true"]')?.textContent).toBe('Jan');
+    (container.querySelectorAll('.tnu-wheel')[0] as HTMLElement).focus();
+    fireEvent.keyDown(getByRole('listbox', { name: 'Month' }), { key: 'ArrowDown' });
+    expect(onChange).toHaveBeenCalledWith('2026-02-28');
   });
   it('Cell accent marks the row as the primary action', () => {
     const { container } = render(<AppRoot><Cell accent before={<span>+</span>} onClick={() => {}}>New order</Cell><Cell accent action={<button type="button">x</button>} onClick={() => {}}>Split</Cell></AppRoot>);

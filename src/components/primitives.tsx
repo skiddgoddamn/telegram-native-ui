@@ -41,10 +41,11 @@ export interface CellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** Primary action row in the BotFather style ("Create a new bot"): accent-colored title and icon. Put it first in the group. */ accent?: boolean;
   /** Trailing interactive control (a button, a menu trigger). The row becomes a main button plus this sibling, so controls are never nested. */ action?: ReactNode;
   /** Single-choice row: shows a checkmark (iOS) or a Material radio (Android) and exposes `role="radio"` + `aria-checked`. Omit for ordinary rows. */ selected?: boolean;
+  /** With `selected`: multi-choice row. Same trailing check, but exposes `role="checkbox"` so several rows can be on. */ multiple?: boolean;
   /** Render as another element or component (e.g. `next/link`); it receives `href`, `className` and the rest of the props. */
   as?: ElementType;
 }
-export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, accent, selected, action, onClick, as: As, className, children, ...p }: CellProps) {
+export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, accent, selected, multiple, action, onClick, as: As, className, children, ...p }: CellProps) {
   const choice = selected !== undefined;
   const body = (
     <>
@@ -59,7 +60,7 @@ export function Cell({ before, after, subtitle, description, chevron, href, disa
       {chevron && <Icon name="chevron-right" size={18} className="tnu-cell__chevron" />}
     </>
   );
-  if (choice) Object.assign(p, { role: 'radio', 'aria-checked': selected });
+  if (choice) Object.assign(p, { role: multiple ? 'checkbox' : 'radio', 'aria-checked': selected });
   if (action !== undefined && action !== null) {
     const hitCls = cx('tnu-cell__hit', (onClick || href) && 'tnu-cell--interactive');
     const { style, id, 'data-testid': tid, ...rest } = p as HTMLAttributes<HTMLElement> & { 'data-testid'?: string };
