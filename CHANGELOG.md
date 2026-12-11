@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.20.0
+
+### Minor Changes
+
+- c1521ff: ListboxSelect: `plain` (no field frame, the host styles the trigger) and `triggerClassName`.
+
 ## 0.19.0
 
 ### Minor Changes
