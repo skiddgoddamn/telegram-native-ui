@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.21.1
+
+### Patch Changes
+
+- 92ef636: Modal `sheetOnPhone`: taller sheet (100dvh - 24px) and a grabber bar.
+
 ## 0.21.0
 
 ### Minor Changes
