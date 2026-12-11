@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.20.1
+
+### Patch Changes
+
+- 9ad83b4: Fix: ListboxSelect `plain` is not overridden by the cabinet appearance field frame.
+
 ## 0.20.0
 
 ### Minor Changes
