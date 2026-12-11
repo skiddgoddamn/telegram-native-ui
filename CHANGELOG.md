@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.21.0
+
+### Minor Changes
+
+- 0d006d5: Modal: `sheetOnPhone` (docks to the bottom as a sheet under 600px; tall content scrolls inside the dialog).
+
 ## 0.20.3
 
 ### Patch Changes
