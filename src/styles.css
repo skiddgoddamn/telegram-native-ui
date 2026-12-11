@@ -1057,3 +1057,11 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 
 /* ListboxSelect plain: wrappers vanish so the trigger is the host's own flex child; value fills, chevron is a quiet hint-coloured 14px */
 .tnu-lb--plain, .tnu-lb--plain > .tnu-field__control { display: contents; } .tnu-lb--plain .tnu-lb__trigger { justify-content: space-between; } .tnu-lb--plain .tnu-lb__value { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tnu-lb--plain .tnu-lb__trigger > svg { flex: none; width: 14px; height: 14px; color: var(--tg-hint); transition: transform .2s; } .tnu-lb--plain .tnu-lb__trigger[aria-expanded="true"] > svg { transform: rotate(180deg); }
+
+/* Modal sheetOnPhone: tall content scrolls inside the dialog; under 600px it docks to the bottom */
+.tnu-overlay--phonesheet .tnu-modal { max-height: calc(100dvh - 48px); display: flex; flex-direction: column; } .tnu-overlay--phonesheet .tnu-modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 600px) {
+  .tnu-overlay--phonesheet { padding: 0; align-items: flex-end; }
+  .tnu-overlay--phonesheet .tnu-modal { max-width: none; max-height: 92dvh; border-radius: var(--tnu-r-sheet) var(--tnu-r-sheet) 0 0; padding-bottom: env(safe-area-inset-bottom); text-align: start; transform: translateY(100%); opacity: 1; }
+  .tnu-overlay--shown.tnu-overlay--phonesheet .tnu-modal { transform: none; }
+}
