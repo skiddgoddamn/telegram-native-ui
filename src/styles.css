@@ -1062,6 +1062,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-overlay--phonesheet .tnu-modal { max-height: calc(100dvh - 48px); display: flex; flex-direction: column; } .tnu-overlay--phonesheet .tnu-modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 600px) {
   .tnu-overlay--phonesheet { padding: 0; align-items: flex-end; }
-  .tnu-overlay--phonesheet .tnu-modal { max-width: none; max-height: 92dvh; border-radius: var(--tnu-r-sheet) var(--tnu-r-sheet) 0 0; padding-bottom: env(safe-area-inset-bottom); text-align: start; transform: translateY(100%); opacity: 1; }
+  .tnu-overlay--phonesheet .tnu-modal { max-width: none; max-height: calc(100dvh - 24px); border-radius: var(--tnu-r-sheet) var(--tnu-r-sheet) 0 0; padding-bottom: env(safe-area-inset-bottom); text-align: start; transform: translateY(100%); opacity: 1; }
   .tnu-overlay--shown.tnu-overlay--phonesheet .tnu-modal { transform: none; }
 }
+
+@media (max-width: 600px) { .tnu-overlay--phonesheet .tnu-modal::before { content: ""; align-self: center; flex: none; width: 36px; height: 5px; border-radius: 3px; margin: -10px 0 10px; background: var(--tnu-border, var(--tg-separator)); } }
