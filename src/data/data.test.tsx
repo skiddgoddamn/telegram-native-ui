@@ -28,6 +28,11 @@ describe('data entry', () => {
     expect(screen.getAllByRole('row')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
+  it('DataTable mobile list layout tags cells and marks the table', () => {
+    const { container } = render(<DataTable mobileCards caption="t" data={[{ a: 'x', b: 'y', c: '1' }]} columns={[{ key: 'a', header: 'A', mobile: 'title' }, { key: 'b', header: 'B', mobile: 'subtitle' }, { key: 'c', header: 'C', mobile: 'value' }, { key: 'd', header: 'D' }]} />);
+    expect(container.querySelector('.tnu-table--list')).toBeTruthy();
+    expect([...container.querySelectorAll('tbody td')].map((td) => td.getAttribute('data-mobile'))).toEqual(['title', 'subtitle', 'value', 'hide']);
+  });
   it('DataTable row click and empty state', () => {
     let hit = '';
     const { rerender } = render(<DataTable caption="t" columns={cols} data={rows} onRowClick={(r) => { hit = r.n; }} />);

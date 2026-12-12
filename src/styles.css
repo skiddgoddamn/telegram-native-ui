@@ -745,6 +745,12 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   .tnu-table--cards tr { display: block; padding: 8px 14px; border-bottom: .5px solid var(--tg-separator); } .tnu-table--cards td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border: 0; white-space: normal; text-align: end; }
   .tnu-table--cards td[data-label]::before { content: attr(data-label); flex: none; text-align: start; color: var(--tg-hint); font-size: 12px; }
   .tnu-table--cards .tnu-table__expanded td, .tnu-table--cards .tnu-table__exp { display: block; } .tnu-table--cards .tnu-table--pin { position: static; box-shadow: none; }
+  .tnu-table--list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 1px; align-items: baseline; padding: 10px 16px; }
+  .tnu-table--list td { display: block; padding: 0; text-align: start; } .tnu-table--list td::before { display: none; }
+  .tnu-table--list td[data-mobile="title"] { grid-column: 1; font-size: 16px; line-height: 22px; }
+  .tnu-table--list td[data-mobile="subtitle"] { grid-column: 1; font-size: 13px; line-height: 18px; color: var(--tg-hint); }
+  .tnu-table--list td[data-mobile="value"] { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: end; font-variant-numeric: tabular-nums; }
+  .tnu-table--list td[data-mobile="hide"] { display: none; }
 }
 
 /* ---- Stepper / Slider / ProgressBar / Accordion / Pager ---- */
@@ -1089,7 +1095,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 @media (hover: hover) { .tnu-kanban__card--click:hover { box-shadow: 0 0 0 1px var(--tnu-border-strong, var(--tg-separator)), var(--tnu-shadow-card); } }
 .tnu-kanban__empty { margin: 0; padding: 14px 8px; text-align: center; color: var(--tg-hint); font-size: 13px; }
 .tnu-kanban__foot { padding: 0 8px 8px; }
-@media (min-width: 720px) { .tnu-kanban { scroll-snap-type: none; } .tnu-kanban__col { flex-basis: 288px; } }
+@media (min-width: 720px) { .tnu-kanban { scroll-snap-type: none; } .tnu-kanban__col { flex: 1 0 248px; max-width: 320px; } }
+.tnu-kanban { scrollbar-width: thin; scrollbar-color: var(--tg-hint) transparent; }
+.tnu-kanban::-webkit-scrollbar { height: 8px; } .tnu-kanban::-webkit-scrollbar-thumb { background: var(--tg-separator); border-radius: 4px; }
 
 /* ---- DateRangePicker ---- */
 .tnu-daterange { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--tnu-r-btn, 12px); background: var(--tnu-fill); color: var(--tg-text); font: inherit; font-size: 14px; cursor: pointer; border: 0; transition: background-color .15s; }

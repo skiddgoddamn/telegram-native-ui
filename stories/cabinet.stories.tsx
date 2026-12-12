@@ -486,3 +486,15 @@ function RangeDemo() {
   return <Page><DateRangePicker value={r} onChange={setR} /></Page>;
 }
 export const DateRange: S = { render: () => <RangeDemo /> };
+
+export const TableMobileList: S = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <Page>
+      <div className="sb-pad">
+        <DataTable caption="Orders" data={FIFTH_ROWS} mobileCards pageSize={10}
+          columns={[{ key: 'client', header: 'Client', mobile: 'title' }, { key: 'plan', header: 'Plan', mobile: 'subtitle' }, { key: 'total', header: 'Total', align: 'end', mobile: 'value' }]} />
+      </div>
+    </Page>
+  ),
+};
