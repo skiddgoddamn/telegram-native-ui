@@ -1,5 +1,5 @@
 'use client';
-import { Children, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type ElementType, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes } from 'react';
 import { haptic, type HapticKind } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Badge, fit, IconButton } from './primitives';
@@ -343,4 +343,46 @@ export function VoiceMessage({ src, durationMs = 0, waveform = DEFAULT_WAVE, dir
       <span className="tnu-voice__time">{fmt(playing ? progress * dur : dur)}{unread && direction === 'in' && progress === 0 && <i className="tnu-voice__dot" aria-label="Unlistened" role="img" />}</span>
     </div>
   );
+}
+
+/* ---------- ChatRow ---------- */
+export interface ChatRowProps {
+  /** Avatar node (kit `Avatar` or any image), shown in a 52px column. */ avatar: ReactNode;
+  title: ReactNode; /** Small icon before the title (group icon). */ titleBefore?: ReactNode; /** Badge, crown or muted icon after the title. */ titleAfter?: ReactNode;
+  preview?: ReactNode; /** Text before the preview in the text colour, e.g. "You:". */ previewPrefix?: ReactNode;
+  time?: string; /** Delivery ticks left of the time; `read` is accent coloured. */ status?: 'sent' | 'read';
+  unread?: number; /** Muted chat: the unread badge turns grey. */ muted?: boolean; /** Pin icon in the bottom-right slot while there is no unread badge. */ pinned?: boolean;
+  /** Selected row (solid accent look, `aria-current`). */ active?: boolean; /** Green dot on the avatar. */ online?: boolean;
+  as?: ElementType; href?: string; onClick?: HTMLAttributes<HTMLElement>['onClick']; className?: string;
+}
+const PinIcon = () => <svg className="tnu-chatrow__pin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m9 3 6 0-1 6 4 4H6l4-4-1-6ZM12 13v8" /></svg>;
+/** Telegram chat-list row: avatar, title + time, preview + unread badge. Renders `a`, `button`, `div` or `as`. */
+export function ChatRow({ avatar, title, titleBefore, titleAfter, preview, previewPrefix, time, status, unread, muted, pinned, active, online, as: As, href, onClick, className, ...p }: ChatRowProps) {
+  const body = (
+    <>
+      <span className="tnu-chatrow__avatar">{avatar}{online && <span className="tnu-chatrow__online" role="img" aria-label="online" />}</span>
+      <span className="tnu-chatrow__main">
+        <span className="tnu-chatrow__line">
+          {titleBefore && <span className="tnu-chatrow__tb">{titleBefore}</span>}
+          <span className="tnu-chatrow__title">{title}</span>
+          {titleAfter && <span className="tnu-chatrow__ta">{titleAfter}</span>}
+          <span className="tnu-chatrow__meta">
+            {status && <span className={cx('tnu-chatrow__status', `tnu-chatrow__status--${status}`)} role="img" aria-label={status}><Icon name="check" size={14} strokeWidth={2.6} />{status === 'read' && <Icon name="check" size={14} strokeWidth={2.6} className="tnu-msg__check2" />}</span>}
+            {time && <span className="tnu-chatrow__time">{time}</span>}
+          </span>
+        </span>
+        <span className="tnu-chatrow__line">
+          <span className="tnu-chatrow__preview">{previewPrefix && <span className="tnu-chatrow__prefix">{previewPrefix} </span>}{preview}</span>
+          {!!unread && <Badge count={unread} tone={muted ? 'muted' : 'accent'} className="tnu-chatrow__badge" />}
+          {!unread && pinned && <PinIcon />}
+        </span>
+      </span>
+    </>
+  );
+  const cls = cx('tnu-chatrow', (onClick || href || As) && 'tnu-chatrow--interactive', active && 'tnu-chatrow--active', muted && 'tnu-chatrow--muted', className);
+  const cur = active ? { 'aria-current': 'true' as const } : {};
+  if (As) return <As className={cls} href={href} onClick={onClick} {...cur} {...p}>{body}</As>;
+  if (href) return <a className={cls} href={href} onClick={onClick as AnchorHTMLAttributes<HTMLAnchorElement>['onClick']} {...cur} {...p}>{body}</a>;
+  if (onClick) return <button type="button" className={cls} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...cur} {...p}>{body}</button>;
+  return <div className={cls} {...cur} {...p}>{body}</div>;
 }
