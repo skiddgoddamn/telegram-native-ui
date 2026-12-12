@@ -868,9 +868,16 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 
 /* === api-gap additions (agent A appends here) === */
 .tnu-sk-list, .tnu-sk-table, .tnu-sk-cards { display: grid; gap: 12px; }
-.tnu-sk-row { display: flex; align-items: center; gap: 12px; }
+.tnu-sk-list { gap: 0; }
+.tnu-sk-row { display: flex; align-items: center; gap: 12px; padding: 10px var(--tnu-cell-px, 16px); min-height: 60px; box-sizing: border-box; }
+.tnu-sk-table { gap: 0; padding: 0 var(--tnu-cell-px, 16px); }
+.tnu-sk-tr { padding: 14px 0; }
+.tnu-sk-tr + .tnu-sk-tr { border-top: 1px solid var(--tg-separator); }
+.tnu-sk-cards { gap: 16px; }
+.tnu-stat__skel { margin: 4px 0; }
+.tnu-stat__hint a { color: var(--tg-accent); text-decoration: none; font-weight: 500; }
 .tnu-sk-row__text { flex: 1; display: grid; gap: 8px; }
-.tnu-sk-tr { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 16px; }
+.tnu-sk-tr { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 16px; align-items: center; }
 .tnu-sk-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .tnu-sk-card { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--tnu-fill); }
 .tnu-lb__trigger:disabled { opacity: .5; cursor: default; }
