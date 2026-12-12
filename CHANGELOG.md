@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.27.1
+
+### Patch Changes
+
+- cc77941: AreaChart bars are capped at 18px so sparse data does not draw fat columns.
+
 ## 0.27.0
 
 ### Minor Changes
