@@ -1117,3 +1117,10 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-daterange__preset--on { background: var(--tg-button); color: var(--tg-button-text); }
 .tnu-daterange__custom { display: grid; gap: 10px; padding: 8px 4px 4px; border-top: .5px solid var(--tg-separator); }
 .tnu-daterange__hd { margin: 0; font-size: 13px; color: var(--tg-hint); }
+
+/* StatCard info slot, DataTable active row, Funnel note, AreaChart period toggle */
+.tnu-stat__info { display: inline-flex; align-items: center; margin-left: auto; color: var(--tg-hint); }
+.tnu-table__row--active { background: color-mix(in srgb, var(--tg-accent) 12%, transparent); }
+.tnu-table__row--active td:first-child { box-shadow: inset 3px 0 0 var(--tg-accent); }
+.tnu-funnel__note { margin: 0; font-size: 12px; color: var(--tg-hint); }
+.tnu-areachart__periods { display: flex; justify-content: flex-end; margin: 0 0 8px; }
