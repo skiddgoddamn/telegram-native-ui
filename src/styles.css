@@ -490,8 +490,8 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-root[data-platform="android"] .tnu-tabbar__item { font-size: 12px; }
 
 /* table: pinned first column (header row is always sticky) */
-.tnu-table .tnu-table--pin { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--tg-section-bg); box-shadow: 1px 0 0 var(--tg-separator); }
-.tnu-table th.tnu-table--pin { z-index: 3; box-shadow: inset 0 -.5px 0 var(--tg-separator), 1px 0 0 var(--tg-separator); }
+.tnu-table .tnu-table--pin { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--tg-section-bg); } .tnu-table__scroll[data-scrolled="true"] .tnu-table--pin { box-shadow: 1px 0 0 var(--tg-separator); }
+.tnu-table th.tnu-table--pin { z-index: 3; box-shadow: inset 0 -.5px 0 var(--tg-separator); } .tnu-table__scroll[data-scrolled="true"] th.tnu-table--pin { box-shadow: inset 0 -.5px 0 var(--tg-separator), 1px 0 0 var(--tg-separator); }
 
 /* AppShell + Sidebar: desktop = sidebar | (top bar, content); below 840px the sidebar is an off-canvas drawer (or a tab bar) */
 .tnu-shell { display: flex; min-height: 100dvh; background: var(--tg-secondary-bg); color: var(--tg-text); }
