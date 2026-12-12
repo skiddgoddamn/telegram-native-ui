@@ -44,6 +44,12 @@ describe('data entry', () => {
     expect(css).toMatch(/\.tnu-table--list tr:has\(> \.tnu-table__exp\)\s*\{[^}]*grid-template-columns:[^;}]*auto auto/);
     expect(css).toMatch(/\.tnu-table--list td\.tnu-table__exp\s*\{[^}]*grid-column: 3/);
   });
+  it('DataTable inside a Section body fills it, pager buttons are borderless and sortable end-aligned headers put the arrow before the text', () => {
+    const css = readFileSync(resolve(__dirname, '../styles.css'), 'utf8');
+    expect(css).toMatch(/\.tnu-section__body > \.tnu-table\s*\{[^}]*margin: 0;[^}]*border-radius: 0/);
+    expect(css).toMatch(/\.tnu-table__pager button\s*\{[^}]*border: 0;[^}]*background: transparent/);
+    expect(css).toMatch(/\.tnu-table th\.tnu-table--end button\s*\{[^}]*flex-direction: row-reverse/);
+  });
   it('DataTable row click and empty state', () => {
     let hit = '';
     const { rerender } = render(<DataTable caption="t" columns={cols} data={rows} onRowClick={(r) => { hit = r.n; }} />);

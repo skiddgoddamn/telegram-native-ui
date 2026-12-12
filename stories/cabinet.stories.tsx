@@ -51,6 +51,7 @@ function Cabinet({ navOpen }: { navOpen?: boolean }) {
 export const ShellScreen: S = { render: () => <Cabinet /> };
 export const ShellDesktop: S = { render: () => <Cabinet /> };
 export const ShellDrawerOpen: S = { render: () => <Cabinet navOpen /> };
+export const TableInSection: S = { render: () => <Page><Section header="Why deals are lost"><DataTable caption="Reasons" data={WIDE_ROWS} pageSize={5} columns={[{ key: 'name', header: 'Client', sticky: true }, { key: 'plan', header: 'Plan', sortable: true }, { key: 'msgs', header: 'Messages', align: 'end' as const, sortable: true }, { key: 'ltv', header: 'LTV', align: 'end' as const, sortable: true }]} /></Section></Page> };
 export const TableWide: S = { render: () => <Page><DataTable caption="Clients" columns={WIDE_COLS} data={WIDE_ROWS} pageSize={8} maxHeight="360px" /></Page> };
 
 export const DrawerScreen: S = {
