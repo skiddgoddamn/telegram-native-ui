@@ -54,7 +54,7 @@ export interface ChatListProps {
   /** New messages below the viewport: shown as a count on the jump button (and in its accessible name). */ unread?: number;
   /** Ref to the scrolling element, e.g. to scroll programmatically or restore position. */ scrollerRef?: React.Ref<HTMLDivElement>;
   /** Chat wallpaper behind the bubbles: the kit's own gradient and ring/dot pattern (pure CSS, no image assets). Default off. */
-  wallpaper?: boolean;
+  wallpaper?: boolean | 'doodle';
 }
 /**
  * Tail-first message list: opens at the bottom, sticks to the bottom while you are near it,
@@ -85,7 +85,7 @@ export function ChatList({ children, onLoadOlder, hasOlder, loadingOlder, jumpLa
 
   const jump = () => { const el = ref.current; if (el) { el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); haptic('light'); } };
   return (
-    <div className={cx('tnu-chatwrap', wallpaper && 'tnu-chatwrap--wallpaper', className)}>
+    <div className={cx('tnu-chatwrap', wallpaper === 'doodle' ? 'tnu-wallpaper-doodle' : wallpaper && 'tnu-chatwrap--wallpaper', className)}>
       <div ref={ref} className="tnu-chatlist" onScroll={onScroll} role="log" aria-live="polite" aria-relevant="additions" tabIndex={0} {...a}>
         {loadingOlder && <div className="tnu-chatlist__older">…</div>}
         {children}

@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
 import { cx, useCssVars } from './util';
@@ -362,6 +362,45 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
       <button type="button" className="tnu-tabswrap__arrow tnu-tabswrap__arrow--start" tabIndex={-1} aria-hidden="true" onClick={() => scrollBy(-1)}><Icon name="chevron-left" size={18} /></button>
       {tablist}
       <button type="button" className="tnu-tabswrap__arrow tnu-tabswrap__arrow--end" tabIndex={-1} aria-hidden="true" onClick={() => scrollBy(1)}><Icon name="chevron-right" size={18} /></button>
+    </div>
+  );
+}
+
+
+export interface FolderTab<T extends string = string> { value: T; label: ReactNode; /** Unread counter after the label (hidden at 0). */ badge?: number; /** Counter in grey (all chats in the folder are muted). */ mutedBadge?: boolean; /** Plain-text name for the context menu and `aria-label`. */ text?: string }
+/**
+ * Telegram chat folders: text tabs on one scrollable line with a sliding accent underline and unread counters.
+ * `onTabContextMenu` gets the tab value and the event (right click / long press) to open your own menu (edit, delete, reorder).
+ */
+export function FolderTabs<T extends string>({ folders, value, onChange, label, className, onTabContextMenu }: { folders: FolderTab<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; onTabContextMenu?: (v: T, e: React.MouseEvent) => void }) {
+  const list = useRef<HTMLDivElement>(null);
+  const [ind, setInd] = useState<{ x: number; w: number } | null>(null);
+  const measure = useCallback(() => {
+    const el = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    setInd(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, []);
+  useLayoutEffect(() => { measure(); }, [measure, value, folders]);
+  useEffect(() => {
+    const el = list.current; if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => { const s = el.querySelector<HTMLElement>('[aria-selected="true"]'); if (s) setInd({ x: s.offsetLeft, w: s.offsetWidth }); });
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const onKey = (e: React.KeyboardEvent) => {
+    const n = roveIndex(e.key, folders.findIndex((o) => o.value === value), folders.length, () => false);
+    if (n === null || e.key === 'ArrowUp' || e.key === 'ArrowDown') return;
+    e.preventDefault(); const o = folders[n]; if (!o) return; onChange(o.value);
+    requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[n]?.focus());
+  };
+  return (
+    <div ref={list} className={cx('tnu-folders', className)} role="tablist" aria-label={label} onKeyDown={onKey}>
+      {folders.map((f) => (
+        <button key={f.value} type="button" role="tab" aria-selected={f.value === value} tabIndex={f.value === value ? 0 : -1} aria-label={f.text} className="tnu-folders__item"
+          onClick={() => { haptic('selection'); onChange(f.value); }} onContextMenu={onTabContextMenu ? (e) => { e.preventDefault(); onTabContextMenu(f.value, e); } : undefined}>
+          <span className="tnu-folders__label">{f.label}</span>{!!f.badge && <Badge count={f.badge} tone={f.mutedBadge ? 'muted' : 'accent'} className="tnu-folders__badge" />}
+        </button>
+      ))}
+      {ind && <span className="tnu-folders__ind" aria-hidden="true" style={{ transform: `translateX(${ind.x}px)`, width: ind.w }} />}
     </div>
   );
 }
