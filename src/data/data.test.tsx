@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
@@ -32,6 +34,15 @@ describe('data entry', () => {
     const { container } = render(<DataTable mobileCards caption="t" data={[{ a: 'x', b: 'y', c: '1' }]} columns={[{ key: 'a', header: 'A', mobile: 'title' }, { key: 'b', header: 'B', mobile: 'subtitle' }, { key: 'c', header: 'C', mobile: 'value' }, { key: 'd', header: 'D' }]} />);
     expect(container.querySelector('.tnu-table--list')).toBeTruthy();
     expect([...container.querySelectorAll('tbody td')].map((td) => td.getAttribute('data-mobile'))).toEqual(['title', 'subtitle', 'value', 'hide']);
+  });
+  it('DataTable list mode with expandable rows keeps the toggle in its own cell and the CSS gives it a trailing column', () => {
+    const { container } = render(<DataTable mobileCards caption="t" data={[{ a: 'x', b: 'y', c: '1' }]} renderExpanded={() => <p>more</p>} columns={[{ key: 'a', header: 'A', mobile: 'title' }, { key: 'b', header: 'B', mobile: 'subtitle' }, { key: 'c', header: 'C', mobile: 'value' }]} />);
+    const cells = [...container.querySelectorAll('tbody tr:first-child > td')];
+    expect(cells[0]?.classList.contains('tnu-table__exp')).toBe(true);
+    expect(cells.slice(1).map((td) => td.getAttribute('data-mobile'))).toEqual(['title', 'subtitle', 'value']);
+    const css = readFileSync(resolve(__dirname, '../styles.css'), 'utf8');
+    expect(css).toMatch(/\.tnu-table--list tr:has\(> \.tnu-table__exp\)\s*\{[^}]*grid-template-columns:[^;}]*auto auto/);
+    expect(css).toMatch(/\.tnu-table--list td\.tnu-table__exp\s*\{[^}]*grid-column: 3/);
   });
   it('DataTable row click and empty state', () => {
     let hit = '';

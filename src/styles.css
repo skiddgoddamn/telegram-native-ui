@@ -759,6 +759,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   .tnu-table--list td[data-mobile="subtitle"] { grid-column: 1; font-size: 13px; line-height: 18px; color: var(--tg-hint); }
   .tnu-table--list td[data-mobile="value"] { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: end; font-variant-numeric: tabular-nums; }
   .tnu-table--list td[data-mobile="hide"] { display: none; }
+  /* Expandable rows: the toggle gets its own trailing grid column instead of dropping into an implicit row above the title. */
+  .tnu-table--list tr:has(> .tnu-table__exp) { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .tnu-table--list td.tnu-table__exp { grid-column: 3; grid-row: 1 / span 2; align-self: center; width: auto; padding: 0 !important; }
 }
 
 /* ---- Stepper / Slider / ProgressBar / Accordion / Pager ---- */
