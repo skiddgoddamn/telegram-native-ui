@@ -67,7 +67,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
   const span = columns.length + (renderExpanded ? 1 : 0);
   return (
     <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', mobileCards && columns.some((c) => c.mobile) && 'tnu-table--list', className)} style={style} {...rest}>
-      <div className="tnu-table__scroll" role="region" aria-label={caption} tabIndex={0}>
+      <div className="tnu-table__scroll" role="region" aria-label={caption} tabIndex={0} onScroll={(e) => { const el = e.currentTarget; const on = el.scrollLeft > 0; if (on !== (el.dataset.scrolled === 'true')) el.dataset.scrolled = String(on); }}>
         <table>
           <caption className="tnu-sr">{caption}</caption>
           <thead><tr>{renderExpanded && <th scope="col" className="tnu-table__exp"><span className="tnu-sr">{L.expand}</span></th>}{columns.map((c) => {
