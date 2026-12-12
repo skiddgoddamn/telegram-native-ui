@@ -135,6 +135,13 @@ export function Pager({ page: pageProp, pageCount, onPage: onPageProp, base = 1,
   );
 }
 
+/* ---------- SearchBar: search with an actions slot ---------- */
+export interface SearchBarProps extends SearchFieldProps { /** Trailing actions, usually one `<IconButton variant="field" />` (create / add / filter). Same height, fill and radius as the search. */ actions?: ReactNode }
+/** One scheme for a list toolbar: the search grows, icon actions sit to its right. */
+export function SearchBar({ actions, className, ...search }: SearchBarProps) {
+  return <div className={cx('tnu-sbar', className)}><SearchField {...search} className="tnu-sbar__field" />{actions}</div>;
+}
+
 /* ---------- SearchField (BotFather search: 42px, 8px radius, magnifier left, clear right) ---------- */
 export interface SearchFieldProps { value: string; onChange: (value: string) => void; label?: string; placeholder?: string; clearLabel?: string; className?: string }
 /** Search box with a magnifier and a clear button that appears once there is text. Controlled; a `type="search"` input for assistive tech. */
