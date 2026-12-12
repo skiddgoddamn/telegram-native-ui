@@ -14,6 +14,7 @@ export interface Column<T> {
   /** Pin the column to the inline start edge while the table scrolls horizontally (use on the first, identifying column). */
   sticky?: boolean;
   /** Plain-text name shown beside the value in `mobileCards` mode. Defaults to `header` when that is a string. */ label?: string;
+  /** `mobileCards` list layout (Telegram cell): `title` and `subtitle` stack on the left, `value` sits at the end; `hide` drops the column. Untagged columns are hidden once any column is tagged. */ mobile?: 'title' | 'subtitle' | 'value' | 'hide';
 }
 export type SortState = { key: string; dir: 'asc' | 'desc' } | null;
 
@@ -64,7 +65,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
   const L = { previous: 'Previous', next: 'Next', expand: 'Expand row', collapse: 'Collapse row', ...labels };
   const span = columns.length + (renderExpanded ? 1 : 0);
   return (
-    <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', className)} style={style} {...rest}>
+    <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', mobileCards && columns.some((c) => c.mobile) && 'tnu-table--list', className)} style={style} {...rest}>
       <div className="tnu-table__scroll" role="region" aria-label={caption} tabIndex={0}>
         <table>
           <caption className="tnu-sr">{caption}</caption>
@@ -94,7 +95,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
                         </button>
                       </td>
                     )}
-                    {columns.map((c) => <td key={c.key} data-label={mobileCards ? (c.label ?? (typeof c.header === 'string' ? c.header : undefined)) : undefined} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
+                    {columns.map((c) => <td key={c.key} data-mobile={mobileCards ? (c.mobile ?? 'hide') : undefined} data-label={mobileCards ? (c.label ?? (typeof c.header === 'string' ? c.header : undefined)) : undefined} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
                     </>);
                     return renderRow ? renderRow(r, cells, i) : (
                   <tr className={cx(onRowClick && 'tnu-table__row--click', tone && `tnu-table__row--${tone}`, rowClassName?.(r))} tabIndex={onRowClick ? 0 : undefined}

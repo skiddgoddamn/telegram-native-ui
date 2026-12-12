@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { AppRoot } from '../components';
 import { AreaChart, DataTable, Delta, Funnel, MasterDetail, Sparkline, StatCard } from './index';
@@ -27,6 +27,11 @@ describe('data entry', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getAllByRole('row')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  });
+  it('DataTable mobile list layout tags cells and marks the table', () => {
+    const { container } = render(<DataTable mobileCards caption="t" data={[{ a: 'x', b: 'y', c: '1' }]} columns={[{ key: 'a', header: 'A', mobile: 'title' }, { key: 'b', header: 'B', mobile: 'subtitle' }, { key: 'c', header: 'C', mobile: 'value' }, { key: 'd', header: 'D' }]} />);
+    expect(container.querySelector('.tnu-table--list')).toBeTruthy();
+    expect([...container.querySelectorAll('tbody td')].map((td) => td.getAttribute('data-mobile'))).toEqual(['title', 'subtitle', 'value', 'hide']);
   });
   it('DataTable row click and empty state', () => {
     let hit = '';
@@ -56,5 +61,16 @@ describe('DataTable wide layout', () => {
     expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveClass('tnu-table--pin');
     expect(screen.getByRole('cell', { name: 'row' })).toHaveClass('tnu-table--pin');
     expect(document.querySelector<HTMLElement>('.tnu-table')!.style.getPropertyValue('--tnu-table-h')).toBe('240px');
+  });
+  it('AreaChart follows its measured width', () => {
+    let cb: ResizeObserverCallback = () => {};
+    class RO { constructor(c: ResizeObserverCallback) { cb = c; } observe() {} disconnect() {} unobserve() {} }
+    vi.stubGlobal('ResizeObserver', RO);
+    const { container } = render(<AreaChart label="c" data={[{ x: 'a', y: 1 }, { x: 'b', y: 2 }]} xKey="x" series={[{ key: 'y' }]} height={100} />);
+    const svg = container.querySelector('svg')!;
+    expect(svg.getAttribute('viewBox')).toBe('0 0 320 100');
+    act(() => cb([{ contentRect: { width: 800 } } as ResizeObserverEntry], {} as ResizeObserver));
+    expect(svg.getAttribute('viewBox')).toBe('0 0 800 100');
+    vi.unstubAllGlobals();
   });
 });

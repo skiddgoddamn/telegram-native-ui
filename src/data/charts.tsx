@@ -1,5 +1,5 @@
 'use client';
-import { useId, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { cx } from '../components/util';
 
 const SERIES = ['accent', 'green', 'danger', 'hint'] as const;
@@ -27,11 +27,19 @@ export function Sparkline({ data, tone = 'accent', area = true, label, className
 
 export interface ChartSeries { key: string; label?: string }
 
-/** Area/line chart for one or more series. Pointer (or touch) shows a readout; the SVG carries a text summary for screen readers. */
+/** Area/line chart for one or more series; it re-measures its own width so text and strokes keep their size on wide screens. Pointer (or touch) shows a readout; the SVG carries a text summary for screen readers. */
 export function AreaChart({ data, xKey, series, height = 200, format = (v) => v.toLocaleString(), label, className }: {
   data: Array<Record<string, number | string>>; xKey: string; series: ChartSeries[]; height?: number; format?: (v: number) => string; label: string; className?: string;
 }) {
   const uid = useId();
+  const box = useRef<SVGSVGElement>(null);
+  const [W, setW] = useState(320);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => { const cw = Math.round(e?.contentRect.width ?? 0); if (cw >= 120) setW(cw); });
+    ro.observe(el); return () => ro.disconnect();
+  }, []);
   const [active, setActive] = useState<number | null>(null);
   if (!data.length || !series.length) return null;
   const top = 8, bottom = 22, left = 4, right = 4, h = height;
@@ -54,7 +62,7 @@ export function AreaChart({ data, xKey, series, height = 200, format = (v) => v.
       <p className="tnu-areachart__read" aria-hidden="true">
         {active === null ? ' ' : <><span className="tnu-areachart__x">{String(at(data, active)[xKey])}</span>{series.map((s, i) => <span key={s.key} className={`tnu-tone-${SERIES[i % 4]}`}><i className="tnu-areachart__dot" />{format(Number(at(data, active)[s.key]))}</span>)}</>}
       </p>
-      <svg viewBox={`0 0 ${W} ${h}`} role="img" aria-label={summary} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setActive(null)}>
+      <svg ref={box} viewBox={`0 0 ${W} ${h}`} role="img" aria-label={summary} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setActive(null)}>
         {ticks.map((t) => <line key={t} className="tnu-chart__grid" x1={0} x2={W} y1={t} y2={t} />)}
         {series.map((s, si) => (
           <g key={s.key} className={`tnu-tone-${SERIES[si % 4]}`}>

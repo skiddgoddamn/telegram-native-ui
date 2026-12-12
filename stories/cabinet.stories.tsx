@@ -3,7 +3,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast, QrCode, Tooltip, JumpButton, Select } from '../src';
 import { SkeletonCards, SkeletonList, SkeletonTable } from '../src';
 import { Card, Chip, ChipGroup, ChoiceCard, FilePicker, ToggleChip } from '../src';
-import { DataTable, Sparkline, StatCard, StatGrid } from '../src/data';
+import { DataTable, KanbanBoard, Sparkline, StatCard, StatGrid } from '../src/data';
+import { DateRangePicker, defaultDateRangePresets } from '../src/data';
 
 /** Retensy cabinet kit: shell, drawer, menu, fields, wide table. */
 const meta: Meta = { title: 'Cabinet', parameters: { layout: 'fullscreen' } };
@@ -459,5 +460,41 @@ export const EmbeddedRoot: S = {
         <Button variant="filled">Save</Button>
       </AppRoot>
     </div>
+  ),
+};
+
+/* ---- Kanban and DateRangePicker ---- */
+type Deal = { id: string; name: string; sum: string; owner: string };
+const DEAL_COLS = [
+  { id: 'new', title: 'New', tone: 'accent' as const, items: [{ id: '1', name: 'Website redesign', sum: '$4,800', owner: 'Ann' }, { id: '2', name: 'Support plan', sum: '$900', owner: 'Max' }] },
+  { id: 'talk', title: 'Negotiation', tone: 'warning' as const, items: [{ id: '3', name: 'CRM rollout', sum: '$12,000', owner: 'Ann' }] },
+  { id: 'won', title: 'Won', tone: 'success' as const, items: [] as Deal[] },
+];
+function KanbanDemo() {
+  const [cols, setCols] = useState(DEAL_COLS);
+  return (
+    <Page>
+      <KanbanBoard label="Deals" columns={cols.map((c) => ({ ...c, subtitle: `${c.items.length} deals` }))} getId={(d: Deal) => d.id} onCardClick={() => {}}
+        onMove={({ id, from, to }) => setCols((cs) => { const item = cs.find((c) => c.id === from)?.items.find((d) => d.id === id); return item ? cs.map((c) => c.id === from ? { ...c, items: c.items.filter((d) => d.id !== id) } : c.id === to ? { ...c, items: [...c.items, item] } : c) : cs; })}
+        renderCard={(d: Deal) => <><strong>{d.name}</strong><p className="sb-h1">{d.sum} · {d.owner}</p></>} renderColumnFooter={() => <Button variant="plain" size="s" stretched>Add deal</Button>} />
+    </Page>
+  );
+}
+export const Kanban: S = { render: () => <KanbanDemo /> };
+function RangeDemo() {
+  const [r, setR] = useState(defaultDateRangePresets()[2]!.range());
+  return <Page><DateRangePicker value={r} onChange={setR} /></Page>;
+}
+export const DateRange: S = { render: () => <RangeDemo /> };
+
+export const TableMobileList: S = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <Page>
+      <div className="sb-pad">
+        <DataTable caption="Orders" data={FIFTH_ROWS} mobileCards pageSize={10}
+          columns={[{ key: 'client', header: 'Client', mobile: 'title' }, { key: 'plan', header: 'Plan', mobile: 'subtitle' }, { key: 'total', header: 'Total', align: 'end', mobile: 'value' }]} />
+      </div>
+    </Page>
   ),
 };
