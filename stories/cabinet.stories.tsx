@@ -171,6 +171,28 @@ export const ShellExtras: S = {
   ),
 };
 
+export const ShellRailGroups: S = {
+  render: () => {
+    const [v, setV] = useState('inbox');
+    return (
+      <AppShell
+        sidebar={
+          <Sidebar variant="rail" value={v} onChange={setV} header={<Avatar name="Ann Lee" size={36} />}
+            groups={[
+              { value: 'work', label: 'Work', icon: 'chat', items: [
+                { value: 'inbox', label: 'Inbox', icon: 'chat' },
+                { value: 'projects', label: 'Projects', icon: 'check', badge: 2, children: [{ value: 'p-web', label: 'Website' }, { value: 'p-app', label: 'Mobile app' }, { value: 'p-old', label: 'Archive' }] },
+              ] },
+              { value: 'admin', label: 'Admin', icon: 'settings', items: [{ value: 'users', label: 'Users', icon: 'user' }] },
+            ]} />
+        }
+        topbar={<PageHeader title="Projects" />}>
+        <div className="sb-cab"><Alert tone="info">Expandable group inside the rail panel. Collapse the rail: the panel becomes a flyout, the group still expands inline and picking a leaf closes it.</Alert></div>
+      </AppShell>
+    );
+  },
+};
+
 export const ShellRail: S = {
   render: () => (
     <AppShell
