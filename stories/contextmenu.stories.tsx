@@ -6,7 +6,7 @@ const meta: Meta = { title: 'Chat/Context menu and folders', parameters: { layou
 export default meta;
 
 const items = [
-  { label: 'Pin', icon: 'pin' as const }, { label: 'Mute notifications', icon: 'bell-off' as const }, { label: 'Mark as unread' },
+  { label: 'Pin', icon: 'star' as const }, { label: 'Mute notifications', icon: 'bell' as const }, { label: 'Mark as unread' },
   { divider: true as const }, { label: 'Delete chat', destructive: true, icon: 'trash' as const },
 ];
 
