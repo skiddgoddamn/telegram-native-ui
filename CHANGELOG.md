@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.28.2
+
+### Patch Changes
+
+- c3380c7: DataTable: the pinned column shows its edge line only after the table is scrolled sideways, so it no longer reads as a glow on an unscrolled table.
+
 ## 0.28.1
 
 ### Patch Changes
