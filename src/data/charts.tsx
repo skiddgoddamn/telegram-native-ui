@@ -82,7 +82,7 @@ export function AreaChart({ data, xKey, series, height = 200, format = (v) => v.
       <svg ref={box} viewBox={`0 0 ${W} ${h}`} role="img" aria-label={summary} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setActive(null)}>
         {ticks.map((t) => <line key={t} className="tnu-chart__grid" x1={0} x2={W} y1={t} y2={t} />)}
         {series.map((s, si) => {
-          const bi = bars.indexOf(s), bw = Math.min(step * 0.72, 40) / Math.max(bars.length, 1);
+          const bi = bars.indexOf(s), bw = Math.min(step * 0.72, 18) / Math.max(bars.length, 1);
           return (
             <g key={s.key} className={`tnu-tone-${SERIES[si % 4]}`}>
               {s.kind === 'bar' ? data.map((d, i) => {
