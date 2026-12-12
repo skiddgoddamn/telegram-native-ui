@@ -832,7 +832,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-tabswrap { position: relative; display: flex; align-items: stretch; border-bottom: 1px solid var(--tg-separator); } :where(.tnu-root[data-appearance="cabinet"]) .tnu-tabswrap .tnu-tabs { flex: 1; min-width: 0; border-bottom: 0; scroll-snap-type: x proximity; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-tabswrap { position: relative; display: flex; align-items: stretch; } :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-tabswrap .tnu-tabs { flex: 1; min-width: 0; border-bottom: 0; scroll-snap-type: x proximity; }
 .tnu-tabswrap .tnu-tabs__item { scroll-snap-align: center; }
-.tnu-tabswrap__arrow { display: none; place-items: center; flex: none; width: 32px; color: var(--tg-hint); } .tnu-tabswrap__arrow:hover { color: var(--tg-text); background: var(--tnu-fill); }
+.tnu-tabswrap__arrow { display: none; place-items: center; flex: none; width: 32px; color: var(--tg-hint); border: 0; background: transparent; padding: 0; } .tnu-tabswrap__arrow:hover { color: var(--tg-text); background: var(--tnu-fill); }
 @media (hover: hover) and (pointer: fine) { .tnu-tabswrap--start .tnu-tabswrap__arrow--start, .tnu-tabswrap--end .tnu-tabswrap__arrow--end { display: grid; } }
 .tnu-tabs__item[aria-disabled="true"], .tnu-tabs__item:disabled, .tnu-seg__item:disabled { opacity: .4; cursor: not-allowed; }
 .tnu-hl { position: relative; flex: 1; min-width: 0; display: flex; }
