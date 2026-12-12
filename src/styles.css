@@ -704,7 +704,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-field--mono .tnu-input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: .01em; }
 .tnu-checkrow { display: inline-flex; align-items: flex-start; gap: 10px; cursor: pointer; }
 .tnu-checkrow__label { font-size: 15px; line-height: 1.35; padding-top: 2px; } .tnu-checkrow__label a { color: var(--tg-link); }
-.tnu-badge--warning { background: #b45309; color: #fff; }
+.tnu-badge--warning { background: color-mix(in srgb, #d97706 20%, var(--tg-section-bg)); color: color-mix(in srgb, #d97706 78%, var(--tg-text)); }
 .tnu-seg--scroll { display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; } .tnu-seg--scroll::-webkit-scrollbar { display: none; }
 .tnu-seg--scroll .tnu-seg__thumb { display: none; } .tnu-seg--scroll .tnu-seg__item { flex: none; padding: 0 14px; white-space: nowrap; }
 .tnu-seg--scroll .tnu-seg__item[aria-checked="true"] { background: var(--tg-section-bg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
