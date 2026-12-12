@@ -137,9 +137,10 @@ export interface DrawerProps {
   side?: 'start' | 'end';
   /** CSS width of the panel (e.g. `420px`, `40vw`). Capped at the viewport. Default 420px. */
   width?: string; footer?: ReactNode; className?: string; 'aria-label'?: string; labels?: { close?: string };
+  /** Under 600px wide the panel docks to the bottom as a sheet (slides up, rounded top corners) instead of filling the screen from the side. Default false. */ sheetOnPhone?: boolean;
 }
 /** Desktop side panel: modal dialog with focus trap, Esc and backdrop close, sticky title and optional footer. */
-export function Drawer({ open, onClose, title, children, side = 'end', width, footer, className, labels, ...a }: DrawerProps) {
+export function Drawer({ open, onClose, title, children, side = 'end', width, footer, className, labels, sheetOnPhone, ...a }: DrawerProps) {
   const target = usePortalTarget();
   const { mounted, shown } = usePresence(open);
   const ref = useRef<HTMLDivElement>(null);
@@ -156,7 +157,7 @@ export function Drawer({ open, onClose, title, children, side = 'end', width, fo
   }, [mounted, target, width]);
   if (!mounted || !target) return null;
   return createPortal(
-    <div className={cx('tnu-overlay tnu-overlay--side', `tnu-overlay--${side}`, shown && 'tnu-overlay--shown')}>
+    <div className={cx('tnu-overlay tnu-overlay--side', `tnu-overlay--${side}`, sheetOnPhone && 'tnu-overlay--drawersheet', shown && 'tnu-overlay--shown')}>
       <div className="tnu-backdrop" onClick={onClose} aria-hidden="true" />
       <div ref={ref} className={cx('tnu-drawer', className)} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : a['aria-label']} tabIndex={-1}>
         <div className="tnu-drawer__head">

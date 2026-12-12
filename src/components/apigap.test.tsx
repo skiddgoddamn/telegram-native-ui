@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { useState } from 'react';
-import { AppRoot, InlineEdit, ListboxSelect, Menu, Modal, SkeletonCards, SkeletonList, SkeletonTable, ToastProvider, useToast } from '../index';
+import { AppRoot, Drawer, InlineEdit, ListboxSelect, Menu, Modal, SkeletonCards, SkeletonList, SkeletonTable, ToastProvider, useToast } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 
@@ -87,5 +87,16 @@ describe('Skeleton presets', () => {
     expect(css).toMatch(/\.tnu-sk-row \{[^}]*padding: 10px var\(--tnu-cell-px/);
     expect(css).toMatch(/\.tnu-sk-table \{[^}]*padding: 0 var\(--tnu-cell-px/);
     expect(css).toMatch(/\.tnu-sk-tr \+ \.tnu-sk-tr \{[^}]*border-top/);
+  });
+});
+
+describe('Drawer sheetOnPhone', () => {
+  it('marks the overlay so the stylesheet can dock it to the bottom on phones', () => {
+    W(<Drawer open onClose={() => {}} title="Panel" sheetOnPhone>x</Drawer>);
+    expect(document.querySelector('.tnu-overlay')).toHaveClass('tnu-overlay--drawersheet');
+  });
+  it('does not mark it by default', () => {
+    W(<Drawer open onClose={() => {}} title="Panel">x</Drawer>);
+    expect(document.querySelector('.tnu-overlay')).not.toHaveClass('tnu-overlay--drawersheet');
   });
 });
