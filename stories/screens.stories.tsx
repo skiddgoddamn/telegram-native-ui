@@ -173,3 +173,20 @@ export const EmojiPack: S = { render: () => (
     {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Cell key={i} before={<Sticker src={`/RestrictedEmoji/${i}.tgs`} size="m" />}>Emoji {i}</Cell>)}
   </Section></List></Page>
 ) };
+
+export const DashboardGaps: S = {
+  render: () => {
+    const [period, setPeriod] = useState('day');
+    const data = [{ d: 'Mon', rev: 120, ads: 20 }, { d: 'Tue', rev: 180, ads: 35 }, { d: 'Wed', rev: 150, ads: 30 }, { d: 'Thu', rev: 240, ads: 41 }];
+    return (
+      <Page>
+        <StatGrid>
+          <StatCard label="Revenue" value="240k" info={<span aria-label="What is this?">?</span>} delta={4.2} />
+        </StatGrid>
+        <AreaChart label="Revenue and ads" data={data} xKey="d" series={[{ key: 'rev', label: 'Revenue' }, { key: 'ads', label: 'Ads', axis: 'right' }]} periods={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} period={period} onPeriodChange={setPeriod} />
+        <Funnel steps={[{ label: 'Leads', value: 100 }, { label: 'Qualified', value: 60, conversion: '60% of leads', note: 'avg 2 d' }]} />
+        <DataTable caption="Managers" data={[{ id: 1, n: 'Anna' }, { id: 2, n: 'Ivan' }]} columns={[{ key: 'n', header: 'Name' }]} rowKey={(r) => String(r.id)} rowActive={(r) => r.id === 1} onRowClick={() => {}} />
+      </Page>
+    );
+  },
+};

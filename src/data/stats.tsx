@@ -16,14 +16,14 @@ export function Delta({ value, percent, className }: { value: number | string; p
 }
 
 /** KPI tile. Put several in a `StatGrid`. */
-export function StatCard({ label, value, delta, hint, icon, loading, tone, spark, className }: {
-  label: ReactNode; value: ReactNode; /** A number (shown as a signed percentage), a string such as `+4.2%`, or any node (e.g. `<Delta/>` plus "vs previous period"). */ delta?: number | string | ReactNode; hint?: ReactNode; icon?: ReactNode; loading?: boolean; className?: string;
+export function StatCard({ label, value, delta, hint, icon, info, loading, tone, spark, className }: {
+  label: ReactNode; value: ReactNode; /** A number (shown as a signed percentage), a string such as `+4.2%`, or any node (e.g. `<Delta/>` plus "vs previous period"). */ delta?: number | string | ReactNode; hint?: ReactNode; icon?: ReactNode; /** Slot at the end of the label row for an info hint (a help icon with a tooltip, say). */ info?: ReactNode; loading?: boolean; className?: string;
   /** Colors the value. */ tone?: 'success' | 'warning' | 'danger';
   /** Slot under the value for a mini chart (e.g. a `Sparkline`). */ spark?: ReactNode;
 }) {
   return (
     <div className={cx('tnu-stat', className)} aria-busy={loading || undefined}>
-      <p className="tnu-stat__label">{icon && <span className="tnu-stat__icon" aria-hidden="true">{icon}</span>}{label}</p>
+      <p className="tnu-stat__label">{icon && <span className="tnu-stat__icon" aria-hidden="true">{icon}</span>}{label}{info && <span className="tnu-stat__info">{info}</span>}</p>
       {loading ? <span className="tnu-skeleton tnu-stat__skel" aria-hidden="true" /> : <p className={cx('tnu-stat__value', tone && `tnu-stat__value--${tone}`)}>{value}</p>}
       {!loading && spark && <div className="tnu-stat__spark">{spark}</div>}
       {!loading && (delta !== undefined || hint) && (

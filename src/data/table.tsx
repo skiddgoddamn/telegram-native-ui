@@ -22,10 +22,11 @@ export type SortState = { key: string; dir: 'asc' | 'desc' } | null;
  * Sortable, paginated table. Rows can be activated by click/Enter. Wide tables scroll horizontally inside a focusable region; the header row is
  * sticky, and with `maxHeight` the body scrolls vertically under it. Mark an identifying column `sticky` to pin it while scrolling sideways.
  */
-export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, empty = 'No data', rowKey, className, maxHeight, renderExpanded, rowClassName, rowTone, sort: sortProp, onSortChange, total, page: pageProp, onPage, mobileCards, labels, renderRow, totalLabel, children, style, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, rowActive, empty = 'No data', rowKey, className, maxHeight, renderExpanded, rowClassName, rowTone, sort: sortProp, onSortChange, total, page: pageProp, onPage, mobileCards, labels, renderRow, totalLabel, children, style, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   columns: Column<T>[]; data: T[]; caption: string; pageSize?: number; onRowClick?: (row: T) => void; empty?: ReactNode; rowKey?: (row: T, i: number) => string | number; className?: string;
   /** CSS max-height of the scroll region (e.g. `480px`, `60dvh`); the header stays pinned. Default: grow with content. */ maxHeight?: string;
   /** Makes rows expandable: a leading toggle column reveals this content in a full-width row under the row. */ renderExpanded?: (row: T) => ReactNode;
+  /** Marks the selected row (accent tint, `aria-current`). */ rowActive?: (row: T) => boolean;
   /** Extra class per row. */ rowClassName?: (row: T) => string | undefined;
   /** Tint a row's leading edge by status. */ rowTone?: (row: T) => 'success' | 'warning' | 'danger' | undefined;
   /** Server-side sorting: pass `onSortChange` (and optionally the current `sort`); the table then shows `data` in the order given instead of sorting it. */
@@ -98,7 +99,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
                     {columns.map((c) => <td key={c.key} data-mobile={mobileCards ? (c.mobile ?? 'hide') : undefined} data-label={mobileCards ? (c.label ?? (typeof c.header === 'string' ? c.header : undefined)) : undefined} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
                     </>);
                     return renderRow ? renderRow(r, cells, i) : (
-                  <tr className={cx(onRowClick && 'tnu-table__row--click', tone && `tnu-table__row--${tone}`, rowClassName?.(r))} tabIndex={onRowClick ? 0 : undefined}
+                  <tr className={cx(onRowClick && 'tnu-table__row--click', rowActive?.(r) && 'tnu-table__row--active', tone && `tnu-table__row--${tone}`, rowClassName?.(r))} aria-current={rowActive?.(r) ? 'true' : undefined} tabIndex={onRowClick ? 0 : undefined}
                     onClick={onRowClick && (() => { haptic('light'); onRowClick(r); })} onKeyDown={onRowClick && ((e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onRowClick(r); } })}>
                     {cells}
                   </tr>
