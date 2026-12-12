@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.28.1
+
+### Patch Changes
+
+- 8f7e652: DataTable: in `mobileCards` list mode (`column.mobile`) the `renderExpanded` toggle now sits in its own trailing grid column instead of dropping into an implicit row above the title.
+
 ## 0.28.0
 
 ### Minor Changes
