@@ -136,7 +136,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-field__msg { margin: 0; font-size: 13px; color: var(--tg-hint); padding: 0 4px; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-field__msg { margin: 0; font-size: 12px; color: var(--tg-hint); padding: 0 4px; }
 .tnu-field--error .tnu-field__msg { color: var(--tg-destructive); }
-:where(.tnu-root[data-appearance="cabinet"]) .tnu-input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; outline: 0; font-size: 17px; color: var(--tg-text); resize: none; padding: 0; }
+:where(.tnu-root[data-appearance="cabinet"]) .tnu-input { flex: 1; min-width: 0; min-height: var(--tnu-h-m); border: 0; background: transparent; outline: 0; font-size: 17px; color: var(--tg-text); resize: none; padding: 0; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-input::placeholder { color: var(--tg-hint); }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-textarea { padding: 12px 0; line-height: 1.35; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-input { flex: 1; min-width: 0; min-height: 42px; border: 0; background: transparent; outline: 0; font-size: 14px; line-height: 20px; color: var(--tg-text); resize: none; padding: 0; }
