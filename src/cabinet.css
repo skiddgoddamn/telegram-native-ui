@@ -8,6 +8,7 @@
     --tnu-green: #1f8f3a; --tnu-switch-on: #0070f0; --tnu-switch-off: #e5e5ea; --tnu-pressed: #efeff4; --tnu-icon: #6c6c70; --tnu-chevron: #c4c4c8; --tnu-bubble-in: #ffffff; --tnu-bubble-out: #e1fec6; --tnu-bubble-out-tail: #e1fec6; --tnu-bubble-out-text: #000; --tnu-meta-in: #6c6c70; --tnu-meta-out: #3f9a3f; --tnu-check-out: #3f9a3f; --tnu-composer-bg: #ffffff; --tnu-input-bg: #ffffff; --tnu-input-stroke: rgba(60,60,67,.18); --tnu-toast-bg: rgba(11,27,46,.94);
     --tnu-surface-2: #efeff4; --tnu-surface-3: #e5e5ea; --tnu-border: rgba(60,60,67,.18); --tnu-border-strong: rgba(60,60,67,.29); --tnu-primary-soft: color-mix(in srgb, #007aff 12%, #ffffff); --tnu-tint-text: color-mix(in srgb, #007aff 78%, black); --tnu-shadow-pop: 0 24px 48px -12px rgba(2,5,32,.18), 0 8px 16px -8px rgba(2,5,32,.10); --tnu-shadow-card: 0 1px 4px rgba(0,0,0,.05); --tnu-tip-bg: #0b1b2e; --tnu-tip-text: #f4f7fc;
   --tnu-r-section: 12px; --tnu-r-card: 12px; --tnu-r-btn: 12px; --tnu-r-sheet: 16px; --tnu-r-toast: 12px; --tnu-r-field: 16px; --tnu-r-bubble: 16px; --tnu-r-bubble-s: 6px;
+  --tnu-h-s: 36px; --tnu-h-m: 44px; --tnu-h-l: 50px; --tnu-search-h: var(--tnu-h-s); --tnu-ctl-r: 12px; --tnu-ctl-fill: var(--tnu-input-bg, var(--tnu-fill));
   --tnu-w-strong: 500; --tnu-w-display: 500; --tnu-cell-h: 48px; --tnu-cell-px: 16px; --tnu-cell-title: 16px; --tnu-sep-inset: 16px;
   --tnu-font: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
   --tnu-ease: cubic-bezier(.33, 1, .68, 1); --tnu-ease-menu: cubic-bezier(.2, 0, .2, 1);
@@ -38,10 +39,10 @@
 @media (hover: hover) { .tnu-root[data-appearance="cabinet"] .tnu-cell--interactive:hover { background: var(--tnu-surface-2); } }
 
 /* ---- buttons: flat, hover wash (::before), press = scale .97, disabled = neutral fill ---- */
-.tnu-root[data-appearance="cabinet"] .tnu-btn { position: relative; isolation: isolate; min-height: 44px; padding: 8px 20px; border-radius: 12px; font-weight: 500; line-height: 1.2; transition: background-color .15s cubic-bezier(0,0,.2,1), color .15s, transform .15s cubic-bezier(0,0,.2,1), box-shadow .15s; -webkit-tap-highlight-color: transparent; }
+.tnu-root[data-appearance="cabinet"] .tnu-btn { position: relative; isolation: isolate; min-height: var(--tnu-h-m); padding: 8px 20px; border-radius: 12px; font-weight: 500; line-height: 1.2; transition: background-color .15s cubic-bezier(0,0,.2,1), color .15s, transform .15s cubic-bezier(0,0,.2,1), box-shadow .15s; -webkit-tap-highlight-color: transparent; }
 .tnu-root[data-appearance="cabinet"] .tnu-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; opacity: 0; pointer-events: none; background: currentColor; transition: opacity .15s cubic-bezier(0,0,.2,1); }
-.tnu-root[data-appearance="cabinet"] .tnu-btn--s { min-height: 36px; padding: 4px 14px; font-size: 14px; border-radius: 12px; }
-.tnu-root[data-appearance="cabinet"] .tnu-btn--l { min-height: 50px; padding: 8px 28px; font-size: 16px; }
+.tnu-root[data-appearance="cabinet"] .tnu-btn--s { min-height: var(--tnu-h-s); padding: 4px 14px; font-size: 14px; border-radius: var(--tnu-ctl-r); }
+.tnu-root[data-appearance="cabinet"] .tnu-btn--l { min-height: var(--tnu-h-l); padding: 8px 28px; font-size: 16px; }
 .tnu-root[data-appearance="cabinet"] .tnu-btn--filled { background: var(--tg-button); color: var(--tg-button-text); }
 .tnu-root[data-appearance="cabinet"] .tnu-btn--filled::before, .tnu-root[data-appearance="cabinet"] .tnu-btn--success::before { background: #000; }
 .tnu-root[data-appearance="cabinet"] .tnu-btn--tinted { background: color-mix(in srgb, var(--tg-button) 14%, transparent); color: var(--tnu-tint-text); }
