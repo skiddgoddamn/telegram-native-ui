@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.28.0
+
+### Minor Changes
+
+- a8c2219: Add `ChatRow`, a Telegram chat-list row with avatar, title, preview, time, delivery ticks, unread badge, pin, online dot and an active state.
+
 ## 0.27.1
 
 ### Patch Changes
