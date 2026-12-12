@@ -160,3 +160,13 @@ describe('form errors', () => {
     expect(document.getElementById('b-err')).toHaveTextContent('Bad B'); expect(screen.getByText('Custom')).toHaveAttribute('role', 'alert');
   });
 });
+
+describe('Badge warning style', () => {
+  it('is a soft tint like success and danger, not solid', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/styles.css', 'utf8');
+    const rule = css.match(/\.tnu-badge--warning \{([^}]*)\}/)![1];
+    expect(rule).toContain('color-mix');
+    expect(rule).not.toMatch(/color:\s*#fff/);
+  });
+});
