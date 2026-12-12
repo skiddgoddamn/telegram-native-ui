@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.25.0
+
+### Minor Changes
+
+- 5b2a995: StatCard `info` slot, AreaChart period toggle (`periods`, `period`, `onPeriodChange`) and right axis (`series[].axis`, `formatRight`), DataTable `rowActive`, Funnel step `conversion` and `note`.
+
 ## 0.24.0
 
 ### Minor Changes
