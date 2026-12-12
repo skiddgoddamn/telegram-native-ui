@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.26.2
+
+### Patch Changes
+
+- e780fa2: `Badge` tone `warning` is soft amber (tinted background, amber text) like `success` and `danger`, instead of a solid orange pill.
+
 ## 0.26.1
 
 ### Patch Changes
