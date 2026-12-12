@@ -95,3 +95,60 @@ describe('Menu', () => {
     fireEvent.click(trigger); fireEvent.pointerDown(document.body); expect(screen.queryByRole('menu')).toBeNull();
   });
 });
+
+describe('Sidebar expandable groups', () => {
+  const kids = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }];
+  const groups = [{ value: 'g1', label: 'Work', icon: 'chat' as const, items: [{ value: 'top', label: 'Top' }, { value: 'more', label: 'More', icon: 'check' as const, children: kids }] }];
+
+  it('toggles a group inline with aria-expanded and does not fire onChange', () => {
+    const fn = vi.fn();
+    render(<Sidebar sections={[{ items: [{ value: 'x', label: 'X' }, { value: 'more', label: 'More', children: kids }] }]} value="x" onChange={fn} />);
+    const btn = screen.getByRole('button', { name: 'More' });
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('Alpha')).toBeNull();
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Alpha')).toBeTruthy();
+    expect(fn).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+    expect(fn).toHaveBeenCalledWith('b');
+    fireEvent.click(btn);
+    expect(screen.queryByText('Alpha')).toBeNull();
+  });
+
+  it('auto-expands the parent of the active item and honours defaultExpanded', () => {
+    render(<Sidebar sections={[{ items: [{ value: 'more', label: 'More', children: kids }, { value: 'o', label: 'O', children: [{ value: 'c', label: 'Gamma' }] }] }]} value="b" defaultExpanded={['o']} />);
+    expect(screen.getByRole('button', { name: 'Beta' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByText('Gamma')).toBeTruthy();
+  });
+
+  it('controlled expanded reports changes', () => {
+    const fn = vi.fn();
+    render(<Sidebar sections={[{ items: [{ value: 'more', label: 'More', children: kids }] }]} value="" expanded={[]} onExpandedChange={fn} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(fn).toHaveBeenCalledWith(['more']);
+  });
+
+  it('icon-only list sidebar expands itself when a group is clicked', () => {
+    const fn = vi.fn();
+    render(<Sidebar sections={[{ items: [{ value: 'more', label: 'More', icon: 'check', children: kids }] }]} value="" defaultCollapsed onCollapsedChange={fn} />);
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(fn).toHaveBeenCalledWith(false);
+    expect(screen.getByText('Alpha')).toBeTruthy();
+  });
+
+  it('collapsed rail: flyout holds the group, leaf click navigates and closes the flyout', () => {
+    const fn = vi.fn();
+    render(<Sidebar variant="rail" groups={groups} value="top" defaultCollapsed onChange={fn} />);
+    expect(screen.queryByText('Top')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Work' }));
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.getByText('Alpha')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Alpha' }));
+    expect(fn).toHaveBeenCalledWith('a');
+    expect(screen.queryByText('Alpha')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Work' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByText('Top')).toBeNull();
+  });
+});

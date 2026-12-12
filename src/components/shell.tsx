@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type AnchorHTMLAttributes, type ComponentType, type ReactNode } from 'react';
+import { Fragment, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type AnchorHTMLAttributes, type ComponentType, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Badge, IconButton, renderIcon, useEscape, type IconLike } from './primitives';
@@ -69,6 +69,7 @@ export interface SidebarItem {
   /** Count badge. */ badge?: number;
   /** Dot-only badge ("something new" without a number). Ignored when `badge` is set. */ dot?: boolean;
   href?: string; disabled?: boolean;
+  /** Nested items. The item becomes an expandable group (a button with `aria-expanded`); it is not a link and does not trigger `onChange`. In an icon-only list sidebar, clicking it expands the sidebar. */ children?: SidebarItem[];
 }
 export interface SidebarSection { title?: string; items: SidebarItem[] }
 /** A group in the `variant="rail"` sidebar: one icon + label button in the rail; its `items` fill the second panel when it is selected. */
@@ -83,6 +84,7 @@ export interface SidebarProps {
   /** `variant="rail"`: group that is shown in the panel (controlled) and its change handler. */ group?: string; onGroupChange?: (group: string) => void; onChange?: (value: string) => void;
   /** Brand/workspace block above the navigation. */ header?: ReactNode; /** Account block pinned to the bottom. */ footer?: ReactNode;
   /** Contextual panel under the navigation (recent chats, history, filters). Scrolls with the sidebar; hidden when collapsed to the rail. */ panel?: ReactNode;
+  /** Values of the expanded items that have `children` (controlled) and its change handler. Ancestors of `value` are expanded automatically. */ expanded?: string[]; /** Initially expanded groups (uncontrolled). */ defaultExpanded?: string[]; onExpandedChange?: (expanded: string[]) => void;
   /** Overrides the shell's `linkComponent` for `href` items. */ linkComponent?: LinkComponent;
   /** Icon-only rail (desktop). Controlled with `collapsed`, or uncontrolled with `defaultCollapsed`. Set `collapsible={false}` to hide the toggle. */
   collapsed?: boolean; defaultCollapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void; collapsible?: boolean;
@@ -91,11 +93,30 @@ export interface SidebarProps {
 /** Navigation list with sections, icons and badges. Items are links when `href` is set, otherwise buttons; the active one carries `aria-current="page"`. */
 export function Sidebar(props: SidebarProps) { return props.variant === 'rail' ? <RailSidebar {...props} /> : <ListSidebar {...props} />; }
 
-function SidebarItems({ items, value, rail, Link, pick }: { items: SidebarItem[]; value: string; rail: boolean; Link?: LinkComponent; pick: (v: string) => void }) {
+interface Expand { open: string[]; toggle: (v: string) => void }
+function hasValue(it: SidebarItem, value: string): boolean { return it.value === value || !!it.children?.some((c) => hasValue(c, value)); }
+function ancestors(items: SidebarItem[], value: string): string[] { return items.filter((i) => i.children?.length && hasValue(i, value)).flatMap((i) => [i.value, ...ancestors(i.children!, value)]); }
+/** Expanded-groups state shared by both layouts; parents of the active item open on mount and whenever `value` changes. */
+function useExpanded(all: SidebarItem[], value: string, { expanded, defaultExpanded, onExpandedChange }: SidebarProps): Expand & { add: (v: string) => void } {
+  const [inner, setInner] = useState(() => [...new Set([...(defaultExpanded ?? []), ...ancestors(all, value)])]);
+  const open = expanded ?? inner;
+  const openRef = useRef(open); openRef.current = open;
+  const set = (n: string[]) => { setInner(n); onExpandedChange?.(n); };
+  const add = (v: string) => { if (!openRef.current.includes(v)) set([...openRef.current, v]); };
+  const toggle = (v: string) => set(openRef.current.includes(v) ? openRef.current.filter((x) => x !== v) : [...openRef.current, v]);
+  const key = ancestors(all, value).join('\0');
+  useEffect(() => { const a = key ? key.split('\0') : []; const missing = a.filter((x) => !openRef.current.includes(x)); if (missing.length) set([...openRef.current, ...missing]); }, [key]); // eslint-disable-line
+  return { open, toggle, add };
+}
+
+function SidebarItems({ items, value, rail, Link, pick, ex, onGroup, depth = 0 }: { items: SidebarItem[]; value: string; rail: boolean; Link?: LinkComponent; pick: (v: string) => void; ex: Expand; onGroup?: (v: string) => void; depth?: number }) {
+  const uid = useId();
   return (
     <>
       {items.map((it) => {
-        const cls = cx('tnu-sidebar__item', it.description && 'tnu-sidebar__item--desc');
+        const kids = it.children?.length ? it.children : undefined;
+        const isOpen = !!kids && ex.open.includes(it.value) && !rail;
+        const cls = cx('tnu-sidebar__item', it.description && 'tnu-sidebar__item--desc', kids && 'tnu-sidebar__item--group', depth > 0 && 'tnu-sidebar__item--sub', kids && hasValue(it, value) && 'tnu-sidebar__item--has-active');
         const body = (
           <>
             {it.icon && <span className="tnu-sidebar__icon">{renderIcon(it.icon, 22)}{rail && (!!it.badge || it.dot) && <Badge dot tone="accent" className="tnu-sidebar__dot" />}</span>}
@@ -103,8 +124,19 @@ function SidebarItems({ items, value, rail, Link, pick }: { items: SidebarItem[]
               ? <span className="tnu-sidebar__text"><span className="tnu-sidebar__label">{it.label}</span><small className="tnu-sidebar__desc">{it.description}</small></span>
               : <span className="tnu-sidebar__label">{it.label}</span>}
             {!rail && (it.badge ? <Badge count={it.badge} className="tnu-sidebar__badge" /> : it.dot ? <Badge dot tone="accent" className="tnu-sidebar__badge" /> : null)}
+            {kids && !rail && <Icon name="chevron-down" size={16} className={cx('tnu-sidebar__chev', isOpen && 'tnu-sidebar__chev--open')} />}
           </>
         );
+        if (kids) {
+          const sid = `${uid}-${it.value}`;
+          return (
+            <Fragment key={it.value}>
+              <button type="button" className={cls} aria-expanded={isOpen} aria-controls={isOpen ? sid : undefined} disabled={it.disabled} title={rail ? it.label : undefined}
+                onClick={() => { haptic('selection'); if (rail) onGroup?.(it.value); else ex.toggle(it.value); }}>{body}</button>
+              {isOpen && <div id={sid} role="group" aria-label={it.label} className="tnu-sidebar__sub"><SidebarItems items={kids} value={value} rail={rail} Link={Link} pick={pick} ex={ex} onGroup={onGroup} depth={depth + 1} /></div>}
+            </Fragment>
+          );
+        }
         const cur = it.value === value ? 'page' as const : undefined;
         const A = Link ?? 'a';
         return it.href
@@ -116,7 +148,9 @@ function SidebarItems({ items, value, rail, Link, pick }: { items: SidebarItem[]
 }
 
 /** Two-column sidebar: an icon + label rail of groups and a panel with the selected group's items; collapses to the rail, the panel then opens as a flyout. */
-function RailSidebar({ groups = [], value, onChange, header, footer, search, searchHint, railFooter, group, onGroupChange, linkComponent, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className }: SidebarProps) {
+function RailSidebar(props: SidebarProps) {
+  const { groups = [], value, onChange, header, footer, search, searchHint, railFooter, group, onGroupChange, linkComponent, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className } = props;
+  const ex = useExpanded(groups.flatMap((g) => g.items), value, props);
   const [inner, setInner] = useState(defaultCollapsed);
   const compact = collapsible && (collapsed ?? inner);
   const activeGroup = groups.find((g) => g.items.some((i) => i.value === value))?.value;
@@ -177,7 +211,7 @@ function RailSidebar({ groups = [], value, onChange, header, footer, search, sea
           {search && <div className="tnu-sidebar__search">{search}{searchHint && <kbd className="tnu-sidebar__kbd" aria-hidden="true">{searchHint}</kbd>}</div>}
           <div className="tnu-sidebar__ptitle">{selected.label}</div>
           <nav className="tnu-sidebar__plist" aria-label={`${label}: ${selected.label}`}>
-            <SidebarItems items={selected.items} value={value} rail={false} Link={Link} pick={pick} />
+            <SidebarItems items={selected.items} value={value} rail={false} Link={Link} pick={pick} ex={ex} />
           </nav>
           {footer && <div className="tnu-sidebar__pfoot">{footer}</div>}
         </div>
@@ -186,7 +220,9 @@ function RailSidebar({ groups = [], value, onChange, header, footer, search, sea
   );
 }
 
-function ListSidebar({ sections = [], value, onChange, header, footer, panel, linkComponent, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className }: SidebarProps) {
+function ListSidebar(props: SidebarProps) {
+  const { sections = [], value, onChange, header, footer, panel, linkComponent, collapsed, defaultCollapsed = false, onCollapsedChange, collapsible = true, label = 'Main navigation', labels, className } = props;
+  const ex = useExpanded(sections.flatMap((s) => s.items), value, props);
   const [inner, setInner] = useState(defaultCollapsed);
   const rail = collapsible && (collapsed ?? inner);
   const ctx = useContext(Ctx);
@@ -199,7 +235,7 @@ function ListSidebar({ sections = [], value, onChange, header, footer, panel, li
         {sections.map((s, i) => (
           <div key={s.title ?? i} className="tnu-sidebar__section" role="group" aria-label={s.title}>
             {s.title && <div className="tnu-sidebar__title" aria-hidden="true">{s.title}</div>}
-            <SidebarItems items={s.items} value={value} rail={rail} Link={Link} pick={pick} />
+            <SidebarItems items={s.items} value={value} rail={rail} Link={Link} pick={pick} ex={ex} onGroup={(v) => { ex.add(v); setInner(false); onCollapsedChange?.(false); }} />
           </div>
         ))}
       </nav>
