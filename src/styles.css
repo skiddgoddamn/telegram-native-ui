@@ -422,6 +422,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-chart__grid { stroke: var(--tg-separator); stroke-width: 1; stroke-dasharray: 3 3; } .tnu-chart__tick { fill: var(--tg-hint); font-size: 11px; }
 .tnu-chart__stop { stop-color: var(--tnu-c); stop-opacity: .35; } .tnu-chart__stop--end { stop-opacity: 0; }
 .tnu-chart__point { fill: var(--tg-section-bg); stroke: var(--tnu-c); stroke-width: 2; } .tnu-chart__cursor { stroke: var(--tg-hint); stroke-width: 1; }
+.tnu-chart__bar { fill: var(--tnu-c); opacity: .72; } .tnu-chart__bar--on { opacity: 1; }
 .tnu-areachart__read, .tnu-areachart__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 6px; min-height: 18px; font-size: 13px; font-weight: var(--tnu-w-strong); }
 .tnu-areachart__legend { margin: 6px 0 0; font-weight: 500; } .tnu-areachart__x { color: var(--tg-hint); font-weight: 500; }
 .tnu-areachart__read span, .tnu-areachart__legend span { color: var(--tg-text); display: inline-flex; align-items: center; gap: 5px; }

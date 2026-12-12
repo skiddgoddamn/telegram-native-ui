@@ -174,6 +174,17 @@ export const EmojiPack: S = { render: () => (
   </Section></List></Page>
 ) };
 
+export const ChartBars: S = {
+  render: () => {
+    const data = Array.from({ length: 14 }, (_, i) => ({ d: `${i + 1}.`, rev: i % 5 === 0 ? 0 : 40 + ((i * 37) % 90), ads: 12 + ((i * 11) % 20) }));
+    return (
+      <Page>
+        <AreaChart label="Daily revenue (bars) and ad spend (smooth line)" data={data} xKey="d" series={[{ key: 'rev', label: 'Revenue', kind: 'bar' }, { key: 'ads', label: 'Ads', smooth: true, fill: false }]} />
+      </Page>
+    );
+  },
+};
+
 export const DashboardGaps: S = {
   render: () => {
     const [period, setPeriod] = useState('day');
