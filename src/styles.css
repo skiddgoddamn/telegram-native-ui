@@ -1186,7 +1186,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 @media (prefers-reduced-motion: reduce) { .tnu-folders__ind { transition: none; } }
 
 /* ---------- Control scale (one size, radius and fill for every control) + SearchBar ---------- */
-.tnu-iconbtn--field { width: var(--tnu-search-h); height: var(--tnu-search-h); flex: none; border-radius: var(--tnu-ctl-r); background: var(--tnu-ctl-fill); color: var(--tg-hint); }
+.tnu-iconbtn--field { border: 0; padding: 0; box-shadow: none; width: var(--tnu-search-h); height: var(--tnu-search-h); flex: none; border-radius: var(--tnu-ctl-r); background: var(--tnu-ctl-fill); color: var(--tg-hint); }
 .tnu-iconbtn--field:active:not(:disabled) { transform: scale(.94); background: var(--tnu-fill-strong); }
 @media (hover: hover) { .tnu-root .tnu-iconbtn--field:hover:not(:disabled) { background: var(--tnu-fill-strong); color: var(--tg-text); } }
 .tnu-sbar { display: flex; align-items: center; gap: 8px; min-width: 0; }
