@@ -50,6 +50,10 @@ describe('data entry', () => {
     expect(css).toMatch(/\.tnu-table__pager button\s*\{[^}]*border: 0;[^}]*background: transparent/);
     expect(css).toMatch(/\.tnu-table th\.tnu-table--end button\s*\{[^}]*flex-direction: row-reverse/);
   });
+  it('scrollable Tabs arrows reset the host button border and background', () => {
+    const css = readFileSync(resolve(__dirname, '../styles.css'), 'utf8');
+    expect(css).toMatch(/\.tnu-tabswrap__arrow\s*\{[^}]*border: 0;[^}]*background: transparent/);
+  });
   it('DataTable row click and empty state', () => {
     let hit = '';
     const { rerender } = render(<DataTable caption="t" columns={cols} data={rows} onRowClick={(r) => { hit = r.n; }} />);
