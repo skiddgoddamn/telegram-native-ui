@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.26.0
+
+### Minor Changes
+
+- e4718d8: AreaChart: `series[].fill` (default true). Set `false` on secondary series so several filled areas do not overlap: one area plus lines.
+
 ## 0.25.0
 
 ### Minor Changes
