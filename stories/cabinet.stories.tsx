@@ -446,7 +446,9 @@ export const ApiGaps: S = {
             <InlineEdit label="Name" value="Read-only until a menu opens it" clickToEdit={false} onSave={() => {}} />
             <Button onClick={() => setOpen(true)}>Open guarded modal</Button>
             <Modal open={open} onClose={() => setOpen(false)} title="Save your key" dismissOutside={false}>Escape and backdrop are ignored; use the X.</Modal>
-            <SkeletonList rows={3} /><SkeletonTable rows={3} cols={4} /><SkeletonCards count={3} avatar />
+            <Section header="List"><SkeletonList rows={3} /></Section>
+            <Section header="Table"><SkeletonTable rows={3} cols={4} /></Section>
+            <SkeletonCards count={3} avatar />
           </div>
         </Page>
       </AppRoot>

@@ -81,4 +81,11 @@ describe('Skeleton presets', () => {
     expect(container.querySelectorAll('.tnu-sk-tr')).toHaveLength(3);
     expect(container.querySelectorAll('.tnu-sk-card')).toHaveLength(4);
   });
+  it('insets rows and table like real cells (stylesheet)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.tnu-sk-row \{[^}]*padding: 10px var\(--tnu-cell-px/);
+    expect(css).toMatch(/\.tnu-sk-table \{[^}]*padding: 0 var\(--tnu-cell-px/);
+    expect(css).toMatch(/\.tnu-sk-tr \+ \.tnu-sk-tr \{[^}]*border-top/);
+  });
 });
