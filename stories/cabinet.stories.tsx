@@ -54,6 +54,16 @@ export const ShellDrawerOpen: S = { render: () => <Cabinet navOpen /> };
 export const TableInSection: S = { render: () => <Page><Section header="Why deals are lost"><DataTable caption="Reasons" data={WIDE_ROWS} pageSize={5} columns={[{ key: 'name', header: 'Client', sticky: true }, { key: 'plan', header: 'Plan', sortable: true }, { key: 'msgs', header: 'Messages', align: 'end' as const, sortable: true }, { key: 'ltv', header: 'LTV', align: 'end' as const, sortable: true }]} /></Section></Page> };
 export const TableWide: S = { render: () => <Page><DataTable caption="Clients" columns={WIDE_COLS} data={WIDE_ROWS} pageSize={8} maxHeight="360px" /></Page> };
 
+export const DrawerSheetOnPhone: S = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <AppRoot>
+      <Drawer open onClose={() => {}} sheetOnPhone title="Client details" footer={<><Button variant="tinted">Cancel</Button><Button>Save</Button></>}>
+        <Section header="Contact"><Cell>Anna</Cell><Cell>anna@example.com</Cell></Section>
+      </Drawer>
+    </AppRoot>
+  ),
+};
 export const DrawerScreen: S = {
   render: () => (
     <Page>
