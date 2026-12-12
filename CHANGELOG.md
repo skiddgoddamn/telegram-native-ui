@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.31.1
+
+### Patch Changes
+
+- 8673192: IconButton `variant="field"` resets border, padding and shadow so a host stylesheet's global `button` rule cannot draw a frame around it.
+
 ## 0.31.0
 
 ### Minor Changes
