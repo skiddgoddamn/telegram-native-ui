@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.30.0
+
+### Minor Changes
+
+- a336aaf: Drawer: add `sheetOnPhone` (under 600px the panel docks to the bottom as a sheet, like Modal).
+
 ## 0.29.1
 
 ### Patch Changes
