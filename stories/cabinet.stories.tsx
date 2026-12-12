@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast, QrCode, Tooltip, JumpButton, Select } from '../src';
+import { Alert, AppRoot, AppShell, Avatar, Button, Cell, CellIcon, ColorField, DateField, Drawer, IconButton, InlineEdit, List, Menu, ListboxSelect, MultiSelect, Page, PageHeader, Placeholder, SegmentedControl, Section, Sidebar, Skeleton, Switch, Tabs, dialog, Accordion, Badge, ChatBubble, ChatList, Checkbox, Composer, Input, Modal, Pager, ProgressBar, Slider, Stepper, Textarea, toast, QrCode, Tooltip, JumpButton, Select, SearchBar } from '../src';
 import { SkeletonCards, SkeletonList, SkeletonTable } from '../src';
 import { Card, Chip, ChipGroup, ChoiceCard, FilePicker, ToggleChip } from '../src';
 import { DataTable, KanbanBoard, Sparkline, StatCard, StatGrid } from '../src/data';
@@ -546,4 +546,16 @@ export const TableListExpandable: S = {
       </div>
     </Page>
   ),
+};
+
+/** One toolbar scheme: search grows, icon actions on the right share its height, fill and radius. */
+export const SearchBarWithAction: S = {
+  render: () => {
+    const [q, setQ] = useState('');
+    return (
+      <AppRoot appearance="cabinet" style={{ padding: 16, maxWidth: 520 }}>
+        <SearchBar value={q} onChange={setQ} placeholder="Search sections" actions={<IconButton icon="plus" label="Add section" variant="field" />} />
+      </AppRoot>
+    );
+  },
 };
