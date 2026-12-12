@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.29.1
+
+### Patch Changes
+
+- eb3d2c3: Scrollable Tabs: the sideways scroll arrows no longer pick up a host page's global button border and background.
+
 ## 0.29.0
 
 ### Minor Changes
