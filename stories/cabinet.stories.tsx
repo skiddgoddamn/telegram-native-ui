@@ -522,3 +522,17 @@ export const TableMobileList: S = {
     </Page>
   ),
 };
+
+const LIST_ROWS = Array.from({ length: 4 }, (_, i) => ({ id: i + 1, name: `Client ${i + 1}`, email: `client${i + 1}@example.com`, total: `$${40 + i * 25}` }));
+export const TableListExpandable: S = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <Page>
+      <div className="sb-pad">
+        <DataTable caption="Clients" data={LIST_ROWS} mobileCards pageSize={10} rowKey={(r) => r.id}
+          renderExpanded={(r) => <p>Details for {String(r.name)}</p>}
+          columns={[{ key: 'name', header: 'Client', mobile: 'title' }, { key: 'email', header: 'Email', mobile: 'subtitle' }, { key: 'total', header: 'Total', align: 'end', mobile: 'value' }]} />
+      </div>
+    </Page>
+  ),
+};
