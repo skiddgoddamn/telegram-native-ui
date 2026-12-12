@@ -1,5 +1,16 @@
 # telegram-native-ui
 
+## 0.23.0
+
+### Minor Changes
+
+- 4ffdaea: Add `KanbanBoard` (draggable columns of cards, Alt+Arrow keyboard moves) and `DateRangePicker` (presets plus custom range) to `telegram-native-ui/data`.
+- 4ffdaea: DataTable: `column.mobile` (`title` | `subtitle` | `value` | `hide`) turns `mobileCards` rows into compact Telegram list cells. KanbanBoard: columns share the width on desktop (min 248px) and the scrollbar is visible when more columns overflow.
+
+### Patch Changes
+
+- 4ffdaea: `AreaChart` measures its own width, so axis text and line widths stay true on wide (desktop) containers instead of scaling up with the 320px viewBox.
+
 ## 0.22.0
 
 ### Minor Changes
