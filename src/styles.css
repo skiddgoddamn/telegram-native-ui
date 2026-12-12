@@ -1132,3 +1132,27 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-table__row--active td:first-child { box-shadow: inset 3px 0 0 var(--tg-accent); }
 .tnu-funnel__note { margin: 0; font-size: 12px; color: var(--tg-hint); }
 .tnu-areachart__periods { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+:where(.tnu-chatrow) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 68px; padding: 8px 12px; text-align: left; text-decoration: none; color: var(--tg-text); position: relative; border-radius: 10px; }
+:where(.tnu-chatrow + .tnu-chatrow)::before { content: ""; position: absolute; top: 0; left: 76px; right: 0; height: 1px; background: var(--tg-separator); }
+.tnu-chatrow--interactive { transition: background-color .12s; cursor: pointer; }
+.tnu-chatrow--interactive:active { background: var(--tnu-pressed); }
+@media (hover: hover) { .tnu-chatrow--interactive:hover { background: var(--tnu-pressed); } }
+.tnu-chatrow__avatar { position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px; }
+.tnu-chatrow__online { position: absolute; right: 0; bottom: 0; width: 13px; height: 13px; border-radius: 50%; background: #31c24d; box-shadow: 0 0 0 2px var(--tg-bg); }
+.tnu-chatrow__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tnu-chatrow__line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.tnu-chatrow__title { min-width: 0; flex: 0 1 auto; font-size: 16px; line-height: 22px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnu-chatrow__tb, .tnu-chatrow__ta { display: inline-flex; flex: none; align-items: center; color: var(--tg-hint); }
+.tnu-chatrow__meta { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; padding-left: 6px; font-size: 12px; color: var(--tg-hint); }
+.tnu-chatrow__status { display: inline-flex; color: var(--tg-hint); } .tnu-chatrow__status--read { color: var(--tg-accent); }
+.tnu-chatrow__preview { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; color: var(--tg-hint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnu-chatrow__prefix { color: var(--tg-text); }
+.tnu-chatrow__badge, .tnu-chatrow__pin { flex: none; margin-left: 6px; } .tnu-chatrow__pin { color: var(--tg-hint); }
+.tnu-chatrow--active { background: var(--tg-button); color: var(--tg-button-text); }
+.tnu-chatrow--active + .tnu-chatrow::before, .tnu-chatrow--active::before { background: transparent; }
+.tnu-chatrow--active .tnu-chatrow__preview, .tnu-chatrow--active .tnu-chatrow__meta, .tnu-chatrow--active .tnu-chatrow__status, .tnu-chatrow--active .tnu-chatrow__tb, .tnu-chatrow--active .tnu-chatrow__ta, .tnu-chatrow--active .tnu-chatrow__pin { color: color-mix(in srgb, var(--tg-button-text) 78%, transparent); }
+.tnu-chatrow--active .tnu-chatrow__prefix { color: var(--tg-button-text); }
+.tnu-chatrow--active .tnu-chatrow__badge { background: var(--tg-button-text); color: var(--tg-button); }
+.tnu-chatrow--active.tnu-chatrow--interactive:active { background: var(--tg-button); }
+@media (hover: hover) { .tnu-chatrow--active.tnu-chatrow--interactive:hover { background: var(--tg-button); } }
+@media (max-width: 640px) { .tnu-chatrow { min-height: 72px; } }
