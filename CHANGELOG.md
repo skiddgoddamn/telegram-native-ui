@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.28.3
+
+### Patch Changes
+
+- 16ef2e4: DataTable: a table placed directly in a Section body (telegram appearance) fills the section instead of floating as a card inside a grey band; pager buttons no longer pick up a host page's global button border; sortable headers of end-aligned columns put the sort arrow before the text so the label lines up with the right-aligned values.
+
 ## 0.28.2
 
 ### Patch Changes
