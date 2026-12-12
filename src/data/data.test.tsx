@@ -62,6 +62,11 @@ describe('DataTable wide layout', () => {
     expect(screen.getByRole('cell', { name: 'row' })).toHaveClass('tnu-table--pin');
     expect(document.querySelector<HTMLElement>('.tnu-table')!.style.getPropertyValue('--tnu-table-h')).toBe('240px');
   });
+  it('AreaChart fills a series unless fill is false', () => {
+    const { container } = render(<AreaChart label="c" data={[{ x: 'a', y: 1, z: 2 }, { x: 'b', y: 2, z: 1 }]} xKey="x" series={[{ key: 'y' }, { key: 'z', fill: false }]} />);
+    expect(container.querySelectorAll('path[fill^="url("]')).toHaveLength(1);
+    expect(container.querySelectorAll('.tnu-chart__line')).toHaveLength(2);
+  });
   it('AreaChart follows its measured width', () => {
     let cb: ResizeObserverCallback = () => {};
     class RO { constructor(c: ResizeObserverCallback) { cb = c; } observe() {} disconnect() {} unobserve() {} }

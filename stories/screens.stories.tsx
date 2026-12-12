@@ -183,7 +183,7 @@ export const DashboardGaps: S = {
         <StatGrid>
           <StatCard label="Revenue" value="240k" info={<span aria-label="What is this?">?</span>} delta={4.2} />
         </StatGrid>
-        <AreaChart label="Revenue and ads" data={data} xKey="d" series={[{ key: 'rev', label: 'Revenue' }, { key: 'ads', label: 'Ads', axis: 'right' }]} periods={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} period={period} onPeriodChange={setPeriod} />
+        <AreaChart label="Revenue and ads" data={data} xKey="d" series={[{ key: 'rev', label: 'Revenue' }, { key: 'ads', label: 'Ads', axis: 'right', fill: false }]} periods={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} period={period} onPeriodChange={setPeriod} />
         <Funnel steps={[{ label: 'Leads', value: 100 }, { label: 'Qualified', value: 60, conversion: '60% of leads', note: 'avg 2 d' }]} />
         <DataTable caption="Managers" data={[{ id: 1, n: 'Anna' }, { id: 2, n: 'Ivan' }]} columns={[{ key: 'n', header: 'Name' }]} rowKey={(r) => String(r.id)} rowActive={(r) => r.id === 1} onRowClick={() => {}} />
       </Page>

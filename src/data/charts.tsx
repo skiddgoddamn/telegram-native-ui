@@ -26,7 +26,7 @@ export function Sparkline({ data, tone = 'accent', area = true, label, className
   );
 }
 
-export interface ChartSeries { key: string; label?: string; /** `right` plots the series against its own scale and shows its max on the right edge (e.g. spend next to revenue). */ axis?: 'left' | 'right' }
+export interface ChartSeries { key: string; label?: string; /** `right` plots the series against its own scale and shows its max on the right edge (e.g. spend next to revenue). */ axis?: 'left' | 'right'; /** Fill the area under the line. Default true; set false on secondary series so several do not overlap. */ fill?: boolean }
 
 /** Area/line chart for one or more series; it re-measures its own width so text and strokes keep their size on wide screens. Pointer (or touch) shows a readout; the SVG carries a text summary for screen readers. */
 export function AreaChart({ data, xKey, series, height = 200, format = (v) => v.toLocaleString(), formatRight, periods, period, onPeriodChange, label, className }: {
@@ -75,7 +75,7 @@ export function AreaChart({ data, xKey, series, height = 200, format = (v) => v.
         {series.map((s, si) => (
           <g key={s.key} className={`tnu-tone-${SERIES[si % 4]}`}>
             <defs><linearGradient id={`${uid}${si}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="tnu-chart__stop" /><stop offset="1" className="tnu-chart__stop tnu-chart__stop--end" /></linearGradient></defs>
-            <path d={`${path(at(lines, si))}L${x(data.length - 1).toFixed(1)},${y(0, s.axis).toFixed(1)}L${x(0).toFixed(1)},${y(0, s.axis).toFixed(1)}Z`} fill={`url(#${uid}${si})`} />
+            {s.fill !== false && <path d={`${path(at(lines, si))}L${x(data.length - 1).toFixed(1)},${y(0, s.axis).toFixed(1)}L${x(0).toFixed(1)},${y(0, s.axis).toFixed(1)}Z`} fill={`url(#${uid}${si})`} />}
             <path className="tnu-chart__line" d={path(at(lines, si))} />
             {active !== null && <circle className="tnu-chart__point" cx={at(at(lines, si), active)[0]} cy={at(at(lines, si), active)[1]} r={4} />}
           </g>
