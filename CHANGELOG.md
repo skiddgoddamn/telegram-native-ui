@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.29.0
+
+### Minor Changes
+
+- 23b49d8: Add `ContextMenu` (right click, long press, keyboard; opens at the pointer, red destructive items, dividers, icons; the click after a long press is swallowed), `FolderTabs` (Telegram chat folders: text tabs, sliding underline, unread counters, tab context menu) and a doodle SVG wallpaper (`ChatList wallpaper="doodle"` / `.tnu-wallpaper-doodle`, light and dark).
+
 ## 0.28.3
 
 ### Patch Changes
