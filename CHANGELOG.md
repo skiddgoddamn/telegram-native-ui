@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.27.0
+
+### Minor Changes
+
+- d2deaec: AreaChart: `kind: 'bar'` series (columns centred in their band), `smooth` lines, and the last x-axis label no longer clips at the right edge.
+
 ## 0.26.2
 
 ### Patch Changes
