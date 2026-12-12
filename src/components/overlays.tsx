@@ -286,7 +286,7 @@ export function Menu({ trigger, items, label, align = 'start', defaultOpen = fal
  * `const { bind, menu } = useContextMenu(items, 'Row actions'); <div {...bind}>…</div>{menu}`. The menu opens at the pointer; Esc returns focus to the element.
  */
 export function useContextMenu(items: MenuEntry[], label: string): {
-  bind: { onContextMenu: (e: React.MouseEvent) => void; onKeyDown: (e: React.KeyboardEvent) => void; onTouchStart: (e: React.TouchEvent) => void; onTouchEnd: () => void; onTouchMove: () => void };
+  bind: { onContextMenu: (e: React.MouseEvent) => void; onKeyDown: (e: React.KeyboardEvent) => void; onTouchStart: (e: React.TouchEvent) => void; onTouchEnd: () => void; onTouchMove: () => void; onClickCapture: (e: React.MouseEvent) => void };
   menu: ReactNode; open: boolean; close: () => void;
 } {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
@@ -298,18 +298,45 @@ export function useContextMenu(items: MenuEntry[], label: string): {
   const openAt = (x: number, y: number, el: HTMLElement) => { origin.current = el; setPos({ x, y }); };
   const close = useCallback((restore = false) => { setPos(null); if (restore) origin.current?.focus({ preventScroll: true }); }, []);
   const stop = () => { clearTimeout(press.current); };
+  const longAt = useRef(0);
   return {
     bind: {
       onContextMenu: (e) => { e.preventDefault(); openAt(e.clientX, e.clientY, e.currentTarget as HTMLElement); },
       onKeyDown: (e) => {
         if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); openAt(r.left + 16, r.top + r.height / 2, e.currentTarget as HTMLElement); }
       },
-      onTouchStart: (e) => { const t = e.touches[0], el = e.currentTarget as HTMLElement; if (!t) return; press.current = setTimeout(() => { haptic('medium'); openAt(t.clientX, t.clientY, el); }, 500); },
+      onTouchStart: (e) => { const t = e.touches[0], el = e.currentTarget as HTMLElement; if (!t) return; press.current = setTimeout(() => { haptic('medium'); longAt.current = Date.now(); openAt(t.clientX, t.clientY, el); }, 500); },
       onTouchEnd: stop, onTouchMove: stop,
+      /* The finger lift after a long press must not "click" the row under the menu. */
+      onClickCapture: (e) => { if (Date.now() - longAt.current < 700) { e.preventDefault(); e.stopPropagation(); longAt.current = 0; } },
     },
     menu: <MenuPanel open={!!pos} onClose={close} anchor={anchor} items={items} label={label} id={`${id}-ctx`} />,
     open: !!pos, close: () => close(false),
   };
+}
+
+export interface ContextMenuProps {
+  /** Entries of the menu: icons, dividers, `destructive` (red), `disabled`, `hint`. A function is evaluated each time the menu opens. */ items: MenuEntry[] | (() => MenuEntry[]);
+  /** Accessible name of the menu. */ label: string; children: ReactNode; className?: string;
+  /** `true` turns the menu off and leaves the native browser menu. */ disabled?: boolean;
+}
+/**
+ * Telegram-style context menu for any element: right click (desktop), long press (touch), the Menu key or Shift+F10.
+ * Opens at the pointer, stays inside the viewport, arrow keys / Enter / Esc work, separators and red destructive items come from `items`.
+ * The wrapper is `display: contents`, so it does not change the layout of its child.
+ */
+export function ContextMenu({ items, label, children, className, disabled }: ContextMenuProps) {
+  const [snap, setSnap] = useState<MenuEntry[]>([]);
+  const { bind, menu } = useContextMenu(snap, label);
+  if (disabled) return <>{children}</>;
+  const open = (h: (e: never) => void) => (e: never) => { setSnap(typeof items === 'function' ? items() : items); h(e); };
+  return (
+    <>
+      <div role="presentation" className={cx('tnu-ctx', className)} onContextMenu={open(bind.onContextMenu as never) as never} onKeyDown={bind.onKeyDown} onTouchStart={open(bind.onTouchStart as never) as never}
+        onTouchEnd={bind.onTouchEnd} onTouchMove={bind.onTouchMove} onClickCapture={bind.onClickCapture}>{children}</div>
+      {menu}
+    </>
+  );
 }
 
 /* ---------- Modal ---------- */
