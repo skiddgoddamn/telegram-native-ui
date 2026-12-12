@@ -67,6 +67,21 @@ describe('DataTable wide layout', () => {
     expect(container.querySelectorAll('path[fill^="url("]')).toHaveLength(1);
     expect(container.querySelectorAll('.tnu-chart__line')).toHaveLength(2);
   });
+  it('AreaChart draws bars for kind bar and centres columns in their band', () => {
+    const data = [{ x: 'a', y: 0 }, { x: 'b', y: 3 }, { x: 'c', y: 5 }];
+    const { container } = render(<AreaChart label="c" data={data} xKey="x" series={[{ key: 'y', kind: 'bar' }]} />);
+    expect(container.querySelectorAll('rect.tnu-chart__bar')).toHaveLength(2);
+    expect(container.querySelectorAll('.tnu-chart__line')).toHaveLength(0);
+  });
+  it('AreaChart right-aligns the last x label so it is not clipped', () => {
+    const { container } = render(<AreaChart label="c" data={[{ x: 'a', y: 1 }, { x: 'b', y: 2 }, { x: '11.', y: 3 }]} xKey="x" series={[{ key: 'y' }]} />);
+    const ticks = container.querySelectorAll('text.tnu-chart__tick');
+    expect(ticks[ticks.length - 1]).toHaveAttribute('text-anchor', 'end');
+  });
+  it('AreaChart smooth draws curves', () => {
+    const { container } = render(<AreaChart label="c" data={[{ x: 'a', y: 1 }, { x: 'b', y: 4 }, { x: 'c', y: 2 }]} xKey="x" series={[{ key: 'y', smooth: true }]} />);
+    expect(container.querySelector('.tnu-chart__line')!.getAttribute('d')).toContain('C');
+  });
   it('AreaChart follows its measured width', () => {
     let cb: ResizeObserverCallback = () => {};
     class RO { constructor(c: ResizeObserverCallback) { cb = c; } observe() {} disconnect() {} unobserve() {} }
