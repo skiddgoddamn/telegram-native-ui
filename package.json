@@ -26,6 +26,10 @@
       "types": "./dist/sticker/index.d.ts",
       "default": "./dist/sticker/index.js"
     },
+    "./qr": {
+      "types": "./dist/qr/index.d.ts",
+      "default": "./dist/qr/index.js"
+    },
     "./server": {
       "types": "./dist/server/index.d.ts",
       "default": "./dist/server/index.js"
@@ -54,7 +58,7 @@
     "test:a11y": "playwright test -c playwright.config.ts tests/a11y.spec.ts tests/gestures.spec.ts tests/hostile-host.spec.ts",
     "changeset": "changeset",
     "release": "npm run build && changeset publish",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run build && node scripts/check-dist.mjs",
+    "verify": "node scripts/check-tokens.mjs && npm run lint && npm run typecheck && npm test && npm run build && node scripts/check-dist.mjs",
     "prepack": "npm run build",
     "test:cli": "node scripts/e2e-cli.mjs"
   },

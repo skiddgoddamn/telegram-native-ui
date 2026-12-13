@@ -11,6 +11,7 @@ const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
  * them, and color-contrast still runs on all remaining elements. Apps that need AA opt in with <AppRoot ensureContrast>.
  */
 const TG_DEFAULT_CONTRAST = [
+  '.tnu-chatrow__time', '.tnu-chatrow__preview', '.tnu-chatrow--active', '.tnu-folders__label',
   '.tnu-dropzone__hint', '.tnu-pager__total', '.tnu-table__total', '.tnu-choice__desc', '.tnu-card__sub',
   '.tnu-btn--filled', '.tnu-badge', '.tnu-iconbtn--filled', '.tnu-composer__send', '.tnu-sr:focus-visible', '.sb-intro p', '.sb-intro a', '.tnu-tier__radio',
   '.tnu-cell__subtitle', '.tnu-sess[data-selected] .tnu-sess__title', '.tnu-sess__time', '.tnu-sess__preview', '.tnu-slh__name small', '.tnu-slh__input::placeholder', '.tnu-slh__input', '.tnu-sl__empty', '.tnu-sess__live', '.tnu-sess__proj', '.tnu-cell__desc', '.tnu-cell__after', '.tnu-field__msg', '.tnu-pagehead__backlabel', '.tnu-pagehead__sub', '.tnu-lb__text small', '.tnu-lb__value--empty', '.tnu-alert__text', '.tnu-switchrow__hint', '.tnu-placeholder__example', '.tnu-menu__hint', '.tnu-inline__saved', '.tnu-progress__value', '.tnu-composer__notice', '.tnu-composer__meta', '.tnu-composer__count', '.tnu-lb__hint', '.tnu-lb__grouphead', '.tnu-modal__footer', '.tnu-checkrow__label a', '.tnu-sidebar__desc', '.tnu-field__label', '.tnu-section__header', '.tnu-section__footer',
@@ -61,5 +62,40 @@ for (const scheme of ['light', 'dark'] as const) for (const id of parityIds) {
     let contrast = new AxeBuilder({ page }).withTags(tags).options({ runOnly: ['color-contrast'] });
     for (const sel of ['.tnu-skeleton', '.tnu-input::placeholder'].filter((s) => !s.includes('::'))) contrast = contrast.exclude(sel);
     expect(fmt((await contrast.analyze()).violations)).toEqual([]);
+  });
+}
+
+// Stories added after the first suites (ContextMenu, folders, doodle wallpaper, ChatRow pinned glow): full axe run, with the Telegram-default contrast exceptions.
+const newStories = ['fields-select-checkbox-chip-states--select-placeholder', 'fields-select-checkbox-chip-states--select-searchable', 'fields-select-checkbox-chip-states--checkbox-indeterminate', 'fields-select-checkbox-chip-states--chip-danger', 'chat-context-menu-and-folders--chat-list-menu', 'chat-context-menu-and-folders--folders', 'chat-context-menu-and-folders--doodle-wallpaper', 'chatrow--list'];
+for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of newStories) {
+  test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-platform]');
+    await page.waitForTimeout(400);
+    const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
+    let b = new AxeBuilder({ page }).withTags(tags).disableRules(PAGE_LEVEL);
+    for (const sel of TG_DEFAULT_CONTRAST) if (!sel.includes('::') && !sel.includes(':focus')) b = b.exclude(sel);
+    const r = await b.analyze();
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+  });
+}
+
+// AA palette run: the Telegram palettes are exempt above because Telegram ships them, but the kit must not add contrast problems of its own.
+// Here the host passes an AA-safe palette (what `ensureContrast` produces) and the exceptions are gone: every remaining failure is the kit's own color.
+const AA = {
+  light: { '--tg-hint': '#5a6570', '--tg-link': '#0b5cad', '--tg-accent': '#0b5cad', '--tg-button': '#0b5cad', '--tg-subtitle-text': '#5a6570', '--tg-section-header-text': '#0b5cad', '--tg-destructive': '#c5221f' },
+  dark: { '--tg-hint': '#a9b6c3', '--tg-link': '#6cbcff', '--tg-accent': '#6cbcff', '--tg-button': '#1b6fb8', '--tg-subtitle-text': '#a9b6c3', '--tg-section-header-text': '#6cbcff', '--tg-destructive': '#ff8a80' },
+} as const;
+const aaStories = [...stories.map((s) => `screens--${s}`), ...newStories];
+for (const scheme of ['light', 'dark'] as const) for (const id of aaStories) {
+  test(`axe AA palette ${id} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:ios;scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-platform]');
+    await page.evaluate((vars) => { const el = document.querySelector<HTMLElement>('.tnu-root')!; for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v); }, AA[scheme]);
+    await page.waitForTimeout(400);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2aa']).options({ runOnly: ['color-contrast'] }).analyze();
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 90)).join(' | ')}`)).toEqual([]);
   });
 }
