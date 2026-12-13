@@ -157,7 +157,7 @@
 .tnu-root[data-appearance="cabinet"] .tnu-field__control:has(:disabled) { background: var(--tnu-surface-3); border-color: var(--tnu-border-strong); }
 .tnu-root[data-appearance="cabinet"] .tnu-field--error .tnu-field__control { box-shadow: 0 0 0 3px color-mix(in srgb, var(--tg-destructive) 22%, transparent); }
 .tnu-root[data-appearance="cabinet"] .tnu-input { min-height: 46px; }
-.tnu-root[data-appearance="cabinet"] .tnu-chip { border: 1px solid var(--tg-accent); background: var(--tnu-primary-soft); }
+.tnu-root[data-appearance="cabinet"] .tnu-chip2--soft { border: 1px solid var(--tg-accent); background: var(--tnu-primary-soft); }
 .tnu-root[data-appearance="cabinet"] .tnu-date { background: transparent; margin: 0; padding: 0; min-height: 44px; border-radius: 0; flex: 1; }
 .tnu-root[data-appearance="cabinet"] .tnu-field__control:has(.tnu-date) { justify-content: flex-start; }
 
