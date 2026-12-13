@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar, Badge, ChatRow } from '../src';
 
-const meta: Meta = { title: 'ChatRow', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Components/ChatRow', parameters: { layout: 'padded' } };
 export default meta;
 
 export const List: StoryObj = {

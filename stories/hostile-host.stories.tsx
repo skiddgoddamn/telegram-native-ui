@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button, Chip, Input, Select, Textarea, IconButton, Modal, Page, SegmentedControl } from '../src';
 import { DataTable } from '../src/data';
 
-const meta: Meta = { title: 'Hostile host', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Patterns/Hostile host', parameters: { layout: 'fullscreen' } };
 export default meta;
 type S = StoryObj;
 

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test('a hostile global `button` rule does not leak into kit buttons', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/iframe.html?id=hostile-host--kit-buttons-ignore-global-button-rule&viewMode=story');
+  await page.goto('/iframe.html?id=patterns-hostile-host--kit-buttons-ignore-global-button-rule&viewMode=story');
   await page.waitForSelector('.tnu-modal__close');
   const bad = await page.evaluate(() => {
     const out: string[] = [];

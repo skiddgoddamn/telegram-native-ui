@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar, ChatRow, ContextMenu, FolderTabs, ChatList } from '../src';
 import { useState } from 'react';
 
-const meta: Meta = { title: 'Chat/Context menu and folders', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Patterns/Chat context menu and folders', parameters: { layout: 'padded' } };
 export default meta;
 
 const items = [

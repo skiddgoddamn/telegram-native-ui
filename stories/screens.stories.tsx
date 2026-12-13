@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
@@ -6,7 +7,7 @@ import {
   Skeleton, Switch, TabBar, Tabs, TransactionRow, TypingIndicator, VoiceMessage, Badge, Modal, CellIcon, Checkbox,
 } from '../src';
 import { usePopup } from '../src/hooks';
-import { Sticker, pulseSample } from '../src/sticker';
+import { Sticker, pulseSample, successSample } from '../src/sticker';
 import { AreaChart, DataTable, Funnel, MasterDetail, Sparkline, StatCard, StatGrid } from '../src/data';
 
 const meta: Meta = { title: 'Screens', parameters: { layout: 'fullscreen' } };
@@ -167,10 +168,11 @@ function Dashboard() {
 }
 export const DashboardScreen: S = { render: () => <Dashboard /> };
 
-/** Dev only: needs `node scripts/fetch-emoji.mjs` (third-party art is never committed). */
+declare const __EMOJI_FETCHED__: boolean;
+/** Uses the third-party RestrictedEmoji set only when `scripts/fetch-emoji.mjs` ran (art is never committed); otherwise the kit's own MIT sample animations. */
 export const EmojiPack: S = { render: () => (
-  <Page><List><Section header="RestrictedEmoji (local fetch)">
-    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Cell key={i} before={<Sticker src={`/RestrictedEmoji/${i}.tgs`} size="m" />}>Emoji {i}</Cell>)}
+  <Page><List><Section header={__EMOJI_FETCHED__ ? 'RestrictedEmoji (fetched)' : 'Sample animations (RestrictedEmoji not fetched)'}>
+    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <Cell key={i} before={<Sticker src={__EMOJI_FETCHED__ ? `${import.meta.env.BASE_URL}RestrictedEmoji/${i}.tgs` : i % 2 ? successSample : pulseSample} size="m" />}>Emoji {i}</Cell>)}
   </Section></List></Page>
 ) };
 

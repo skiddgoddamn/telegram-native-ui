@@ -4,7 +4,7 @@ import { Banner, DateWheels, Alert, AppRoot, AppShell, Avatar, Button, Cell, Dat
 
 /** Parity with Retensy's original cabinet UI: kit components under appearance="cabinet" (see .scratch/kit-retheme). */
 const meta: Meta = {
-  title: 'Parity',
+  title: 'Patterns/Parity',
   parameters: { layout: 'fullscreen', ownRoot: true },
   decorators: [(Story, ctx) => <AppRoot appearance="cabinet" scheme={ctx.globals.scheme} syncBars={false}><div className="sb-frame"><Story /></div></AppRoot>],
 };

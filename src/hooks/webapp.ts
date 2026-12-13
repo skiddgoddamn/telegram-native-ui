@@ -118,7 +118,8 @@ export function canVibrate(): boolean { return vibrateFallback && typeof navigat
 
 export function haptic(kind: HapticKind): void {
   const h = getWebApp()?.HapticFeedback;
-  if (!h) { if (canVibrate()) { try { navigator.vibrate(VIBRATE[kind]); } catch { /* ignore */ } } return; }
+  /* Browsers block vibrate() (and log a console error) until the user has interacted with the page: stay silent before the first gesture. */
+  if (!h) { if (canVibrate() && navigator.userActivation?.hasBeenActive !== false) { try { navigator.vibrate(VIBRATE[kind]); } catch { /* ignore */ } } return; }
   if (kind === 'selection') h.selectionChanged();
   else if (kind === 'success' || kind === 'error' || kind === 'warning') h.notificationOccurred(kind);
   else h.impactOccurred(kind);
