@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { useSwipeBehavior } from '../hooks/device';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
+import { lockScroll, useOverlayLayer } from './overlay-stack';
 import { IconButton, renderIcon, useEscape, type IconLike } from './primitives';
 import { cx } from './util';
 
@@ -12,6 +13,13 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
 /** Initial focus skips the screen-reader-only close button and the resize handle so no focus ring pops up on open. */
 const FOCUSABLE_VISIBLE = FOCUSABLE.split(',').map((x) => `${x}:not(.tnu-sr):not(.tnu-sheet__grab):not(.tnu-modal__close)`).join(',');
 
+/** Skips `hidden` / `display:none` / `visibility:hidden` elements in the Tab trap. */
+function isShown(el: HTMLElement): boolean {
+  if (el.closest('[hidden]')) return false;
+  const cs = getComputedStyle(el);
+  return cs.display !== 'none' && cs.visibility !== 'hidden';
+}
+
 /** Portal target inside the themed root so CSS variables apply; falls back to body. */
 function usePortalTarget(): HTMLElement | null {
   const [t, setT] = useState<HTMLElement | null>(null);
@@ -19,26 +27,26 @@ function usePortalTarget(): HTMLElement | null {
   return t;
 }
 
-/** Focus trap + restore, Esc to close, scroll lock. */
+/** Focus trap (top layer only) + restore, Esc to close the top layer, ref-counted scroll lock. */
 function useDialog(open: boolean, onClose: () => void, ref: React.RefObject<HTMLElement | null>, focusRoot = false) {
-  useEscape(open, onClose);
+  const isTop = useOverlayLayer(open, onClose);
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const root = ref.current;
-    document.documentElement.classList.add('tnu-lock');
+    const unlock = lockScroll();
     (root?.querySelector<HTMLElement>('[data-autofocus]') ?? (focusRoot ? null : root?.querySelector<HTMLElement>(FOCUSABLE_VISIBLE)) ?? root)?.focus({ preventScroll: true });
     const trap = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || !root) return;
-      const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      if (e.key !== 'Tab' || !root || !isTop()) return;
+      const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(isShown);
       if (!items.length) { e.preventDefault(); return; }
       const first = items[0]!, last = items[items.length - 1]!;
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', trap);
-    return () => { document.removeEventListener('keydown', trap); document.documentElement.classList.remove('tnu-lock'); prev?.focus?.({ preventScroll: true }); };
-  }, [open, ref, focusRoot]);
+    return () => { document.removeEventListener('keydown', trap); unlock(); prev?.focus?.({ preventScroll: true }); };
+  }, [open, ref, focusRoot, isTop]);
 }
 
 /** Keep mounted for the exit transition. */

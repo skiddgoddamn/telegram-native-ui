@@ -2,6 +2,7 @@
 import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
+import { useOverlayLayer } from './overlay-stack';
 import { cx, useCssVars } from './util';
 
 /** A built-in icon name or any node (your own SVG, an <img>, a component). Strings are always treated as built-in names. */
@@ -493,13 +494,5 @@ export function Placeholder({ art, media, icon, example, title, description, act
 export const EmptyState = (p: Omit<PlaceholderProps, 'tone'>) => <Placeholder {...p} />;
 export const ErrorState = (p: Omit<PlaceholderProps, 'tone'>) => <Placeholder icon="warning" {...p} tone="error" />;
 
-/** Focus helper kept here to avoid a util import cycle in overlays. */
-export function useEscape(active: boolean, onEscape: () => void) {
-  const ref = useRef(onEscape); ref.current = onEscape;
-  useEffect(() => {
-    if (!active) return;
-    const h = (e: KeyboardEvent) => { if (e.key === 'Escape') ref.current(); };
-    document.addEventListener('keydown', h);
-    return () => document.removeEventListener('keydown', h);
-  }, [active]);
-}
+/** Esc handler on the shared overlay stack: only the top layer reacts, so Esc closes one layer at a time. */
+export function useEscape(active: boolean, onEscape: () => void) { useOverlayLayer(active, onEscape); }
