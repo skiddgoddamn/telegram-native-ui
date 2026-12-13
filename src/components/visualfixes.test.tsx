@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { AppRoot, Cell, Modal, ProgressBar, Section, Select, Switch, Tabs, Textarea } from '../index';
+import { AppRoot, Cell, Modal, ProgressBar, Section, Select, SegmentedControl, Switch, Tabs, Textarea } from '../index';
 
 describe('Tabs pills and wrap', () => {
   it('adds the pills and wrap modifiers, default stays underline', () => {
@@ -76,6 +76,12 @@ describe('controls inside a section card', () => {
   it('switch off state is neutral, not red', () => {
     expect(css).not.toMatch(/--tnu-switch-off: #e3695d/);
     expect(css).toMatch(/--tnu-switch-off: color-mix\(in srgb, var\(--tg-hint/);
+  });
+  it('segmented control has one unified look, with a thumb that follows the active item and a fit modifier', () => {
+    expect(css).toMatch(/\.tnu-seg--fit \{ width: max-content; \}/);
+    expect(css).toMatch(/\.tnu-seg \{ grid-auto-columns: minmax\(max-content, 1fr\); border-radius: 12px; background: color-mix\(in srgb, var\(--tg-text\) 8%/);
+    const { container } = render(<SegmentedControl fit label="S" value="b" onChange={() => {}} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
+    expect(container.querySelector('.tnu-seg--fit')).not.toBeNull(); expect(container.querySelector('.tnu-seg__thumb')).not.toBeNull();
   });
   it('segmented control has an inset track and card gutters in a section', () => {
     expect(css).toMatch(/\.tnu-seg \{ --n: 2; --tnu-seg-pad: 4px;[^}]*padding: var\(--tnu-seg-pad\)/);

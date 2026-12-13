@@ -1240,3 +1240,21 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   .tnu-root:not([data-scheme="light"]):not([data-appearance="cabinet"]) .tnu-seg__thumb::after { background: color-mix(in srgb, var(--tg-text) 22%, var(--tg-secondary-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tg-text) 14%, transparent), 0 1px 3px rgba(0,0,0,.45); }
   .tnu-root:not([data-scheme="light"])[data-appearance="cabinet"] .tnu-seg__thumb { background: color-mix(in srgb, var(--tg-text) 18%, var(--tg-section-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tg-text) 14%, transparent), 0 1px 3px rgba(0,0,0,.45); }
 }
+
+/* SegmentedControl, one look everywhere (native Telegram appearance): grey track, white thumb, label centred; many options scroll sideways with the same thumb.
+   The thumb is positioned from the real item box (see SegmentedControl), so unequal items and the scroll variant need no separate look. */
+.tnu-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tnu-seg::-webkit-scrollbar { display: none; }
+.tnu-seg--fit { width: max-content; }
+@media (max-width: 640px) { .tnu-seg--fit { width: 100%; min-width: max-content; } }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg { grid-auto-columns: minmax(max-content, 1fr); border-radius: 12px; background: color-mix(in srgb, var(--tg-text) 8%, transparent); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__body > .tnu-seg { background: transparent; border-radius: 0; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg--scroll { display: grid; gap: 0; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg--scroll .tnu-seg__thumb { display: block; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg--scroll .tnu-seg__item { padding: 4px 14px; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg--scroll .tnu-seg__item[aria-checked="true"] { background: transparent; box-shadow: none; }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__thumb { transition: left .25s var(--tnu-ease), width .25s var(--tnu-ease), transform .25s var(--tnu-ease); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__thumb::after { inset: 0; border-radius: 9px; background: var(--tg-section-bg); box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg__item { min-height: 32px; padding: 4px 14px; font-size: 13.5px; white-space: nowrap; border-radius: 9px; }
+.tnu-root[data-scheme="dark"]:not([data-appearance="cabinet"]) .tnu-seg__thumb::after { background: color-mix(in srgb, var(--tg-text) 18%, var(--tg-section-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tg-text) 14%, transparent), 0 1px 3px rgba(0,0,0,.45); }
+@media (prefers-color-scheme: dark) { .tnu-root:not([data-scheme="light"]):not([data-appearance="cabinet"]) .tnu-seg__thumb::after { background: color-mix(in srgb, var(--tg-text) 18%, var(--tg-section-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tg-text) 14%, transparent), 0 1px 3px rgba(0,0,0,.45); } }

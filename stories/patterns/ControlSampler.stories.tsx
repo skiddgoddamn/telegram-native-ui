@@ -54,6 +54,7 @@ export const TimeTabsAndStates: S = {
           <InlineEdit label="Slug" value="" onSave={() => {}} defaultEditing allowEmpty={false} placeholder="my-slug" />
           <Tabs label="Inbox" value={tab} onChange={setTab} options={[{ value: 'all', label: 'All' }, { value: 'new', label: 'New', badge: 7 }, { value: 'mine', label: 'Mine', dot: true }]} />
           <SegmentedControl label="View" value={seg} onChange={setSeg} options={[{ value: 'a', label: 'List', badge: 3 }, { value: 'b', label: 'Board', dot: true }]} />
+          <SegmentedControl fit label="Fit" value={seg} onChange={setSeg} options={[{ value: "a", label: "Info" }, { value: "b", label: "Chat" }, { value: "c", label: "Description" }, { value: "d", label: "Subtasks" }, { value: "e", label: "Log" }]} />
           <List><Section header="Notifications"><Cell after={<Switch inline checked={on} onChange={setOn} label="Email" />}>Email</Cell><Cell><Switch checked={on} onChange={setOn} label="Digest" hint="One summary every morning" showLabel /></Cell></Section></List>
           <div className="sb-stack"><Skeleton width="60%" height={16} /><Skeleton variant="circle" width={56} height={56} /><Skeleton variant="block" height={64} radius={20} /></div>
           <Placeholder art={<Art />} title="No conversations yet" description="Clients will show up here as soon as they write to you." example={'Try searching: "order status"'} />
