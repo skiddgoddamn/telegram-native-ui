@@ -6,7 +6,7 @@ const combos = [['ios', 'light'], ['ios', 'dark'], ['android', 'light'], ['andro
 for (const id of stories) for (const [platform, scheme] of combos) {
   test(`${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=screens--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=screens--${id}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(500);
     if (id !== 'chat-screen') await page.setViewportSize({ width: 390, height: Math.max(844, await page.evaluate(() => document.documentElement.scrollHeight)) });
@@ -22,7 +22,7 @@ for (const id of cabinet) for (const [platform, scheme] of combos) {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     const isWide = wide.includes(id);
     if (isWide) await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(500);
     if (!isWide) await page.setViewportSize({ width: 390, height: 844 });
@@ -36,7 +36,7 @@ for (const id of parity) for (const scheme of ['light', 'dark'] as const) {
   test(`parity ${id} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(`/iframe.html?id=patterns-parity--${id}&viewMode=story&globals=scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=patterns-parity--${id}&viewMode=story&globals=host:platform;scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-appearance="cabinet"]');
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot(`parity-${id}-${scheme}.png`);
@@ -48,7 +48,7 @@ const sessionShots = ['session-list-screen', 'session-list-project', 'session-li
 for (const id of sessionShots) for (const [platform, scheme] of combos) {
   test(`sessions ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=patterns-sessions--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=patterns-sessions--${id}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot(`sessions-${id}-${platform}-${scheme}.png`);
@@ -59,7 +59,7 @@ for (const id of sessionShots) for (const [platform, scheme] of combos) {
 for (const id of ['bot-list', 'settings-list']) for (const [platform, scheme] of combos) {
   test(`botfather ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=patterns-botfather--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=patterns-botfather--${id}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(500);
     await expect(page).toHaveScreenshot(`botfather-${id}-${platform}-${scheme}.png`);

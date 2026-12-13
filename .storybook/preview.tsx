@@ -16,7 +16,7 @@ function setupHost(host: string, platform: P, scheme: 'light' | 'dark') {
   if (key === installedKey) return;
   installedKey = key;
   const w = window as unknown as { Telegram?: unknown };
-  if (host === 'web') delete w.Telegram;
+  if (host !== 'telegram') delete w.Telegram;
   else mockTelegramEnv({ platform, colorScheme: scheme, initData: 'query_id=storybook', safeArea: SAFE[platform] });
 }
 
@@ -41,7 +41,7 @@ function NativeBars() {
 const preview: Preview = {
   tags: ['autodocs'],
   globalTypes: {
-    host: { description: 'Host environment', toolbar: { icon: 'globe', title: 'Host', items: [{ value: 'telegram', title: 'Telegram (mock)' }, { value: 'web', title: 'Web (no window.Telegram)' }], dynamicTitle: true } },
+    host: { description: 'Host environment', toolbar: { icon: 'globe', title: 'Host', items: [{ value: 'telegram', title: 'Telegram (mock)' }, { value: 'web', title: 'Web (no window.Telegram)' }, { value: 'platform', title: 'Kit palette (platform class only, used by tests)' }], dynamicTitle: true } },
     platform: { description: 'Telegram platform (Telegram host only)', toolbar: { icon: 'mobile', items: ['ios', 'android', 'tdesktop', 'web'], dynamicTitle: true } },
     appearance: { description: 'Appearance preset', toolbar: { icon: 'paintbrush', items: ['telegram', 'cabinet'], dynamicTitle: true } },
     scheme: { description: 'Color scheme', toolbar: { icon: 'contrast', items: ['light', 'dark'], dynamicTitle: true } },

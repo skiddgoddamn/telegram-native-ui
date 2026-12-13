@@ -33,7 +33,7 @@ for (const platform of ['ios', 'android'] as const) for (const scheme of ['light
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     if (wideStories.includes(id)) await page.setViewportSize({ width: 1280, height: 800 });
     const sid = cabinetStories.includes(id) ? id : `${botfatherStories.includes(id) ? 'patterns-botfather' : gestureStories.includes(id) ? 'patterns-gestures' : sessionStories.includes(id) ? 'patterns-sessions' : 'screens'}--${id}`;
-    await page.goto(`/iframe.html?id=${sid}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=${sid}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
@@ -52,7 +52,7 @@ for (const scheme of ['light', 'dark'] as const) for (const id of parityIds) {
   test(`axe parity ${id} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(`/iframe.html?id=patterns-parity--${id}&viewMode=story&globals=scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=patterns-parity--${id}&viewMode=story&globals=host:platform;scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-appearance="cabinet"]');
     await page.waitForTimeout(400);
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
