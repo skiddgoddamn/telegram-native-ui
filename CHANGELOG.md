@@ -1,5 +1,15 @@
 # telegram-native-ui
 
+## 0.35.0
+
+### Minor Changes
+
+- 0d40ec5: Doodle wallpaper accepts your own pattern: `--tnu-wallpaper-tile` (a `url()`), `--tnu-wallpaper-size`, and `--tnu-wallpaper-tile-dark` / `--tnu-wallpaper-size-dark` for the dark scheme. Defaults are the current kit pattern.
+
+### Patch Changes
+
+- 102eec0: SegmentedControl in dark: the active thumb is a clearly lighter surface with a hairline and a soft shadow, so the selected item no longer disappears on a near-black track.
+
 ## 0.34.1
 
 ### Patch Changes
