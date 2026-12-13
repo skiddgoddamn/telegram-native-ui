@@ -10,10 +10,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe('Select picker', () => {
   it('uses the kit list on a fine pointer and keeps onChange, onValueChange and the form value', () => {
     pointer(true); const onChange = vi.fn(); const onValue = vi.fn();
-    const { container } = render(<AppRoot><form><Select label="Pick" name="p" required options={opts} onChange={onChange} onValueChange={onValue} /></form></AppRoot>);
+    const { container } = render(<AppRoot><form><Select label="Pick" name="p" options={opts} onChange={onChange} onValueChange={onValue} /></form></AppRoot>);
     expect(container.querySelector('select')).toBeNull();
     const trigger = screen.getByRole('button', { name: /Pick/ });
-    expect(trigger.getAttribute('aria-haspopup')).toBe('listbox'); expect(trigger.getAttribute('aria-required')).toBe('true');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('listbox');
     fireEvent.click(trigger); fireEvent.click(screen.getByRole('option', { name: /Beta/ }));
     expect(onValue).toHaveBeenCalledWith('b'); expect(onChange.mock.calls[0]![0].target.value).toBe('b');
     expect((container.querySelector('input[type="hidden"][name="p"]') as HTMLInputElement).value).toBe('b');

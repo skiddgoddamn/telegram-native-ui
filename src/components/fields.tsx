@@ -201,7 +201,7 @@ export interface ListboxSelectProps<T extends string> {
   /** Hide the visible label (it stays as the accessible name). */ labelHidden?: boolean; /** 36px-tall trigger for toolbars and filters. */ compact?: boolean; hint?: ReactNode; error?: ReactNode;
   /** Filter box inside the list. `true` always, `'auto'` (default) from 8 options. */ searchable?: boolean | 'auto'; searchPlaceholder?: string; emptyText?: string;
   /** Custom row content; the checkmark/radio and selection state are added around it. */ renderOption?: (o: ListboxOption<T>, selected: boolean) => ReactNode;
-  /** Not openable; dimmed. */ disabled?: boolean; /** Marks the field as required for assistive tech (`aria-required`); a hidden input cannot block native form submit, validate in `onSubmit`. */ required?: boolean; /** Adds a hidden input with the current value so the field posts with a native `<form>`. */ name?: string;
+  /** Not openable; dimmed. */ disabled?: boolean; /** Adds a hidden input with the current value so the field posts with a native `<form>`. */ name?: string;
   defaultOpen?: boolean; className?: string;
   /** Drop the field frame (border, fill, padding) so the host styles the trigger itself; the list and keyboard behaviour stay the same. */ plain?: boolean; /** Extra class on the trigger button (use with `plain`). */ triggerClassName?: string;
 }
@@ -209,7 +209,7 @@ export interface ListboxSelectProps<T extends string> {
  * Single-select dropdown that, unlike the native `Select`, renders its own list: option descriptions/icons, custom rows, optional search.
  * iOS shows a trailing checkmark, Android a leading radio dot. Arrows, Home/End, type to filter, Enter/Space pick, Esc closes to the trigger.
  */
-export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, required, name, className, plain, triggerClassName }: ListboxSelectProps<T>) {
+export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, name, className, plain, triggerClassName }: ListboxSelectProps<T>) {
   const [open, setOpen] = useState(defaultOpen);
   const [q, setQ] = useState('');
   const ta = useRef({ s: '', t: 0 });
@@ -262,7 +262,7 @@ export function ListboxSelect<T extends string>({ options, value, onChange, labe
     <div className={cx('tnu-field tnu-lb', error && 'tnu-field--error', compact && 'tnu-field--compact', plain && 'tnu-lb--plain', className)}>
       <span id={`${id}-l`} className={cx('tnu-field__label', labelHidden && 'tnu-sr')}>{label}</span>
       <div className="tnu-field__control">
-        <button ref={anchor} type="button" id={`${id}-t`} className={cx('tnu-lb__trigger', plain && 'tnu-lb__trigger--bare', triggerClassName)} aria-haspopup="listbox" aria-required={required || undefined} aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
+        <button ref={anchor} type="button" id={`${id}-t`} className={cx('tnu-lb__trigger', plain && 'tnu-lb__trigger--bare', triggerClassName)} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
           aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} disabled={disabled} onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
           <span className={cx('tnu-lb__value', !cur && 'tnu-lb__value--empty')}>{cur ? <>{cur.icon && <span className="tnu-lb__icon">{renderIcon(cur.icon, 20)}</span>}{cur.label}</> : placeholder}</span>
@@ -359,6 +359,7 @@ function optionsFromChildren(children: ReactNode): { value: string; label: strin
 /**
  * Select field. By default (`picker="auto"`) a mouse/trackpad device gets the kit list (`ListboxSelect`, a popover with keyboard and typeahead; a filter box from 8 options) and a touch device keeps the native picker.
  * `picker="listbox"` or `"native"` forces one; `searchable` forces the list (filter always on). The list needs `options` or `<option>` children, and a string `label` or `aria-label`.
+ * `required` is not enforced by the list (a hidden input cannot block submit): validate in `onSubmit` or use `picker="native"`.
  * `onChange` is still called, with a minimal `{ target: { value, name } }` event; prefer `onValueChange`. `ref` points to the native `<select>` only in native mode.
  */
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ searchable, searchPlaceholder, emptyText, picker = 'auto', ...p }, ref) {
@@ -373,7 +374,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     <ListboxSelect
       options={opts.map((o) => ({ value: o.value, label: typeof o.label === 'string' ? o.label : o.value, disabled: o.disabled }))}
       value={value} label={labelText} labelHidden={typeof p.label !== 'string'} placeholder={p.placeholder} hint={p.hint} error={p.error === true ? undefined : p.error}
-      searchable={searchable === false ? false : searchable === true ? true : 'auto'} searchPlaceholder={searchPlaceholder} emptyText={emptyText} disabled={p.disabled} required={p.required} name={p.name} className={p.className}
+      searchable={searchable === false ? false : searchable === true ? true : 'auto'} searchPlaceholder={searchPlaceholder} emptyText={emptyText} disabled={p.disabled} name={p.name} className={p.className}
       onChange={(v) => { setInner(v); p.onChange?.({ target: { value: v, name: p.name }, currentTarget: { value: v, name: p.name } } as unknown as ChangeEvent<HTMLSelectElement>); p.onValueChange?.(v); }} />
   );
 });
