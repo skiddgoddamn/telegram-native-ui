@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.38.0
+
+### Minor Changes
+
+- 2055c40: `ListboxSelect` can be labelled by its host: `label` is optional, with `aria-label`, `aria-labelledby` and `id` (the trigger id for `<label htmlFor>`). New `fit` for a content-width trigger in inline toolbars, plus `style` and `title`.
+
 ## 0.37.0
 
 ### Minor Changes
