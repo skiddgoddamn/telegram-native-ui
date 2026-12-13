@@ -119,3 +119,14 @@ describe('cabinet leftovers', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });
+
+describe('button reset against a host global `button` rule', () => {
+  it('sits first in the sheet with specificity (0,1,0) so kit class rules still win', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/styles.css', 'utf8');
+    const reset = css.indexOf(':where(button)[class*="tnu-"], .tnu-table__pager button {');
+    expect(reset).toBeGreaterThan(-1);
+    expect(reset).toBeLessThan(css.indexOf('.tnu-iconbtn {'));
+    expect(css.slice(reset, reset + 400)).toMatch(/border: 0/);
+  });
+});
