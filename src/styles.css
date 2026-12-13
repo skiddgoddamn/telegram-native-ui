@@ -5,6 +5,13 @@
  * by the theme sync). The fallbacks below (SSR first paint, browser, Storybook) are the BotFather palette in dark (#1a2026 page, #212a33 surface, #8794a1 hint,
  * #4cb2ff accent, #248bda button) and an analogous light palette. Every other --tnu-* color is derived from --tg-* with color-mix, so live themeParams
  * flow through. The desktop "cabinet" look (src/cabinet.css) is a separate opt-in appearance with its own tokens. Sources: docs/AUDIT-telegram-style.md. */
+/* Button reset, first in the sheet on purpose. A host app often ships a global `button { border; padding; background; ... }`; element selectors would
+ * otherwise leak into every kit button (X off-center in Modal, grey rings on DataTable chevrons, framed IconButtons). `:where(button)[class*="tnu-"]` has
+ * specificity (0,1,0): it beats a bare `button` rule, but any kit class rule below (same specificity, later in the sheet) still wins. */
+:where(button)[class*="tnu-"], .tnu-table__pager button {
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline-offset: 0; appearance: none; -webkit-appearance: none;
+  font: inherit; color: inherit; line-height: inherit; letter-spacing: inherit; text-align: inherit; text-decoration: none; text-transform: none; transition: none; min-width: 0; min-height: 0;
+}
 .tnu-root {
   --tg-bg: #ffffff; --tg-text: #10161c; --tg-hint: #66737f; --tg-link: #1b78c4; --tg-button: #248bda; --tg-button-text: #ffffff; --tg-secondary-bg: #edf0f3; --tg-header-bg: #ffffff; --tg-bottom-bar-bg: #ffffff; --tg-accent: #1b78c4; --tg-section-bg: #ffffff; --tg-section-header: #10161c; --tg-separator: #dde2e7; --tg-subtitle: #66737f; --tg-destructive: #d63c31;
   --tnu-green: #1d6d31; --tnu-switch-off: color-mix(in srgb, var(--tg-hint, #8e8e93) 45%, transparent); --tnu-toast-bg: #2b3641; --tnu-pill-text: #ffffff;
