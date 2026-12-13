@@ -1,5 +1,12 @@
 # telegram-native-ui
 
+## 0.34.0
+
+### Minor Changes
+
+- ee5d39d: AA contrast on the Telegram palettes without exceptions. Kit text now uses theme-derived roles instead of the raw theme colors: `--tnu-hint` and `--tnu-subtitle` (secondary text, mixed toward `--tg-text`), `--tnu-accent-text` (links, plain/tinted button labels, section headers), `--tnu-destructive-text` and `--tnu-button` (the fill of filled buttons, selected rows and badges is slightly darker than `--tg-button`). Secondary text and filled buttons therefore look a little darker than the raw Telegram colors; the hue follows the theme. The a11y suite now runs axe color-contrast on the Telegram mock host with no exclusion list (116 cases) and the 264 kit-palette cases pass without the old exception list.
+- d5dd2d6: Default theme aligned with measured Telegram Web A tokens (see docs/research/telegram-token-diff.md): search field 40px / 22px radius with a 2px accent focus ring, menu bubble 216-320px, desktop (tdesktop/web) menu items 32px with 12px radius, 2px 4px margin, weight 500 and a .15s hover; new tokens `--tnu-search-r`, `--tnu-hover`, `--tnu-disabled` (.5 instead of .45), `--tnu-dur`, `--tnu-menu-item-h`; switch transitions .15s / .2s. `Select` forwards `searchPlaceholder` and `emptyText` when `searchable`.
+
 ## 0.33.0
 
 ### Minor Changes
