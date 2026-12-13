@@ -64,8 +64,8 @@ export function MultiSelect<T extends string>({ options, value, onChange, label,
   const chips = chosen.length > 0 && (
     <ul className="tnu-ms__chips" aria-label={`${label}: selected`}>
       {chosen.map((o) => (
-        <li key={o.value} className="tnu-chip"><span>{o.path}</span>
-          <button type="button" className="tnu-chip__x" aria-label={removeLabel(o.path)} onClick={() => toggle(o.value)}><Icon name="close" size={12} strokeWidth={2.6} /></button>
+        <li key={o.value} className="tnu-chip2 tnu-chip2--soft tnu-chip2--removable"><span className="tnu-chip2__main">{o.path}</span>
+          <button type="button" className="tnu-chip2__x" aria-label={removeLabel(o.path)} onClick={() => toggle(o.value)}><Icon name="close" size={12} strokeWidth={2.6} /></button>
         </li>
       ))}
     </ul>

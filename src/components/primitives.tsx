@@ -331,8 +331,8 @@ function roveIndex(key: string, i: number, n: number, off?: (k: number) => boole
   return null;
 }
 
-/** Underlined top tabs with roving arrow-key navigation. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). `scrollable` makes a category strip: it scrolls sideways, keeps the active tab in view and shows arrow buttons on desktop pointers. */
-export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable, variant = 'underline', wrap }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; /** `pills`: rounded filled pills instead of the underline (cabinet look; the native Telegram look is already pill-like). */ variant?: 'underline' | 'pills'; /** Wrap tabs onto several lines instead of clipping/scrolling (use on mobile for a few long labels). Ignored with `scrollable`. */ wrap?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
+/** Underlined top tabs with roving arrow-key navigation. Pass `idPrefix` to link tabs and panels: tabs get `id="{idPrefix}-tab-{value}"` and `aria-controls="{idPrefix}-panel-{value}"`; give your panel `role="tabpanel"`, `id="{idPrefix}-panel-{value}"` and `aria-labelledby="{idPrefix}-tab-{value}"`. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). `scrollable` makes a category strip: it scrolls sideways, keeps the active tab in view and shows arrow buttons on desktop pointers. */
+export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable, variant = 'underline', wrap, idPrefix }: { idPrefix?: string; options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; /** `pills`: rounded filled pills instead of the underline (cabinet look; the native Telegram look is already pill-like). */ variant?: 'underline' | 'pills'; /** Wrap tabs onto several lines instead of clipping/scrolling (use on mobile for a few long labels). Ignored with `scrollable`. */ wrap?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
   const list = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
   const onKey = (e: React.KeyboardEvent) => {
@@ -357,7 +357,7 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
   const tablist = (
     <div ref={list} className={cx('tnu-tabs', scrollable && 'tnu-tabs--scroll', variant === 'pills' && 'tnu-tabs--pills', wrap && !scrollable && 'tnu-tabs--wrap', !scrollable && className)} role="tablist" aria-label={label} onKeyDown={onKey} onScroll={scrollable ? measure : undefined}>
       {options.map((o) => {
-        const common = { role: 'tab', 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item', title: o.tooltip, 'aria-disabled': o.disabled || undefined } as const;
+        const common = { role: 'tab', id: idPrefix ? `${idPrefix}-tab-${o.value}` : undefined, 'aria-controls': idPrefix ? `${idPrefix}-panel-${o.value}` : undefined, 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item', title: o.tooltip, 'aria-disabled': o.disabled || undefined } as const;
         const body = <>{o.label}<Marks o={o} /></>;
         return o.href && !o.disabled
           ? <A key={o.value} {...common} {...(o.linkProps as object)} href={o.href} onClick={() => { haptic('selection'); onChange(o.value); }}>{body}</A>
@@ -381,7 +381,7 @@ export interface FolderTab<T extends string = string> { value: T; label: ReactNo
  * Telegram chat folders: text tabs on one scrollable line with a sliding accent underline and unread counters.
  * `onTabContextMenu` gets the tab value and the event (right click / long press) to open your own menu (edit, delete, reorder).
  */
-export function FolderTabs<T extends string>({ folders, value, onChange, label, className, onTabContextMenu }: { folders: FolderTab<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; onTabContextMenu?: (v: T, e: React.MouseEvent) => void }) {
+export function FolderTabs<T extends string>({ folders, value, onChange, label, className, onTabContextMenu, idPrefix }: { idPrefix?: string; folders: FolderTab<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; onTabContextMenu?: (v: T, e: React.MouseEvent) => void }) {
   const list = useRef<HTMLDivElement>(null);
   const [ind, setInd] = useState<{ x: number; w: number } | null>(null);
   const measure = useCallback(() => {
@@ -404,7 +404,7 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
   return (
     <div ref={list} className={cx('tnu-folders', className)} role="tablist" aria-label={label} onKeyDown={onKey}>
       {folders.map((f) => (
-        <button key={f.value} type="button" role="tab" aria-selected={f.value === value} tabIndex={f.value === value ? 0 : -1} aria-label={f.text} className="tnu-folders__item"
+        <button key={f.value} type="button" role="tab" id={idPrefix ? `${idPrefix}-tab-${f.value}` : undefined} aria-controls={idPrefix ? `${idPrefix}-panel-${f.value}` : undefined} aria-selected={f.value === value} tabIndex={f.value === value ? 0 : -1} aria-label={f.text} className="tnu-folders__item"
           onClick={() => { haptic('selection'); onChange(f.value); }} onContextMenu={onTabContextMenu ? (e) => { e.preventDefault(); onTabContextMenu(f.value, e); } : undefined}>
           <span className="tnu-folders__label">{f.label}</span>{!!f.badge && <Badge count={f.badge} tone={f.mutedBadge ? 'muted' : 'accent'} className="tnu-folders__badge" />}
         </button>

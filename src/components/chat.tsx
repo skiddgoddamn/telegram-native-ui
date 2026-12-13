@@ -300,7 +300,7 @@ export function Composer({ onSend, onAttach, onVoice, onDictate, onVoiceEvent, o
       )}
       {live && (
         <div className="tnu-reclock" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5.5" y="11" width="13" height="9.5" rx="2.2" /><path className="tnu-reclock__shackle" d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="5.5" y="11" width="13" height="9.5" rx="2.2" /><path className="tnu-reclock__shackle" d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
           <Icon name="chevron-up" size={16} className="tnu-reclock__arrow" />
         </div>
       )}
@@ -355,7 +355,7 @@ export interface ChatRowProps {
   /** Selected row (solid accent look, `aria-current`). */ active?: boolean; /** Green dot on the avatar. */ online?: boolean;
   as?: ElementType; href?: string; onClick?: HTMLAttributes<HTMLElement>['onClick']; className?: string;
 }
-const PinIcon = () => <svg className="tnu-chatrow__pin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m9 3 6 0-1 6 4 4H6l4-4-1-6ZM12 13v8" /></svg>;
+const PinIcon = () => <Icon name="pin" size={16} strokeWidth={2} className="tnu-chatrow__pin" />;
 /** Telegram chat-list row: avatar, title + time, preview + unread badge. Renders `a`, `button`, `div` or `as`. */
 export function ChatRow({ avatar, title, titleBefore, titleAfter, preview, previewPrefix, time, status, unread, muted, pinned, active, online, as: As, href, onClick, className, ...p }: ChatRowProps) {
   const body = (
