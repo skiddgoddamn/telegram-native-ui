@@ -31,7 +31,7 @@ describe('one chip system', () => {
 
 describe('pinned ChatRow icon comes from the icon set', () => {
   it('renders the pin as a hidden Icon svg', () => {
-    const { container } = render(<AppRoot><ChatRow title="Pinned" pinned /></AppRoot>);
+    const { container } = render(<AppRoot><ChatRow avatar={<span />} title="Pinned" pinned /></AppRoot>);
     const svg = container.querySelector('.tnu-chatrow__pin');
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
