@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Chip, Composer, IconButton, SessionList, type ComposerHandle, type SessionItem, type SessionProject } from '../src';
 
-const meta: Meta = { title: 'Sessions', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Patterns/Sessions', parameters: { layout: 'fullscreen' } };
 export default meta;
 type S = StoryObj;
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Avatar, Cell, Icon, List, Page, ProgressBar, SearchField, Section, SegmentedControl, Switch } from '../src';
 
-const meta: Meta = { title: 'BotFather', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Patterns/BotFather', parameters: { layout: 'fullscreen' } };
 export default meta;
 type S = StoryObj;
 

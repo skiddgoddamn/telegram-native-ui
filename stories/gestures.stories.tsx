@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BottomSheet, Button, Composer, Page } from '../src';
 
-const meta: Meta = { title: 'Gestures', parameters: { layout: 'fullscreen' } };
+const meta: Meta = { title: 'Patterns/Gestures', parameters: { layout: 'fullscreen' } };
 export default meta;
 type S = StoryObj;
 

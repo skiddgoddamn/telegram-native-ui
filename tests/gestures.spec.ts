@@ -20,7 +20,7 @@ async function finger(page: Page) {
 
 const open = async (page: Page, id: string) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(`/iframe.html?id=gestures--${id}&viewMode=story`);
+  await page.goto(`/iframe.html?id=patterns-gestures--${id}&viewMode=story&globals=host:platform`);
   await page.waitForSelector('.tnu-root[data-platform]');
 };
 
@@ -99,7 +99,7 @@ test.describe('bottom sheet snap', () => {
 
 const openSessions = async (page: Page, id: string) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto(`/iframe.html?id=sessions--${id}&viewMode=story`);
+  await page.goto(`/iframe.html?id=patterns-sessions--${id}&viewMode=story&globals=host:platform`);
   await page.waitForSelector('.tnu-root[data-platform]');
 };
 const center = async (page: Page, sel: string) => { const b = (await page.locator(sel).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const; };

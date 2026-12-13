@@ -13,6 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
+      # Optional: with a BOT_TOKEN secret the third-party RestrictedEmoji set is fetched into the build (never committed); without it the story uses the kit's own sample animations.
+      - name: Fetch optional emoji set
+        env: { BOT_TOKEN: '${{ secrets.BOT_TOKEN }}' }
+        run: |
+          if [ -n "$BOT_TOKEN" ]; then node scripts/fetch-emoji.mjs; else echo "no BOT_TOKEN, emoji stories use sample animations"; fi
       - run: npm run build-storybook
       - uses: actions/upload-pages-artifact@v3
         with: { path: storybook-static }

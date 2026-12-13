@@ -25,15 +25,15 @@ const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-scree
 const gestureStories = ['voice-record', 'sheet-snap'];
 const botfatherStories = ['bot-list', 'settings-list'];
 const sessionStories = ['session-list-screen', 'session-list-project', 'session-list-loading', 'session-list-empty-search', 'project-sheet-open', 'composer-mic', 'composer-send'];
-const cabinetStories = ['shell-screen', 'shell-desktop', 'shell-drawer-open', 'table-wide', 'drawer-screen', 'menu-open', 'fields-screen', 'multiselect-open', 'theme-overrides', 'chrome-screen', 'listbox-open', 'extras-fields', 'shell-extras', 'shell-rail', 'host-styles', 'third-fields', 'multiselect-tree-open', 'menu-rich-open', 'dialog-open', 'fifth-controls', 'fifth-chat', 'fifth-table', 'listbox-groups-open', 'fifth-overlays', 'sixth-misc', 'seventh-pickers'];
-const wideStories = ['shell-desktop', 'table-wide', 'shell-extras'];
+const cabinetStories = ['patterns-cabinet-shell--phone', 'patterns-cabinet-shell--desktop', 'patterns-cabinet-shell--drawer-open', 'components-datatable--wide', 'components-drawer--default', 'components-menu--open', 'patterns-control-sampler--fields', 'components-multiselect--open', 'patterns-host-integration--theme-overrides', 'patterns-host-integration--page-chrome', 'components-listboxselect--open', 'patterns-control-sampler--color-and-plan', 'patterns-cabinet-shell--custom-icons-and-panel', 'patterns-cabinet-shell--rail', 'patterns-host-integration--host-styles', 'patterns-control-sampler--time-tabs-and-states', 'components-multiselect--tree-open', 'components-menu--rich-open', 'components-dialog--prompt-open', 'patterns-control-sampler--controls', 'components-chat--conversation', 'components-datatable--expandable-rows', 'components-listboxselect--groups-open', 'components-modal--open', 'patterns-control-sampler--menus-tooltips-and-errors', 'patterns-control-sampler--pickers-and-cards'];
+const wideStories = ['patterns-cabinet-shell--desktop', 'components-datatable--wide', 'patterns-cabinet-shell--custom-icons-and-panel'];
 
 for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of [...stories, ...gestureStories, ...sessionStories, ...cabinetStories, ...botfatherStories]) {
   test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     if (wideStories.includes(id)) await page.setViewportSize({ width: 1280, height: 800 });
-    const kind = botfatherStories.includes(id) ? 'botfather' : gestureStories.includes(id) ? 'gestures' : sessionStories.includes(id) ? 'sessions' : cabinetStories.includes(id) ? 'cabinet' : 'screens';
-    await page.goto(`/iframe.html?id=${kind}--${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    const sid = cabinetStories.includes(id) ? id : `${botfatherStories.includes(id) ? 'patterns-botfather' : gestureStories.includes(id) ? 'patterns-gestures' : sessionStories.includes(id) ? 'patterns-sessions' : 'screens'}--${id}`;
+    await page.goto(`/iframe.html?id=${sid}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
@@ -52,7 +52,7 @@ for (const scheme of ['light', 'dark'] as const) for (const id of parityIds) {
   test(`axe parity ${id} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(`/iframe.html?id=parity--${id}&viewMode=story&globals=scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=patterns-parity--${id}&viewMode=story&globals=host:platform;scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-appearance="cabinet"]');
     await page.waitForTimeout(400);
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
@@ -66,11 +66,11 @@ for (const scheme of ['light', 'dark'] as const) for (const id of parityIds) {
 }
 
 // Stories added after the first suites (ContextMenu, folders, doodle wallpaper, ChatRow pinned glow): full axe run, with the Telegram-default contrast exceptions.
-const newStories = ['fields-select-checkbox-chip-states--select-placeholder', 'fields-select-checkbox-chip-states--select-searchable', 'fields-select-checkbox-chip-states--checkbox-indeterminate', 'fields-select-checkbox-chip-states--chip-danger', 'chat-context-menu-and-folders--chat-list-menu', 'chat-context-menu-and-folders--folders', 'chat-context-menu-and-folders--doodle-wallpaper', 'chatrow--list'];
+const newStories = ['patterns-field-states--select-placeholder', 'patterns-field-states--select-searchable', 'patterns-field-states--checkbox-indeterminate', 'patterns-field-states--chip-danger', 'patterns-chat-context-menu-and-folders--chat-list-menu', 'patterns-chat-context-menu-and-folders--folders', 'patterns-chat-context-menu-and-folders--doodle-wallpaper', 'components-chatrow--list'];
 for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of newStories) {
   test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
@@ -91,7 +91,7 @@ const aaStories = [...stories.map((s) => `screens--${s}`), ...newStories];
 for (const scheme of ['light', 'dark'] as const) for (const id of aaStories) {
   test(`axe AA palette ${id} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:ios;scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=host:platform;platform:ios;scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.evaluate((vars) => { const el = document.querySelector<HTMLElement>('.tnu-root')!; for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v); }, AA[scheme]);
     await page.waitForTimeout(400);

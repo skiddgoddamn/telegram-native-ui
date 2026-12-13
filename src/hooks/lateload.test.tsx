@@ -74,3 +74,14 @@ describe('Avatar', () => {
     expect(screen.getByText('AL')).toBeInTheDocument();
   });
 });
+
+describe('vibrate before a user gesture', () => {
+  it('stays silent until the page has been interacted with', () => {
+    const vibrate = vi.fn(() => true); (navigator as unknown as { vibrate: unknown }).vibrate = vibrate;
+    Object.defineProperty(navigator, 'userActivation', { value: { hasBeenActive: false }, configurable: true });
+    haptic('light'); expect(vibrate).not.toHaveBeenCalled();
+    Object.defineProperty(navigator, 'userActivation', { value: { hasBeenActive: true }, configurable: true });
+    haptic('light'); expect(vibrate).toHaveBeenCalledWith(10);
+    delete (navigator as unknown as { userActivation?: unknown }).userActivation;
+  });
+});
