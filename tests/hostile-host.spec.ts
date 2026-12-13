@@ -25,3 +25,41 @@ test('a hostile global `button` rule does not leak into kit buttons', async ({ p
   expect(box.y).toBeGreaterThanOrEqual(modal.y);
   expect(await close.evaluate((e) => getComputedStyle(e).paddingLeft)).toBe('0px');
 });
+
+test('a field is visible on a modal surface and a host input:hover cannot paint a square over it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  await page.goto('/iframe.html?id=patterns-hostile-host--kit-buttons-ignore-global-button-rule&viewMode=story&globals=host:telegram;platform:tdesktop;scheme:dark');
+  await page.waitForSelector('.tnu-field__control');
+  await page.addStyleTag({ content: 'html body input:hover, html body textarea:hover { background: rgb(255, 0, 0); } .tnu-overlay { display: none !important; }' });
+  const control = page.locator('.tnu-field__control').first();
+  const info = await control.evaluate((el) => {
+    const cs = getComputedStyle(el); let p: HTMLElement | null = el.parentElement; while (p && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(p).backgroundColor)) p = p.parentElement; const modal = getComputedStyle(p ?? document.body);
+    return { bg: cs.backgroundColor, modalBg: modal.backgroundColor, border: cs.borderTopWidth + ' ' + cs.borderTopColor, radius: cs.borderTopLeftRadius };
+  });
+  expect(info.bg).not.toBe(info.modalBg);
+  expect(info.border).not.toMatch(/rgba\(0, 0, 0, 0\)/);
+  await control.hover();
+  const hovered = await control.locator('input, textarea').first().evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, radius: getComputedStyle(el).borderTopLeftRadius }));
+  expect(hovered.bg).not.toBe('rgb(255, 0, 0)');
+  expect(hovered.radius).toBe(info.radius);
+});
+
+test('sidebar rows and segmented labels', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/iframe.html?id=patterns-cabinet-shell--desktop&viewMode=story&globals=host:platform;scheme:light');
+  await page.waitForSelector('.tnu-sidebar__item');
+  await page.addStyleTag({ content: 'html body button { font: inherit; text-align: left; }' });
+  const sizes = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tnu-sidebar__item:not(.tnu-sidebar__item--sub)')].map((el) => getComputedStyle(el).fontSize));
+  expect(sizes.length).toBeGreaterThan(1);
+  expect(new Set(sizes).size).toBe(1);
+  await page.goto('/iframe.html?id=patterns-parity--segtabs&viewMode=story&globals=host:platform;scheme:light');
+  await page.waitForSelector('.tnu-seg__item');
+  await page.addStyleTag({ content: 'html body button { text-align: left; }' });
+  const off = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tnu-seg')].flatMap((seg) => [...seg.querySelectorAll<HTMLElement>('.tnu-seg__item')].map((it) => {
+    const r = document.createRange(); r.selectNodeContents(it); const t = r.getBoundingClientRect(); const b = it.getBoundingClientRect();
+    return Math.abs((t.left + t.right) / 2 - (b.left + b.right) / 2);
+  })));
+  expect(off.length).toBeGreaterThan(1);
+  for (const d of off) expect(d).toBeLessThan(1.5);
+});

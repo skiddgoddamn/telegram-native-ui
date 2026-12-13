@@ -46,7 +46,7 @@
   --tnu-fill-strong: color-mix(in srgb, var(--tg-hint) 24%, transparent);
   --tnu-accent-soft: color-mix(in srgb, var(--tg-accent) 14%, transparent);
   --tnu-r-section: var(--tnui-radius, var(--tnu-radius, 8px)); --tnu-r-card: var(--tnui-radius, var(--tnu-radius, 8px)); --tnu-r-btn: var(--tnui-radius, var(--tnu-radius, 8px)); --tnu-r-bubble: 15px; --tnu-r-bubble-s: 6px; --tnu-r-sheet: 12px; --tnu-r-toast: 50px;
-  --tnu-h-s: 32px; --tnu-h-m: 42px; --tnu-h-l: 46px; --tnu-search-h: 40px; --tnu-search-r: 22px; --tnu-hover: rgba(112, 117, 121, .08); --tnu-disabled: .5; --tnu-dur: .15s; --tnu-menu-item-h: var(--tnu-tap); --tnu-ctl-r: var(--tnu-r-btn); --tnu-ctl-fill: var(--tg-section-bg);
+  --tnu-h-s: 32px; --tnu-h-m: 42px; --tnu-h-l: 46px; --tnu-search-h: 40px; --tnu-search-r: 22px; --tnu-hover: rgba(112, 117, 121, .08); --tnu-disabled: .5; --tnu-dur: .15s; --tnu-menu-item-h: var(--tnu-tap); --tnu-ctl-r: var(--tnu-r-btn); --tnu-ctl-fill: var(--tnu-field-bg); --tnu-ctl-fill-hover: var(--tnu-surface-3);
   /* shared surface tokens: the cabinet appearance overrides the values, the names exist in both themes */
   --tnu-surface-2: color-mix(in srgb, var(--tg-text) 5%, var(--tg-section-bg)); --tnu-surface-3: color-mix(in srgb, var(--tg-text) 9%, var(--tg-section-bg));
   --tnu-border: color-mix(in srgb, var(--tg-hint) 28%, transparent); --tnu-border-strong: color-mix(in srgb, var(--tg-hint) 45%, transparent);
@@ -54,6 +54,7 @@
   --tnu-primary-soft: var(--tnu-accent-soft); --tnu-tint-text: var(--tg-accent); --tnu-r-field: var(--tnu-r-btn); --tnu-ease-menu: cubic-bezier(.2, 0, .2, 1); --tnu-sep-inset: 14px; --tnu-sep-inset-icon: 58px;
   /* AA-safe text roles derived from the theme: secondary text, accent text and the filled-button fill keep the theme hue but never fall below 4.5:1 on the theme's own backgrounds */
   --tnu-hint: color-mix(in srgb, var(--tg-hint) 65%, var(--tg-text)); --tnu-subtitle: color-mix(in srgb, var(--tg-subtitle, var(--tg-hint)) 65%, var(--tg-text)); --tnu-destructive-text: color-mix(in srgb, var(--tg-destructive) 78%, var(--tg-text)); --tnu-accent-text: color-mix(in srgb, var(--tg-accent) 68%, var(--tg-text)); --tnu-button: color-mix(in srgb, var(--tg-button) 76%, #000);
+  --tnu-field-bg: var(--tnu-surface-2); --tnu-field-border: var(--tnu-border);
   --tnu-tap: 44px; --tnu-h-sm: 36px; --tnu-h-xl: 48px;
   --tnu-w-strong: 600; --tnu-w-display: 700;
   --tnu-cell-h: 42px; --tnu-cell-px: 14px; --tnu-cell-title: 14px; --tnu-msg-size: 15px; --tnu-gap: 1px;
@@ -154,9 +155,12 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-field__control { display: flex; align-items: center; gap: 8px; background: var(--tg-section-bg); border-radius: var(--tnu-r-btn); padding: 0 14px; border: 1.5px solid transparent; transition: border-color .15s; color: var(--tnu-hint); }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-field__control:focus-within { border-color: var(--tg-accent); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-field__label { font-size: 12px; color: var(--tnu-hint); font-weight: 500; padding: 0 4px; }
-:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-field__control { display: flex; align-items: center; gap: 8px; background: var(--tg-section-bg); border-radius: var(--tnu-r-btn); padding: 0 14px; border: 1px solid transparent; transition: border-color .15s; color: var(--tnu-hint); }
+:where(.tnu-root:not([data-appearance="cabinet"])) .tnu-field__control { display: flex; align-items: center; gap: 8px; background: var(--tnu-field-bg); border-radius: var(--tnu-r-btn); padding: 0 14px; border: 1px solid var(--tnu-field-border); transition: border-color .15s; color: var(--tnu-hint); } :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-field__control:hover:not(:has(:disabled)) { border-color: var(--tnu-border-strong); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-field__control:focus-within { border-color: color-mix(in srgb, var(--tg-accent) 55%, transparent); }
 .tnu-field--error .tnu-field__control { border-color: var(--tg-destructive); }
+/* the control owns the shape: inner inputs follow its radius and never paint a host :hover/:focus fill of their own */
+.tnu-field__control > .tnu-input, .tnu-field__control > .tnu-textarea, .tnu-field__control > .tnu-select { border-radius: inherit; }
+.tnu-field__control > .tnu-input:hover, .tnu-field__control > .tnu-input:focus, .tnu-field__control > .tnu-textarea:hover, .tnu-field__control > .tnu-textarea:focus, .tnu-field__control > .tnu-select:hover, .tnu-field__control > .tnu-select:focus { background: transparent; box-shadow: none; }
 :where(.tnu-root[data-appearance="cabinet"]) .tnu-field__msg { margin: 0; font-size: 13px; color: var(--tnu-hint); padding: 0 4px; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-field__msg { margin: 0; font-size: 12px; color: var(--tnu-hint); padding: 0 4px; }
 .tnu-field--error .tnu-field__msg { color: var(--tnu-destructive-text); }
@@ -531,12 +535,12 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-shell__menu { display: none; margin-left: -8px; color: var(--tg-text); }
 .tnu-shell__main { flex: 1; min-width: 0; padding: 16px 0 calc(var(--tnu-inset-bottom) + 16px); }
 .tnu-shell__tabs { display: none; }
-.tnu-sidebar { display: flex; flex-direction: column; min-height: 100%; padding: 12px 8px; gap: 8px; }
+.tnu-sidebar { display: flex; flex-direction: column; min-height: 100%; padding: 12px 8px; gap: 8px; font-size: 16px; }
 .tnu-sidebar__header { padding: 4px 8px 8px; font-weight: var(--tnu-w-strong); font-size: 17px; display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .tnu-sidebar__nav { flex: none; display: flex; flex-direction: column; gap: 14px; }
 .tnu-sidebar__section { display: flex; flex-direction: column; gap: 2px; }
 .tnu-sidebar__title { padding: 6px 12px 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--tg-section-header); }
-.tnu-sidebar__item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tnu-tap); padding: 0 12px; border-radius: var(--tnu-r-btn); color: var(--tg-text); text-decoration: none; font-size: 16px; text-align: start; transition: background-color .12s; }
+.tnu-sidebar__item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tnu-tap); padding: 0 12px; border-radius: var(--tnu-r-btn); color: var(--tg-text); text-decoration: none; font-size: inherit; text-align: start; transition: background-color .12s; }
 .tnu-sidebar__item:hover { background: var(--tnu-fill); }
 .tnu-sidebar__item:active { background: var(--tnu-pressed); }
 .tnu-sidebar__item[aria-current="page"] { background: var(--tnu-accent-soft); color: var(--tg-text); font-weight: var(--tnu-w-strong); }
@@ -549,7 +553,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-sidebar__badge + .tnu-sidebar__chev { margin-inline-start: 0; }
 .tnu-sidebar__chev--open { transform: rotate(180deg); }
 .tnu-sidebar__sub { display: flex; flex-direction: column; gap: 2px; margin-inline-start: 20px; padding-inline-start: 8px; border-inline-start: 1px solid var(--tg-separator); }
-.tnu-sidebar__item--sub { min-height: 40px; font-size: 15px; }
+.tnu-sidebar__sub { font-size: 15px; } .tnu-sidebar__item--sub { min-height: 40px; font-size: inherit; }
 .tnu-sidebar__item--has-active:not([aria-expanded="true"]) { color: var(--tnu-accent-text); }
 @media (prefers-reduced-motion: reduce) { .tnu-sidebar__chev { transition: none; } }
 .tnu-sidebar__dot { position: absolute; top: -2px; right: -3px; }
@@ -565,7 +569,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-shell__side:has(.tnu-sidebar--rail) { width: 72px; }
 /* iOS: rounded tinted selection, hairline separators. Android: full-height pill like the Material navigation drawer. */
 .tnu-root[data-platform="ios"] .tnu-shell__side { background: var(--tg-bottom-bar-bg); --tnu-side-bg: var(--tg-bottom-bar-bg); }
-.tnu-root[data-platform="android"] .tnu-sidebar__item { border-radius: 28px; font-weight: 500; font-size: 15px; min-height: var(--tnu-h-xl); }
+.tnu-root[data-platform="android"] .tnu-sidebar { font-size: 15px; } .tnu-root[data-platform="android"] .tnu-sidebar__item { border-radius: 28px; font-weight: 500; min-height: var(--tnu-h-xl); }
 .tnu-root[data-platform="android"] .tnu-sidebar__item[aria-current="page"] { font-weight: 500; }
 .tnu-root[data-platform="android"] .tnu-sidebar__title { font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--tg-section-header); }
 .tnu-root[data-platform="android"] .tnu-sidebar--rail .tnu-sidebar__item { border-radius: 16px; }
@@ -1222,3 +1226,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-sbar > :not(.tnu-sbar__field) { flex: none; }
 
 .tnu-chip2--danger { background: color-mix(in srgb, var(--tg-destructive, #d93025) 10%, transparent); color: color-mix(in srgb, var(--tg-destructive, #c5221f) 65%, var(--tg-text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tg-destructive, #d93025) 55%, transparent); } .tnu-chip2--danger .tnu-chip2__x { color: inherit; }
+
+/* SegmentedControl: label centered in every item, so it sits exactly over the thumb (a host `button { text-align }` cannot move it) */
+.tnu-seg__item { display: flex; align-items: center; justify-content: center; text-align: center; }
+
+/* search fields: visible fill on any surface, a little darker on hover (the focus ring takes over while typing) */
+@media (hover: hover) { .tnu-slh__search:hover:not(:focus-within) { background: var(--tnu-ctl-fill-hover); transition: background-color var(--tnu-dur); } }
