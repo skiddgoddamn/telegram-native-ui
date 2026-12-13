@@ -1243,7 +1243,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 
 /* SegmentedControl, one look everywhere (native Telegram appearance): grey track, white thumb, label centred; many options scroll sideways with the same thumb.
    The thumb is positioned from the real item box (see SegmentedControl), so unequal items and the scroll variant need no separate look. */
-.tnu-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tnu-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; background-attachment: local; }
 .tnu-seg::-webkit-scrollbar { display: none; }
 .tnu-seg--fit { width: max-content; }
 @media (max-width: 640px) { .tnu-seg--fit { width: 100%; min-width: max-content; } }
