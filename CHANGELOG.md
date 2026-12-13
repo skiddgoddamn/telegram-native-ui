@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.33.0
+
+### Minor Changes
+
+- 94bc5df: Base text size is now a token, `--tnu-font-size`, per platform: 17px on iOS (Telegram body text), 16px on Android and web, 14px on Telegram Desktop (unchanged there). Previously every root used 14px. Only inherited text changes (kit components set their own sizes); to keep the old look set `theme={{ '--tnu-font-size': '14px' }}` on `AppRoot`. `haptic()` no longer calls `navigator.vibrate` before the first user gesture, which removes the browser's "Blocked navigator.vibrate" console error.
+
 ## 0.32.0
 
 ### Minor Changes
