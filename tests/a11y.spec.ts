@@ -66,11 +66,11 @@ for (const scheme of ['light', 'dark'] as const) for (const id of parityIds) {
 }
 
 // Stories added after the first suites (ContextMenu, folders, doodle wallpaper, ChatRow pinned glow): full axe run, with the Telegram-default contrast exceptions.
-const newStories = ['fields-select-checkbox-chip-states--select-placeholder', 'fields-select-checkbox-chip-states--select-searchable', 'fields-select-checkbox-chip-states--checkbox-indeterminate', 'fields-select-checkbox-chip-states--chip-danger', 'chat-context-menu-and-folders--chat-list-menu', 'chat-context-menu-and-folders--folders', 'chat-context-menu-and-folders--doodle-wallpaper', 'chatrow--list'];
+const newStories = ['patterns-field-states--select-placeholder', 'patterns-field-states--select-searchable', 'patterns-field-states--checkbox-indeterminate', 'patterns-field-states--chip-danger', 'patterns-chat-context-menu-and-folders--chat-list-menu', 'patterns-chat-context-menu-and-folders--folders', 'patterns-chat-context-menu-and-folders--doodle-wallpaper', 'components-chatrow--list'];
 for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of newStories) {
   test(`axe ${id} ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(400);
     const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'];
@@ -91,7 +91,7 @@ const aaStories = [...stories.map((s) => `screens--${s}`), ...newStories];
 for (const scheme of ['light', 'dark'] as const) for (const id of aaStories) {
   test(`axe AA palette ${id} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:ios;scheme:${scheme}`);
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=host:platform;platform:ios;scheme:${scheme}`);
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.evaluate((vars) => { const el = document.querySelector<HTMLElement>('.tnu-root')!; for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v); }, AA[scheme]);
     await page.waitForTimeout(400);

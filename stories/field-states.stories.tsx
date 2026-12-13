@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Checkbox, Chip, Select } from '../src';
 
-const meta: Meta = { title: 'Fields/Select, Checkbox, Chip states', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Patterns/Field states', parameters: { layout: 'padded' } };
 export default meta;
 
 const options = [{ value: 'ru', label: 'Russia' }, { value: 'kz', label: 'Kazakhstan' }, { value: 'by', label: 'Belarus' }, { value: 'am', label: 'Armenia' }];

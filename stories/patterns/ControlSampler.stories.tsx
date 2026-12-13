@@ -1,8 +1,9 @@
+import { QrCode } from '../../src/qr';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import {
   Accordion, AppRoot, Badge, Button, Card, Cell, CellIcon, Checkbox, Chip, ChipGroup, ChoiceCard, ColorField, DateField, FilePicker, InlineEdit, Input, JumpButton,
-  IconButton, List, ListboxSelect, Menu, Modal, MultiSelect, Page, Pager, Placeholder, ProgressBar, QrCode, SegmentedControl, Section, Select, Skeleton, SkeletonCards, SkeletonList, SkeletonTable,
+  IconButton, List, ListboxSelect, Menu, Modal, MultiSelect, Page, Pager, Placeholder, ProgressBar, SegmentedControl, Section, Select, Skeleton, SkeletonCards, SkeletonList, SkeletonTable,
   Slider, Stepper, Switch, Tabs, Textarea, ToggleChip, Tooltip, toast,
 } from '../../src';
 import { Sparkline, StatCard } from '../../src/data';
