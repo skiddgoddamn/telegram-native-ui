@@ -89,6 +89,7 @@ Every component is documented with live examples in the [Storybook](https://skid
 | `telegram-native-ui` | components, theme utils (`toHexColor`, `applyTheme`) |
 | `telegram-native-ui/hooks` | Telegram hooks, `MainButton`, `mockTelegramEnv` |
 | `telegram-native-ui/data` | own SVG charts and table, zero extra deps, CSP-safe |
+| `telegram-native-ui/qr` | `QrCode`, `encodeQr` (dependency-free QR encoder; split off the main entry in 0.32) |
 | `telegram-native-ui/sticker` | `Sticker`, `CustomEmoji` (Lottie/TGS, lazy `lottie-web`, optional peer) |
 | `telegram-native-ui/server` | `validateInitData`, `buildCsp`, `generateNonce`, `getCustomEmojiPack` |
 | `telegram-native-ui/styles.css` | the one stylesheet |

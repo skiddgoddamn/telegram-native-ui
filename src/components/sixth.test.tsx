@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
+import { QrCode, encodeQr } from '../qr';
 import {
-  AppRoot, Badge, Composer, FieldError, InlineEdit, Input, JumpButton, Menu, IconButton, Modal, Pager, QrCode, SegmentedControl, Select, Tabs, Textarea, Tooltip, dialog, encodeQr,
+  AppRoot, Badge, Composer, FieldError, InlineEdit, Input, JumpButton, Menu, IconButton, Modal, Pager, SegmentedControl, Select, Tabs, Textarea, Tooltip, dialog,
 } from '../index';
 import { registerWebApp } from '../hooks';
 

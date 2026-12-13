@@ -230,12 +230,17 @@ function renderHighlights(text: string, ranges: TextHighlight[]): ReactNode {
 export function fit(el: HTMLTextAreaElement, max = 160) { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, max)}px`; }
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement>, FieldShell {
+  /** Greyed first row shown while nothing is chosen (`value=""`); it cannot be picked again. */ placeholder?: string;
+  /** Opens a searchable list (`ListboxSelect`) instead of the native picker. Needs `options` and a string `label`; `onChange` is not called, use `onValueChange`. */ searchable?: boolean;
   /** Shorthand for `<option>` children. */ options?: { value: string; label: ReactNode; disabled?: boolean }[];
   /** Value-first change handler (called alongside `onChange`). */ onValueChange?: (value: string) => void;
 }
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, options, onValueChange, onChange, ...p }, ref) {
+/** The native `<select>` field. `Select` (exported from fields) adds `searchable`. */
+export const NativeSelect = forwardRef<HTMLSelectElement, Omit<SelectProps, 'searchable'>>(function NativeSelect({ placeholder, label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, options, onValueChange, onChange, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
-  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} onChange={(e) => { onChange?.(e); onValueChange?.(e.target.value); }} className={cx('tnu-input tnu-select', className)} aria-invalid={!!error || undefined} aria-describedby={(error === true ? hint : (error || hint)) ? (errorId ?? `${fid}-msg`) : undefined} {...p}>{options?.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}{children}</select></Field>;
+  const empty = placeholder !== undefined && (p.value === '' || (p.value === undefined && (p.defaultValue === undefined || p.defaultValue === '')));
+  if (placeholder !== undefined && p.value === undefined && p.defaultValue === undefined) p.defaultValue = '';
+  return <Field id={fid} {...{ label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, after: <Icon name="chevron-down" size={16} /> }}><select ref={ref} id={fid} data-empty={empty || undefined} onChange={(e) => { onChange?.(e); onValueChange?.(e.target.value); }} className={cx('tnu-input tnu-select', className)} aria-invalid={!!error || undefined} aria-describedby={(error === true ? hint : (error || hint)) ? (errorId ?? `${fid}-msg`) : undefined} {...p}>{placeholder !== undefined && <option value="" disabled hidden>{placeholder}</option>}{options?.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}{children}</select></Field>;
 });
 
 export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> {
@@ -266,14 +271,17 @@ export function Switch({ checked, onChange, label, hint, showLabel, inline, afte
 }
 
 export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'onChange'> { checked: boolean; onChange: (v: boolean) => void;
-  /** Accessible name. A node renders as a visible label beside the box (links allowed). A string stays hidden unless `showLabel`. */ label: ReactNode; showLabel?: boolean; type?: 'checkbox' | 'radio' }
-export function Checkbox({ checked, onChange, label, showLabel, type = 'checkbox', className, style, ...p }: CheckboxProps & { style?: React.CSSProperties }) {
+  /** Accessible name. A node renders as a visible label beside the box (links allowed). A string stays hidden unless `showLabel`. */ label: ReactNode; showLabel?: boolean; type?: 'checkbox' | 'radio';
+  /** Mixed state (a parent of partly selected rows). Shows a dash (native mixed state); clicking still calls `onChange` with the next `checked` value. */ indeterminate?: boolean }
+export function Checkbox({ checked, onChange, label, showLabel, type = 'checkbox', indeterminate, className, style, ...p }: CheckboxProps & { style?: React.CSSProperties }) {
   const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (input.current) input.current.indeterminate = !!indeterminate; }, [indeterminate, checked]);
   const visible = showLabel || typeof label !== 'string';
   const box = (
     <span className={cx('tnu-check', type === 'radio' && 'tnu-check--radio', !visible && className)} style={visible ? undefined : style}>
-      <input type={type} checked={checked} aria-label={typeof label === 'string' ? label : p['aria-label']} aria-labelledby={typeof label === 'string' || p['aria-label'] ? undefined : `${id}-lbl`} onChange={(e) => { haptic('selection'); onChange(e.target.checked); }} {...p} />
-      <span className="tnu-check__box" aria-hidden="true"><Icon name="check" size={14} strokeWidth={3} /></span>
+      <input ref={input} type={type} checked={checked} aria-label={typeof label === 'string' ? label : p['aria-label']} aria-labelledby={typeof label === 'string' || p['aria-label'] ? undefined : `${id}-lbl`} onChange={(e) => { haptic('selection'); onChange(e.target.checked); }} {...p} />
+      <span className="tnu-check__box" aria-hidden="true"><Icon name={indeterminate ? 'minus' : 'check'} size={14} strokeWidth={3} /></span>
     </span>
   );
   if (!visible) return box;

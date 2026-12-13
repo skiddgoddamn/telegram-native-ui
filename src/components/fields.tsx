@@ -1,9 +1,9 @@
 'use client';
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { forwardRef, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Popover } from './overlays';
-import { renderIcon, type IconLike } from './primitives';
+import { NativeSelect, renderIcon, type IconLike, type SelectProps } from './primitives';
 import { cx } from './util';
 
 /* ---------- MultiSelect ---------- */
@@ -331,3 +331,18 @@ export function ColorField({ value, onChange, label, presets, hint, error, class
     </div>
   );
 }
+
+/* ---------- Select (native, or searchable) ---------- */
+/** Native select field with an optional `placeholder`. With `searchable` it opens the `ListboxSelect` list with a filter box instead (needs `options` and a string `label`). */
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ searchable, ...p }, ref) {
+  const [inner, setInner] = useState(String(p.defaultValue ?? ''));
+  if (!searchable) return <NativeSelect ref={ref} {...p} />;
+  const value = p.value !== undefined ? String(p.value) : inner;
+  return (
+    <ListboxSelect
+      options={(p.options ?? []).map((o) => ({ value: o.value, label: typeof o.label === 'string' ? o.label : o.value, disabled: o.disabled }))}
+      value={value} label={typeof p.label === 'string' ? p.label : (p['aria-label'] ?? '')} labelHidden={typeof p.label !== 'string'} placeholder={p.placeholder} hint={p.hint} error={p.error === true ? undefined : p.error}
+      searchable disabled={p.disabled} name={p.name} className={p.className}
+      onChange={(v) => { setInner(v); p.onValueChange?.(v); }} />
+  );
+});

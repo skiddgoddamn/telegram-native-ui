@@ -65,3 +65,15 @@ for (const id of ['bot-list', 'settings-list']) for (const [platform, scheme] of
     await expect(page).toHaveScreenshot(`botfather-${id}-${platform}-${scheme}.png`);
   });
 }
+
+// ContextMenu, folders, doodle wallpaper and ChatRow (pinned glow) stories.
+const chatStories = ['fields-select-checkbox-chip-states--select-placeholder', 'fields-select-checkbox-chip-states--checkbox-indeterminate', 'fields-select-checkbox-chip-states--chip-danger', 'chat-context-menu-and-folders--chat-list-menu', 'chat-context-menu-and-folders--folders', 'chat-context-menu-and-folders--doodle-wallpaper', 'chatrow--list'];
+for (const id of chatStories) for (const [platform, scheme] of combos) {
+  test(`${id} ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-platform]');
+    await page.waitForTimeout(500);
+    await expect(page).toHaveScreenshot(`${id}-${platform}-${scheme}.png`);
+  });
+}
