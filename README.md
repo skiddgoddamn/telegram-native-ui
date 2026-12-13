@@ -141,3 +141,7 @@ Issues and PRs are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Quick check 
 ## License
 
 [MIT](LICENSE). Third-party emoji/sticker sets keep their authors' rights and are never bundled.
+
+## Brand fill for filled buttons
+
+`--tnu-button` (filled buttons, selected rows, badges) defaults to `--tg-button` darkened 24% so white text keeps 4.5:1. Apps with a brand colour set it through the theme: `<AppRoot theme={{ '--tg-accent': brand, '--tg-button': brand, '--tnu-button': brandAA }} />`, where `brandAA` is the brand shade with at least 4.5:1 against `--tg-button-text`.
