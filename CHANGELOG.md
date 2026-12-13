@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.37.0
+
+### Minor Changes
+
+- 51332c6: `Select` now renders the kit list (popover, keyboard, typeahead, filter box from 8 options) on mouse/trackpad devices and keeps the native picker on touch. New `picker` prop (`auto` default, `native`, `listbox`) forces either; `<option>` children work too; `onChange` still fires with a minimal event and `ListboxSelect` gains typeahead. Use `picker="native"` to keep the previous behaviour on desktop.
+
 ## 0.36.0
 
 ### Minor Changes
