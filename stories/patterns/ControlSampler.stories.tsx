@@ -54,6 +54,7 @@ export const TimeTabsAndStates: S = {
           <InlineEdit label="Slug" value="" onSave={() => {}} defaultEditing allowEmpty={false} placeholder="my-slug" />
           <Tabs label="Inbox" value={tab} onChange={setTab} options={[{ value: 'all', label: 'All' }, { value: 'new', label: 'New', badge: 7 }, { value: 'mine', label: 'Mine', dot: true }]} />
           <SegmentedControl label="View" value={seg} onChange={setSeg} options={[{ value: 'a', label: 'List', badge: 3 }, { value: 'b', label: 'Board', dot: true }]} />
+          <SegmentedControl fit label="Fit" value={seg} onChange={setSeg} options={[{ value: "a", label: "Info" }, { value: "b", label: "Chat" }, { value: "c", label: "Notes" }, { value: "d", label: "Tasks" }, { value: "e", label: "Log" }]} />
           <List><Section header="Notifications"><Cell after={<Switch inline checked={on} onChange={setOn} label="Email" />}>Email</Cell><Cell><Switch checked={on} onChange={setOn} label="Digest" hint="One summary every morning" showLabel /></Cell></Section></List>
           <div className="sb-stack"><Skeleton width="60%" height={16} /><Skeleton variant="circle" width={56} height={56} /><Skeleton variant="block" height={64} radius={20} /></div>
           <Placeholder art={<Art />} title="No conversations yet" description="Clients will show up here as soon as they write to you." example={'Try searching: "order status"'} />
@@ -82,7 +83,7 @@ export const Controls: S = {
           <Textarea label="Note" mono defaultValue={'{ "retry": 3 }'} />
           <Textarea label="Bio" counter maxLength={70} defaultValue="Hello" />
           <Checkbox checked={ok} onChange={setOk} label={<>I accept the <a href="https://example.com">terms</a></>} />
-          <SegmentedControl label="Range" value={seg} onChange={setSeg} options={Array.from({ length: 7 }, (_, i) => ({ value: `s${i}`, label: `Range ${i + 1}` }))} />
+          <SegmentedControl label="Range" value={seg} onChange={setSeg} options={Array.from({ length: 7 }, (_, i) => ({ value: `s${i}`, label: `R${i + 1}` }))} />
           <div className="sb-row"><Stepper label="Quantity" value={qty} onChange={setQty} min={0} max={9} /><span>{qty} pcs</span></div>
           <Slider label="Volume" value={vol} onChange={setVol} format={(v) => `${v}%`} />
           <ProgressBar label="Upload" value={64} showValue /><ProgressBar label="Waiting" tone="warning" />

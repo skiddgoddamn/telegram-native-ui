@@ -303,9 +303,24 @@ function Marks({ o }: { o: { dot?: boolean; badge?: number | ReactNode } }) {
   if (o.badge) return <Badge className="tnu-mark">{o.badge}</Badge>;
   return o.dot ? <Badge dot className="tnu-mark" /> : null;
 }
-export function SegmentedControl<T extends string>({ options, value, onChange, label, className }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string }) {
+export function SegmentedControl<T extends string>({ options, value, onChange, label, className, fit }: { options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; /** Hug the content (never wider than the parent, scrolls sideways when the labels do not fit) instead of stretching over the whole row. On phones it still fills the row. */ fit?: boolean }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   const group = useRef<HTMLDivElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null);
+  // The thumb follows the real width and position of the active item, so unequal items and a sideways-scrolling strip keep it exactly under the label.
+  useLayoutEffect(() => {
+    const g = group.current, t = thumb.current; if (!g || !t) return;
+    const place = () => {
+      const it = g.querySelectorAll<HTMLElement>('[role="radio"]')[i];
+      if (!it || !it.offsetWidth) { t.style.removeProperty('left'); t.style.removeProperty('width'); t.style.removeProperty('transform'); return; }
+      t.style.left = it.offsetLeft + 'px'; t.style.width = it.offsetWidth + 'px'; t.style.transform = 'none';
+      if (g.scrollWidth > g.clientWidth) { const l = it.offsetLeft, r = l + it.offsetWidth; if (l < g.scrollLeft || r > g.scrollLeft + g.clientWidth) g.scrollLeft = l - (g.clientWidth - it.offsetWidth) / 2; }
+    };
+    place();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(place); ro.observe(g); g.querySelectorAll('[role="radio"]').forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [i, options]);
   const onKey = (e: React.KeyboardEvent) => {
     const n = roveIndex(e.key, i, options.length, (k) => !!options[k]?.disabled); if (n === null) return;
     e.preventDefault(); const o = options[n]; if (!o) return;
@@ -313,8 +328,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     requestAnimationFrame(() => group.current?.querySelectorAll<HTMLElement>('[role="radio"]')[n]?.focus());
   };
   return (
-    <div ref={group} className={cx('tnu-seg', options.length > 5 && 'tnu-seg--scroll', className)} role="radiogroup" aria-label={label} data-n={options.length} data-i={i} onKeyDown={onKey}>
-      <span className="tnu-seg__thumb" aria-hidden="true" />
+    <div ref={group} className={cx('tnu-seg', options.length > 5 && 'tnu-seg--scroll', fit && 'tnu-seg--fit', className)} role="radiogroup" aria-label={label} data-n={options.length} data-i={i} onKeyDown={onKey}>
+      <span ref={thumb} className="tnu-seg__thumb" aria-hidden="true" />
       {options.map((o, k) => (
         <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={k === i ? 0 : -1} className="tnu-seg__item" disabled={o.disabled} title={o.tooltip} onClick={() => { if (o.value !== value) { haptic('selection'); onChange(o.value); } }}>{o.label}<Marks o={o} /></button>
       ))}
