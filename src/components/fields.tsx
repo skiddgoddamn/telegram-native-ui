@@ -197,7 +197,9 @@ export interface ListboxOption<T extends string> { value: T; label: string; desc
 /** A list entry: an option, a group heading that owns the options after it, or a divider. */
 export type ListboxEntry<T extends string> = ListboxOption<T> | { group: string } | { divider: true };
 export interface ListboxSelectProps<T extends string> {
-  options: ListboxEntry<T>[]; value: T | ''; onChange: (value: T) => void; label: string; placeholder?: string;
+  options: ListboxEntry<T>[]; value: T | ''; onChange: (value: T) => void; /** Visible label. Omit it when the host labels the field itself: pass `aria-label`, or `aria-labelledby` (id of the host's label element). */ label?: string; placeholder?: string;
+  /** Accessible name when there is no visible `label`. */ 'aria-label'?: string; /** Id(s) of the host's own label element(s); the current value is appended to the name. */ 'aria-labelledby'?: string;
+  /** Id of the trigger button, so a host `<label htmlFor>` points at it. */ id?: string; /** Content-width trigger for inline toolbars instead of a full-width field. */ fit?: boolean; style?: React.CSSProperties; title?: string;
   /** Hide the visible label (it stays as the accessible name). */ labelHidden?: boolean; /** 36px-tall trigger for toolbars and filters. */ compact?: boolean; hint?: ReactNode; error?: ReactNode;
   /** Filter box inside the list. `true` always, `'auto'` (default) from 8 options. */ searchable?: boolean | 'auto'; searchPlaceholder?: string; emptyText?: string;
   /** Custom row content; the checkmark/radio and selection state are added around it. */ renderOption?: (o: ListboxOption<T>, selected: boolean) => ReactNode;
@@ -209,7 +211,7 @@ export interface ListboxSelectProps<T extends string> {
  * Single-select dropdown that, unlike the native `Select`, renders its own list: option descriptions/icons, custom rows, optional search.
  * iOS shows a trailing checkmark, Android a leading radio dot. Arrows, Home/End, type to filter, Enter/Space pick, Esc closes to the trigger.
  */
-export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, name, className, plain, triggerClassName }: ListboxSelectProps<T>) {
+export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, name, className, plain, triggerClassName, id: idProp, fit, style, title, 'aria-label': ariaLabel, 'aria-labelledby': extLabel }: ListboxSelectProps<T>) {
   const [open, setOpen] = useState(defaultOpen);
   const [q, setQ] = useState('');
   const ta = useRef({ s: '', t: 0 });
@@ -217,6 +219,8 @@ export function ListboxSelect<T extends string>({ options, value, onChange, labe
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const id = useId();
+  const tid = idProp ?? `${id}-t`;
+  const shownLabel = label ?? (extLabel ? undefined : ariaLabel);
   const flat = options.filter((o): o is ListboxOption<T> => 'value' in o);
   const showSearch = searchable === true || (searchable === 'auto' && flat.length >= 8);
   const needle = q.trim().toLowerCase();
@@ -259,11 +263,11 @@ export function ListboxSelect<T extends string>({ options, value, onChange, labe
   };
   const cur = flat.find((o) => o.value === value);
   return (
-    <div className={cx('tnu-field tnu-lb', error && 'tnu-field--error', compact && 'tnu-field--compact', plain && 'tnu-lb--plain', className)}>
-      <span id={`${id}-l`} className={cx('tnu-field__label', labelHidden && 'tnu-sr')}>{label}</span>
+    <div style={style} title={title} className={cx('tnu-field tnu-lb', error && 'tnu-field--error', compact && 'tnu-field--compact', plain && 'tnu-lb--plain', fit && 'tnu-lb--fit', className)}>
+      {shownLabel !== undefined && <span id={`${id}-l`} className={cx('tnu-field__label', (labelHidden || label === undefined) && 'tnu-sr')}>{shownLabel}</span>}
       <div className="tnu-field__control">
-        <button ref={anchor} type="button" id={`${id}-t`} className={cx('tnu-lb__trigger', plain && 'tnu-lb__trigger--bare', triggerClassName)} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
-          aria-labelledby={`${id}-l ${id}-t`} aria-describedby={error || hint ? `${id}-msg` : undefined} disabled={disabled} onClick={() => setOpen((o) => !o)}
+        <button ref={anchor} type="button" id={tid} className={cx('tnu-lb__trigger', plain && 'tnu-lb__trigger--bare', triggerClassName)} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-p` : undefined}
+          aria-labelledby={extLabel ? `${extLabel} ${tid}` : `${id}-l ${tid}`} aria-describedby={error || hint ? `${id}-msg` : undefined} disabled={disabled} onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
           <span className={cx('tnu-lb__value', !cur && 'tnu-lb__value--empty')}>{cur ? <>{cur.icon && <span className="tnu-lb__icon">{renderIcon(cur.icon, 20)}</span>}{cur.label}</> : placeholder}</span>
           <Icon name="chevron-down" size={16} />
@@ -275,7 +279,7 @@ export function ListboxSelect<T extends string>({ options, value, onChange, labe
         {showSearch && (
           <input ref={search} type="search" className="tnu-lb__search" value={q} placeholder={searchPlaceholder} aria-label={searchPlaceholder} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} />
         )}
-        <div ref={list} id={`${id}-p`} role="listbox" aria-labelledby={`${id}-l`} className="tnu-lb__list" onKeyDown={onKey}>
+        <div ref={list} id={`${id}-p`} role="listbox" aria-labelledby={extLabel ?? `${id}-l`} className="tnu-lb__list" onKeyDown={onKey}>
           {shown.map((b, bi) => {
             if (b.divider) return <hr key={`d${bi}`} role="presentation" className="tnu-lb__sep" />;
             const rows = b.items.map((o) => {

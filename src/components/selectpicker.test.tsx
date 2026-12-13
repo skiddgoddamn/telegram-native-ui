@@ -42,3 +42,17 @@ describe('Select picker', () => {
     expect(document.activeElement?.textContent).toContain('Beta');
   });
 });
+
+describe('ListboxSelect host labelling', () => {
+  it('uses the host label, trigger id and fit class', async () => {
+    const { ListboxSelect } = await import('../index');
+    render(<AppRoot><label id="host-l" htmlFor="host-t">Role</label><ListboxSelect id="host-t" aria-labelledby="host-l" fit options={opts} value="a" onChange={() => {}} /></AppRoot>);
+    const t = document.getElementById('host-t') as HTMLButtonElement;
+    expect(t.getAttribute('aria-labelledby')).toBe('host-l host-t');
+    expect(t.closest('.tnu-lb--fit')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /Role/ })).toBe(t);
+    cleanup();
+    render(<AppRoot><ListboxSelect aria-label="Sort" options={opts} value="" onChange={() => {}} /></AppRoot>);
+    expect(screen.getByRole('button', { name: /Sort/ })).toBeTruthy();
+  });
+});
