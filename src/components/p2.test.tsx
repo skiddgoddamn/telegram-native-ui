@@ -36,3 +36,15 @@ describe('pinned ChatRow icon comes from the icon set', () => {
     expect(svg?.getAttribute('aria-hidden')).toBe('true');
   });
 });
+
+describe('doodle wallpaper variables', () => {
+  it('pattern and size are overridable and default to the kit tile', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/styles.css', 'utf8');
+    const rules = css.split('\n').filter((l) => l.includes('.tnu-wallpaper-doodle.tnu-wallpaper-doodle {'));
+    expect(rules.length).toBe(3);
+    for (const r of rules) expect(r).toMatch(/background-image: var\(--tnu-wallpaper-tile(-dark)?, url\("data:image\/svg\+xml/);
+    expect(rules[0]).toContain('var(--tnu-wallpaper-size, 160px)');
+    expect(rules[1]).toContain('--tnu-wallpaper-size-dark');
+  });
+});
