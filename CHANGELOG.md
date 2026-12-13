@@ -1,5 +1,20 @@
 # telegram-native-ui
 
+## 0.32.0
+
+### Minor Changes
+
+- 148e492: Breaking (import path): `QrCode`, `encodeQr` and the QR types moved out of the main entry to `telegram-native-ui/qr` (main core JS 44.98 to 42.7 kB gz). Change `import { QrCode } from 'telegram-native-ui'` to `from 'telegram-native-ui/qr'`.
+  
+  Select: `placeholder` now renders a disabled first row while the value is empty, and `searchable` opens the filterable `ListboxSelect` list (needs `options` and a string `label`; use `onValueChange`). Checkbox: `indeterminate`. Chip: `tone="danger"` for invalid values. `NativeSelect` is exported for the plain native field.
+  
+  Tokens: the default theme now defines `--tnu-shadow-card`, `--tnu-surface-2/3`, `--tnu-border(-strong)`, `--tnu-shadow-pop`, `--tnu-primary-soft`, `--tnu-tint-text`, `--tnu-r-field`, `--tnu-ease-menu`, `--tnu-sep-inset(-icon)` (the kanban card shadow now shows in the default theme), plus theme-independent `--tnu-tap` (44), `--tnu-h-sm` (36) and `--tnu-h-xl` (48) used instead of the hard-coded `min-height` values. `npm run verify` runs `scripts/check-tokens.mjs`. Meta, transaction status and amount-currency text is slightly darker (mixed with the text color) to meet AA with an AA palette.
+
+### Patch Changes
+
+- c86e55d: Stacked overlays are coordinated through one stack: Esc closes only the top layer (a Menu inside a Modal, a ContextMenu inside a Drawer), the page scroll lock is ref-counted and released after the last overlay closes, only the top overlay traps Tab (hidden elements are skipped), and focus returns to the trigger. `useEscape` joins the same stack.
+- 174f251: One chip system: MultiSelect chips use the shared `tnu-chip2` classes (`.tnu-chip` and `.tnu-chip__x` are removed) and `tnu-chip2--on` is defined once. Tabs and FolderTabs take `idPrefix` to link `role="tab"` and your `role="tabpanel"` through `id` and `aria-controls`. Menu, MultiSelect and Listbox options get a visible inset focus ring (also in forced-colors). The pinned ChatRow icon comes from the icon set (`pin`). Duplicate CSS rules merged (skeleton line, switch row text, slider, kanban).
+
 ## 0.31.3
 
 ### Patch Changes
