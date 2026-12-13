@@ -231,12 +231,13 @@ export function fit(el: HTMLTextAreaElement, max = 160) { el.style.height = 'aut
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement>, FieldShell {
   /** Greyed first row shown while nothing is chosen (`value=""`); it cannot be picked again. */ placeholder?: string;
+  /** `searchable` only: placeholder of the filter box (default "Search"). */ searchPlaceholder?: string; /** `searchable` only: text when the filter matches nothing (default "Nothing found"). */ emptyText?: string;
   /** Opens a searchable list (`ListboxSelect`) instead of the native picker. Needs `options` and a string `label`; `onChange` is not called, use `onValueChange`. */ searchable?: boolean;
   /** Shorthand for `<option>` children. */ options?: { value: string; label: ReactNode; disabled?: boolean }[];
   /** Value-first change handler (called alongside `onChange`). */ onValueChange?: (value: string) => void;
 }
 /** The native `<select>` field. `Select` (exported from fields) adds `searchable`. */
-export const NativeSelect = forwardRef<HTMLSelectElement, Omit<SelectProps, 'searchable'>>(function NativeSelect({ placeholder, label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, options, onValueChange, onChange, ...p }, ref) {
+export const NativeSelect = forwardRef<HTMLSelectElement, Omit<SelectProps, 'searchable' | 'searchPlaceholder' | 'emptyText'>>(function NativeSelect({ placeholder, label, error, hint, fieldClassName, fieldStyle, density, mono, errorId, className, id, children, options, onValueChange, onChange, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
   const empty = placeholder !== undefined && (p.value === '' || (p.value === undefined && (p.defaultValue === undefined || p.defaultValue === '')));
   if (placeholder !== undefined && p.value === undefined && p.defaultValue === undefined) p.defaultValue = '';

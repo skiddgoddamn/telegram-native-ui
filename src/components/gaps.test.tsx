@@ -22,6 +22,12 @@ describe('Select placeholder and search', () => {
     render(<AppRoot><Select label="Pick" placeholder="Choose" value="" onChange={() => {}} options={options} /></AppRoot>);
     expect((screen.getByLabelText('Pick') as HTMLSelectElement).dataset.empty).toBe('true');
   });
+  it('forwards searchPlaceholder and emptyText', () => {
+    render(<AppRoot><Select searchable label="Pick" searchPlaceholder="Найти" emptyText="Ничего" value="" onValueChange={() => {}} options={options} /></AppRoot>);
+    fireEvent.click(document.querySelector('.tnu-lb__trigger') as HTMLElement);
+    fireEvent.change(screen.getByPlaceholderText('Найти'), { target: { value: 'zzz' } });
+    expect(screen.getByText('Ничего')).toBeInTheDocument();
+  });
   it('searchable opens a filterable list and reports the value', () => {
     function App() { const [v, setV] = useState(''); return <AppRoot><Select searchable label="Pick" placeholder="Choose" value={v} onValueChange={setV} options={options} /><output data-testid="v">{v}</output></AppRoot>; }
     render(<App />);
