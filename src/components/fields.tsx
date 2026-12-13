@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Popover } from './overlays';
@@ -212,6 +212,7 @@ export interface ListboxSelectProps<T extends string> {
 export function ListboxSelect<T extends string>({ options, value, onChange, label, placeholder = 'Select', hint, error, searchable = 'auto', searchPlaceholder = 'Search', emptyText = 'Nothing found', renderOption, defaultOpen = false, labelHidden, compact, disabled, name, className, plain, triggerClassName }: ListboxSelectProps<T>) {
   const [open, setOpen] = useState(defaultOpen);
   const [q, setQ] = useState('');
+  const ta = useRef({ s: '', t: 0 });
   const anchor = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -245,6 +246,14 @@ export function ListboxSelect<T extends string>({ options, value, onChange, labe
     if (e.key === 'ArrowDown') n = i < 0 ? 0 : (i + 1) % it.length; else if (e.key === 'ArrowUp') n = i <= 0 ? (showSearch && i === 0 ? -1 : it.length - 1) : i - 1;
     else if (e.key === 'Home' && i >= 0) n = 0; else if (e.key === 'End' && i >= 0) n = it.length - 1;
     else if (e.key === 'Tab') { close(false); return; }
+    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.target === document.activeElement && (e.target as HTMLElement).getAttribute('role') === 'option') {
+      // Typeahead: letters typed in quick succession jump to the first option starting with them.
+      const now = Date.now(); ta.current.s = (now - ta.current.t > 700 ? '' : ta.current.s) + e.key.toLowerCase(); ta.current.t = now;
+      const from = ta.current.s.length === 1 ? i + 1 : i; const order = [...it.slice(from), ...it.slice(0, from)];
+      const hit = order.find((x) => (x.textContent ?? '').trim().toLowerCase().startsWith(ta.current.s));
+      if (hit) { e.preventDefault(); hit.focus(); }
+      return;
+    }
     if (n === null) return;
     e.preventDefault(); if (n === -1) search.current?.focus(); else it[n]?.focus();
   };
@@ -332,17 +341,40 @@ export function ColorField({ value, onChange, label, presets, hint, error, class
   );
 }
 
-/* ---------- Select (native, or searchable) ---------- */
-/** Native select field with an optional `placeholder`. With `searchable` it opens the `ListboxSelect` list with a filter box instead (needs `options` and a string `label`). */
-export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ searchable, searchPlaceholder, emptyText, ...p }, ref) {
+/* ---------- Select (listbox on desktop, native on touch) ---------- */
+const FINE = '(pointer: fine)';
+const subFine = (cb: () => void) => { const m = typeof matchMedia === 'function' ? matchMedia(FINE) : null; m?.addEventListener?.('change', cb); return () => m?.removeEventListener?.('change', cb); };
+const isFine = () => typeof matchMedia === 'function' && matchMedia(FINE).matches;
+/** `<option>` children as plain options, or `null` when the children are anything else (then the native select stays). */
+function optionsFromChildren(children: ReactNode): { value: string; label: string; disabled?: boolean }[] | null {
+  const out: { value: string; label: string; disabled?: boolean }[] = [];
+  for (const c of Children.toArray(children)) {
+    if (!isValidElement(c) || c.type !== 'option') return null;
+    const pr = c.props as { value?: string | number; children?: ReactNode; disabled?: boolean };
+    const text = Children.toArray(pr.children).join('');
+    out.push({ value: String(pr.value ?? text), label: text, disabled: pr.disabled });
+  }
+  return out;
+}
+/**
+ * Select field. By default (`picker="auto"`) a mouse/trackpad device gets the kit list (`ListboxSelect`, a popover with keyboard and typeahead; a filter box from 8 options) and a touch device keeps the native picker.
+ * `picker="listbox"` or `"native"` forces one; `searchable` forces the list (filter always on). The list needs `options` or `<option>` children, and a string `label` or `aria-label`.
+ * `required` is not enforced by the list (a hidden input cannot block submit): validate in `onSubmit` or use `picker="native"`.
+ * `onChange` is still called, with a minimal `{ target: { value, name } }` event; prefer `onValueChange`. `ref` points to the native `<select>` only in native mode.
+ */
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ searchable, searchPlaceholder, emptyText, picker = 'auto', ...p }, ref) {
   const [inner, setInner] = useState(String(p.defaultValue ?? ''));
-  if (!searchable) return <NativeSelect ref={ref} {...p} />;
+  const fine = useSyncExternalStore(subFine, isFine, () => false);
+  const opts = p.options ?? optionsFromChildren(p.children);
+  const labelText = typeof p.label === 'string' ? p.label : (p['aria-label'] ?? '');
+  const wantList = picker === 'listbox' || searchable === true || (picker === 'auto' && fine);
+  if (!wantList || !opts || !labelText) return <NativeSelect ref={ref} {...p} />;
   const value = p.value !== undefined ? String(p.value) : inner;
   return (
     <ListboxSelect
-      options={(p.options ?? []).map((o) => ({ value: o.value, label: typeof o.label === 'string' ? o.label : o.value, disabled: o.disabled }))}
-      value={value} label={typeof p.label === 'string' ? p.label : (p['aria-label'] ?? '')} labelHidden={typeof p.label !== 'string'} placeholder={p.placeholder} hint={p.hint} error={p.error === true ? undefined : p.error}
-      searchable searchPlaceholder={searchPlaceholder} emptyText={emptyText} disabled={p.disabled} name={p.name} className={p.className}
-      onChange={(v) => { setInner(v); p.onValueChange?.(v); }} />
+      options={opts.map((o) => ({ value: o.value, label: typeof o.label === 'string' ? o.label : o.value, disabled: o.disabled }))}
+      value={value} label={labelText} labelHidden={typeof p.label !== 'string'} placeholder={p.placeholder} hint={p.hint} error={p.error === true ? undefined : p.error}
+      searchable={searchable === false ? false : searchable === true ? true : 'auto'} searchPlaceholder={searchPlaceholder} emptyText={emptyText} disabled={p.disabled} name={p.name} className={p.className}
+      onChange={(v) => { setInner(v); p.onChange?.({ target: { value: v, name: p.name }, currentTarget: { value: v, name: p.name } } as unknown as ChangeEvent<HTMLSelectElement>); p.onValueChange?.(v); }} />
   );
 });
