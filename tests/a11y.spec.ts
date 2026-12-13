@@ -4,23 +4,10 @@ import AxeBuilder from '@axe-core/playwright';
 // Page-level rules are the host app's job (story iframes have no <main>/<h1>), not the kit's.
 const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
 /**
- * Telegram-default contrast exceptions. The fallback palettes are the BotFather Mini App palette (#8794a1 hint on #212a33, white on #248bda: 3.6:1) and Telegram's own defaults (docs/AUDIT-telegram-style.md) and the kit
- * must not alter them, but several of those defaults are below WCAG AA 4.5:1 in the native clients themselves: white text on the
- * accent fill (#0088ff iOS 3.6:1, #229af0 Android 2.9:1), grey hint/subtitle/meta text, accent-blue section headers and links on white,
- * and bubble time/check colors. Those exact elements are excluded from the color-contrast rule only; every other rule still runs on
- * them, and color-contrast still runs on all remaining elements. Apps that need AA opt in with <AppRoot ensureContrast>.
+ * Contrast is enforced on every kit element in every theme (kit palette and Telegram mock host). The only exclusion is the Storybook intro text, which is story chrome, not kit UI.
+ * Kit text colors derive AA-safe roles from the theme (`--tnu-hint`, `--tnu-subtitle`, `--tnu-accent-text`, `--tnu-button`), so the Telegram palettes pass without exceptions.
  */
-const TG_DEFAULT_CONTRAST = [
-  '.tnu-chatrow__time', '.tnu-chatrow__preview', '.tnu-chatrow--active', '.tnu-folders__label',
-  '.tnu-dropzone__hint', '.tnu-pager__total', '.tnu-table__total', '.tnu-choice__desc', '.tnu-card__sub',
-  '.tnu-btn--filled', '.tnu-badge', '.tnu-iconbtn--filled', '.tnu-composer__send', '.tnu-sr:focus-visible', '.sb-intro p', '.sb-intro a', '.tnu-tier__radio',
-  '.tnu-cell__subtitle', '.tnu-sess[data-selected] .tnu-sess__title', '.tnu-sess__time', '.tnu-sess__preview', '.tnu-slh__name small', '.tnu-slh__input::placeholder', '.tnu-slh__input', '.tnu-sl__empty', '.tnu-sess__live', '.tnu-sess__proj', '.tnu-cell__desc', '.tnu-cell__after', '.tnu-field__msg', '.tnu-pagehead__backlabel', '.tnu-pagehead__sub', '.tnu-lb__text small', '.tnu-lb__value--empty', '.tnu-alert__text', '.tnu-switchrow__hint', '.tnu-placeholder__example', '.tnu-menu__hint', '.tnu-inline__saved', '.tnu-progress__value', '.tnu-composer__notice', '.tnu-composer__meta', '.tnu-composer__count', '.tnu-lb__hint', '.tnu-lb__grouphead', '.tnu-modal__footer', '.tnu-checkrow__label a', '.tnu-sidebar__desc', '.tnu-field__label', '.tnu-section__header', '.tnu-section__footer',
-  '.tnu-msg__meta', '.tnu-msg--out .tnu-msg__bubble', '.tnu-funnel__val', '.tnu-voice__time', '.tnu-datedivider', '.tnu-tabs__item', '.tnu-seg__item', '.tnu-tabbar__item', '.tnu-btn--plain', '.tnu-btn--tinted', '.tnu-btn--danger',
-  '.tnu-actionrow__item', '.tnu-actions__item', '.tnu-actions__cancel', '.tnu-modal__actions .tnu-btn', '.tnu-modal__body', '.tnu-sheet__title',
-  '.tnu-cell--destructive', '.tnu-placeholder__desc', '.tnu-balance__label', '.tnu-balance__cur', '.tnu-balance__sub', '.tnu-asset__fiat', '.tnu-asset__chg',
-  '.tnu-tier__perks', '.tnu-tier__price small', '.tnu-paywall__legal', '.tnu-paywall__sub', '.tnu-onb__desc', '.tnu-result__desc', '.tnu-amount__helper', '.tnu-amount__cur',
-  '.tnu-stat__label', '.tnu-stat__hint', '.tnu-delta', '.tnu-pos', '.tnu-neg', '.tnu-tx__status', '.tnu-tx__amount', '.tnu-table th', '.tnu-table__pager', '.tnu-md__empty', '.tnu-table__empty', '.tnu-chart__tick', '.tnu-areachart__x', '.tnu-input::placeholder', '.tnu-input', '.tnu-rec__hint', '.tnu-skeleton', '.tnu-menu__item--danger', '.tnu-ms__ph', '.tnu-inline__text--empty', '.tnu-sidebar__title', '.tnu-field__msg',
-];
+const TG_DEFAULT_CONTRAST = ['.sb-intro p', '.sb-intro a'];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
 const botfatherStories = ['bot-list', 'settings-list'];
@@ -97,5 +84,18 @@ for (const scheme of ['light', 'dark'] as const) for (const id of aaStories) {
     await page.waitForTimeout(400);
     const r = await new AxeBuilder({ page }).withTags(['wcag2aa']).options({ runOnly: ['color-contrast'] }).analyze();
     expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 90)).join(' | ')}`)).toEqual([]);
+  });
+}
+
+// Telegram mock host (window.Telegram.WebApp with the real client palette), color-contrast only and no exceptions: every failure is a kit color or a Telegram default we should not make worse.
+const tgHostIds = [...stories.map((s) => `screens--${s}`), ...botfatherStories.map((s) => `patterns-botfather--${s}`), ...sessionStories.map((s) => `patterns-sessions--${s}`), ...newStories];
+for (const platform of ['ios', 'android'] as const) for (const scheme of ['light', 'dark'] as const) for (const id of tgHostIds) {
+  test(`axe Telegram host ${id} ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=host:telegram;platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-root[data-platform]');
+    await page.waitForTimeout(500);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2aa']).options({ runOnly: ['color-contrast'] }).exclude('.sb-intro').analyze();
+    expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 5).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 110)).join(' | ')}`)).toEqual([]);
   });
 }
