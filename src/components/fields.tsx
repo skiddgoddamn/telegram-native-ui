@@ -1,7 +1,7 @@
 'use client';
 import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ChangeEvent, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
-import { Icon, type IconName } from './icons';
+import { Icon } from './icons';
 import { Popover } from './overlays';
 import { NativeSelect, renderIcon, type IconLike, type SelectProps } from './primitives';
 import { cx } from './util';
