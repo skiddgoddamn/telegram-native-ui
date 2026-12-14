@@ -56,3 +56,14 @@ describe('ListboxSelect host labelling', () => {
     expect(screen.getByRole('button', { name: /Sort/ })).toBeTruthy();
   });
 });
+
+describe('PickerTrigger', () => {
+  it('draws the closed picker like the list trigger, with placeholder and icon', async () => {
+    const { PickerTrigger } = await import('../index');
+    const { container, rerender } = render(<AppRoot><PickerTrigger aria-label="Date" placeholder="Pick date" icon="calendar" /></AppRoot>);
+    const b = screen.getByRole('button', { name: 'Date' });
+    expect(b.className).toContain('tnu-lb__trigger'); expect(b.textContent).toBe('Pick date'); expect(container.querySelector('.tnu-lb__value--empty')).not.toBeNull();
+    rerender(<AppRoot><PickerTrigger aria-label="Date" value="01.02.2026" icon="calendar" fit /></AppRoot>);
+    expect(screen.getByRole('button', { name: 'Date' }).textContent).toBe('01.02.2026'); expect(container.querySelector('.tnu-lb--fit')).not.toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 'use client';
-import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ChangeEvent, type ReactNode } from 'react';
+import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type ChangeEvent, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { Popover } from './overlays';
@@ -380,5 +380,29 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       value={value} label={labelText} labelHidden={typeof p.label !== 'string'} placeholder={p.placeholder} hint={p.hint} error={p.error === true ? undefined : p.error}
       searchable={searchable === false ? false : searchable === true ? true : 'auto'} searchPlaceholder={searchPlaceholder} emptyText={emptyText} disabled={p.disabled} name={p.name} className={p.className}
       onChange={(v) => { setInner(v); p.onChange?.({ target: { value: v, name: p.name }, currentTarget: { value: v, name: p.name } } as unknown as ChangeEvent<HTMLSelectElement>); p.onValueChange?.(v); }} />
+  );
+});
+
+/* ---------- PickerTrigger ---------- */
+export interface PickerTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'children'> {
+  /** Current value text. When empty the `placeholder` is shown dimmed. */ value?: ReactNode; placeholder?: string;
+  /** Trailing icon, a built-in name such as `calendar` or `clock` (default `chevron-down`). */ icon?: IconLike;
+  /** Content-width frame for inline toolbars. */ fit?: boolean; /** 36px frame for toolbars and tables. */ compact?: boolean; /** Class on the field frame (the button gets `className` through `triggerClassName`). */ frameClassName?: string;
+}
+/**
+ * The closed state of a picker that opens its own popover (calendar, time, any custom panel), drawn exactly like the `ListboxSelect` trigger.
+ * You own the panel: pair it with `Popover` and pass this button's ref as the anchor.
+ */
+export const PickerTrigger = forwardRef<HTMLButtonElement, PickerTriggerProps>(function PickerTrigger({ value, placeholder, icon = 'chevron-down', fit, compact, frameClassName, className, type = 'button', ...p }, ref) {
+  const has = value !== undefined && value !== null && value !== '';
+  return (
+    <div className={cx('tnu-field tnu-lb', compact && 'tnu-field--compact', fit && 'tnu-lb--fit', frameClassName)}>
+      <div className="tnu-field__control">
+        <button ref={ref} type={type} className={cx('tnu-lb__trigger', className)} data-empty={has ? undefined : ''} {...p}>
+          <span className={cx('tnu-lb__value', !has && 'tnu-lb__value--empty')}>{has ? value : placeholder}</span>
+          {renderIcon(icon, 16)}
+        </button>
+      </div>
+    </div>
   );
 });
