@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.39.0
+
+### Minor Changes
+
+- 8f63c98: New `PickerTrigger`: the closed button of a custom picker (calendar, time, any panel) drawn exactly like the `ListboxSelect` trigger, with `placeholder`, `icon`, `fit` and `compact`. Pair it with `Popover`.
+
 ## 0.38.0
 
 ### Minor Changes
