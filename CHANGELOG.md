@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.47.1
+
+### Patch Changes
+
+- df30940: Sidebar footer is now a compact row: the footer content (user card) and the collapse toggle sit on one line, the toggle is a 36px button instead of a 44px circle on its own row. In the collapsed rail the toggle stays centered.
+
 ## 0.47.0
 
 ### Minor Changes
