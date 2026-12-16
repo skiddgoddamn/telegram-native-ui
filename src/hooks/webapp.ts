@@ -118,6 +118,17 @@ export type HapticKind = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft' | 'succ
 const VIBRATE: Record<HapticKind, number | number[]> = { light: 10, medium: 20, heavy: 30, rigid: 15, soft: 8, selection: 5, success: [10, 40, 10], warning: [20, 40, 20], error: [30, 50, 30] };
 let vibrateFallback = true;
 /** Outside Telegram (no `HapticFeedback`) haptics fall back to `navigator.vibrate` where available. Pass `{ vibrate: false }` to turn that off. */
+/** Opens a t.me / tg:// link inside Telegram; outside it falls back to `window.open`. */
+export function openTelegramLink(url: string): void {
+  const a = getWebApp();
+  if (a?.openTelegramLink) a.openTelegramLink(url); else if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
+}
+/** Opens an external link (Telegram's in-app browser when available, `window.open` otherwise). */
+export function openLink(url: string, options?: { try_instant_view?: boolean }): void {
+  const a = getWebApp();
+  if (a?.openLink) a.openLink(url, options); else if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 export function configureHaptics(o: { vibrate?: boolean }): void { if (o.vibrate !== undefined) vibrateFallback = o.vibrate; }
 /** True when `haptic()` can do something: Telegram HapticFeedback, or the vibrate fallback. */
 export function canVibrate(): boolean { return vibrateFallback && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; }
