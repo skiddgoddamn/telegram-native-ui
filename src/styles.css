@@ -1294,6 +1294,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-profile__sub { color: var(--tnu-hint); font-size: 14px; }
 .tnu-profile__hl { color: var(--tnu-accent-text); font-size: 14px; font-weight: 500; }
 .tnu-profile__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* CardGrid */
+.tnu-cardgrid { display: grid; gap: var(--tnu-grid-gap, 12px); grid-template-columns: repeat(auto-fill, minmax(min(var(--tnu-grid-min, 160px), calc((100% - var(--tnu-grid-gap, 12px)) / 2)), 1fr)); }
 /* ProfileDeck */
 .tnu-deck { overflow-x: clip; display: flex; flex-direction: column; gap: 16px; outline: none; }
 .tnu-deck:focus-visible .tnu-deck__card--top { outline: 2px solid var(--tg-accent); outline-offset: -2px; }

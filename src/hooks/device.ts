@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWebAppState } from './core';
-import { canVibrate, getWebApp, haptic, supports, type LocationData } from './webapp';
+import { canVibrate, getWebApp, haptic, openTelegramLink, supports, type LocationData } from './webapp';
 
 /** Haptics; every method is a no-op outside Telegram or on clients without HapticFeedback (Bot API 6.1). */
 export function useHaptics() {
@@ -160,6 +160,8 @@ export function useShare() {
   return useMemo(() => ({
     shareToStory: (mediaUrl: string, params?: object) => { if (supports('7.8')) getWebApp()?.shareToStory?.(mediaUrl, params); },
     shareMessage: (preparedId: string) => new Promise<boolean>((res) => { const a = getWebApp(); if (!a?.shareMessage || !supports('8.0')) return res(false); a.shareMessage(preparedId, res); }),
+    /** Opens Telegram's share sheet for a link: https://t.me/share/url?url=&text= */
+    shareLink: (url: string, text?: string) => openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}${text ? `&text=${encodeURIComponent(text)}` : ''}`),
     supportsStory: supports('7.8'),
   }), []);
 }

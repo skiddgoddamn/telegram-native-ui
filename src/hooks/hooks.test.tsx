@@ -152,3 +152,23 @@ describe('useLocation', () => {
     await expect(result.current.request()).resolves.toBeNull();
   });
 });
+
+describe('links and shareLink', () => {
+  it('falls back to window.open without Telegram and uses WebApp when present', async () => {
+    const { openLink, openTelegramLink, registerWebApp, useShare } = await import('./index');
+    const { renderHook } = await import('@testing-library/react');
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    registerWebApp(undefined);
+    openLink('https://a.b'); openTelegramLink('https://t.me/x');
+    expect(open).toHaveBeenCalledTimes(2);
+    const app = { openLink: vi.fn(), openTelegramLink: vi.fn(), isVersionAtLeast: () => true, version: '9.0' } as never;
+    registerWebApp(app);
+    openLink('https://a.b'); openTelegramLink('https://t.me/x');
+    const a = app as { openLink: ReturnType<typeof vi.fn>; openTelegramLink: ReturnType<typeof vi.fn> };
+    expect(a.openLink).toHaveBeenCalledWith('https://a.b', undefined);
+    expect(a.openTelegramLink).toHaveBeenCalledWith('https://t.me/x');
+    renderHook(() => useShare()).result.current.shareLink('https://x.y/?a=1', 'hi there');
+    expect(a.openTelegramLink).toHaveBeenLastCalledWith('https://t.me/share/url?url=https%3A%2F%2Fx.y%2F%3Fa%3D1&text=hi%20there');
+    registerWebApp(undefined); open.mockRestore();
+  });
+});

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
-import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor } from '../index';
+import { useState } from 'react';
+import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 const P = (n: number) => Array.from({ length: n }, (_, i) => ({ src: `data:image/gif;base64,${i}`, alt: `p${i}` }));
@@ -104,6 +105,17 @@ describe('ProfileDeck', () => {
     await waitFor(() => expect(props.onSwipe).toHaveBeenCalled());
     r.rerender(<AppRoot><ProfileDeck items={['b']} {...props} /></AppRoot>);
     r.rerender(<AppRoot><ProfileDeck items={['a', 'b']} {...props} /></AppRoot>);
+    expect(r.container.querySelector('.tnu-deck__card--top')!.textContent).toContain('card-a');
+  });
+  it('deck: a card removed in onSwipe and re-added after a failed like shows again', async () => {
+    const Host = () => {
+      const [items, setItems] = useState(['a', 'b']);
+      return <ProfileDeck items={items} getKey={(x) => x} renderCard={(x) => <div>card-{x}</div>}
+        onSwipe={(x) => { setItems((l) => l.filter((y) => y !== x)); setTimeout(() => setItems((l) => [x, ...l]), 0); }} />;
+    };
+    const r = W(<Host />);
+    fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+    await act(async () => { await new Promise((x) => setTimeout(x, 300)); });
     expect(r.container.querySelector('.tnu-deck__card--top')!.textContent).toContain('card-a');
   });
   it('deck: no onSwipe if the card left items mid-fly', async () => {
@@ -218,5 +230,15 @@ describe('PhotoGridEditor', () => {
       expect(onReorder).not.toHaveBeenCalled();
       expect(cell(container, 1).className).not.toContain('tnu-pgrid__cell--drag');
     });
+  });
+});
+
+describe('CardGrid', () => {
+  it('renders children and sets size variables via CSSOM', () => {
+    const { container } = W(<CardGrid minItemWidth={200} gap={8}><i>1</i><i>2</i></CardGrid>);
+    const g = container.querySelector('.tnu-cardgrid') as HTMLElement;
+    expect(g.children.length).toBe(2);
+    expect(g.style.getPropertyValue('--tnu-grid-min')).toBe('200px');
+    expect(g.style.getPropertyValue('--tnu-grid-gap')).toBe('8px');
   });
 });

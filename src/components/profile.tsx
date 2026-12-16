@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { haptic } from '../hooks/webapp';
 import { cx } from './util';
 import { Chip } from './pickers';
@@ -130,7 +131,8 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     timer.current = setTimeout(() => {
       if (!keysRef.current.has(topKey)) return; /* the topKey layout effect resets the new top card */
       onSwipe(top, dir);
-      setDone((d) => new Set(d).add(topKey));
+      /* Flush now: a parent that removes the card in onSwipe and re-adds it moments later (failed like) must get a render without it in between. */
+      flushSync(() => setDone((d) => new Set(d).add(topKey)));
       if (left.length === 1) onEmpty?.();
     }, FLY_MS);
   }, [top, topKey, left.length, onSwipe, onEmpty]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -281,4 +283,13 @@ export function PhotoGridEditor({ photos, max = 6, min = 1, onAdd, onRemove, onR
       )}
     </div>
   );
+}
+
+/* ---------- CardGrid ---------- */
+export interface CardGridProps { children: ReactNode; /** Minimum card width in px; narrower containers still get 2 columns. Default 160. */ minItemWidth?: number; /** Gap in px. Default 12. */ gap?: number; className?: string }
+/** Responsive grid for ProfileCard-like items: as many columns as fit `minItemWidth`, never fewer than 2. */
+export function CardGrid({ children, minItemWidth = 160, gap = 12, className }: CardGridProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const el = ref.current; if (!el) return; el.style.setProperty('--tnu-grid-min', `${minItemWidth}px`); el.style.setProperty('--tnu-grid-gap', `${gap}px`); }, [minItemWidth, gap]);
+  return <div ref={ref} className={cx('tnu-cardgrid', className)}>{children}</div>;
 }

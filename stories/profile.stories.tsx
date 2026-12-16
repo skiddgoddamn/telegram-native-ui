@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, type GridPhoto } from '../src';
+import { Button, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, type GridPhoto } from '../src';
 import { mockTelegramEnv, useLocation } from '../src/hooks';
 
 const meta: Meta = { title: 'Patterns/Profile', parameters: { layout: 'centered' } };
@@ -55,3 +55,4 @@ function LocationDemo() {
   return <div style={{ width: 320 }}><Button onClick={async () => setOut(JSON.stringify(await loc.request()))}>Request location</Button><div data-testid="location">{out}</div></div>;
 }
 export const LocationRequest: S = { render: () => { mockTelegramEnv({ version: '8.0', location: { granted: true, data: { latitude: 55.75, longitude: 37.62 } } }); return <LocationDemo />; } };
+export const Grid: S = { render: () => <div style={{ width: 360 }}><CardGrid>{people.map((p) => <div key={p.id}>{card(p)}</div>)}</CardGrid></div> };
