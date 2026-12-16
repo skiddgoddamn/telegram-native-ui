@@ -1,0 +1,35 @@
+/* telegram-native-ui, variant="soft": opt-in rounded, airy look (large radii, pill buttons with a blue gradient, soft card shadows). Everything is derived from
+ * the Telegram theme variables (--tg-button, --tg-accent, --tg-text, surfaces), so light and dark (and live themeChanged) both work; no fixed palette.
+ * Scoped to .tnu-root[data-variant="soft"], so the default look is untouched. Concatenated after cabinet.css into dist/styles.css. */
+.tnu-root[data-variant="soft"] {
+  --tnu-r-section: 22px; --tnu-r-card: 22px; --tnu-r-btn: 999px; --tnu-r-sheet: 28px; --tnu-r-toast: 999px; --tnu-r-field: 18px; --tnu-ctl-r: 999px; --tnu-search-r: 999px; --tnu-r-bubble: 20px;
+  --tnu-h-m: 46px; --tnu-h-l: 52px; --tnu-search-h: 44px;
+  --tnu-soft-from: color-mix(in srgb, color-mix(in srgb, var(--tg-accent) 45%, var(--tg-button)) 78%, #fff);
+  --tnu-soft-to: color-mix(in srgb, var(--tg-button) 88%, #000);
+  --tnu-soft-grad: linear-gradient(135deg, var(--tnu-soft-from), var(--tnu-soft-to));
+  --tnu-shadow-card: 0 6px 20px -8px color-mix(in srgb, #000 22%, transparent), 0 1px 3px color-mix(in srgb, #000 8%, transparent);
+  --tnu-shadow-btn: 0 8px 18px -8px color-mix(in srgb, var(--tg-button) 70%, transparent);
+  --tnu-shadow-pop: 0 18px 44px -12px color-mix(in srgb, #000 38%, transparent);
+  --tnu-field-bg: color-mix(in srgb, var(--tg-text) 5%, var(--tg-section-bg));
+  --tnu-gap: 0px;
+}
+/* cards */
+.tnu-root[data-variant="soft"] .tnu-section__body { background: var(--tg-section-bg); box-shadow: var(--tnu-shadow-card); }
+.tnu-root[data-variant="soft"] .tnu-section__header { font-size: 15px; font-weight: 600; color: var(--tnu-hint); text-transform: none; }
+.tnu-root[data-variant="soft"] .tnu-list { gap: 16px; }
+.tnu-root[data-variant="soft"] .tnu-cell + .tnu-cell::before { background: color-mix(in srgb, var(--tg-separator) 70%, transparent); }
+/* buttons */
+.tnu-root[data-variant="soft"] .tnu-btn { padding: 0 22px; font-size: 15px; }
+.tnu-root[data-variant="soft"] .tnu-btn--filled { background: var(--tnu-soft-grad); color: var(--tg-button-text); box-shadow: var(--tnu-shadow-btn); }
+@media (hover: hover) { .tnu-root[data-variant="soft"] .tnu-btn--filled:hover:not(:disabled) { background: var(--tnu-soft-grad); filter: brightness(1.06); } }
+.tnu-root[data-variant="soft"] .tnu-btn--tinted { background: color-mix(in srgb, var(--tg-accent) 14%, var(--tg-section-bg)); }
+/* inputs */
+.tnu-root[data-variant="soft"] .tnu-field__control { background: var(--tnu-field-bg); border-radius: var(--tnu-r-field); }
+.tnu-root[data-variant="soft"] .tnu-field__control:focus-within { border-color: color-mix(in srgb, var(--tg-accent) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tg-accent) 16%, transparent); }
+/* chips */
+.tnu-root[data-variant="soft"] .tnu-chip2 { background: color-mix(in srgb, var(--tg-text) 6%, var(--tg-section-bg)); box-shadow: 0 1px 3px color-mix(in srgb, #000 10%, transparent); }
+/* tab bar */
+.tnu-root[data-variant="soft"] .tnu-tabbar { border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tg-text) 7%, transparent), 0 14px 32px -10px color-mix(in srgb, #000 35%, transparent); }
+/* sheets and popovers */
+.tnu-root[data-variant="soft"] .tnu-sheet { border-radius: var(--tnu-r-sheet) var(--tnu-r-sheet) 0 0; box-shadow: var(--tnu-shadow-pop); }
+.tnu-root[data-variant="soft"] .tnu-pop { border-radius: 20px; box-shadow: var(--tnu-shadow-pop); }

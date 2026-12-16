@@ -66,7 +66,7 @@ Wrap your screens in `<AppRoot>` (it applies the theme and syncs the header/back
 
 | Group | Components |
 |---|---|
-| Primitives | `AppRoot Page List Section Cell CellIcon Button IconButton Input Textarea Select DateField Switch Checkbox SegmentedControl Tabs TabBar Avatar Badge ChatRow Divider Spinner Skeleton Placeholder EmptyState ErrorState` |
+| Primitives | `AppRoot Page List Section Cell CellIcon Button IconButton Input Textarea Select DateField Switch Checkbox SegmentedControl Tabs TabBar Avatar Badge VerifiedBadge ChatRow Divider Spinner Skeleton Placeholder EmptyState ErrorState` |
 | Fields and inputs | `MultiSelect ListboxSelect InlineEdit ColorField Stepper Slider ProgressBar Accordion Pager SearchField FilePicker UploadButton` |
 | Pickers and cards | `Chip ToggleChip ChipGroup ChoiceCard Card QrCode` |
 | Wallet | `BalanceHeader ActionButtonsRow AssetRow TransactionRow AmountInput ConfirmScreen ResultScreen` |
@@ -99,6 +99,8 @@ Every component is documented with live examples in the [Storybook](https://skid
 
 `useTelegram useInitData useThemeParams useColorScheme useViewport useSafeArea useFullscreen useBackButton useMainButton useSecondaryButton useSettingsButton useHaptics useCloudStorage useBiometrics useStarsPayment useClosingConfirmation useSwipeBehavior usePopup useQrScanner useShare (shareToStory, shareMessage, shareLink) useHomeScreen useLocation`; helpers `openLink` and `openTelegramLink` (WebApp call, `window.open` fallback)
 
+`useLocation()` returns `{ supported, granted, denied, request(): Promise<{ latitude, longitude, ... } | null>, openSettings() }` (`denied`: access was requested and refused, so offer `openSettings()`). `useBiometrics()` returns `{ supported, available, type, authenticate(reason): Promise<{ ok, token? }>, requestAccess, init, updateToken }`; every call resolves `{ ok: false }` / `false` when unsupported.
+
 Every hook feature-detects by Bot API version and returns `supported: false` (or a no-op) instead of throwing. `useCloudStorage` falls back to `localStorage`. Outside Telegram, call `mockTelegramEnv()` for preview and tests.
 
 `@tma.js/sdk` users: the kit reads `window.Telegram.WebApp`; to use a different bridge, pass a WebApp-shaped object to `registerWebApp()`.
@@ -106,6 +108,10 @@ Every hook feature-detects by Bot API version and returns `supported: false` (or
 ## Theming
 
 `themeParams` become `--tg-*` variables (no other variable layer; the kit is not tied to telegram-ui or tgui-dashboard). `data-platform="ios|android|tdesktop|web"` switches radii and fonts; safe areas are `--tg-safe-*` / `--tg-content-safe-*`. Header/background bar colors are always converted to `#RRGGBB` (`toHexColor` handles rgb, hsl, oklch). `themeContrastWarnings` flags combos under 4.5:1.
+
+### Soft variant
+
+`<AppRoot variant="soft">` opts in to a rounded, airy look: large radii, pill buttons with a blue gradient derived from the theme button/accent colors (so light and dark both work), soft card shadows, plus restyled inputs, chips, TabBar and sheets. It is scoped to `data-variant="soft"`; the default look is unchanged. `<VerifiedBadge size={16} label="Verified" />` renders the blue verified check (inline SVG; `label=""` makes it decorative; color via `--tnu-verified`).
 
 ## Security
 

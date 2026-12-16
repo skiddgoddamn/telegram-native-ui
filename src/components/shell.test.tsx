@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { AppRoot, AppShell, Sidebar, Drawer, Menu, Button, IconButton } from '../index';
+import { AppRoot, AppShell, Sidebar, VerifiedBadge, Drawer, Menu, Button, IconButton } from '../index';
 
 const sections = [
   { title: 'Work', items: [{ value: 'inbox', label: 'Inbox', icon: 'chat' as const, badge: 3 }, { value: 'tasks', label: 'Tasks', icon: 'check' as const }] },
@@ -150,5 +150,23 @@ describe('Sidebar expandable groups', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Work' }));
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByText('Top')).toBeNull();
+  });
+});
+
+describe('soft variant and VerifiedBadge', () => {
+  it('AppRoot sets data-variant only for soft', () => {
+    const { container, rerender } = render(<AppRoot>x</AppRoot>);
+    expect(container.querySelector('.tnu-root')?.hasAttribute('data-variant')).toBe(false);
+    rerender(<AppRoot variant="soft">x</AppRoot>);
+    expect(container.querySelector('.tnu-root')?.getAttribute('data-variant')).toBe('soft');
+  });
+  it('VerifiedBadge is an img with a label, size and decorative mode', () => {
+    render(<><VerifiedBadge size={20} /><VerifiedBadge label="Checked" /><VerifiedBadge label="" className="x" /></>);
+    const svgs = document.querySelectorAll('svg.tnu-verified');
+    expect(svgs[0]!.getAttribute('width')).toBe('20');
+    expect(screen.getByRole('img', { name: 'Verified' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Checked' })).toBeTruthy();
+    expect(svgs[2]!.getAttribute('aria-hidden')).toBe('true');
+    expect(svgs[2]!.hasAttribute('role')).toBe(false);
   });
 });

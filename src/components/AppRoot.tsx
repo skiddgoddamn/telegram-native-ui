@@ -28,12 +28,14 @@ export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
    * the native style is kept either way, so one app can ship both. Preset hosts can still override tokens with `theme`.
    */
   appearance?: 'telegram' | 'cabinet';
+  /** Opt-in theme variant. `'soft'`: rounded, airy look (large radii, pill buttons with a blue gradient derived from the theme button/accent colors, soft card shadows); works in light and dark. Default `'default'` leaves the look unchanged. */
+  variant?: 'default' | 'soft';
   /** Embedded mode: the root no longer forces its own font family, page background, text size or full-height; it inherits them from the host page (only the --tg-* and --tnu-* variables and components are themed). */
   embedded?: boolean;
 }
 
 /** Theme + safe-area provider. Renders one wrapper div; all updates happen via CSS variables, never a tree re-render. Copes with a late-loaded Telegram SDK. */
-export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, appearance = 'telegram', embedded, className, children, ...p }: AppRootProps) {
+export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, appearance = 'telegram', variant, embedded, className, children, ...p }: AppRootProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [inTelegram, setInTelegram] = useState(false);
   useEffect(() => onWebAppReady((app) => setInTelegram(app.initData !== '')), []);
@@ -53,7 +55,7 @@ export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = fa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [platform, scheme, syncBars, ensureContrast, themeKey, cabinet]);
   return (
-    <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-embedded={embedded ? '' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
+    <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-variant={variant === 'soft' ? 'soft' : undefined} data-embedded={embedded ? '' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
       <ToastProvider>{children}</ToastProvider>
     </div>
   );

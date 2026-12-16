@@ -1349,3 +1349,5 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-pgrid__btn:focus-visible, .tnu-pgrid__add:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
 .tnu-pgrid__add { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: var(--tnu-r-card); border: 2px dashed var(--tg-separator); color: var(--tnu-hint); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .tnu-pgrid__cell { transition: none; } }
+
+.tnu-verified { flex: none; vertical-align: -0.2em; } .tnu-verified__seal { fill: var(--tnu-verified, var(--tg-accent)); } .tnu-verified__check { stroke: #fff; }
