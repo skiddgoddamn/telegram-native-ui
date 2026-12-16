@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AppRoot, Button, Cell, Chip, Input, Page, Section, Switch, TabBar, VerifiedBadge } from '../../src';
+import { AppRoot, Button, Cell, Chip, ChipGroup, DateField, Textarea, Input, Page, Section, Switch, TabBar, VerifiedBadge } from '../../src';
 
 const meta = { title: 'Foundations/Soft variant', parameters: { docs: { description: { component: '`<AppRoot variant="soft">`: rounded, airy look with gradient pill buttons derived from the theme button and accent colors. Opt-in; the default look is unchanged.' } } } } satisfies Meta;
 export default meta;
@@ -29,5 +29,17 @@ export const ShortPage: S = { render: () => (
     <Section header="Filters"><Switch showLabel label="Show online only" checked onChange={() => {}} /></Section>
     <div style={{ display: 'flex', gap: 8 }}><Chip selected>All</Chip><Chip>Nearby</Chip></div>
     <TabBar value="a" onChange={() => {}} options={[{ value: 'a', label: 'Home', icon: 'home' }, { value: 'b', label: 'Chats', icon: 'chat' }]} />
+  </Page></AppRoot>
+) };
+
+/** Opt-in `Section padded`: fields, chip groups (`ChipGroup showLabel`) and plain content get the Cell inset instead of sitting flush against the card edge. */
+export const FormInPaddedSection: S = { render: () => (
+  <AppRoot syncBars={false}><Page>
+    <Section header="Booking" padded>
+      <Input label="Name" placeholder="Your name" />
+      <DateField label="Date" value="" onChange={() => {}} />
+      <ChipGroup showLabel label="Kind" options={[{ value: 'a', label: 'One-way' }, { value: 'b', label: 'Round trip' }]} value="a" onChange={() => {}} />
+      <Textarea label="Notes" placeholder="Anything else" />
+    </Section>
   </Page></AppRoot>
 ) };
