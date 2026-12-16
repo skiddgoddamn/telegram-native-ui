@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.41.0
+
+### Minor Changes
+
+- 8d1fe1c: Dating/profile building blocks: PhotoCarousel, ProfileCard, swipeable ProfileDeck, PhotoGridEditor (1–6 photos, reorder, main photo) and useLocation (LocationManager, Bot API 8.0)
+
 ## 0.40.1
 
 ### Patch Changes
