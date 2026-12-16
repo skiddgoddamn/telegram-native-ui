@@ -891,6 +891,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-dropzone--disabled { opacity: .5; cursor: default; } .tnu-dropzone__icon { color: var(--tnu-accent-text); } .tnu-dropzone__title { font-size: 16px; font-weight: 500; } .tnu-dropzone__hint { font-size: 13px; color: var(--tnu-hint); }
 .tnu-chipgroup { display: flex; flex-wrap: wrap; gap: 8px; }
 .tnu-chip2 { display: inline-flex; align-items: center; border-radius: 999px; background: var(--tnu-fill); color: var(--tg-text); font-size: 14px; overflow: hidden; }
+.tnu-chip2__icon { display: inline-grid; place-items: center; flex: none; line-height: 0; }
 .tnu-chip2__main { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; font: inherit; color: inherit; } button.tnu-chip2__main { cursor: pointer; }
 .tnu-chip2--removable .tnu-chip2__main { padding-inline-end: 4px; } .tnu-chip2__count { font-size: 12px; color: var(--tnu-hint); font-variant-numeric: tabular-nums; }
 .tnu-chip2__x { display: grid; place-items: center; width: 28px; height: 32px; color: var(--tnu-hint); } .tnu-chip2__x:hover { color: var(--tg-text); }
