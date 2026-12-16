@@ -64,13 +64,14 @@ export interface ChipProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'onClic
   /** Adds a separate remove (X) button. */ onRemove?: () => void; removeLabel?: string;
   /** Trailing count. */ count?: number; disabled?: boolean;
   /** `danger` marks an invalid value (a bad email in a recipients field). Default `neutral`. */ tone?: 'neutral' | 'danger';
+  /** `m` makes the pill as tall as a compact field (`--tnu-h-s`), for toolbars next to a search or a compact Select. Default `s` (content height). */ size?: 's' | 'm';
 }
 /** Pill: static, clickable, toggleable and/or removable. The remove button is a sibling of the main button, never nested inside it. */
-export function Chip({ children, icon, selected, onClick, onRemove, removeLabel = 'Remove', count, disabled, tone, className, ...p }: ChipProps) {
+export function Chip({ children, icon, selected, onClick, onRemove, removeLabel = 'Remove', count, disabled, tone, size, className, ...p }: ChipProps) {
   const interactive = onClick || selected !== undefined;
   const body = (<>{icon && <span className="tnu-chip2__icon">{renderIcon(icon, 16)}</span>}<span className="tnu-chip2__label">{children}</span>{count !== undefined && <span className="tnu-chip2__count">{count}</span>}</>);
   return (
-    <span className={cx('tnu-chip2', selected && 'tnu-chip2--on', disabled && 'tnu-chip2--disabled', tone === 'danger' && 'tnu-chip2--danger', onRemove && 'tnu-chip2--removable', className)} {...p}>
+    <span className={cx('tnu-chip2', selected && 'tnu-chip2--on', disabled && 'tnu-chip2--disabled', tone === 'danger' && 'tnu-chip2--danger', size === 'm' && 'tnu-chip2--m', onRemove && 'tnu-chip2--removable', className)} {...p}>
       {interactive
         ? <button type="button" className="tnu-chip2__main" aria-pressed={selected} disabled={disabled} onClick={() => { haptic('selection'); onClick?.(); }}>{body}</button>
         : <span className="tnu-chip2__main">{body}</span>}

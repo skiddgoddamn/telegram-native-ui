@@ -760,7 +760,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-lb__hint { flex: none; font-size: 13px; color: var(--tnu-hint); }
 .tnu-lb__grouphead { padding: 10px 16px 4px; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--tg-section-header); }
 .tnu-lb__sep { border: 0; border-top: 1px solid var(--tg-separator); margin: 4px 0; }
-.tnu-field--compact .tnu-lb__trigger { min-height: var(--tnu-h-s); font-size: 15px; } .tnu-field--compact .tnu-color__swatch { width: 24px; height: 24px; }
+.tnu-field--compact .tnu-lb__trigger { min-height: var(--tnu-h-s); font-size: 15px; }
+/* A compact field sits next to a SearchField in toolbars: same fill token, no frame. */
+.tnu-root .tnu-field--compact > .tnu-field__control { background: var(--tnu-ctl-fill); border-color: transparent; } .tnu-field--compact .tnu-color__swatch { width: 24px; height: 24px; }
 .tnu-toast--info svg { color: #8ec5ff; } .tnu-toast--warning svg { color: #ffc24b; }
 .tnu-pagehead--sticky { position: sticky; top: 0; z-index: 20; }
 .tnu-pagehead--blur { background: color-mix(in srgb, var(--tg-header-bg) 78%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); }
@@ -892,6 +894,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-chip2--removable .tnu-chip2__main { padding-inline-end: 4px; } .tnu-chip2__count { font-size: 12px; color: var(--tnu-hint); font-variant-numeric: tabular-nums; }
 .tnu-chip2__x { display: grid; place-items: center; width: 28px; height: 32px; color: var(--tnu-hint); } .tnu-chip2__x:hover { color: var(--tg-text); }
 .tnu-chip2--on { background: color-mix(in srgb, var(--tg-button) 62%, #000); color: var(--tg-button-text); } .tnu-chip2--on .tnu-chip2__count, .tnu-chip2--on .tnu-chip2__x { color: inherit; opacity: .85; }
+.tnu-chip2--m { height: var(--tnu-h-s); } .tnu-chip2--m .tnu-chip2__main { align-self: stretch; padding-inline: 16px; }
 .tnu-chip2--soft { background: var(--tnu-accent-soft); }
 .tnu-chip2--disabled { opacity: var(--tnu-disabled); } .tnu-chip2:has(:focus-visible) { outline: 2px solid var(--tg-accent); outline-offset: 2px; } .tnu-chip2 :focus-visible { outline: 0; }
 .tnu-choice { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--tg-section-bg); border: 1.5px solid transparent; border-radius: var(--tnu-r-card); cursor: pointer; transition: border-color .15s, background-color .15s; }

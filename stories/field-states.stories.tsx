@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Checkbox, Chip, Select } from '../src';
+import { Checkbox, Chip, ListboxSelect, Select, SearchBar, ToggleChip } from '../src';
 
 const meta: Meta = { title: 'Patterns/Field states', parameters: { layout: 'padded' } };
 export default meta;
@@ -27,4 +27,13 @@ export const CheckboxIndeterminate: StoryObj = {
 };
 export const ChipDanger: StoryObj = {
   render: () => <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><Chip onRemove={() => {}}>ann@example.com</Chip><Chip tone="danger" onRemove={() => {}}>not-an-email</Chip></div>,
+};
+export const ToolbarRow: StoryObj = {
+  render: () => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <SearchBar value="" onChange={() => {}} label="Search" placeholder="Search" clearLabel="Clear" />
+      <ListboxSelect compact fit label="Period" labelHidden value="all" onChange={() => {}} options={[{ value: 'all', label: 'All time' }, { value: 'week', label: 'Week' }]} />
+      <ToggleChip size="m" selected={false} onToggle={() => {}}>With media</ToggleChip>
+    </div>
+  ),
 };

@@ -61,3 +61,11 @@ describe('Chip tone', () => {
     expect(screen.getByText('bad@mail').closest('.tnu-chip2')!.className).toContain('tnu-chip2--danger');
   });
 });
+
+describe('Chip size', () => {
+  it('size="m" adds the toolbar-height class, default adds none', () => {
+    render(<AppRoot><Chip size="m">tall</Chip><Chip>plain</Chip></AppRoot>);
+    expect(screen.getByText('tall').closest('.tnu-chip2')!.className).toContain('tnu-chip2--m');
+    expect(screen.getByText('plain').closest('.tnu-chip2')!.className).not.toContain('tnu-chip2--m');
+  });
+});
