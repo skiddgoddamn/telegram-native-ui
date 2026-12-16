@@ -33,6 +33,16 @@ npm run dev
 | `telegram-native-ui/server` | `validateInitData`, `buildCsp`, `getCustomEmojiPack` |
 | `telegram-native-ui/styles.css` | единственный файл стилей |
 
+## Профили и знакомства
+
+`PhotoCarousel` (фото с точками и свайпом), `ProfileCard` (карточка анкеты: имя, возраст, общее, чипы), `ProfileDeck` (стопка карточек со свайпом: `getKey`, `getLabel`, `renderCard`, `onSwipe`, `threshold`, `onEmpty`, `empty`, подписи `label`/`likeLabel`/`skipLabel`) и `PhotoGridEditor` (1-6 фото, перестановка, главное фото). Хук `useLocation` из `telegram-native-ui/hooks` оборачивает LocationManager (Bot API 8.0).
+
+```tsx
+<ProfileDeck items={people} getKey={(p) => p.id} getLabel={(p) => p.name}
+  renderCard={(p) => <ProfileCard photos={p.photos} name={p.name} age={p.age} />}
+  onSwipe={(p, dir) => send(p.id, dir)} />
+```
+
 ## Безопасность
 
 - `validateInitData` проверяет HMAC (timing-safe) и срок `auth_date`. `initDataUnsafe` не доверять.
