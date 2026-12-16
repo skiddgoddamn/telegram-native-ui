@@ -178,7 +178,7 @@ const fmtDate = (v: string, mode: string, locale: string) => {
   } catch { return ''; }
 };
 /** Date, time or date-time input on the platform's native picker (wheel/calendar sheet on phones, popup on desktop), styled as a compact tinted chip on iOS and a plain field on Android. */
-export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({ label, error, hint, className, id, value, onChange, mode = 'date', locale, ...p }, ref) {
+export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({ label, error, hint, className, id, value, onChange, mode = 'date', locale, density, fieldClassName, fieldStyle, mono, errorId, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
   const own = useRef<HTMLInputElement | null>(null); const [cab, setCab] = useState(false);
   useEffect(() => { setCab(!!own.current?.closest('[data-appearance="cabinet"]')); }, []);
@@ -189,7 +189,7 @@ export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function D
       aria-invalid={!!error || undefined} aria-describedby={error || hint ? `${fid}-msg` : undefined} {...p} />
   );
   return (
-    <Field id={fid} label={label} error={error} hint={hint} before={<Icon name={mode === 'time' ? 'clock' : 'calendar'} size={20} />}>
+    <Field id={fid} label={label} error={error} hint={hint} density={density} fieldClassName={fieldClassName} fieldStyle={fieldStyle} mono={mono} errorId={errorId} before={<Icon name={mode === 'time' ? 'clock' : 'calendar'} size={20} />}>
       {loc ? <span className="tnu-date__wrap">{inp}{shown && <span className="tnu-date__shown" aria-hidden="true">{shown}</span>}</span> : inp}
     </Field>
   );

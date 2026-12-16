@@ -378,7 +378,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     <ListboxSelect
       options={opts.map((o) => ({ value: o.value, label: typeof o.label === 'string' ? o.label : o.value, disabled: o.disabled }))}
       value={value} label={labelText} labelHidden={typeof p.label !== 'string'} placeholder={p.placeholder} hint={p.hint} error={p.error === true ? undefined : p.error}
-      searchable={searchable === false ? false : searchable === true ? true : 'auto'} searchPlaceholder={searchPlaceholder} emptyText={emptyText} disabled={p.disabled} name={p.name} className={p.className}
+      searchable={searchable === false ? false : searchable === true ? true : 'auto'} searchPlaceholder={searchPlaceholder} emptyText={emptyText} disabled={p.disabled} name={p.name} className={p.className} compact={p.density === 'compact'}
       onChange={(v) => { setInner(v); p.onChange?.({ target: { value: v, name: p.name }, currentTarget: { value: v, name: p.name } } as unknown as ChangeEvent<HTMLSelectElement>); p.onValueChange?.(v); }} />
   );
 });
