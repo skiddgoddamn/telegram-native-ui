@@ -1,5 +1,11 @@
 # create-telegram-native-ui
 
+## 0.40.1
+
+### Patch Changes
+
+- 7bb1c6e: Select (list mode) and DateField now honour `density="compact"`: Select forwards it to ListboxSelect, DateField applies it to its field frame instead of leaking it onto the input.
+
 ## 0.40.0
 
 ### Minor Changes
