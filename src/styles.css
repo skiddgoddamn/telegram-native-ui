@@ -1365,7 +1365,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-seg { overscroll-behavior-x: contain; }
 
 .tnu-sidebar__user { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 10px; border-radius: var(--tnu-r-btn); color: var(--tg-text); text-decoration: none; text-align: start; }
-.tnu-sidebar__user:hover { background: var(--tnu-fill); } .tnu-sidebar__user:active { background: var(--tnu-pressed); }
+@media (hover: hover) { .tnu-sidebar__user:hover { background: var(--tnu-fill); } }
+.tnu-sidebar__user:active { background: var(--tnu-pressed); }
 .tnu-sidebar__user-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .tnu-sidebar__user-name { font-size: 15px; font-weight: var(--tnu-w-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tnu-sidebar__user-sub { font-size: 12px; color: var(--tg-hint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
