@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { useState } from 'react';
-import { AppRoot, DateField, MultiSelect, InlineEdit } from '../index';
+import { AppRoot, DateField, MultiSelect, InlineEdit, Select } from '../index';
 
 describe('DateField', () => {
   it('is a labelled date input and reports ISO values', () => {
@@ -65,5 +65,17 @@ describe('InlineEdit', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Required'); expect(input).toHaveAttribute('aria-invalid', 'true'); expect(fn).not.toHaveBeenCalled();
     input = screen.getByRole('textbox'); fireEvent.change(input, { target: { value: 'Fine' } }); fireEvent.blur(input);
     expect(fn).toHaveBeenCalledWith('Fine'); expect(screen.queryByRole('textbox')).toBeNull();
+  });
+});
+
+describe('density="compact"', () => {
+  it('DateField puts the compact class on its field and not an attribute on the input', () => {
+    const { container } = render(<DateField label="D" value="" onChange={() => {}} density="compact" />);
+    expect(container.querySelector('.tnu-field--compact')).not.toBeNull();
+    expect(container.querySelector('input')).not.toHaveAttribute('density');
+  });
+  it('Select in list mode forwards compact to the listbox trigger', () => {
+    const { container } = render(<AppRoot><Select picker="listbox" density="compact" aria-label="S" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A' }]} /></AppRoot>);
+    expect(container.querySelector('.tnu-lb.tnu-field--compact')).not.toBeNull();
   });
 });
