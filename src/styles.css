@@ -1264,6 +1264,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-seg.tnu-seg--scroll { min-width: 0; max-width: 100%; }
 /* iOS zooms the page on focus when a text field is under 16px. */
 @media (pointer: coarse) { .tnu-root .tnu-composer__input, .tnu-root .tnu-slh__input { font-size: 16px; } }
+@media (max-width: 640px) { .tnu-seg--fit { width: 100%; } }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg { grid-auto-columns: minmax(max-content, 1fr); border-radius: 12px; background: color-mix(in srgb, var(--tg-text) 8%, transparent); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__body > .tnu-seg { background: transparent; border-radius: 0; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg--scroll { display: grid; gap: 0; }
@@ -1371,3 +1372,5 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-sidebar__user-name { font-size: 15px; font-weight: var(--tnu-w-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tnu-sidebar__user-sub { font-size: 12px; color: var(--tg-hint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tnu-sidebar--rail .tnu-sidebar__user { justify-content: center; padding: 6px 0; } .tnu-sidebar--rail .tnu-sidebar__user-text { display: none; }
+/* A `fit` segmented control with many options (the scrolling variant) sizes each item to its label instead of stretching them all to the widest one. */
+.tnu-seg--fit.tnu-seg--scroll { grid-auto-columns: auto; }

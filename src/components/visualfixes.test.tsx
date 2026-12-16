@@ -80,6 +80,7 @@ describe('controls inside a section card', () => {
   it('segmented control has one unified look, with a thumb that follows the active item and a fit modifier', () => {
     expect(css).toMatch(/\.tnu-seg--fit \{ width: max-content; \}/);
     expect(css).toMatch(/\.tnu-seg \{ grid-auto-columns: minmax\(max-content, 1fr\); border-radius: 12px; background: color-mix\(in srgb, var\(--tg-text\) 8%/);
+    expect(css).toMatch(/\.tnu-seg--fit\.tnu-seg--scroll \{ grid-auto-columns: auto; \}/);
     const { container } = render(<SegmentedControl fit label="S" value="b" onChange={() => {}} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
     expect(container.querySelector('.tnu-seg--fit')).not.toBeNull(); expect(container.querySelector('.tnu-seg__thumb')).not.toBeNull();
   });
