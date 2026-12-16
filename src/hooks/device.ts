@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWebAppState } from './core';
-import { canVibrate, getWebApp, haptic, supports } from './webapp';
+import { canVibrate, getWebApp, haptic, supports, type LocationData } from './webapp';
 
 /** Haptics; every method is a no-op outside Telegram or on clients without HapticFeedback (Bot API 6.1). */
 export function useHaptics() {
@@ -54,6 +54,30 @@ export function useBiometrics() {
     authenticate: (reason?: string) => new Promise<{ ok: boolean; token?: string }>((res) => { const b = m(); if (!b) return res({ ok: false }); b.authenticate({ reason }, (ok, token) => res({ ok, token })); }),
     updateToken: (token: string) => new Promise<boolean>((res) => { const b = m(); if (!b) return res(false); b.updateBiometricToken(token, res); }),
   };
+}
+
+/** Location (Bot API 8.0). No navigator.geolocation fallback: outside Telegram `request()` resolves null. Never throws. */
+export function useLocation() {
+  const state = useWebAppState((a) => {
+    const l = a.LocationManager;
+    return { supported: supports('8.0') && !!l, inited: !!l?.isInited, available: !!l?.isLocationAvailable, granted: !!l?.isAccessGranted, requested: !!l?.isAccessRequested };
+  }, ['locationManagerUpdated'], { supported: false, inited: false, available: false, granted: false, requested: false });
+  const m = () => (supports('8.0') ? getWebApp()?.LocationManager : undefined);
+  const init = () => new Promise<boolean>((res) => {
+    const l = m();
+    if (!l) return res(false);
+    if (l.isInited) return res(true);
+    try { l.init(() => res(true)); } catch { res(false); }
+  });
+  const request = async (): Promise<LocationData | null> => {
+    try {
+      if (!(await init())) return null;
+      const l = m();
+      if (!l) return null;
+      return await new Promise<LocationData | null>((res) => { try { l.getLocation((d) => res(d ?? null)); } catch { res(null); } });
+    } catch { return null; }
+  };
+  return { ...state, init, request, openSettings: () => { try { m()?.openSettings(); } catch { /* ignore */ } } };
 }
 
 export type InvoiceStatus = 'paid' | 'cancelled' | 'failed' | 'pending' | 'unsupported';

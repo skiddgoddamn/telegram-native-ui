@@ -76,6 +76,7 @@ Wrap your screens in `<AppRoot>` (it applies the theme and syncs the header/back
 | Shell and chrome | `AppShell Sidebar PageHeader Alert JumpButton` |
 | Flows | `Paywall (Stars) Onboarding PermissionPrompt` |
 | Data (`/data`) | `StatCard StatGrid Delta Sparkline AreaChart Funnel DataTable MasterDetail` |
+| Profiles | `PhotoCarousel ProfileCard ProfileDeck PhotoGridEditor` (dating/profile building blocks: photo carousel, card, swipeable deck with like/skip, 1-6 photo grid with reorder and main photo) |
 | Stickers (`/sticker`) | `Sticker CustomEmoji` |
 
 `Composer` is built for agent chats: hold-to-record (slide left cancels, slide up locks), `hasAttachments`, `running` + `onStop`, `maxVoiceMs`, `handle.stopRecording()`.
@@ -96,7 +97,7 @@ Every component is documented with live examples in the [Storybook](https://skid
 
 ## Hooks
 
-`useTelegram useInitData useThemeParams useColorScheme useViewport useSafeArea useFullscreen useBackButton useMainButton useSecondaryButton useSettingsButton useHaptics useCloudStorage useBiometrics useStarsPayment useClosingConfirmation useSwipeBehavior usePopup useQrScanner useShare useHomeScreen`
+`useTelegram useInitData useThemeParams useColorScheme useViewport useSafeArea useFullscreen useBackButton useMainButton useSecondaryButton useSettingsButton useHaptics useCloudStorage useBiometrics useStarsPayment useClosingConfirmation useSwipeBehavior usePopup useQrScanner useShare useHomeScreen useLocation`
 
 Every hook feature-detects by Bot API version and returns `supported: false` (or a no-op) instead of throwing. `useCloudStorage` falls back to `localStorage`. Outside Telegram, call `mockTelegramEnv()` for preview and tests.
 

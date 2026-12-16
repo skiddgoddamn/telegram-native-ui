@@ -14,3 +14,4 @@ export * from './dialogs';
 export * from './inputs';
 export * from './pickers';
 export * from './sessions';
+export * from './profile';

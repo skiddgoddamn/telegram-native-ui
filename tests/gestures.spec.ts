@@ -177,3 +177,19 @@ test.describe('session list touch', () => {
     await expect(page.locator('.tnu-slh__proj')).toContainText('web');
   });
 });
+
+test.describe('profile deck', () => {
+  test('mouse drag 200px right swipes the top card and reveals the next', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/iframe.html?id=patterns-profile--deck-logged&viewMode=story&globals=host:platform');
+    await page.waitForSelector('.tnu-deck__card--top');
+    await expect(page.locator('.tnu-deck__card--top')).toContainText('Anna, 24');
+    const b = (await page.locator('.tnu-deck__card--top').boundingBox())!;
+    const x = b.x + b.width / 2, y = b.y + b.height * 0.6;
+    await page.mouse.move(x, y); await page.mouse.down();
+    await page.mouse.move(x + 100, y + 4, { steps: 8 }); await page.mouse.move(x + 200, y + 6, { steps: 8 });
+    await page.mouse.up();
+    await expect(page.locator('.tnu-deck__card--top')).toContainText('Ben, 28');
+    await expect(page.getByTestId('log')).toHaveText('anna:right');
+  });
+});

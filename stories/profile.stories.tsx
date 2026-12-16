@@ -1,0 +1,57 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import { Button, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, type GridPhoto } from '../src';
+import { mockTelegramEnv, useLocation } from '../src/hooks';
+
+const meta: Meta = { title: 'Patterns/Profile', parameters: { layout: 'centered' } };
+export default meta;
+type S = StoryObj;
+
+// Local SVG data URIs only: Storybook and the kit run under a strict CSP.
+const svg = (bg: string, label: string) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="${bg}"/><text x="300" y="410" font-size="64" text-anchor="middle" fill="#fff" font-family="sans-serif">${label}</text></svg>`)}`;
+const photos = [
+  { src: svg('#2f80ed', '1'), alt: 'First photo' },
+  { src: svg('#27ae60', '2'), alt: 'Second photo' },
+  { src: svg('#eb5757', '3'), alt: 'Third photo' },
+];
+
+export const Carousel: S = { render: () => <div style={{ width: 320 }}><PhotoCarousel photos={photos} /></div> };
+export const CarouselSinglePhoto: S = { render: () => <div style={{ width: 320 }}><PhotoCarousel photos={photos.slice(0, 1)} aspect="1/1" /></div> };
+export const CarouselEmpty: S = { render: () => <div style={{ width: 320 }}><PhotoCarousel photos={[]} aspect="4/5" placeholder={<span>No photos yet</span>} /></div> };
+
+const people = [
+  { id: 'anna', name: 'Anna', age: 24, city: 'Berlin, 3 km', bg: '#2f80ed', chips: ['Hiking', 'Jazz', 'Coffee'] },
+  { id: 'ben', name: 'Ben', age: 28, city: 'Hamburg, 12 km', bg: '#27ae60', chips: ['Chess', 'Cycling'] },
+  { id: 'carla', name: 'Carla', age: 26, city: 'Berlin, 5 km', bg: '#eb5757', chips: ['Films', 'Yoga'] },
+  { id: 'dan', name: 'Dan', age: 31, city: 'Potsdam, 20 km', bg: '#9b51e0', chips: ['Cooking', 'Travel'] },
+  { id: 'eva', name: 'Eva', age: 23, city: 'Berlin, 1 km', bg: '#f2994a', chips: ['Music', 'Art'] },
+];
+type Person = (typeof people)[number];
+const card = (p: Person) => <ProfileCard photos={[{ src: svg(p.bg, p.name), alt: p.name }, { src: svg('#4f4f4f', p.name), alt: `${p.name} 2` }]} name={p.name} age={p.age} subtitle={p.city} highlights="3 shared interests: Jazz, Coffee, Hiking" chips={p.chips} />;
+
+export const Card: S = { render: () => <div style={{ width: 340 }}>{card(people[0]!)}</div> };
+export const Deck: S = { render: () => <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+export const DeckEmpty: S = { render: () => <div style={{ width: 340 }}><ProfileDeck<Person> items={[]} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+export const DeckLogged: S = { render: () => { const [log, setLog] = useState(''); return <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={(p, d) => setLog(`${p.id}:${d}`)} /><div data-testid="log">{log}</div></div>; } };
+
+const gridAll: GridPhoto[] = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `g${n}`, src: svg(['#2f80ed', '#27ae60', '#eb5757', '#9b51e0', '#f2994a', '#4f4f4f'][n - 1]!, String(n)) }));
+const GridDemo = ({ initial }: { initial: GridPhoto[] }) => {
+  const [list, setList] = useState(initial);
+  return (
+    <div style={{ width: 340 }}>
+      <PhotoGridEditor photos={list} onAdd={(files) => setList((l) => [...l, ...files.map((f, i) => ({ id: `n${Date.now()}${i}`, src: svg('#828282', f.name.slice(0, 6)) }))])}
+        onRemove={(id) => setList((l) => l.filter((p) => p.id !== id))} onReorder={(ids) => setList((l) => ids.map((id) => l.find((p) => p.id === id)!))} />
+    </div>
+  );
+};
+export const GridEmpty: S = { render: () => <GridDemo initial={[]} /> };
+export const GridThree: S = { render: () => <GridDemo initial={gridAll.slice(0, 3)} /> };
+export const GridFull: S = { render: () => <GridDemo initial={gridAll} /> };
+export const GridUploadingAndError: S = { render: () => <GridDemo initial={[gridAll[0]!, { ...gridAll[1]!, uploading: true }, { ...gridAll[2]!, error: true }]} /> };
+
+function LocationDemo() {
+  const loc = useLocation();
+  const [out, setOut] = useState('');
+  return <div style={{ width: 320 }}><Button onClick={async () => setOut(JSON.stringify(await loc.request()))}>Request location</Button><div data-testid="location">{out}</div></div>;
+}
+export const LocationRequest: S = { render: () => { mockTelegramEnv({ version: '8.0', location: { granted: true, data: { latitude: 55.75, longitude: 37.62 } } }); return <LocationDemo />; } };
