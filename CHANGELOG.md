@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.51.1
+
+### Patch Changes
+
+- 2848d35: A `fit` SegmentedControl with more than 5 options sizes each item to its label instead of making all items as wide as the longest one, and on phones it scrolls inside its row instead of overflowing it.
+
 ## 0.51.0
 
 ### Minor Changes
