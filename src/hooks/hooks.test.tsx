@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { mockTelegramEnv } from './mock';
-import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen, usePopup, useLocation } from './index';
+import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen, usePopup, useLocation, useVisualViewport } from './index';
 
 describe('hooks outside Telegram', () => {
   it('useTelegram is not a TMA and does not throw', () => {
@@ -170,5 +170,22 @@ describe('links and shareLink', () => {
     renderHook(() => useShare()).result.current.shareLink('https://x.y/?a=1', 'hi there');
     expect(a.openTelegramLink).toHaveBeenLastCalledWith('https://t.me/share/url?url=https%3A%2F%2Fx.y%2F%3Fa%3D1&text=hi%20there');
     registerWebApp(undefined); open.mockRestore();
+  });
+});
+
+describe('useVisualViewport', () => {
+  it('writes --tnu-vvh and --tnu-vvt and cleans up', () => {
+    const listeners: Record<string, () => void> = {};
+    const vv = { height: 500.4, offsetTop: 20, addEventListener: (e: string, f: () => void) => { listeners[e] = f; }, removeEventListener: vi.fn() };
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv });
+    const { result, unmount } = renderHook(() => useVisualViewport());
+    expect(document.documentElement.style.getPropertyValue('--tnu-vvh')).toBe('500px');
+    expect(result.current).toEqual({ height: 500, offsetTop: 20 });
+    vv.height = 300;
+    act(() => listeners.resize!());
+    expect(document.documentElement.style.getPropertyValue('--tnu-vvh')).toBe('300px');
+    unmount();
+    expect(document.documentElement.style.getPropertyValue('--tnu-vvh')).toBe('');
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: undefined });
   });
 });
