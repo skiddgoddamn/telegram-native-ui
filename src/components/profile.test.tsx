@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
@@ -169,5 +169,41 @@ describe('PhotoGridEditor', () => {
     pick(container, [f]);
     expect(onReject).toHaveBeenCalledWith([f], 'type');
     expect(onAdd).not.toHaveBeenCalled();
+  });
+  it('gives each cell button a distinguishable description', () => {
+    W(<PhotoGridEditor photos={G(['a', 'b'])} onAdd={noop} onRemove={noop} onReorder={noop} />);
+    const [r0, r1] = screen.getAllByRole('button', { name: 'Remove photo' });
+    expect(r0).toHaveAccessibleDescription('Photo 1');
+    expect(r1).toHaveAccessibleDescription('Photo 2');
+  });
+  describe('long-press drag', () => {
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+    const cell = (c: HTMLElement, i: number) => c.querySelector<HTMLElement>(`[data-tnu-cell="${i}"]`)!;
+    it('lost capture after long-press ends the drag without reordering', () => {
+      const onReorder = vi.fn();
+      const { container } = W(<PhotoGridEditor photos={G(['a', 'b', 'c'])} onAdd={noop} onRemove={noop} onReorder={onReorder} />);
+      fireEvent.pointerDown(cell(container, 0), { pointerId: 1, clientX: 5, clientY: 5 });
+      act(() => { vi.advanceTimersByTime(400); });
+      expect(cell(container, 0).className).toContain('tnu-pgrid__cell--drag');
+      expect(container.querySelector('.tnu-pgrid')!.className).toContain('tnu-pgrid--dragging');
+      fireEvent.lostPointerCapture(cell(container, 0), { pointerId: 1 });
+      expect(cell(container, 0).className).not.toContain('tnu-pgrid__cell--drag');
+      fireEvent.pointerUp(cell(container, 2), { pointerId: 1 });
+      expect(onReorder).not.toHaveBeenCalled();
+    });
+    it('cancel during drag does not reorder; early move keeps scrolling', () => {
+      const onReorder = vi.fn();
+      const { container } = W(<PhotoGridEditor photos={G(['a', 'b', 'c'])} onAdd={noop} onRemove={noop} onReorder={onReorder} />);
+      fireEvent.pointerDown(cell(container, 0), { pointerId: 1, clientX: 5, clientY: 5 });
+      fireEvent.pointerMove(cell(container, 0), { pointerId: 1, clientX: 40, clientY: 5 });
+      act(() => { vi.advanceTimersByTime(400); });
+      expect(cell(container, 0).className).not.toContain('tnu-pgrid__cell--drag');
+      fireEvent.pointerDown(cell(container, 1), { pointerId: 2, clientX: 5, clientY: 5 });
+      act(() => { vi.advanceTimersByTime(400); });
+      fireEvent.pointerCancel(cell(container, 1), { pointerId: 2 });
+      expect(onReorder).not.toHaveBeenCalled();
+      expect(cell(container, 1).className).not.toContain('tnu-pgrid__cell--drag');
+    });
   });
 });

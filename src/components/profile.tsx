@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { cx } from './util';
 import { Chip } from './pickers';
@@ -203,9 +203,18 @@ const moved = (ids: string[], from: number, to: number) => { const a = ids.slice
 /** Profile photo manager: 3x2 grid, first photo is the large main one. Reorder by long-press and drag or with the per-photo buttons. */
 export function PhotoGridEditor({ photos, max = 6, min = 1, onAdd, onRemove, onReorder, onReject, accept = GRID_ACCEPT, labels, className }: PhotoGridEditorProps) {
   const input = useRef<HTMLInputElement>(null);
-  const gesture = useRef<{ from: number; x: number; y: number; timer: number; active: boolean } | null>(null);
+  const gesture = useRef<{ from: number; over: number; x: number; y: number; timer: number; active: boolean; pid: number; el: HTMLElement } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const uid = useId();
   const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
   useEffect(() => () => window.clearTimeout(gesture.current?.timer), []);
+  // Once the long-press has fired, stop the browser from turning the finger move into a scroll.
+  useEffect(() => {
+    const el = root.current; if (!el) return;
+    const stop = (e: TouchEvent) => { if (gesture.current?.active && e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchmove', stop, { passive: false });
+    return () => el.removeEventListener('touchmove', stop);
+  }, []);
   const ids = photos.map((p) => p.id);
   const L = { add: 'Add photo', remove: 'Remove photo', main: 'Main', moveLeft: 'Move left', moveRight: 'Move right', makeMain: 'Make main', ...labels };
   const reorder = (from: number, to: number) => { if (from === to || to < 0 || to >= ids.length) return; haptic('selection'); onReorder(moved(ids, from, to)); };
@@ -220,36 +229,42 @@ export function PhotoGridEditor({ photos, max = 6, min = 1, onAdd, onRemove, onR
   };
   const down = (e: PointerEvent<HTMLElement>, i: number) => {
     if (photos.length < 2 || (e.target as HTMLElement).closest('button')) return;
-    const g = { from: i, x: e.clientX, y: e.clientY, active: false, timer: 0 };
+    end(false);
+    const el = e.currentTarget;
+    const g = { from: i, over: i, x: e.clientX, y: e.clientY, active: false, timer: 0, pid: e.pointerId, el };
     g.timer = window.setTimeout(() => { g.active = true; haptic('medium'); setDrag({ from: i, over: i }); }, 350);
     gesture.current = g;
+    try { el.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
   };
   const move = (e: PointerEvent<HTMLElement>) => {
     const g = gesture.current; if (!g) return;
-    if (!g.active) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) { window.clearTimeout(g.timer); gesture.current = null; } return; }
+    if (e.pointerId !== g.pid) return;
+    if (!g.active) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) end(false); return; }
     const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-tnu-cell]');
     const over = cell ? Number(cell.dataset.tnuCell) : NaN;
-    if (!Number.isNaN(over)) setDrag((d) => (d && d.over !== over ? { ...d, over } : d));
+    if (!Number.isNaN(over)) { g.over = over; setDrag((d) => (d && d.over !== over ? { ...d, over } : d)); }
   };
   const end = (commit: boolean) => {
     const g = gesture.current; gesture.current = null;
     if (!g) return;
     window.clearTimeout(g.timer);
-    if (g.active) { if (commit && drag) reorder(drag.from, drag.over); setDrag(null); }
+    try { if (g.el.hasPointerCapture(g.pid)) g.el.releasePointerCapture(g.pid); } catch { /* already released */ }
+    if (g.active) { if (commit) reorder(g.from, g.over); setDrag(null); }
   };
   return (
-    <div className={cx('tnu-pgrid', className)}>
+    <div ref={root} className={cx('tnu-pgrid', drag && 'tnu-pgrid--dragging', className)}>
       {photos.map((p, i) => (
         <div key={p.id} data-tnu-cell={i} className={cx('tnu-pgrid__cell', i === 0 && 'tnu-pgrid__cell--main', p.error && 'tnu-pgrid__cell--error', drag?.from === i && 'tnu-pgrid__cell--drag', drag && drag.over === i && drag.from !== i && 'tnu-pgrid__cell--over')}
-          onPointerDown={(e) => down(e, i)} onPointerMove={move} onPointerUp={() => end(true)} onPointerCancel={() => end(false)}>
+          onPointerDown={(e) => down(e, i)} onPointerMove={move} onPointerUp={() => end(true)} onPointerCancel={() => end(false)} onLostPointerCapture={() => end(false)}>
           <img className="tnu-pgrid__img" src={p.src} alt="" draggable={false} />
           {i === 0 && <span className="tnu-pgrid__badge">{L.main}</span>}
           {p.uploading && <span className="tnu-pgrid__busy"><Spinner size={24} /></span>}
+          <span id={`${uid}-n${i}`} className="tnu-pgrid__sr">{`Photo ${i + 1}`}</span>
           <div className="tnu-pgrid__tools">
-            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.makeMain} onClick={() => reorder(i, 0)}><Icon name="star" size={14} /></button>}
-            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveLeft} onClick={() => reorder(i, i - 1)}><Icon name="chevron-left" size={14} /></button>}
-            {i < photos.length - 1 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveRight} onClick={() => reorder(i, i + 1)}><Icon name="chevron-right" size={14} /></button>}
-            <button type="button" className="tnu-pgrid__btn tnu-pgrid__btn--danger" aria-label={L.remove} disabled={photos.length <= min} onClick={() => { haptic('light'); onRemove(p.id); }}><Icon name="close" size={14} /></button>
+            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.makeMain} aria-describedby={`${uid}-n${i}`} onClick={() => reorder(i, 0)}><Icon name="star" size={14} /></button>}
+            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveLeft} aria-describedby={`${uid}-n${i}`} onClick={() => reorder(i, i - 1)}><Icon name="chevron-left" size={14} /></button>}
+            {i < photos.length - 1 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveRight} aria-describedby={`${uid}-n${i}`} onClick={() => reorder(i, i + 1)}><Icon name="chevron-right" size={14} /></button>}
+            <button type="button" className="tnu-pgrid__btn tnu-pgrid__btn--danger" aria-label={L.remove} aria-describedby={`${uid}-n${i}`} disabled={photos.length <= min} onClick={() => { haptic('light'); onRemove(p.id); }}><Icon name="close" size={14} /></button>
           </div>
         </div>
       ))}
