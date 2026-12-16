@@ -35,7 +35,7 @@ npm run dev
 
 ## Профили и знакомства
 
-`PhotoCarousel` (фото с точками и свайпом), `ProfileCard` (карточка анкеты: имя, возраст, общее, чипы), `ProfileDeck` (стопка карточек со свайпом: `getKey`, `getLabel`, `renderCard`, `onSwipe`, `threshold`, `onEmpty`, `empty`, подписи `label`/`likeLabel`/`skipLabel`) и `PhotoGridEditor` (1-6 фото, перестановка, главное фото). Хук `useLocation` из `telegram-native-ui/hooks` оборачивает LocationManager (Bot API 8.0).
+`PhotoCarousel` (фото с сегментными полосками и тапом по краям), `ProfileCard` (карточка анкеты: имя, возраст, общее, чипы), `ProfileDeck` (стопка карточек со свайпом: `getKey`, `getLabel`, `renderCard`, `onSwipe`, `threshold`, `onEmpty`, `empty`, подписи `label`/`likeLabel`/`skipLabel`) и `PhotoGridEditor` (1-6 фото, перестановка, главное фото). Хук `useLocation` из `telegram-native-ui/hooks` оборачивает LocationManager (Bot API 8.0).
 
 ```tsx
 <ProfileDeck items={people} getKey={(p) => p.id} getLabel={(p) => p.name}

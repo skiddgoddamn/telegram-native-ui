@@ -141,14 +141,27 @@ describe('PhotoGridEditor', () => {
   it('make main reorders', () => {
     const onReorder = vi.fn();
     W(<PhotoGridEditor photos={G(['a', 'b', 'c'])} onAdd={noop} onRemove={noop} onReorder={onReorder} />);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Make main' })[1]!);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Photo actions' })[2]!);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Make main' }));
     expect(onReorder).toHaveBeenCalledWith(['c', 'a', 'b']);
   });
   it('move right swaps neighbours', () => {
     const onReorder = vi.fn();
     W(<PhotoGridEditor photos={G(['a', 'b', 'c'])} onAdd={noop} onRemove={noop} onReorder={onReorder} />);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Move right' })[0]!);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Photo actions' })[0]!);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move right' }));
     expect(onReorder).toHaveBeenCalledWith(['b', 'a', 'c']);
+  });
+  it('menu omits inapplicable actions', () => {
+    W(<PhotoGridEditor photos={G(['a', 'b', 'c'])} onAdd={noop} onRemove={noop} onReorder={noop} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Photo actions' })[1]!);
+    expect(screen.getByRole('menuitem', { name: 'Make main' })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: 'Move left' })).toBeNull();
+    expect(screen.getByRole('menuitem', { name: 'Move right' })).toBeTruthy();
+  });
+  it('photo label is overridable', () => {
+    W(<PhotoGridEditor photos={G(['a', 'b'])} onAdd={noop} onRemove={noop} onReorder={noop} labels={{ photo: (i) => `Фото ${i + 1}` }} />);
+    expect(screen.getAllByRole('button', { name: 'Remove photo' })[0]).toHaveAccessibleDescription('Фото 1');
   });
   it('remove disabled at min', () => {
     W(<PhotoGridEditor photos={G(['a'])} onAdd={noop} onRemove={noop} onReorder={noop} />);

@@ -145,9 +145,10 @@ describe('useLocation', () => {
     expect(data).toBeNull();
     expect(result.current.granted).toBe(false);
   });
-  it('old client', () => {
+  it('old client', async () => {
     mockTelegramEnv({ version: '7.10' });
     const { result } = renderHook(() => useLocation());
     expect(result.current.supported).toBe(false);
+    await expect(result.current.request()).resolves.toBeNull();
   });
 });

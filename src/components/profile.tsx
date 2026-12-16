@@ -5,6 +5,7 @@ import { cx } from './util';
 import { Chip } from './pickers';
 import { IconButton, Spinner } from './primitives';
 import { Icon } from './icons';
+import { Menu } from './overlays';
 
 /* ---------- PhotoCarousel ---------- */
 export interface PhotoCarouselProps {
@@ -79,7 +80,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
       </div>
       <div className="tnu-profile__info">
         {onOpen ? <button type="button" className="tnu-profile__open" onClick={onOpen}>{body}</button> : body}
-        {chips && chips.length > 0 && <div className="tnu-profile__chips">{chips.map((c) => <Chip key={c}>{c}</Chip>)}</div>}
+        {chips && chips.length > 0 && <div className="tnu-profile__chips">{chips.map((c, ci) => <Chip key={`${ci}-${c}`}>{c}</Chip>)}</div>}
         {footer}
       </div>
     </article>
@@ -186,7 +187,7 @@ export interface PhotoGridEditorProps {
   onAdd: (files: File[]) => void; onRemove: (id: string) => void; onReorder: (ids: string[]) => void;
   /** Files that were not added: wrong type, or over the `max` limit. */ onReject?: (files: File[], reason: 'limit' | 'type') => void;
   /** Same syntax as `<input accept>`. Default `image/jpeg,image/png,image/webp,image/heic`. */ accept?: string;
-  labels?: { add?: string; remove?: string; main?: string; moveLeft?: string; moveRight?: string; makeMain?: string };
+  labels?: { add?: string; remove?: string; main?: string; moveLeft?: string; moveRight?: string; makeMain?: string; actions?: string; photo?: (i: number) => string };
   className?: string;
 }
 const GRID_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic';
@@ -216,7 +217,7 @@ export function PhotoGridEditor({ photos, max = 6, min = 1, onAdd, onRemove, onR
     return () => el.removeEventListener('touchmove', stop);
   }, []);
   const ids = photos.map((p) => p.id);
-  const L = { add: 'Add photo', remove: 'Remove photo', main: 'Main', moveLeft: 'Move left', moveRight: 'Move right', makeMain: 'Make main', ...labels };
+  const L = { add: 'Add photo', remove: 'Remove photo', main: 'Main', moveLeft: 'Move left', moveRight: 'Move right', makeMain: 'Make main', actions: 'Photo actions', photo: (i: number) => `Photo ${i + 1}`, ...labels };
   const reorder = (from: number, to: number) => { if (from === to || to < 0 || to >= ids.length) return; haptic('selection'); onReorder(moved(ids, from, to)); };
   const take = (list: FileList | null) => {
     const files = [...(list ?? [])]; if (!files.length) return;
@@ -259,11 +260,15 @@ export function PhotoGridEditor({ photos, max = 6, min = 1, onAdd, onRemove, onR
           <img className="tnu-pgrid__img" src={p.src} alt="" draggable={false} />
           {i === 0 && <span className="tnu-pgrid__badge">{L.main}</span>}
           {p.uploading && <span className="tnu-pgrid__busy"><Spinner size={24} /></span>}
-          <span id={`${uid}-n${i}`} className="tnu-pgrid__sr">{`Photo ${i + 1}`}</span>
+          <span id={`${uid}-n${i}`} className="tnu-pgrid__sr">{L.photo(i)}</span>
           <div className="tnu-pgrid__tools">
-            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.makeMain} aria-describedby={`${uid}-n${i}`} onClick={() => reorder(i, 0)}><Icon name="star" size={14} /></button>}
-            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveLeft} aria-describedby={`${uid}-n${i}`} onClick={() => reorder(i, i - 1)}><Icon name="chevron-left" size={14} /></button>}
-            {i < photos.length - 1 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveRight} aria-describedby={`${uid}-n${i}`} onClick={() => reorder(i, i + 1)}><Icon name="chevron-right" size={14} /></button>}
+            {(i > 0 || i < photos.length - 1) && (
+              <Menu label={L.actions} align="end" items={[
+                ...(i > 0 ? [{ label: L.makeMain, icon: 'star', onSelect: () => reorder(i, 0) }] : []),
+                ...(i > 1 ? [{ label: L.moveLeft, icon: 'chevron-left', onSelect: () => reorder(i, i - 1) }] : []),
+                ...(i < photos.length - 1 ? [{ label: L.moveRight, icon: 'chevron-right', onSelect: () => reorder(i, i + 1) }] : []),
+              ]} trigger={(t) => <button type="button" className="tnu-pgrid__btn" aria-label={L.actions} aria-describedby={`${uid}-n${i}`} {...t}><Icon name="more" size={14} /></button>} />
+            )}
             <button type="button" className="tnu-pgrid__btn tnu-pgrid__btn--danger" aria-label={L.remove} aria-describedby={`${uid}-n${i}`} disabled={photos.length <= min} onClick={() => { haptic('light'); onRemove(p.id); }}><Icon name="close" size={14} /></button>
           </div>
         </div>
