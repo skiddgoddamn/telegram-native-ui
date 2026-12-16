@@ -1262,3 +1262,19 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 /* ListboxSelect fit: content-width trigger for inline toolbars. */
 .tnu-lb--fit { display: inline-flex; flex-direction: column; width: auto; max-width: 100%; vertical-align: middle; }
 .tnu-lb--fit > .tnu-field__control { width: auto; }
+
+/* ---------- Profile ---------- */
+/* PhotoCarousel */
+.tnu-carousel { position: relative; width: 100%; overflow: hidden; border-radius: var(--tnu-r-card); background: color-mix(in srgb, var(--tg-text) 8%, var(--tg-secondary-bg)); aspect-ratio: 3 / 4; }
+.tnu-carousel--1x1 { aspect-ratio: 1 / 1; }
+.tnu-carousel--4x5 { aspect-ratio: 4 / 5; }
+.tnu-carousel__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.tnu-carousel__img--off { visibility: hidden; }
+.tnu-carousel__empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tnu-hint); }
+.tnu-carousel__bars { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 4px; pointer-events: none; }
+.tnu-carousel__bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.4); box-shadow: 0 0 2px rgba(0,0,0,.25); transition: background-color .2s var(--tnu-ease); }
+.tnu-carousel__bar--on { background: #fff; }
+.tnu-carousel__zone { position: absolute; top: 0; bottom: 0; width: 33.34%; background: transparent; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tnu-carousel__zone--prev { left: 0; }
+.tnu-carousel__zone--next { right: 0; }
+.tnu-carousel__zone:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: -2px; }
