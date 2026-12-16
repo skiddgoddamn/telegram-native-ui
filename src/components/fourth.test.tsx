@@ -37,6 +37,31 @@ describe('buttons and fields', () => {
     const { container } = render(<><Badge count={3} tone="warning" /><SegmentedControl label="S" value="v0" onChange={() => {}} options={opts} /><Section header="Only a header" /></>);
     expect(container.querySelector('.tnu-badge--warning')).not.toBeNull(); expect(container.querySelector('.tnu-seg--scroll')).not.toBeNull(); expect(container.querySelector('.tnu-section__body')).toBeNull();
   });
+  it('SegmentedControl overflow: wheel scrolls sideways, edge flags, reveals neighbours', () => {
+    const opts = Array.from({ length: 8 }, (_, i) => ({ value: `v${i}`, label: `Opt ${i}` }));
+    const { container, rerender } = render(<SegmentedControl label="S" value="v0" onChange={() => {}} options={opts} />);
+    const g = container.querySelector('.tnu-seg') as HTMLElement;
+    const dim = (el: HTMLElement, p: string, v: number) => Object.defineProperty(el, p, { configurable: true, value: v });
+    dim(g, 'scrollWidth', 800); dim(g, 'clientWidth', 200);
+    g.querySelectorAll<HTMLElement>('[role="radio"]').forEach((b, k) => { dim(b, 'offsetLeft', k * 100); dim(b, 'offsetWidth', 100); });
+    g.scrollTo = vi.fn() as never;
+    fireEvent.scroll(g);
+    expect(g).toHaveAttribute('data-more-r'); expect(g).not.toHaveAttribute('data-more-l');
+    const down = new WheelEvent('wheel', { deltaY: 50, cancelable: true, bubbles: true }); g.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true); expect(g.scrollLeft).toBe(50);
+    const up = new WheelEvent('wheel', { deltaY: -500, cancelable: true, bubbles: true }); g.dispatchEvent(up);
+    expect(g.scrollLeft).toBe(0);
+    const edge = new WheelEvent('wheel', { deltaY: -10, cancelable: true, bubbles: true }); g.dispatchEvent(edge);
+    expect(edge.defaultPrevented).toBe(false);
+    rerender(<SegmentedControl label="S" value="v3" onChange={() => {}} options={opts} />);
+    expect(g.scrollTo).toHaveBeenCalledWith({ left: 250, behavior: 'smooth' });
+  });
+  it('SegmentedControl without overflow leaves wheel alone', () => {
+    const { container } = render(<SegmentedControl label="S" value="a" onChange={() => {}} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
+    const g = container.querySelector('.tnu-seg') as HTMLElement;
+    const w = new WheelEvent('wheel', { deltaY: 40, cancelable: true, bubbles: true }); g.dispatchEvent(w);
+    expect(w.defaultPrevented).toBe(false); expect(g).not.toHaveAttribute('data-more-r');
+  });
   it('Cell selected is a radio', () => {
     const fn = vi.fn();
     render(<><Cell selected onClick={fn}>One</Cell><Cell selected={false} onClick={fn}>Two</Cell></>);

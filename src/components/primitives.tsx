@@ -317,12 +317,48 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
       const it = g.querySelectorAll<HTMLElement>('[role="radio"]')[i];
       if (!it || !it.offsetWidth) { t.style.removeProperty('left'); t.style.removeProperty('width'); t.style.removeProperty('transform'); return; }
       t.style.left = it.offsetLeft + 'px'; t.style.width = it.offsetWidth + 'px'; t.style.transform = 'none';
-      if (g.scrollWidth > g.clientWidth) { const l = it.offsetLeft, r = l + it.offsetWidth; if (l < g.scrollLeft || r > g.scrollLeft + g.clientWidth) g.scrollLeft = l - (g.clientWidth - it.offsetWidth) / 2; }
     };
     place();
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(place); ro.observe(g); g.querySelectorAll('[role="radio"]').forEach((el) => ro.observe(el));
     return () => ro.disconnect();
+  }, [i, options]);
+  // Overflow behaviour: edge fades (data-more-l / data-more-r), wheel scrolls sideways, the selected item reveals its neighbours.
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    const g = group.current; if (!g) return;
+    const flags = () => {
+      const max = g.scrollWidth - g.clientWidth;
+      g.toggleAttribute('data-more-l', max > 1 && g.scrollLeft > 1);
+      g.toggleAttribute('data-more-r', max > 1 && g.scrollLeft < max - 1);
+    };
+    flags();
+    const wheel = (e: WheelEvent) => {
+      const max = g.scrollWidth - g.clientWidth;
+      if (max <= 1 || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.ctrlKey) return;
+      const atStart = g.scrollLeft <= 0 && e.deltaY < 0, atEnd = g.scrollLeft >= max - 1 && e.deltaY > 0;
+      if (atStart || atEnd) return; // at the edge the page scrolls as usual
+      e.preventDefault(); g.scrollLeft = Math.max(0, Math.min(max, g.scrollLeft + e.deltaY));
+    };
+    g.addEventListener('scroll', flags, { passive: true }); g.addEventListener('wheel', wheel, { passive: false });
+    let ro: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(flags); ro.observe(g); }
+    return () => { g.removeEventListener('scroll', flags); g.removeEventListener('wheel', wheel); ro?.disconnect(); };
+  }, [options]);
+  useLayoutEffect(() => {
+    const g = group.current; if (!g) return;
+    const its = g.querySelectorAll<HTMLElement>('[role="radio"]'), it = its[i];
+    const instant = first.current; first.current = false;
+    if (!it || g.scrollWidth <= g.clientWidth) return;
+    const prev = its[i - 1] ?? it, next = its[i + 1] ?? it;
+    const l = prev.offsetLeft, r = next.offsetLeft + next.offsetWidth, view = g.clientWidth, max = g.scrollWidth - view;
+    let to: number | null = null;
+    if (r - l > view) to = it.offsetLeft - (view - it.offsetWidth) / 2;
+    else if (l < g.scrollLeft) to = l; else if (r > g.scrollLeft + view) to = r - view;
+    if (to === null) return;
+    const left = Math.max(0, Math.min(max, to));
+    const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (instant || calm || typeof g.scrollTo !== 'function') g.scrollLeft = left; else g.scrollTo({ left, behavior: 'smooth' });
   }, [i, options]);
   const onKey = (e: React.KeyboardEvent) => {
     const n = roveIndex(e.key, i, options.length, (k) => !!options[k]?.disabled); if (n === null) return;
