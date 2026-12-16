@@ -170,6 +170,8 @@ describe('links and shareLink', () => {
     renderHook(() => useShare()).result.current.shareLink('https://x.y/?a=1', 'hi there');
     expect(a.openTelegramLink).toHaveBeenLastCalledWith('https://t.me/share/url?url=https%3A%2F%2Fx.y%2F%3Fa%3D1&text=hi%20there');
     registerWebApp(undefined); open.mockRestore();
+  });
+});
 
 describe('useVisualViewport', () => {
   it('writes --tnu-vvh and --tnu-vvt and cleans up', () => {
