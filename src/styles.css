@@ -1373,5 +1373,5 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-sidebar__user-name { font-size: 15px; font-weight: var(--tnu-w-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tnu-sidebar__user-sub { font-size: 12px; color: var(--tg-hint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tnu-sidebar--rail .tnu-sidebar__user { justify-content: center; padding: 6px 0; } .tnu-sidebar--rail .tnu-sidebar__user-text { display: none; }
-/* A `fit` segmented control with many options (the scrolling variant) sizes each item to its label instead of stretching them all to the widest one. */
-.tnu-seg--fit.tnu-seg--scroll { grid-auto-columns: auto; }
+/* A `fit` segmented control sizes each item to its own label (never below it), so a long label does not make every item as wide as the longest, and the row scrolls instead of squeezing labels over each other. */
+.tnu-seg--fit { grid-auto-columns: minmax(max-content, auto); }
