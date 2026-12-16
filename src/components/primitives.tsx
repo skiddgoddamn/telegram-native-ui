@@ -21,11 +21,14 @@ export function List({ className, children, ...p }: HTMLAttributes<HTMLDivElemen
   return <div className={cx('tnu-list', className)} {...p}>{children}</div>;
 }
 
-export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> { header?: ReactNode; footer?: ReactNode }
+export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
+  header?: ReactNode; footer?: ReactNode;
+  /** Insets non-Cell body children (fields, chip groups, plain content) by the Cell side padding with a little vertical padding, in both appearances. Cells, lists and segmented controls keep their own padding. Off by default. */ padded?: boolean;
+}
 /** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
-export function Section({ header, footer, className, children, ...p }: SectionProps) {
+export function Section({ header, footer, padded, className, children, ...p }: SectionProps) {
   return (
-    <section className={cx('tnu-section', className)} {...p}>
+    <section className={cx('tnu-section', padded && 'tnu-section--padded', className)} {...p}>
       {header && <h2 className="tnu-section__header">{header}</h2>}
       {children != null && children !== false && <div className="tnu-section__body">{children}</div>}
       {footer && <p className="tnu-section__footer">{footer}</p>}

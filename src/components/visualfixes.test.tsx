@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { AppRoot, Cell, Modal, ProgressBar, Section, Select, SegmentedControl, Switch, Tabs, Textarea } from '../index';
+import { AppRoot, Cell, ChipGroup, Modal, ProgressBar, Section, Select, SegmentedControl, Switch, Tabs, Textarea } from '../index';
 
 describe('Tabs pills and wrap', () => {
   it('adds the pills and wrap modifiers, default stays underline', () => {
@@ -97,5 +97,33 @@ describe('controls inside a section card', () => {
     render(<AppRoot><ProgressBar label="5 Dec" value={3} max={10} valueText="1 040" showValue /></AppRoot>);
     expect(screen.getByText('1 040')).toBeTruthy();
     expect(screen.queryByText('30%')).toBeNull();
+  });
+});
+
+describe('Section padded and ChipGroup showLabel', () => {
+  const o = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+  it('Section is not padded by default, padded adds the modifier', () => {
+    const { container, rerender } = render(<AppRoot><Section><Cell>x</Cell></Section></AppRoot>);
+    expect(container.querySelector('.tnu-section--padded')).toBeNull();
+    rerender(<AppRoot><Section padded><Cell>x</Cell></Section></AppRoot>);
+    expect(container.querySelector('.tnu-section.tnu-section--padded')).toBeTruthy();
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.tnu-section--padded > \.tnu-section__body > :not\(\.tnu-cell, \.tnu-list, \.tnu-seg[^)]*\) \{[^}]*padding: 10px var\(--tnu-cell-px\)/);
+  });
+  it('ChipGroup keeps its aria-only label by default', () => {
+    const { container } = render(<AppRoot><ChipGroup label="Kind" options={o} value="" onChange={() => {}} /></AppRoot>);
+    const g = container.querySelector('.tnu-chipgroup')!;
+    expect(g.getAttribute('aria-label')).toBe('Kind');
+    expect(g.hasAttribute('aria-labelledby')).toBe(false);
+    expect(container.querySelector('.tnu-field')).toBeNull();
+    expect(screen.queryByText('Kind')).toBeNull();
+  });
+  it('ChipGroup showLabel renders a field label and names the group by it', () => {
+    const { container } = render(<AppRoot><ChipGroup showLabel label="Kind" options={o} value="" onChange={() => {}} /></AppRoot>);
+    const label = container.querySelector('.tnu-field > .tnu-field__label')!;
+    expect(label.textContent).toBe('Kind');
+    const g = screen.getByRole('group', { name: 'Kind' });
+    expect(g.getAttribute('aria-labelledby')).toBe(label.id);
+    expect(g.hasAttribute('aria-label')).toBe(false);
   });
 });

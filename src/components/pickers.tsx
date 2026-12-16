@@ -86,22 +86,26 @@ export function ToggleChip({ selected, onToggle, ...p }: Omit<ChipProps, 'onClic
 }
 
 export interface ChipOption<T extends string> { value: T; label: ReactNode; count?: number; disabled?: boolean; icon?: IconLike }
-interface ChipGroupBase<T extends string> { options: ChipOption<T>[]; label: string; className?: string; /** Show a remove button on selected chips (multi) or on every chip. */ removable?: boolean; removeLabel?: string }
+interface ChipGroupBase<T extends string> { options: ChipOption<T>[]; /** Accessible name of the group. Hidden unless `showLabel`. */ label: string; /** Render `label` as a visible caption above the chips, styled like a form field label. Off by default (the label is then aria-only). */ showLabel?: boolean; className?: string; /** Show a remove button on selected chips (multi) or on every chip. */ removable?: boolean; removeLabel?: string }
 export type ChipGroupProps<T extends string> = ChipGroupBase<T> & (
   | { multiple?: false; value: T | ''; onChange: (value: T | '') => void; /** Selecting the active chip again clears it. Default true. */ clearable?: boolean }
   | { multiple: true; value: T[]; onChange: (value: T[]) => void }
 );
 /** Filter/tag chips as a group. Single mode behaves like a radio set that can be cleared; multiple mode toggles each chip. */
 export function ChipGroup<T extends string>(props: ChipGroupProps<T>) {
-  const { options, label, className, removable, removeLabel } = props;
+  const { options, label, showLabel, className, removable, removeLabel } = props;
+  const labelId = useId();
   const isOn = (v: T) => (props.multiple ? props.value.includes(v) : props.value === v);
   const toggle = (v: T) => {
     if (props.multiple) props.onChange(props.value.includes(v) ? props.value.filter((x) => x !== v) : [...props.value, v]);
     else props.onChange(props.value === v ? (props.clearable === false ? v : '') : v);
   };
+  const chips = options.map((o) => <Chip key={o.value} selected={isOn(o.value)} count={o.count} icon={o.icon} disabled={o.disabled} onClick={() => toggle(o.value)} onRemove={removable && isOn(o.value) ? () => toggle(o.value) : undefined} removeLabel={removeLabel}>{o.label}</Chip>);
+  if (!showLabel) return <div className={cx('tnu-chipgroup', className)} role="group" aria-label={label}>{chips}</div>;
   return (
-    <div className={cx('tnu-chipgroup', className)} role="group" aria-label={label}>
-      {options.map((o) => <Chip key={o.value} selected={isOn(o.value)} count={o.count} icon={o.icon} disabled={o.disabled} onClick={() => toggle(o.value)} onRemove={removable && isOn(o.value) ? () => toggle(o.value) : undefined} removeLabel={removeLabel}>{o.label}</Chip>)}
+    <div className="tnu-field">
+      <span className="tnu-field__label" id={labelId}>{label}</span>
+      <div className={cx('tnu-chipgroup', className)} role="group" aria-labelledby={labelId}>{chips}</div>
     </div>
   );
 }
