@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.50.0
+
+### Minor Changes
+
+- 20c87a9: Soft variant and layout leftovers: selected `Chip` keeps its fill in `variant="soft"`, `TabBar` sticks to the bottom of short `Page`s (`margin-top: auto`), `FilePicker`/`UploadButton` get a `capture` prop (`'user' | 'environment' | boolean`), `Switch showLabel` rows inside a `Section` are padded in soft, `Onboarding` gets inline padding in soft, and `ProfileCard` photo height is capped (`--tnu-profile-photo-max`, default `62dvh`).
+
 ## 0.49.0
 
 ### Minor Changes
