@@ -90,4 +90,28 @@ describe('ProfileDeck', () => {
     await waitFor(() => expect(screen.getByText('nobody')).toBeTruthy());
     expect(onEmpty).toHaveBeenCalledTimes(1);
   });
+  it('deck: card name is a neutral label or getLabel, never the key', () => {
+    const { top } = setup(['k1', 'k2']);
+    expect(top().getAttribute('aria-label')).toBe('Profile 1 of 2');
+    cleanup();
+    const r = setup(['k1'], { getLabel: (x) => `Name ${x}` });
+    expect(r.top().getAttribute('aria-label')).toBe('Name k1');
+  });
+  it('deck: a swiped key that is removed and re-added shows again', async () => {
+    const props = { getKey: (x: string) => x, renderCard: (x: string) => <div>card-{x}</div>, onSwipe: vi.fn() };
+    const r = W(<ProfileDeck items={['a', 'b']} {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+    await waitFor(() => expect(props.onSwipe).toHaveBeenCalled());
+    r.rerender(<AppRoot><ProfileDeck items={['b']} {...props} /></AppRoot>);
+    r.rerender(<AppRoot><ProfileDeck items={['a', 'b']} {...props} /></AppRoot>);
+    expect(r.container.querySelector('.tnu-deck__card--top')!.textContent).toContain('card-a');
+  });
+  it('deck: no onSwipe if the card left items mid-fly', async () => {
+    const props = { getKey: (x: string) => x, renderCard: (x: string) => <div>card-{x}</div>, onSwipe: vi.fn() };
+    const r = W(<ProfileDeck items={['a', 'b']} {...props} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+    r.rerender(<AppRoot><ProfileDeck items={['b']} {...props} /></AppRoot>);
+    await new Promise((x) => setTimeout(x, 300));
+    expect(props.onSwipe).not.toHaveBeenCalled();
+  });
 });

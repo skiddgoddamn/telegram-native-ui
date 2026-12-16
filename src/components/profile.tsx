@@ -88,7 +88,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
 /* ---------- ProfileDeck ---------- */
 export type DeckDirection = 'left' | 'right';
 export interface ProfileDeckProps<T> {
-  items: T[]; getKey: (item: T) => string; renderCard: (item: T) => ReactNode;
+  items: T[]; getKey: (item: T) => string; /** Screen-reader name of a card. Default "Profile N of M". */ getLabel?: (item: T) => string; renderCard: (item: T) => ReactNode;
   /** `right` = like, `left` = skip. */ onSwipe: (item: T, dir: DeckDirection) => void;
   /** Called once the last card has flown away. */ onEmpty?: () => void; empty?: ReactNode;
   /** Drag distance in px that commits a swipe. Default 96. */ threshold?: number;
@@ -96,11 +96,15 @@ export interface ProfileDeckProps<T> {
 }
 const FLY_MS = 220;
 /** Stack of swipeable cards (top + next visible): drag right to like, left to skip; buttons and arrow keys do the same. */
-export function ProfileDeck<T>({ items, getKey, renderCard, onSwipe, onEmpty, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className }: ProfileDeckProps<T>) {
+export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className }: ProfileDeckProps<T>) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const left = items.filter((it) => !done.has(getKey(it)));
   const top = left[0]; const next = left[1];
   const topKey = top === undefined ? '' : getKey(top);
+  const keysRef = useRef<Set<string>>(new Set());
+  keysRef.current = new Set(items.map(getKey));
+  /* Forget swiped keys that left `items`, so one that comes back shows again. */
+  useEffect(() => { setDone((d) => { const k = [...d].filter((x) => keysRef.current.has(x)); return k.length === d.size ? d : new Set(k); }); }, [items]);
   const card = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; y: number; axis: 'x' | 'y' | null; dx: number } | null>(null);
   const busy = useRef(false);
@@ -119,8 +123,10 @@ export function ProfileDeck<T>({ items, getKey, renderCard, onSwipe, onEmpty, em
     if (top === undefined || busy.current) return;
     busy.current = true; haptic('medium');
     const el = card.current; el?.classList.remove('tnu-deck__card--drag'); el?.classList.add('tnu-deck__card--fly');
-    set(dir === 'right' ? 600 : -600); el?.style.setProperty('--tnu-deck-p', '1');
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) { el?.setAttribute('data-dir', dir); } else set(dir === 'right' ? 600 : -600); el?.style.setProperty('--tnu-deck-p', '1');
     timer.current = setTimeout(() => {
+      if (!keysRef.current.has(topKey)) { busy.current = false; card.current?.classList.remove('tnu-deck__card--fly'); return; }
       onSwipe(top, dir);
       setDone((d) => new Set(d).add(topKey));
       if (left.length === 1) onEmpty?.();
@@ -156,7 +162,7 @@ export function ProfileDeck<T>({ items, getKey, renderCard, onSwipe, onEmpty, em
     <div className={cx('tnu-deck', className)} role="group" aria-label={label} tabIndex={0} onKeyDown={key}>
       <div className="tnu-deck__stack">
         {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{renderCard(next)}</div>}
-        <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={topKey}
+        <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={getLabel ? getLabel(top) : `Profile ${items.length - left.length + 1} of ${items.length}`}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           {renderCard(top)}
           <span className="tnu-deck__stamp tnu-deck__stamp--like" aria-hidden="true">{likeLabel}</span>
