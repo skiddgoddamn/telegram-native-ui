@@ -1,4 +1,6 @@
 /** Minimal structural type of `window.Telegram.WebApp` (Bot API 9.x). Everything version-dependent is optional. */
+export interface LocationData { latitude: number; longitude: number; altitude?: number | null; course?: number | null; speed?: number | null; horizontal_accuracy?: number | null }
+
 export interface TelegramWebApp {
   initData: string;
   initDataUnsafe: { user?: { id: number; first_name?: string; last_name?: string; username?: string; language_code?: string; photo_url?: string; is_premium?: boolean }; start_param?: string; auth_date?: number; [k: string]: unknown };
@@ -34,6 +36,10 @@ export interface TelegramWebApp {
     isInited: boolean; isBiometricAvailable: boolean; biometricType: string; isAccessRequested: boolean; isAccessGranted: boolean; isBiometricTokenSaved: boolean;
     init(cb?: () => void): void; requestAccess(p: { reason?: string }, cb?: (ok: boolean) => void): void;
     authenticate(p: { reason?: string }, cb?: (ok: boolean, token?: string) => void): void; updateBiometricToken(t: string, cb?: (ok: boolean) => void): void; openSettings(): void;
+  };
+  LocationManager?: {
+    isInited: boolean; isLocationAvailable: boolean; isAccessRequested: boolean; isAccessGranted: boolean;
+    init(cb?: () => void): void; getLocation(cb: (data: LocationData | null) => void): void; openSettings(): void;
   };
   showPopup?(p: { title?: string; message: string; buttons?: { id?: string; type?: string; text?: string }[] }, cb?: (id?: string) => void): void;
   showAlert?(m: string, cb?: () => void): void;

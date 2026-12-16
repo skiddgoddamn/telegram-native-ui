@@ -1,4 +1,4 @@
-import type { BottomButton, TelegramWebApp } from './webapp';
+import type { BottomButton, LocationData, TelegramWebApp } from './webapp';
 
 export interface MockOptions {
   platform?: 'ios' | 'android' | 'tdesktop' | 'web' | 'macos';
@@ -7,6 +7,7 @@ export interface MockOptions {
   themeParams?: Record<string, string>;
   safeArea?: { top: number; bottom: number; left?: number; right?: number };
   initData?: string;
+  location?: { available?: boolean; granted?: boolean; data?: LocationData | null };
   user?: { id: number; first_name: string; username?: string };
 }
 
@@ -68,6 +69,12 @@ export function mockTelegramEnv(opts: MockOptions = {}): MockWebApp {
     CloudStorage: {
       setItem(k, v, cb) { storage.set(k, v); cb?.(null, true); }, getItem(k, cb) { cb(null, storage.get(k) ?? ''); },
       removeItem(k, cb) { storage.delete(k); cb?.(null, true); }, getKeys(cb) { cb(null, [...storage.keys()]); },
+    },
+    LocationManager: {
+      isInited: false, isLocationAvailable: opts.location?.available ?? true, isAccessRequested: false, isAccessGranted: opts.location?.granted ?? true,
+      init(cb) { this.isInited = true; emit('locationManagerUpdated'); cb?.(); },
+      getLocation(cb) { this.isAccessRequested = true; emit('locationManagerUpdated'); cb(this.isAccessGranted ? (opts.location?.data ?? null) : null); },
+      openSettings() { app.calls.push('location:settings'); },
     },
     showConfirm(_m, cb) { cb?.(true); }, showAlert(_m, cb) { cb?.(); },
     showPopup(prm, cb) { app.calls.push('popup:' + prm.message); cb?.(prm.buttons?.[0]?.id); },

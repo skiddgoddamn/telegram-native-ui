@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { mockTelegramEnv } from './mock';
-import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen, usePopup } from './index';
+import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen, usePopup, useLocation } from './index';
 
 describe('hooks outside Telegram', () => {
   it('useTelegram is not a TMA and does not throw', () => {
@@ -118,5 +118,36 @@ describe('startPageTransition', () => {
     const d = document as unknown as { startViewTransition?: (cb: () => void) => void };
     d.startViewTransition = (cb) => cb(); startPageTransition(() => { n++; }); expect(n).toBe(2);
     delete d.startViewTransition;
+  });
+});
+
+describe('useLocation', () => {
+  it('useLocation unsupported outside Telegram', async () => {
+    delete (window as unknown as { Telegram?: unknown }).Telegram;
+    const { result } = renderHook(() => useLocation());
+    expect(result.current.supported).toBe(false);
+    expect(await result.current.request()).toBeNull();
+  });
+  it('useLocation returns coordinates', async () => {
+    mockTelegramEnv({ version: '8.0', location: { granted: true, data: { latitude: 55.75, longitude: 37.62 } } });
+    const { result } = renderHook(() => useLocation());
+    expect(result.current.supported).toBe(true);
+    let data: unknown;
+    await act(async () => { data = await result.current.request(); });
+    expect(data).toEqual({ latitude: 55.75, longitude: 37.62 });
+    expect(result.current.inited).toBe(true);
+  });
+  it('useLocation denied returns null', async () => {
+    mockTelegramEnv({ version: '8.0', location: { granted: false } });
+    const { result } = renderHook(() => useLocation());
+    let data: unknown = 1;
+    await act(async () => { data = await result.current.request(); });
+    expect(data).toBeNull();
+    expect(result.current.granted).toBe(false);
+  });
+  it('old client', () => {
+    mockTelegramEnv({ version: '7.10' });
+    const { result } = renderHook(() => useLocation());
+    expect(result.current.supported).toBe(false);
   });
 });

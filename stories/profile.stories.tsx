@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, type GridPhoto } from '../src';
+import { Button, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, type GridPhoto } from '../src';
+import { mockTelegramEnv, useLocation } from '../src/hooks';
 
 const meta: Meta = { title: 'Patterns/Profile', parameters: { layout: 'centered' } };
 export default meta;
@@ -47,3 +48,10 @@ export const GridEmpty: S = { render: () => <GridDemo initial={[]} /> };
 export const GridThree: S = { render: () => <GridDemo initial={gridAll.slice(0, 3)} /> };
 export const GridFull: S = { render: () => <GridDemo initial={gridAll} /> };
 export const GridUploadingAndError: S = { render: () => <GridDemo initial={[gridAll[0]!, { ...gridAll[1]!, uploading: true }, { ...gridAll[2]!, error: true }]} /> };
+
+function LocationDemo() {
+  const loc = useLocation();
+  const [out, setOut] = useState('');
+  return <div style={{ width: 320 }}><Button onClick={async () => setOut(JSON.stringify(await loc.request()))}>Request location</Button><div data-testid="location">{out}</div></div>;
+}
+export const LocationRequest: S = { render: () => { mockTelegramEnv({ version: '8.0', location: { granted: true, data: { latitude: 55.75, longitude: 37.62 } } }); return <LocationDemo />; } };
