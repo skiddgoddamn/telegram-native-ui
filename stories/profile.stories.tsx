@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { PhotoCarousel } from '../src';
+import { useState } from 'react';
+import { PhotoCarousel, ProfileCard, ProfileDeck } from '../src';
 
 const meta: Meta = { title: 'Patterns/Profile', parameters: { layout: 'centered' } };
 export default meta;
@@ -16,3 +17,18 @@ const photos = [
 export const Carousel: S = { render: () => <div style={{ width: 320 }}><PhotoCarousel photos={photos} /></div> };
 export const CarouselSinglePhoto: S = { render: () => <div style={{ width: 320 }}><PhotoCarousel photos={photos.slice(0, 1)} aspect="1/1" /></div> };
 export const CarouselEmpty: S = { render: () => <div style={{ width: 320 }}><PhotoCarousel photos={[]} aspect="4/5" placeholder={<span>No photos yet</span>} /></div> };
+
+const people = [
+  { id: 'anna', name: 'Anna', age: 24, city: 'Berlin, 3 km', bg: '#2f80ed', chips: ['Hiking', 'Jazz', 'Coffee'] },
+  { id: 'ben', name: 'Ben', age: 28, city: 'Hamburg, 12 km', bg: '#27ae60', chips: ['Chess', 'Cycling'] },
+  { id: 'carla', name: 'Carla', age: 26, city: 'Berlin, 5 km', bg: '#eb5757', chips: ['Films', 'Yoga'] },
+  { id: 'dan', name: 'Dan', age: 31, city: 'Potsdam, 20 km', bg: '#9b51e0', chips: ['Cooking', 'Travel'] },
+  { id: 'eva', name: 'Eva', age: 23, city: 'Berlin, 1 km', bg: '#f2994a', chips: ['Music', 'Art'] },
+];
+type Person = (typeof people)[number];
+const card = (p: Person) => <ProfileCard photos={[{ src: svg(p.bg, p.name), alt: p.name }, { src: svg('#4f4f4f', p.name), alt: `${p.name} 2` }]} name={p.name} age={p.age} subtitle={p.city} highlights="3 shared interests: Jazz, Coffee, Hiking" chips={p.chips} />;
+
+export const Card: S = { render: () => <div style={{ width: 340 }}>{card(people[0]!)}</div> };
+export const Deck: S = { render: () => <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+export const DeckEmpty: S = { render: () => <div style={{ width: 340 }}><ProfileDeck<Person> items={[]} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+export const DeckLogged: S = { render: () => { const [log, setLog] = useState(''); return <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={(p, d) => setLog(`${p.id}:${d}`)} /><div data-testid="log">{log}</div></div>; } };

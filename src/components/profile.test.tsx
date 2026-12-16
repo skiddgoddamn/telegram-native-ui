@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { AppRoot, PhotoCarousel } from '../index';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 const P = (n: number) => Array.from({ length: n }, (_, i) => ({ src: `data:image/gif;base64,${i}`, alt: `p${i}` }));
@@ -34,5 +34,60 @@ describe('PhotoCarousel', () => {
     expect(onIndexChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Previous photo' }));
     expect(onIndexChange).toHaveBeenCalledWith(0);
+  });
+});
+
+describe('ProfileCard', () => {
+  it('ProfileCard shows name, age and chips', () => {
+    const { container } = W(<ProfileCard photos={P(1)} name="Anna" age={24} chips={['Hiking', 'Jazz']} />);
+    expect(screen.getByText('Anna, 24')).toBeTruthy();
+    expect(container.querySelectorAll('.tnu-chip2')).toHaveLength(2);
+  });
+});
+
+describe('ProfileDeck', () => {
+  const setup = (items = ['a', 'b'], extra: Partial<React.ComponentProps<typeof ProfileDeck<string>>> = {}) => {
+    const onSwipe = vi.fn(); const onEmpty = vi.fn();
+    const r = W(<ProfileDeck items={items} getKey={(x) => x} renderCard={(x) => <div>card-{x}</div>} onSwipe={onSwipe} onEmpty={onEmpty} empty={<span>nobody</span>} {...extra} />);
+    const top = () => r.container.querySelector('.tnu-deck__card--top') as HTMLElement;
+    return { onSwipe, onEmpty, top, ...r };
+  };
+  const drag = (el: HTMLElement, x: number, y: number, release = true) => {
+    fireEvent.pointerDown(el, { pointerId: 1, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(el, { pointerId: 1, clientX: x, clientY: y });
+    if (release) fireEvent.pointerUp(el, { pointerId: 1, clientX: x, clientY: y });
+  };
+  it('deck: Like button swipes right and advances', async () => {
+    const { onSwipe, top } = setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
+    await waitFor(() => expect(top().textContent).toContain('card-b'));
+  });
+  it('deck: ArrowLeft = skip', async () => {
+    const { onSwipe } = setup();
+    fireEvent.keyDown(screen.getByRole('group', { name: 'Profiles' }), { key: 'ArrowLeft' });
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'left'));
+  });
+  it('deck: pointer drag past threshold swipes, short drag returns', async () => {
+    const { onSwipe, top } = setup();
+    drag(top(), 40, 0);
+    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px');
+    await new Promise((r) => setTimeout(r, 300));
+    expect(onSwipe).not.toHaveBeenCalled();
+    drag(top(), 150, 10);
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
+  });
+  it('deck: vertical drag is ignored', async () => {
+    const { onSwipe, top } = setup();
+    drag(top(), 30, 120);
+    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px');
+    await new Promise((r) => setTimeout(r, 300));
+    expect(onSwipe).not.toHaveBeenCalled();
+  });
+  it('deck: calls onEmpty and renders empty', async () => {
+    const { onEmpty } = setup(['a']);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    await waitFor(() => expect(screen.getByText('nobody')).toBeTruthy());
+    expect(onEmpty).toHaveBeenCalledTimes(1);
   });
 });
