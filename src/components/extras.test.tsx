@@ -1,13 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { forwardRef, useState, type AnchorHTMLAttributes } from 'react';
-import { Alert, AppRoot, AppShell, Button, Cell, CellIcon, ColorField, ListboxSelect, PageHeader, Sidebar, TabBar, useToast } from '../index';
+import { Alert, AppRoot, AppShell, Button, Cell, CellIcon, ColorField, ListboxSelect, PageHeader, Sidebar, SidebarUser, TabBar, useToast } from '../index';
 
 const Svg = () => <svg data-testid="mine" />;
 const Link = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>(function Link({ href, children, ...p }, ref) { return <a ref={ref} href={href} data-routed="1" {...p}>{children}</a>; });
 
 describe('node icons, dots, links and panel', () => {
   const sections = [{ items: [{ value: 'a', label: 'Alpha', icon: <Svg /> }, { value: 'b', label: 'Beta', icon: 'chat' as const, dot: true }, { value: 'c', label: 'Gamma', href: '/c', badge: 2 }] }];
+  it('SidebarUser renders a link row or a button with name and subtitle', () => {
+    const { container, rerender } = render(<SidebarUser name="Ann" subtitle="Admin" href="/me" />);
+    const a = container.querySelector('a.tnu-sidebar__user') as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBe('/me'); expect(a.textContent).toContain('Ann'); expect(a.textContent).toContain('Admin');
+    rerender(<SidebarUser name="Ann" onClick={() => {}} />);
+    expect(container.querySelector('button.tnu-sidebar__user')).not.toBeNull();
+  });
   it('Sidebar renders ReactNode icons, a dot-only badge, count badge and a contextual panel', () => {
     const { container } = render(<Sidebar sections={sections} value="a" panel={<ul aria-label="Recent"><li>Chat 1</li></ul>} />);
     expect(screen.getByTestId('mine')).toBeInTheDocument();

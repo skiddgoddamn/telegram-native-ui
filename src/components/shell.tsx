@@ -2,7 +2,7 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useRef, useState, type AnchorHTMLAttributes, type ComponentType, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
-import { Badge, IconButton, renderIcon, useEscape, type IconLike } from './primitives';
+import { Avatar, Badge, IconButton, renderIcon, useEscape, type IconLike } from './primitives';
 import { cx } from './util';
 
 /** Anchor-like component for client-side routing, e.g. `next/link`. It receives `href`, `className`, `aria-current`, `title`, `onClick` and children. */
@@ -91,6 +91,20 @@ export interface SidebarProps {
   label?: string; labels?: { collapse?: string; expand?: string }; className?: string;
 }
 /** Navigation list with sections, icons and badges. Items are links when `href` is set, otherwise buttons; the active one carries `aria-current="page"`. */
+/** Account row for the Sidebar `footer`: avatar, name and a hint line; hides the text in the icon-only rail. Pass `href` (+ the shell link component) or `onClick`. */
+export function SidebarUser({ name, subtitle, src, href, onClick, className }: { name: string; subtitle?: ReactNode; src?: string; href?: string; onClick?: () => void; className?: string }) {
+  const Link = useContext(Ctx)?.linkComponent;
+  const body = (
+    <>
+      <Avatar src={src} name={name} size={36} />
+      <span className="tnu-sidebar__user-text"><span className="tnu-sidebar__user-name">{name}</span>{subtitle && <span className="tnu-sidebar__user-sub">{subtitle}</span>}</span>
+    </>
+  );
+  const cls = cx('tnu-sidebar__user', className);
+  if (href) return Link ? <Link href={href} className={cls} title={name}>{body}</Link> : <a href={href} className={cls} title={name}>{body}</a>;
+  return <button type="button" className={cls} title={name} onClick={onClick}>{body}</button>;
+}
+
 export function Sidebar(props: SidebarProps) { return props.variant === 'rail' ? <RailSidebar {...props} /> : <ListSidebar {...props} />; }
 
 interface Expand { open: string[]; toggle: (v: string) => void }
