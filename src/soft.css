@@ -28,6 +28,12 @@
 .tnu-root[data-variant="soft"] .tnu-field__control:focus-within { border-color: color-mix(in srgb, var(--tg-accent) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tg-accent) 16%, transparent); }
 /* chips */
 .tnu-root[data-variant="soft"] .tnu-chip2 { background: color-mix(in srgb, var(--tg-text) 6%, var(--tg-section-bg)); box-shadow: 0 1px 3px color-mix(in srgb, #000 10%, transparent); }
+/* selected chip keeps a filled accent background (the pale rule above must not win) */
+.tnu-root[data-variant="soft"] .tnu-chip2.tnu-chip2--on { background: color-mix(in srgb, var(--tg-button) 62%, #000); color: var(--tg-button-text); }
+/* Switch with a label inside a Section: same inline padding as a Cell */
+.tnu-root[data-variant="soft"] .tnu-section__body > .tnu-switchrow { padding: 9px var(--tnu-cell-px, 16px); }
+/* Onboarding: breathing room around the skip row and the step */
+.tnu-root[data-variant="soft"] .tnu-onb__skip, .tnu-root[data-variant="soft"] .tnu-onb__step { padding-inline: 4px; }
 /* tab bar */
 .tnu-root[data-variant="soft"] .tnu-tabbar { border-radius: 999px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tg-text) 7%, transparent), 0 14px 32px -10px color-mix(in srgb, #000 35%, transparent); }
 /* sheets and popovers */
