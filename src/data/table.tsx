@@ -22,7 +22,7 @@ export type SortState = { key: string; dir: 'asc' | 'desc' } | null;
  * Sortable, paginated table. Rows can be activated by click/Enter. Wide tables scroll horizontally inside a focusable region; the header row is
  * sticky, and with `maxHeight` the body scrolls vertically under it. Mark an identifying column `sticky` to pin it while scrolling sideways.
  */
-export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, rowActive, empty = 'No data', rowKey, className, maxHeight, renderExpanded, rowClassName, rowTone, sort: sortProp, onSortChange, total, page: pageProp, onPage, mobileCards, labels, renderRow, totalLabel, children, style, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+export function DataTable<T extends Record<string, unknown>>({ columns, data, caption, pageSize = 10, onRowClick, rowActive, empty = 'No data', rowKey, className, maxHeight, renderExpanded, rowClassName, rowTone, sort: sortProp, onSortChange, total, page: pageProp, onPage, mobileCards, flush, labels, renderRow, totalLabel, children, style, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   columns: Column<T>[]; data: T[]; caption: string; pageSize?: number; onRowClick?: (row: T) => void; empty?: ReactNode; rowKey?: (row: T, i: number) => string | number; className?: string;
   /** CSS max-height of the scroll region (e.g. `480px`, `60dvh`); the header stays pinned. Default: grow with content. */ maxHeight?: string;
   /** Makes rows expandable: a leading toggle column reveals this content in a full-width row under the row. */ renderExpanded?: (row: T) => ReactNode;
@@ -32,6 +32,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
   /** Server-side sorting: pass `onSortChange` (and optionally the current `sort`); the table then shows `data` in the order given instead of sorting it. */
   sort?: SortState; onSortChange?: (sort: SortState) => void;
   /** Server-side paging: `data` is the current page only; pass the overall `total` rows, the zero-based `page` and `onPage`. */ total?: number; page?: number; onPage?: (page: number) => void;
+  /** Sits flush inside a card/section that already pads its content: no outer margin, own background or edge padding, so the table lines up with the title and controls above it. */ flush?: boolean;
   /** Below 640px each row becomes a card with "label: value" lines instead of a sideways-scrolling table. */ mobileCards?: boolean;
   labels?: { previous?: string; next?: string; expand?: string; collapse?: string };
   /** Take over a row: receives the row, its default `<td>` cells and the index; return a full `<tr>` (custom classes, extra attributes, a different layout). */ renderRow?: (row: T, cells: ReactNode, index: number) => ReactNode;
@@ -66,7 +67,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
   const L = { previous: 'Previous', next: 'Next', expand: 'Expand row', collapse: 'Collapse row', ...labels };
   const span = columns.length + (renderExpanded ? 1 : 0);
   return (
-    <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', mobileCards && columns.some((c) => c.mobile) && 'tnu-table--list', className)} style={style} {...rest}>
+    <div ref={wrap} className={cx('tnu-table', mobileCards && 'tnu-table--cards', flush && 'tnu-table--flush', mobileCards && columns.some((c) => c.mobile) && 'tnu-table--list', className)} style={style} {...rest}>
       <div className="tnu-table__scroll" role="region" aria-label={caption} tabIndex={0} onScroll={(e) => { const el = e.currentTarget; const on = el.scrollLeft > 0; if (on !== (el.dataset.scrolled === 'true')) el.dataset.scrolled = String(on); }}>
         <table>
           <caption className="tnu-sr">{caption}</caption>

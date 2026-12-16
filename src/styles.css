@@ -1351,3 +1351,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 @media (prefers-reduced-motion: reduce) { .tnu-pgrid__cell { transition: none; } }
 
 .tnu-verified { flex: none; vertical-align: -0.2em; } .tnu-verified__seal { fill: var(--tnu-verified, var(--tg-accent)); } .tnu-verified__check { stroke: #fff; }
+/* DataTable flush: inside a padded card the table adds no margin, background or edge padding of its own (aligns with the card content edge). */
+.tnu-table--flush { margin: 0; background: transparent; border-radius: 0; }
+.tnu-table--flush th { background: var(--tg-section-bg); }
+.tnu-table--flush th:first-child, .tnu-table--flush td:first-child { padding-inline-start: 0; } .tnu-table--flush th:last-child, .tnu-table--flush td:last-child { padding-inline-end: 0; }
+@media (max-width: 640px) { .tnu-table--flush.tnu-table--cards tr, .tnu-table--flush.tnu-table--list tr { padding-inline: 0; } }
