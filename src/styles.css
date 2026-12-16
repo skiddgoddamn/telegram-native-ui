@@ -565,13 +565,15 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .tnu-sidebar__chev { transition: none; } }
 .tnu-sidebar__dot { position: absolute; top: -2px; right: -3px; }
 .tnu-sidebar__panel { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-top: 8px; border-top: 1px solid var(--tg-separator); }
-.tnu-sidebar__footer { position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px 0 calc(var(--tnu-inset-bottom) + 4px); background: var(--tnu-side-bg, var(--tg-section-bg)); border-top: 1px solid var(--tg-separator); }
-.tnu-sidebar__toggle { display: grid; place-items: center; align-self: flex-end; width: 44px; height: 44px; border-radius: 50%; color: var(--tnu-hint); }
+.tnu-sidebar__footer { position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: flex; flex-direction: row; align-items: center; gap: 4px; padding: 8px 0 calc(var(--tnu-inset-bottom) + 8px); background: var(--tnu-side-bg, var(--tg-section-bg)); border-top: 1px solid var(--tg-separator); }
+.tnu-sidebar__footer > :not(.tnu-sidebar__toggle) { flex: 1 1 auto; min-width: 0; }
+.tnu-sidebar__toggle { display: grid; place-items: center; flex: none; align-self: center; width: 36px; height: 36px; border-radius: var(--tnu-r-btn); color: var(--tnu-hint); }
 .tnu-sidebar__toggle:hover { background: var(--tnu-fill); }
 .tnu-sidebar--rail .tnu-sidebar__header > :not(:first-child) { display: none; }
 .tnu-sidebar--rail .tnu-sidebar__title { visibility: hidden; height: 1px; padding: 0; margin: 6px 12px; background: var(--tg-separator); }
 .tnu-sidebar--rail .tnu-sidebar__item { justify-content: center; padding: 0; }
 .tnu-sidebar--rail .tnu-sidebar__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.tnu-sidebar--rail .tnu-sidebar__footer { flex-direction: column; }
 .tnu-sidebar--rail .tnu-sidebar__toggle { align-self: center; }
 .tnu-shell__side:has(.tnu-sidebar--rail) { width: 72px; }
 /* iOS: rounded tinted selection, hairline separators. Android: full-height pill like the Material navigation drawer. */
