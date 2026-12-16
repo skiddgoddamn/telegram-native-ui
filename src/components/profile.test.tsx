@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck } from '../index';
+import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 const P = (n: number) => Array.from({ length: n }, (_, i) => ({ src: `data:image/gif;base64,${i}`, alt: `p${i}` }));
@@ -125,5 +125,49 @@ describe('ProfileDeck', () => {
       expect(el.style.getPropertyValue('--tnu-deck-r')).toBe('0.00deg');
       await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
     } finally { vi.unstubAllGlobals(); }
+  });
+});
+
+describe('PhotoGridEditor', () => {
+  const G = (ids: string[]) => ids.map((id) => ({ id, src: `data:image/gif;base64,${id}` }));
+  const noop = () => {};
+  const file = (n: string, type = 'image/png') => new File(['x'], n, { type });
+  const pick = (c: HTMLElement, files: File[]) => fireEvent.change(c.querySelector('input[type=file]')!, { target: { files } });
+  it('marks first as main and hides add at max', () => {
+    const { container } = W(<PhotoGridEditor photos={G(['a', 'b', 'c', 'd', 'e', 'f'])} onAdd={noop} onRemove={noop} onReorder={noop} />);
+    expect(container.querySelector('[data-tnu-cell="0"]')!.textContent).toContain('Main');
+    expect(screen.queryByRole('button', { name: 'Add photo' })).toBeNull();
+  });
+  it('make main reorders', () => {
+    const onReorder = vi.fn();
+    W(<PhotoGridEditor photos={G(['a', 'b', 'c'])} onAdd={noop} onRemove={noop} onReorder={onReorder} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Make main' })[1]!);
+    expect(onReorder).toHaveBeenCalledWith(['c', 'a', 'b']);
+  });
+  it('move right swaps neighbours', () => {
+    const onReorder = vi.fn();
+    W(<PhotoGridEditor photos={G(['a', 'b', 'c'])} onAdd={noop} onRemove={noop} onReorder={onReorder} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Move right' })[0]!);
+    expect(onReorder).toHaveBeenCalledWith(['b', 'a', 'c']);
+  });
+  it('remove disabled at min', () => {
+    W(<PhotoGridEditor photos={G(['a'])} onAdd={noop} onRemove={noop} onReorder={noop} />);
+    expect((screen.getByRole('button', { name: 'Remove photo' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+  it('extra files over max are rejected', () => {
+    const onAdd = vi.fn(), onReject = vi.fn();
+    const { container } = W(<PhotoGridEditor photos={G(['a', 'b', 'c', 'd', 'e'])} onAdd={onAdd} onRemove={noop} onReorder={noop} onReject={onReject} />);
+    const [f1, f2, f3] = [file('1.png'), file('2.png'), file('3.png')];
+    pick(container, [f1, f2, f3]);
+    expect(onAdd).toHaveBeenCalledWith([f1]);
+    expect(onReject).toHaveBeenCalledWith([f2, f3], 'limit');
+  });
+  it('wrong type rejected', () => {
+    const onAdd = vi.fn(), onReject = vi.fn();
+    const { container } = W(<PhotoGridEditor photos={G(['a'])} onAdd={onAdd} onRemove={noop} onReorder={noop} onReject={onReject} />);
+    const f = file('a.txt', 'text/plain');
+    pick(container, [f]);
+    expect(onReject).toHaveBeenCalledWith([f], 'type');
+    expect(onAdd).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { PhotoCarousel, ProfileCard, ProfileDeck } from '../src';
+import { PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, type GridPhoto } from '../src';
 
 const meta: Meta = { title: 'Patterns/Profile', parameters: { layout: 'centered' } };
 export default meta;
@@ -32,3 +32,18 @@ export const Card: S = { render: () => <div style={{ width: 340 }}>{card(people[
 export const Deck: S = { render: () => <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
 export const DeckEmpty: S = { render: () => <div style={{ width: 340 }}><ProfileDeck<Person> items={[]} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
 export const DeckLogged: S = { render: () => { const [log, setLog] = useState(''); return <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={(p, d) => setLog(`${p.id}:${d}`)} /><div data-testid="log">{log}</div></div>; } };
+
+const gridAll: GridPhoto[] = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `g${n}`, src: svg(['#2f80ed', '#27ae60', '#eb5757', '#9b51e0', '#f2994a', '#4f4f4f'][n - 1]!, String(n)) }));
+const GridDemo = ({ initial }: { initial: GridPhoto[] }) => {
+  const [list, setList] = useState(initial);
+  return (
+    <div style={{ width: 340 }}>
+      <PhotoGridEditor photos={list} onAdd={(files) => setList((l) => [...l, ...files.map((f, i) => ({ id: `n${Date.now()}${i}`, src: svg('#828282', f.name.slice(0, 6)) }))])}
+        onRemove={(id) => setList((l) => l.filter((p) => p.id !== id))} onReorder={(ids) => setList((l) => ids.map((id) => l.find((p) => p.id === id)!))} />
+    </div>
+  );
+};
+export const GridEmpty: S = { render: () => <GridDemo initial={[]} /> };
+export const GridThree: S = { render: () => <GridDemo initial={gridAll.slice(0, 3)} /> };
+export const GridFull: S = { render: () => <GridDemo initial={gridAll} /> };
+export const GridUploadingAndError: S = { render: () => <GridDemo initial={[gridAll[0]!, { ...gridAll[1]!, uploading: true }, { ...gridAll[2]!, error: true }]} /> };

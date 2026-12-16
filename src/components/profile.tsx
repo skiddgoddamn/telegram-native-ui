@@ -3,7 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { haptic } from '../hooks/webapp';
 import { cx } from './util';
 import { Chip } from './pickers';
-import { IconButton } from './primitives';
+import { IconButton, Spinner } from './primitives';
+import { Icon } from './icons';
 
 /* ---------- PhotoCarousel ---------- */
 export interface PhotoCarouselProps {
@@ -173,6 +174,91 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
         <IconButton icon="close" label={skipLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--skip" onClick={() => fly('left')} />
         <IconButton icon="heart" label={likeLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--like" onClick={() => fly('right')} />
       </div>
+    </div>
+  );
+}
+
+/* ---------- PhotoGridEditor ---------- */
+export interface GridPhoto { id: string; src: string; uploading?: boolean; error?: boolean }
+export interface PhotoGridEditorProps {
+  photos: GridPhoto[];
+  /** Default 6. */ max?: number; /** Removing is disabled at or below this count. Default 1. */ min?: number;
+  onAdd: (files: File[]) => void; onRemove: (id: string) => void; onReorder: (ids: string[]) => void;
+  /** Files that were not added: wrong type, or over the `max` limit. */ onReject?: (files: File[], reason: 'limit' | 'type') => void;
+  /** Same syntax as `<input accept>`. Default `image/jpeg,image/png,image/webp,image/heic`. */ accept?: string;
+  labels?: { add?: string; remove?: string; main?: string; moveLeft?: string; moveRight?: string; makeMain?: string };
+  className?: string;
+}
+const GRID_ACCEPT = 'image/jpeg,image/png,image/webp,image/heic';
+function fileOk(f: File, accept: string) {
+  const type = f.type.toLowerCase(), name = f.name.toLowerCase();
+  return accept.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).some((t) => {
+    if (t.startsWith('.')) return name.endsWith(t);
+    if (t.endsWith('/*')) return type.startsWith(t.slice(0, -1));
+    // Some browsers report an empty type for HEIC files.
+    return type === t || (!type && t === 'image/heic' && /\.(heic|heif)$/.test(name));
+  });
+}
+const moved = (ids: string[], from: number, to: number) => { const a = ids.slice(); const [x] = a.splice(from, 1); a.splice(to, 0, x!); return a; };
+/** Profile photo manager: 3x2 grid, first photo is the large main one. Reorder by long-press and drag or with the per-photo buttons. */
+export function PhotoGridEditor({ photos, max = 6, min = 1, onAdd, onRemove, onReorder, onReject, accept = GRID_ACCEPT, labels, className }: PhotoGridEditorProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const gesture = useRef<{ from: number; x: number; y: number; timer: number; active: boolean } | null>(null);
+  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+  useEffect(() => () => window.clearTimeout(gesture.current?.timer), []);
+  const ids = photos.map((p) => p.id);
+  const L = { add: 'Add photo', remove: 'Remove photo', main: 'Main', moveLeft: 'Move left', moveRight: 'Move right', makeMain: 'Make main', ...labels };
+  const reorder = (from: number, to: number) => { if (from === to || to < 0 || to >= ids.length) return; haptic('selection'); onReorder(moved(ids, from, to)); };
+  const take = (list: FileList | null) => {
+    const files = [...(list ?? [])]; if (!files.length) return;
+    const bad = files.filter((f) => !fileOk(f, accept)), good = files.filter((f) => fileOk(f, accept));
+    const room = Math.max(max - photos.length, 0);
+    const over = good.slice(room);
+    if (bad.length) onReject?.(bad, 'type');
+    if (over.length) onReject?.(over, 'limit');
+    if (room > 0 && good.length) { haptic('light'); onAdd(good.slice(0, room)); }
+  };
+  const down = (e: PointerEvent<HTMLElement>, i: number) => {
+    if (photos.length < 2 || (e.target as HTMLElement).closest('button')) return;
+    const g = { from: i, x: e.clientX, y: e.clientY, active: false, timer: 0 };
+    g.timer = window.setTimeout(() => { g.active = true; haptic('medium'); setDrag({ from: i, over: i }); }, 350);
+    gesture.current = g;
+  };
+  const move = (e: PointerEvent<HTMLElement>) => {
+    const g = gesture.current; if (!g) return;
+    if (!g.active) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 8) { window.clearTimeout(g.timer); gesture.current = null; } return; }
+    const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-tnu-cell]');
+    const over = cell ? Number(cell.dataset.tnuCell) : NaN;
+    if (!Number.isNaN(over)) setDrag((d) => (d && d.over !== over ? { ...d, over } : d));
+  };
+  const end = (commit: boolean) => {
+    const g = gesture.current; gesture.current = null;
+    if (!g) return;
+    window.clearTimeout(g.timer);
+    if (g.active) { if (commit && drag) reorder(drag.from, drag.over); setDrag(null); }
+  };
+  return (
+    <div className={cx('tnu-pgrid', className)}>
+      {photos.map((p, i) => (
+        <div key={p.id} data-tnu-cell={i} className={cx('tnu-pgrid__cell', i === 0 && 'tnu-pgrid__cell--main', p.error && 'tnu-pgrid__cell--error', drag?.from === i && 'tnu-pgrid__cell--drag', drag && drag.over === i && drag.from !== i && 'tnu-pgrid__cell--over')}
+          onPointerDown={(e) => down(e, i)} onPointerMove={move} onPointerUp={() => end(true)} onPointerCancel={() => end(false)}>
+          <img className="tnu-pgrid__img" src={p.src} alt="" draggable={false} />
+          {i === 0 && <span className="tnu-pgrid__badge">{L.main}</span>}
+          {p.uploading && <span className="tnu-pgrid__busy"><Spinner size={24} /></span>}
+          <div className="tnu-pgrid__tools">
+            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.makeMain} onClick={() => reorder(i, 0)}><Icon name="star" size={14} /></button>}
+            {i > 0 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveLeft} onClick={() => reorder(i, i - 1)}><Icon name="chevron-left" size={14} /></button>}
+            {i < photos.length - 1 && <button type="button" className="tnu-pgrid__btn" aria-label={L.moveRight} onClick={() => reorder(i, i + 1)}><Icon name="chevron-right" size={14} /></button>}
+            <button type="button" className="tnu-pgrid__btn tnu-pgrid__btn--danger" aria-label={L.remove} disabled={photos.length <= min} onClick={() => { haptic('light'); onRemove(p.id); }}><Icon name="close" size={14} /></button>
+          </div>
+        </div>
+      ))}
+      {photos.length < max && (
+        <>
+          <input ref={input} type="file" accept={accept} multiple hidden tabIndex={-1} onChange={(e) => { take(e.target.files); e.target.value = ''; }} />
+          <button type="button" className="tnu-pgrid__cell tnu-pgrid__add" aria-label={L.add} onClick={() => input.current?.click()}><Icon name="plus" size={28} /></button>
+        </>
+      )}
     </div>
   );
 }

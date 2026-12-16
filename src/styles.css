@@ -1313,3 +1313,20 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   .tnu-deck__card--top { transform: translateX(var(--tnu-deck-x)); transition: none; }
   .tnu-deck__card--fly { transition: opacity .12s linear; }
 }
+/* PhotoGridEditor */
+.tnu-pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.tnu-pgrid__cell { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--tnu-r-card); background: color-mix(in srgb, var(--tg-text) 8%, var(--tg-secondary-bg)); touch-action: manipulation; user-select: none; -webkit-touch-callout: none; transition: transform .15s var(--tnu-ease), opacity .15s; }
+.tnu-pgrid__cell--main { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+.tnu-pgrid__cell--error { outline: 2px solid var(--tg-destructive); outline-offset: -2px; }
+.tnu-pgrid__cell--drag { opacity: .5; transform: scale(.96); }
+.tnu-pgrid__cell--over { outline: 2px dashed var(--tg-accent); outline-offset: -2px; }
+.tnu-pgrid__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.tnu-pgrid__badge { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; }
+.tnu-pgrid__busy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.35); color: #fff; }
+.tnu-pgrid__tools { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; gap: 4px; justify-content: flex-end; }
+.tnu-pgrid__btn { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tnu-pgrid__btn--danger { margin-inline-start: auto; }
+.tnu-pgrid__btn:disabled { opacity: .4; cursor: default; }
+.tnu-pgrid__btn:focus-visible, .tnu-pgrid__add:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
+.tnu-pgrid__add { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: var(--tnu-r-card); border: 2px dashed var(--tg-separator); color: var(--tnu-hint); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .tnu-pgrid__cell { transition: none; } }
