@@ -1358,3 +1358,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-table--flush th { background: var(--tg-section-bg); }
 .tnu-table--flush th:first-child, .tnu-table--flush td:first-child { padding-inline-start: 0; } .tnu-table--flush th:last-child, .tnu-table--flush td:last-child { padding-inline-end: 0; }
 @media (max-width: 640px) { .tnu-table--flush.tnu-table--cards tr, .tnu-table--flush.tnu-table--list tr { padding-inline: 0; } }
+
+/* Overflowing segmented control: soft edge fades while more content exists on a side (set via data-more-l / data-more-r). */
+.tnu-seg { --tnu-fade-l: 0px; --tnu-fade-r: 0px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--tnu-fade-l), #000 calc(100% - var(--tnu-fade-r)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--tnu-fade-l), #000 calc(100% - var(--tnu-fade-r)), transparent 100%); }
+.tnu-seg[data-more-l] { --tnu-fade-l: 22px; } .tnu-seg[data-more-r] { --tnu-fade-r: 22px; }
+.tnu-seg { overscroll-behavior-x: contain; }
