@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { mockTelegramEnv } from './mock';
-import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen, usePopup, useLocation, useVisualViewport } from './index';
+import { useTelegram, useColorScheme, useSafeArea, useInitData, useBackButton, useMainButton, useHaptics, useCloudStorage, useStarsPayment, useSwipeBehavior, useFullscreen, usePopup, useLocation, useBiometrics, useVisualViewport } from './index';
 
 describe('hooks outside Telegram', () => {
   it('useTelegram is not a TMA and does not throw', () => {
@@ -145,6 +145,16 @@ describe('useLocation', () => {
     expect(data).toBeNull();
     expect(result.current.granted).toBe(false);
   });
+  it('useLocation exposes denied once access was requested and refused', async () => {
+    mockTelegramEnv({ version: '8.0', location: { granted: false } });
+    const { result } = renderHook(() => useLocation());
+    expect(result.current.denied).toBe(false);
+    await act(async () => { await result.current.request(); });
+    expect(result.current.denied).toBe(true);
+    const app = (window as unknown as { Telegram: { WebApp: { calls: string[] } } }).Telegram.WebApp;
+    act(() => result.current.openSettings());
+    expect(app.calls).toContain('location:settings');
+  });
   it('old client', async () => {
     mockTelegramEnv({ version: '7.10' });
     const { result } = renderHook(() => useLocation());
@@ -187,5 +197,28 @@ describe('useVisualViewport', () => {
     unmount();
     expect(document.documentElement.style.getPropertyValue('--tnu-vvh')).toBe('');
     Object.defineProperty(window, 'visualViewport', { configurable: true, value: undefined });
+  });
+});
+
+describe('useBiometrics', () => {
+  it('resolves false when unsupported', async () => {
+    delete (window as unknown as { Telegram?: unknown }).Telegram;
+    const { result } = renderHook(() => useBiometrics());
+    expect(result.current.supported).toBe(false);
+    expect(await result.current.authenticate('Confirm')).toEqual({ ok: false });
+    expect(await result.current.requestAccess()).toBe(false);
+  });
+  it('authenticates through BiometricManager', async () => {
+    const app = mockTelegramEnv({ version: '8.0' }) as unknown as { BiometricManager?: unknown };
+    app.BiometricManager = {
+      isInited: true, isBiometricAvailable: true, biometricType: 'face', isAccessRequested: true, isAccessGranted: true, isBiometricTokenSaved: false,
+      init(cb?: () => void) { cb?.(); }, requestAccess(_p: unknown, cb?: (ok: boolean) => void) { cb?.(true); },
+      authenticate(p: { reason?: string }, cb?: (ok: boolean, token?: string) => void) { cb?.(p.reason === 'ok', 't'); },
+      updateBiometricToken(_t: string, cb?: (ok: boolean) => void) { cb?.(true); }, openSettings() {},
+    };
+    const { result } = renderHook(() => useBiometrics());
+    expect(result.current.available).toBe(true);
+    expect(await result.current.authenticate('ok')).toEqual({ ok: true, token: 't' });
+    expect((await result.current.authenticate('no')).ok).toBe(false);
   });
 });

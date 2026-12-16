@@ -472,6 +472,17 @@ export function Badge({ count, dot, tone = 'accent', max = 99, className, childr
   return <span className={cx('tnu-badge', `tnu-badge--${tone === 'warn' ? 'warning' : tone}`, dot && 'tnu-badge--dot', className)}>{dot ? null : children ?? (count! > max ? `${max}+` : count)}</span>;
 }
 
+export interface VerifiedBadgeProps { /** Pixel size. Default 16. */ size?: number; /** Accessible name. Pass `''` to hide the badge from assistive tech (decorative). Default `'Verified'`. */ label?: string; className?: string }
+/** Blue "verified" check badge (scalloped seal with a check), inline SVG. Color follows the theme accent unless overridden via `--tnu-verified`. */
+export function VerifiedBadge({ size = 16, label = 'Verified', className }: VerifiedBadgeProps) {
+  return (
+    <svg className={cx('tnu-verified', className)} width={size} height={size} viewBox="0 0 24 24" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} focusable="false">
+      <path className="tnu-verified__seal" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.8-.9 3.1.9 3.1-2.6 1.8-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1L2.6 15.8l.9-3.1-.9-3.1 2.6-1.8 1-3.1 3.2.1z" />
+      <path className="tnu-verified__check" d="M8 12.3l2.7 2.7L16.2 9.5" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function Spinner({ size = 24, label = 'Loading' }: { size?: number; label?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => { ref.current?.style.setProperty('--tnu-spin', `${size}px`); }, [size]);

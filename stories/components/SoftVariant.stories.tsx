@@ -1,0 +1,24 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { AppRoot, Button, Cell, Chip, Input, Section, TabBar, VerifiedBadge } from '../../src';
+
+const meta = { title: 'Foundations/Soft variant', parameters: { docs: { description: { component: '`<AppRoot variant="soft">`: rounded, airy look with gradient pill buttons derived from the theme button and accent colors. Opt-in; the default look is unchanged.' } } } } satisfies Meta;
+export default meta;
+type S = StoryObj<typeof meta>;
+
+function Demo({ scheme }: { scheme: 'light' | 'dark' }) {
+  return (
+    <AppRoot variant="soft" scheme={scheme} syncBars={false} style={{ padding: 16, minHeight: 0, flex: 1 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Section header="Account">
+          <Cell subtitle="Verified issuer">Gram Wallet <VerifiedBadge /></Cell>
+          <Cell subtitle="Theme, language">Settings</Cell>
+        </Section>
+        <Input placeholder="Search" />
+        <div style={{ display: 'flex', gap: 8 }}><Chip selected>All</Chip><Chip>Pending</Chip></div>
+        <div style={{ display: 'flex', gap: 8 }}><Button>Continue</Button><Button variant="tinted">Later</Button></div>
+        <TabBar value="a" onChange={() => {}} options={[{ value: 'a', label: 'Home', icon: 'home' }, { value: 'b', label: 'Chats', icon: 'chat' }]} />
+      </div>
+    </AppRoot>
+  );
+}
+export const LightAndDark: S = { render: () => <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}><Demo scheme="light" /><Demo scheme="dark" /></div> };

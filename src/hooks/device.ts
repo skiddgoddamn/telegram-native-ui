@@ -56,12 +56,12 @@ export function useBiometrics() {
   };
 }
 
-/** Location (Bot API 8.0). No navigator.geolocation fallback: outside Telegram `request()` resolves null. Never throws. */
+/** Location (Bot API 8.0). `supported`, `denied` (asked and refused: offer `openSettings()`), `request()` resolves coordinates or null. No navigator.geolocation fallback: outside Telegram `request()` resolves null. Never throws. */
 export function useLocation() {
   const state = useWebAppState((a) => {
     const l = a.LocationManager;
-    return { supported: supports('8.0') && !!l, inited: !!l?.isInited, available: !!l?.isLocationAvailable, granted: !!l?.isAccessGranted, requested: !!l?.isAccessRequested };
-  }, ['locationManagerUpdated'], { supported: false, inited: false, available: false, granted: false, requested: false });
+    return { supported: supports('8.0') && !!l, inited: !!l?.isInited, available: !!l?.isLocationAvailable, granted: !!l?.isAccessGranted, requested: !!l?.isAccessRequested, denied: !!l?.isAccessRequested && !l?.isAccessGranted };
+  }, ['locationManagerUpdated'], { supported: false, inited: false, available: false, granted: false, requested: false, denied: false });
   const m = () => (supports('8.0') ? getWebApp()?.LocationManager : undefined);
   const init = () => new Promise<boolean>((res) => {
     const l = m();

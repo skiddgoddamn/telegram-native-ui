@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from 'react';
 
 import '../src/styles.css';
 import '../src/cabinet.css';
+import '../src/soft.css';
 import { AppRoot } from '../src';
 import { mockTelegramEnv, type MockWebApp } from '../src/hooks/mock';
 
