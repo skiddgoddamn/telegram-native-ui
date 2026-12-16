@@ -437,7 +437,7 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
 export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: (Omit<Option<T>, 'badge'> & { badge?: number })[]; value: T; onChange: (v: T) => void; label?: string }) {
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <nav className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i} style={{ '--n': options.length, '--i': i } as React.CSSProperties}>
+    <nav className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className="tnu-tabbar__item" aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>

@@ -34,11 +34,11 @@ describe('node icons, dots, links and panel', () => {
   it('TabBar floats as a pill with a capsule that follows the active tab', () => {
     const { container, rerender } = render(<TabBar value="b" onChange={() => {}} options={[{ value: 'a', label: 'A', icon: 'home' }, { value: 'b', label: 'B', icon: 'user' }, { value: 'c', label: 'C', icon: 'chat' }]} />);
     const nav = container.querySelector('nav.tnu-tabbar') as HTMLElement;
-    expect(nav.dataset.n).toBe('3'); expect(nav.dataset.i).toBe('1'); expect(nav.style.getPropertyValue('--i')).toBe('1');
+    expect(nav.dataset.n).toBe('3'); expect(nav.dataset.i).toBe('1');
     expect(nav.querySelector('.tnu-tabbar__thumb')).not.toBeNull();
     expect(screen.getByRole('button', { name: /B/ })).toHaveAttribute('aria-current', 'page');
     rerender(<TabBar value="c" onChange={() => {}} options={[{ value: 'a', label: 'A', icon: 'home' }, { value: 'b', label: 'B', icon: 'user' }, { value: 'c', label: 'C', icon: 'chat' }]} />);
-    expect(nav.style.getPropertyValue('--i')).toBe('2');
+    expect(nav.dataset.i).toBe('2'); expect(nav.getAttribute('style')).toBeNull();
   });
   it('Button as renders the given component and blocks clicks while disabled', () => {
     const fn = vi.fn();
