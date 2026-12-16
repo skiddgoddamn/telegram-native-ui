@@ -433,13 +433,15 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
   );
 }
 
-/** Bottom navigation bar (safe-area aware). */
+/** Bottom navigation bar (safe-area aware): a floating rounded pill (Telegram Wallet look); the active tab gets a capsule that slides between tabs. */
 export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: (Omit<Option<T>, 'badge'> & { badge?: number })[]; value: T; onChange: (v: T) => void; label?: string }) {
+  const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <nav className="tnu-tabbar" aria-label={label}>
+    <nav className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i} style={{ '--n': options.length, '--i': i } as React.CSSProperties}>
+      <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className="tnu-tabbar__item" aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
-          <span className="tnu-tabbar__icon">{o.icon && renderIcon(o.icon, 26)}{!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}</span>
+          <span className="tnu-tabbar__icon">{o.icon && renderIcon(o.icon, 24)}{!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}</span>
           <span className="tnu-tabbar__label">{o.label}</span>
         </button>
       ))}
