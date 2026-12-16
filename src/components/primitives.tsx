@@ -109,10 +109,10 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button({ var
   );
 });
 
-export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> { /** Built-in icon name or any node. */ icon: IconLike; label: string; /** `field` is a square control in the size, radius and fill of `SearchField`; put it next to a search (see `SearchBar`). */ variant?: 'plain' | 'tinted' | 'filled' | 'field'; tone?: 'default' | 'danger' | 'success'; size?: number }
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ icon, label, variant = 'plain', tone = 'default', size = 22, className, onClick, ...p }, ref) {
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> { /** Built-in icon name or any node. */ icon: IconLike; label: string; /** `field` is a square control in the size, radius and fill of `SearchField`; put it next to a search (see `SearchBar`). */ variant?: 'plain' | 'tinted' | 'filled' | 'field'; tone?: 'default' | 'danger' | 'success'; size?: number; /** Compact 28px tap box (an in-card or in-row action). Default is the 44px tap target. */ compact?: boolean }
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ icon, label, variant = 'plain', tone = 'default', size = 22, compact, className, onClick, ...p }, ref) {
   return (
-    <button ref={ref} type="button" aria-label={label} title={label} className={cx('tnu-iconbtn', `tnu-iconbtn--${variant}`, tone !== 'default' && `tnu-iconbtn--${tone}`, className)} onClick={(e) => { haptic('light'); onClick?.(e); }} {...p}>
+    <button ref={ref} type="button" aria-label={label} title={label} className={cx('tnu-iconbtn', `tnu-iconbtn--${variant}`, tone !== 'default' && `tnu-iconbtn--${tone}`, compact && 'tnu-iconbtn--compact', className)} onClick={(e) => { haptic('light'); onClick?.(e); }} {...p}>
       {renderIcon(icon, size)}
     </button>
   );

@@ -21,3 +21,11 @@ describe('SearchBar', () => {
     expect(onChange).toHaveBeenCalledWith('x');
   });
 });
+
+describe('IconButton compact', () => {
+  it('adds the compact class only when asked', () => {
+    render(<><IconButton icon="more" label="a" compact /><IconButton icon="more" label="b" /></>);
+    expect(screen.getByRole('button', { name: 'a' })).toHaveClass('tnu-iconbtn--compact');
+    expect(screen.getByRole('button', { name: 'b' })).not.toHaveClass('tnu-iconbtn--compact');
+  });
+});

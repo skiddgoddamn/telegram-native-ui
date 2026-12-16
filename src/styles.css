@@ -144,6 +144,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 @media (hover: hover) { :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-btn--filled:hover:not(:disabled) { background: color-mix(in srgb, #000 10%, var(--tg-button)); } :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-btn--tinted:hover:not(:disabled), :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-btn--plain:hover:not(:disabled) { background: var(--tnu-pressed); } :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-iconbtn:hover:not(:disabled) { background: var(--tnu-fill); } }
 .tnu-btn:disabled { opacity: var(--tnu-disabled); cursor: default; }
 .tnu-iconbtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--tnu-hint); transition: background-color .15s, transform .12s var(--tnu-ease); }
+.tnu-iconbtn--compact { width: 28px; height: 28px; }
 .tnu-iconbtn--tinted { background: var(--tnu-accent-soft); color: var(--tnu-accent-text); }
 .tnu-iconbtn--filled { background: var(--tnu-button); color: var(--tg-button-text); }
 .tnu-iconbtn:active:not(:disabled) { transform: scale(.92); background: var(--tnu-fill); }
@@ -890,6 +891,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-dropzone--disabled { opacity: .5; cursor: default; } .tnu-dropzone__icon { color: var(--tnu-accent-text); } .tnu-dropzone__title { font-size: 16px; font-weight: 500; } .tnu-dropzone__hint { font-size: 13px; color: var(--tnu-hint); }
 .tnu-chipgroup { display: flex; flex-wrap: wrap; gap: 8px; }
 .tnu-chip2 { display: inline-flex; align-items: center; border-radius: 999px; background: var(--tnu-fill); color: var(--tg-text); font-size: 14px; overflow: hidden; }
+.tnu-chip2__icon { display: inline-grid; place-items: center; flex: none; line-height: 0; }
 .tnu-chip2__main { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; font: inherit; color: inherit; } button.tnu-chip2__main { cursor: pointer; }
 .tnu-chip2--removable .tnu-chip2__main { padding-inline-end: 4px; } .tnu-chip2__count { font-size: 12px; color: var(--tnu-hint); font-variant-numeric: tabular-nums; }
 .tnu-chip2__x { display: grid; place-items: center; width: 28px; height: 32px; color: var(--tnu-hint); } .tnu-chip2__x:hover { color: var(--tg-text); }
