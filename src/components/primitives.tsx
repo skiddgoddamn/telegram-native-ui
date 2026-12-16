@@ -45,9 +45,11 @@ export interface CellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** With `selected`: multi-choice row. Same trailing check, but exposes `role="checkbox"` so several rows can be on. */ multiple?: boolean;
   /** Render as another element or component (e.g. `next/link`); it receives `href`, `className` and the rest of the props. */
   as?: ElementType;
+  /** Link target for `href` rows (e.g. `_blank`; `rel="noopener noreferrer"` is added automatically). */ target?: '_blank' | '_self' | '_parent' | '_top' | (string & {}); rel?: string;
 }
 export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, accent, selected, multiple, action, onClick, as: As, className, children, ...p }: CellProps) {
   const choice = selected !== undefined;
+  if ((p as { target?: string }).target === '_blank' && !(p as { rel?: string }).rel) Object.assign(p, { rel: 'noopener noreferrer' });
   const body = (
     <>
       {choice && <span className="tnu-cell__sel" aria-hidden="true">{selected && <Icon name="check" size={20} strokeWidth={2.6} />}</span>}

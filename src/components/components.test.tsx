@@ -229,3 +229,13 @@ describe('Telegram-native details', () => {
     expect((r.container.firstChild as HTMLElement).style.getPropertyValue('--tg-button')).not.toBe(app.themeParams.button_color);
   });
 });
+
+describe('Cell link target', () => {
+  it('adds rel for target=_blank links and keeps explicit rel', () => {
+    const { container } = render(<><Cell href="/a" target="_blank">A</Cell><Cell href="/b" target="_blank" rel="nofollow">B</Cell></>);
+    const [a, b] = Array.from(container.querySelectorAll('a')) as [HTMLAnchorElement, HTMLAnchorElement];
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(b.getAttribute('rel')).toBe('nofollow');
+  });
+});
