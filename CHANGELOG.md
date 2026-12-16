@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.40.0
+
+### Minor Changes
+
+- 537f197: `Cell` accepts `target` and `rel` for link rows; `target="_blank"` adds `rel="noopener noreferrer"` automatically.
+
 ## 0.39.0
 
 ### Minor Changes
