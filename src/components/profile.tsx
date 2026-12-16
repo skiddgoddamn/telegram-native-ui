@@ -124,9 +124,9 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     busy.current = true; haptic('medium');
     const el = card.current; el?.classList.remove('tnu-deck__card--drag'); el?.classList.add('tnu-deck__card--fly');
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) { el?.setAttribute('data-dir', dir); } else set(dir === 'right' ? 600 : -600); el?.style.setProperty('--tnu-deck-p', '1');
+    if (calm) { set(0); el?.setAttribute('data-dir', dir); } else set(dir === 'right' ? 600 : -600); el?.style.setProperty('--tnu-deck-p', '1');
     timer.current = setTimeout(() => {
-      if (!keysRef.current.has(topKey)) { busy.current = false; card.current?.classList.remove('tnu-deck__card--fly'); return; }
+      if (!keysRef.current.has(topKey)) return; /* the topKey layout effect resets the new top card */
       onSwipe(top, dir);
       setDone((d) => new Set(d).add(topKey));
       if (left.length === 1) onEmpty?.();

@@ -114,4 +114,16 @@ describe('ProfileDeck', () => {
     await new Promise((x) => setTimeout(x, 300));
     expect(props.onSwipe).not.toHaveBeenCalled();
   });
+  it('deck: reduced motion resets offset and rotation, only fades', async () => {
+    const mm = vi.fn().mockReturnValue({ matches: true });
+    vi.stubGlobal('matchMedia', mm);
+    try {
+      const { top, onSwipe } = setup();
+      const el = top();
+      drag(el, 150, 10);
+      expect(el.style.getPropertyValue('--tnu-deck-x')).toBe('0px');
+      expect(el.style.getPropertyValue('--tnu-deck-r')).toBe('0.00deg');
+      await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
+    } finally { vi.unstubAllGlobals(); }
+  });
 });
