@@ -11,6 +11,7 @@ export interface FilePickerProps {
   /** Receives the accepted files. */ onFiles: (files: File[]) => void;
   /** Same syntax as `<input accept>`: `image/*,.pdf`. Also enforced for dropped files. */ accept?: string;
   multiple?: boolean; disabled?: boolean;
+  /** Opens the camera on phones: `'user'` (front), `'environment'` (back) or `true` (browser default). Passed to `<input capture>`; combine with `accept="image/*"`. */ capture?: 'user' | 'environment' | boolean;
   /** Largest allowed file in bytes. */ maxSize?: number;
   /** Called for each rejected file (wrong type, too big, or more than one file when not `multiple`). */ onReject?: (file: File, reason: FileRejectReason) => void;
   /** `button` (default) is an upload button; `dropzone` is a large drag-and-drop target that also opens the picker on click, Enter and Space. */ variant?: 'button' | 'dropzone';
@@ -23,7 +24,7 @@ function accepts(file: File, accept?: string) {
   return accept.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).some((t) => (t.startsWith('.') ? name.endsWith(t) : t.endsWith('/*') ? type.startsWith(t.slice(0, -1)) : type === t));
 }
 /** File chooser: a button or a drag-and-drop zone around a hidden native `<input type="file">`. */
-export function FilePicker({ onFiles, accept, multiple, disabled, maxSize, onReject, variant = 'button', children, hint, buttonVariant = 'tinted', icon = 'paperclip', className, name }: FilePickerProps) {
+export function FilePicker({ onFiles, accept, multiple, capture, disabled, maxSize, onReject, variant = 'button', children, hint, buttonVariant = 'tinted', icon = 'paperclip', className, name }: FilePickerProps) {
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const id = useId();
@@ -39,7 +40,7 @@ export function FilePicker({ onFiles, accept, multiple, disabled, maxSize, onRej
     if (ok.length) { haptic('light'); onFiles(ok); }
   };
   const open = () => { if (!disabled) input.current?.click(); };
-  const field = <input ref={input} id={id} type="file" name={name} accept={accept} multiple={multiple} disabled={disabled} hidden tabIndex={-1} onChange={(e) => { take(e.target.files); e.target.value = ''; }} />;
+  const field = <input ref={input} id={id} type="file" name={name} accept={accept} capture={capture} multiple={multiple} disabled={disabled} hidden tabIndex={-1} onChange={(e) => { take(e.target.files); e.target.value = ''; }} />;
   if (variant === 'button') return <span className={cx('tnu-filepick', className)}>{field}<Button variant={buttonVariant} disabled={disabled} before={renderIcon(icon, 20)} onClick={open}>{children ?? 'Choose file'}</Button></span>;
   return (
     <div className={cx('tnu-dropzone', drag && 'tnu-dropzone--drag', disabled && 'tnu-dropzone--disabled', className)} role="button" tabIndex={disabled ? -1 : 0} aria-disabled={disabled || undefined}

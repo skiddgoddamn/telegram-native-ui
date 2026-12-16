@@ -15,6 +15,7 @@ const meta = {
     maxSize: { control: 'number', description: 'Largest allowed file in bytes.' },
     buttonVariant: { control: 'select', options: ['filled', 'tinted', 'plain', 'danger', 'success', 'glass'] },
     icon: { control: 'text', description: 'Built-in icon name.' },
+    capture: { control: 'select', options: [undefined, true, 'user', 'environment'], description: 'Open the camera on phones.' },
     onFiles: { action: 'files' }, onReject: { action: 'rejected' },
     name: { control: 'text' }, className: { control: 'text' }, hint: { control: false },
   },
@@ -32,3 +33,4 @@ export const Default: S = {
 export const Multiple: S = { args: { multiple: true, children: 'Choose files' } };
 export const Filled: S = { args: { buttonVariant: 'filled' } };
 export const Disabled: S = { args: { disabled: true } };
+export const Camera: S = { args: { accept: 'image/*', capture: 'environment', children: 'Take photo', icon: 'camera' } };

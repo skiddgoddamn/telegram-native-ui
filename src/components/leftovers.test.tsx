@@ -130,3 +130,15 @@ describe('button reset against a host global `button` rule', () => {
     expect(css.slice(reset, reset + 400)).toMatch(/border: 0/);
   });
 });
+
+describe('soft-variant leftovers (css)', () => {
+  it('keeps selected chip fill, switch row padding, tabbar bottom stick and capped profile photo', async () => {
+    const { readFileSync } = await import('node:fs');
+    const soft = readFileSync('src/soft.css', 'utf8'), css = readFileSync('src/styles.css', 'utf8');
+    expect(soft).toContain('[data-variant="soft"] .tnu-chip2.tnu-chip2--on { background:');
+    expect(soft).toContain('.tnu-section__body > .tnu-switchrow { padding:');
+    expect(soft).toContain('.tnu-onb__skip');
+    expect(css).toMatch(/\.tnu-page > \.tnu-tabbar \{ margin-top: auto;/);
+    expect(css).toMatch(/\.tnu-profile__photo \.tnu-carousel \{[^}]*max-height: var\(--tnu-profile-photo-max, 62dvh\)/);
+  });
+});

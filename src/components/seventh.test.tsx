@@ -16,6 +16,10 @@ describe('FilePicker', () => {
     expect(onFiles).toHaveBeenCalledWith([ok]);
     expect(onReject).toHaveBeenCalledWith(bad, 'type'); expect(onReject).toHaveBeenCalledWith(big, 'size');
   });
+  it('passes capture to the input', () => {
+    const { container } = W(<FilePicker accept="image/*" capture="environment" onFiles={() => {}} />);
+    expect(container.querySelector('input[type=file]')?.getAttribute('capture')).toBe('environment');
+  });
   it('dropzone accepts drops', () => {
     const onFiles = vi.fn(); W(<FilePicker variant="dropzone" onFiles={onFiles} />);
     const f = new File(['a'], 'a.png', { type: 'image/png' });

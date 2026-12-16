@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AppRoot, Button, Cell, Chip, Input, Section, TabBar, VerifiedBadge } from '../../src';
+import { AppRoot, Button, Cell, Chip, Input, Page, Section, Switch, TabBar, VerifiedBadge } from '../../src';
 
 const meta = { title: 'Foundations/Soft variant', parameters: { docs: { description: { component: '`<AppRoot variant="soft">`: rounded, airy look with gradient pill buttons derived from the theme button and accent colors. Opt-in; the default look is unchanged.' } } } } satisfies Meta;
 export default meta;
@@ -22,3 +22,12 @@ function Demo({ scheme }: { scheme: 'light' | 'dark' }) {
   );
 }
 export const LightAndDark: S = { render: () => <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}><Demo scheme="light" /><Demo scheme="dark" /></div> };
+
+/** Selected chip keeps its fill, Switch row inside a Section is padded, tab bar sticks to the bottom of a short page. */
+export const ShortPage: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page>
+    <Section header="Filters"><Switch showLabel label="Show online only" checked onChange={() => {}} /></Section>
+    <div style={{ display: 'flex', gap: 8 }}><Chip selected>All</Chip><Chip>Nearby</Chip></div>
+    <TabBar value="a" onChange={() => {}} options={[{ value: 'a', label: 'Home', icon: 'home' }, { value: 'b', label: 'Chats', icon: 'chat' }]} />
+  </Page></AppRoot>
+) };
