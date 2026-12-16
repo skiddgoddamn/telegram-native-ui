@@ -1,5 +1,11 @@
 # create-telegram-native-ui
 
+## 0.51.0
+
+### Minor Changes
+
+- 6b839d9: New SidebarUser account row for the Sidebar footer (avatar, name, hint; text hides in the rail). Cabinet sidebar footer is now transparent instead of a white box.
+
 ## 0.50.0
 
 No changes in this release.
