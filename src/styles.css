@@ -1250,6 +1250,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-seg::-webkit-scrollbar { display: none; }
 .tnu-seg--fit { width: max-content; }
 @media (max-width: 640px) { .tnu-seg--fit { width: 100%; min-width: max-content; } }
+/* A scrolling segment scrolls inside its own box: it must never stretch the page to its content width. */
+.tnu-seg.tnu-seg--scroll { min-width: 0; max-width: 100%; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg { grid-auto-columns: minmax(max-content, 1fr); border-radius: 12px; background: color-mix(in srgb, var(--tg-text) 8%, transparent); }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-section__body > .tnu-seg { background: transparent; border-radius: 0; }
 :where(.tnu-root:not([data-appearance="cabinet"])) .tnu-seg--scroll { display: grid; gap: 0; }

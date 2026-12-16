@@ -179,3 +179,47 @@ export function useHomeScreen() {
   }, []);
   return { status, supported: status !== 'unsupported', add: () => getWebApp()?.addToHomeScreen?.() };
 }
+
+export interface VisualViewportState { height: number; offsetTop: number }
+/**
+ * Pins a full-screen layout (chat) to the visual viewport. On iOS Safari the on-screen keyboard shrinks the visual
+ * viewport without resizing the layout viewport, so `100dvh` stays tall and the composer hides behind the keyboard.
+ * While mounted it writes `--tnu-vvh` (visual viewport height) and `--tnu-vvt` (its offset from the top) on
+ * `<html>`, undoes the page scroll iOS adds when the keyboard opens, and sets `overscroll-behavior: none` on html/body.
+ * Size the chat root with `position: fixed; top: var(--tnu-vvt, 0px); height: var(--tnu-vvh, 100dvh)`; only the
+ * message list scrolls. Keep the input at 16px or more, otherwise iOS zooms in.
+ */
+export function useVisualViewport(enabled = true): VisualViewportState {
+  const [state, setState] = useState<VisualViewportState>({ height: 0, offsetTop: 0 });
+  useEffect(() => {
+    const vv = typeof window === 'undefined' ? undefined : window.visualViewport;
+    if (!enabled || !vv) return;
+    const root = document.documentElement;
+    const prevHtml = root.style.overscrollBehavior;
+    const prevBody = document.body.style.overscrollBehavior;
+    root.style.overscrollBehavior = 'none';
+    document.body.style.overscrollBehavior = 'none';
+    const sync = () => {
+      const height = Math.round(vv.height);
+      const offsetTop = Math.round(vv.offsetTop);
+      root.style.setProperty('--tnu-vvh', height + 'px');
+      root.style.setProperty('--tnu-vvt', offsetTop + 'px');
+      setState((s) => (s.height === height && s.offsetTop === offsetTop ? s : { height, offsetTop }));
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    sync();
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => {
+      vv.removeEventListener('resize', sync);
+      vv.removeEventListener('scroll', sync);
+      window.removeEventListener('scroll', sync);
+      root.style.removeProperty('--tnu-vvh');
+      root.style.removeProperty('--tnu-vvt');
+      root.style.overscrollBehavior = prevHtml;
+      document.body.style.overscrollBehavior = prevBody;
+    };
+  }, [enabled]);
+  return state;
+}
