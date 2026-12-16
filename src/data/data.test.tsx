@@ -30,6 +30,10 @@ describe('data entry', () => {
     expect(screen.getAllByRole('row')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
+  it('flush adds the flush modifier', () => {
+    const { container } = render(<DataTable flush caption="t" data={[{ a: 'x' }]} columns={[{ key: 'a', header: 'A' }]} />);
+    expect(container.querySelector('.tnu-table--flush')).not.toBeNull();
+  });
   it('DataTable mobile list layout tags cells and marks the table', () => {
     const { container } = render(<DataTable mobileCards caption="t" data={[{ a: 'x', b: 'y', c: '1' }]} columns={[{ key: 'a', header: 'A', mobile: 'title' }, { key: 'b', header: 'B', mobile: 'subtitle' }, { key: 'c', header: 'C', mobile: 'value' }, { key: 'd', header: 'D' }]} />);
     expect(container.querySelector('.tnu-table--list')).toBeTruthy();
