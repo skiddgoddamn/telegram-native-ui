@@ -96,3 +96,14 @@ Menu item: height 32, radius 12, 14/500, transparent bg. Menu animation: `opacit
 Not captured in read-only mode: composer (needs an open chat), tooltips, toasts, modal dialog backdrop (Contacts opened a panel, not a Modal). Kit uses the same recipe for those.
 
 Kit tokens: `--tnu-glass-filter`, `--tnu-glass-a` (72% light, 78% dark, a bit more opaque than Web A's 70% for contrast on busy backgrounds), `--tnu-glass-a-menu` (80/87), `--tnu-glass-a-modal` (92), `--tnu-glass-k` (edge strength), `--tnu-glass-edge`, `--tnu-glass-shadow`. `@supports not (backdrop-filter)` makes all alphas 100%. Contrast check on a worst-case stripe background (yellow/magenta/cyan/black/white): tab text stays readable in both themes (`docs/unify/glass/cmp/Busy-*.png`).
+
+## Money / wallet (live, read-only; opened via burger > Money, closed without any action)
+
+Screens: `webA/glass/m-money-light.png`, `m-money-dark.png`, `m-settings-light.png`. Sticker/emoji section was intentionally not walked.
+- Container: `<dialog>` 420 x 720, radius 54.88 (superellipse), shadow `0 10px 32px rgba(0,0,0,.18)`, opaque surface, no backdrop-filter. Title "Money" 18/22.5/500 centered; close and settings icon buttons 40 round, transparent.
+- Balance card: 388 x 230, radius 28, background `linear-gradient(145deg, #5cc8ff 0%, #0088ff 46%, #0057c2 100%)` (blue, no violet), inner edge `inset 0 1px 0 rgba(120,214,255,.35), inset 1px 0 0 rgba(120,214,255,.18), inset .6px -1px 1.2px rgba(0,0,0,.14)`, hover shadow `0 10px 26px -14px rgba(0,96,230,.6)` (transition `box-shadow .25s`). Amount: integer 25.4px/500 white, fraction 20.8px/500, currency label 20.8px/500 `#6ddcff`, fiat 15px/500 `#87efff`, owner name 15px/500 white, address columns 11.5px `rgba(5,90,196,.8)`. Floating collectible stickers around the amount.
+- Action buttons: "Add Funds", "Send": 189 x 48, radius 28 (pill), fill `#3390ec`, text white 16/500, transition `.2s` background/color/opacity.
+- Promo row ("Earn ~15.1% per year"): white island, title 16/20/500, subtitle 14/16 `#707579`, green round icon 40, chevron.
+- Segmented tabs "Transactions | Collectibles": each 36 high, radius 20, pad 6/16, 16/24/500; inactive `#707579` (dark `#aaa`), active accent `#3390ec` with light accent wash.
+- Transaction row: avatar 40 round (letter avatar 17/700 white), name 16/21/500, kind 14/20/400, item chip with 40 square thumbnail radius 10, item name 14/18/500, caption 14/18 `#707579`, date 14/20 `#707579`, amount right: green `+1 item`, plain black `-1 item`, 16/500. Rows sit in one white island (radius 27) with no hairlines between, ~12px vertical rhythm.
+- Take-aways used in the kit: one blue gradient card pattern, pill primary buttons in pairs with 8px gap, segmented tabs radius 20, tight list rows in a single island, sheet/dialog radius 54.88 corner (kit uses 28 plain radius for the same visual).
