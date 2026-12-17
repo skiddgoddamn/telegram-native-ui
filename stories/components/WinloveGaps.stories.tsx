@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AppRoot, Button, ChipGroup, EmptyState, ErrorState, Input, Page, ProfileDeck, SegmentedControl, Section } from '../../src';
+import { AppRoot, Button, ChipGroup, DateWheels, FilePicker, PhotoGridEditor, EmptyState, ErrorState, Input, Page, ProfileDeck, SegmentedControl, Section } from '../../src';
 import { StatCard, StatGrid } from '../../src/data';
 
 const meta = { title: 'Foundations/Soft variant gaps', parameters: { layout: 'fullscreen' } } satisfies Meta;
@@ -41,4 +41,19 @@ export const DeckButtonsContrast: S = { render: () => (
       </AppRoot>
     ))}
   </div>
+) };
+
+export const PaddedSectionButtons: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page>
+    <Section padded header="Actions">
+      <Button stretched>Approve</Button>
+      <Button stretched variant="danger">Reject</Button>
+      <Button as="a" href="#x" variant="tinted">Link button</Button>
+      <FilePicker stretched onFiles={() => {}}>Upload photo</FilePicker>
+    </Section>
+    <Section padded><DateWheels label="Birthday" showLabel value="2000-05-10" onChange={() => {}} /></Section>
+  </Page></AppRoot>
+) };
+export const EmptyPhotoGrid: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page><PhotoGridEditor photos={[]} onAdd={() => {}} onRemove={() => {}} onReorder={() => {}} /></Page></AppRoot>
 ) };
