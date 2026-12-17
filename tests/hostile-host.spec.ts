@@ -63,3 +63,17 @@ test('sidebar rows and segmented labels', async ({ page }) => {
   expect(off.length).toBeGreaterThan(1);
   for (const d of off) expect(d).toBeLessThan(1.5);
 });
+
+test('Select trigger keeps its inner left padding with a hostile `button{padding:0}` and a host class on a plain trigger', async ({ page }) => {
+  await page.goto('/iframe.html?id=patterns-field-states--select-trigger-padding&viewMode=story&globals=host:platform');
+  await page.waitForSelector('[data-testid="cabinet-plain"] .tnu-lb__trigger');
+  // the host sheet loads BEFORE the kit sheet (as with a lazily imported kit): same specificity, so only the reset's own selector decides
+  await page.evaluate(() => { const st = [...document.querySelectorAll('style')].find((x) => x.textContent?.includes('.host-select')); if (st) document.head.prepend(st); });
+  for (const id of ['default', 'cabinet-default']) {
+    // default field: the inner padding is on the field frame around the trigger
+    expect(await page.locator(`[data-testid="${id}"] .tnu-field__control`).evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft)), id).toBeGreaterThan(0);
+  }
+  for (const id of ['plain', 'cabinet-plain']) {
+    expect(await page.locator(`[data-testid="${id}"] .tnu-lb__trigger`).evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft)), id).toBe(16);
+  }
+});

@@ -58,6 +58,14 @@ describe('ProfileDeck', () => {
     fireEvent.pointerMove(el, { pointerId: 1, clientX: x, clientY: y });
     if (release) fireEvent.pointerUp(el, { pointerId: 1, clientX: x, clientY: y });
   };
+  it('deck swipeOnly: buttons stay in the DOM and work, deck announces arrow shortcuts', async () => {
+    const { onSwipe, container } = setup(['a', 'b'], { swipeOnly: true });
+    const deck = container.querySelector('.tnu-deck')!;
+    expect(deck).toHaveClass('tnu-deck--swipe-only'); expect(deck).toHaveAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
+    const like = screen.getByRole('button', { name: 'Like' }); expect(screen.getByRole('button', { name: 'Skip' })).toBeInTheDocument();
+    fireEvent.click(like); await new Promise((r) => setTimeout(r, 300));
+    expect(onSwipe).toHaveBeenCalledWith('a', 'right');
+  });
   it('deck: Like button swipes right and advances', async () => {
     const { onSwipe, top } = setup();
     fireEvent.click(screen.getByRole('button', { name: 'Like' }));

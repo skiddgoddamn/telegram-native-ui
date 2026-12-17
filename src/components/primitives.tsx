@@ -13,8 +13,11 @@ export function renderIcon(icon: IconLike, size = 24): ReactNode {
 }
 
 /* ---------- layout ---------- */
-export function Page({ className, children, ...p }: HTMLAttributes<HTMLElement>) {
-  return <main className={cx('tnu-page', className)} {...p}>{children}</main>;
+export interface PageProps extends HTMLAttributes<HTMLElement> {
+  /** Drop the extra 12px top and bottom padding and keep only the safe-area insets, so a full-bleed first block (photo carousel, hero) starts flush with the top edge like Telegram's own screens. */ flush?: boolean;
+}
+export function Page({ className, children, flush, ...p }: PageProps) {
+  return <main className={cx('tnu-page', flush && 'tnu-page--flush', className)} {...p}>{children}</main>;
 }
 
 export function List({ className, children, ...p }: HTMLAttributes<HTMLDivElement>) {

@@ -6,8 +6,9 @@
  * --tg-* with color-mix, so live themeParams flow through. Specs: docs/unify/spec.md, docs/unify/webA-metrics.md. */
 /* Button reset, first in the sheet on purpose. A host app often ships a global `button { border; padding; background; ... }`; element selectors would
  * otherwise leak into every kit button (X off-center in Modal, grey rings on DataTable chevrons, framed IconButtons). `:where(button)[class*="tnu-"]` has
- * specificity (0,1,0): it beats a bare `button` rule, but any kit class rule below (same specificity, later in the sheet) still wins. */
-:where(button)[class*="tnu-"], .tnu-table__pager button {
+ * specificity (0,1,0): it beats a bare `button` rule, but any kit class rule below (same specificity, later in the sheet) still wins.
+ * A `plain` ListboxSelect trigger is styled by the host (a class with padding/border): the reset must not run on it, or a host class that loads earlier than this sheet loses to it. */
+:where(button)[class*="tnu-"]:not(:where(.tnu-lb__trigger--bare)), .tnu-table__pager button {
   margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; appearance: none; -webkit-appearance: none;
   font: inherit; color: inherit; line-height: inherit; letter-spacing: inherit; text-align: inherit; text-decoration: none; text-transform: none; transition: none; min-width: 0; min-height: 0;
 }
@@ -159,6 +160,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 /* Floating pill tab bar (Telegram Wallet look): rounded translucent bar inset from the screen edges, icon above label, a sliding capsule under the active tab. */
 .tnu-tabbar { --tnu-tb-pad: 4px; position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: 0 max(12px, var(--tnu-inset-left)) calc(var(--tnu-inset-bottom) + 8px); padding: var(--tnu-tb-pad); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); z-index: var(--tnu-z-tabbar); }
 .tnu-tabbar__thumb { position: absolute; top: var(--tnu-tb-pad); bottom: var(--tnu-tb-pad); left: var(--tnu-tb-pad); width: calc((100% - 2 * var(--tnu-tb-pad)) / var(--n, 4)); transform: translateX(0); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-accent) 14%, transparent); transition: transform var(--tnu-dur-slow) var(--tnu-ease-out); pointer-events: none; }
+.tnu-page--flush { padding-top: var(--tnu-inset-top); padding-bottom: var(--tnu-inset-bottom); }
 .tnu-page > .tnu-tabbar { margin-top: auto; margin-bottom: calc(-1 * var(--tnu-inset-bottom)); }
 .tnu-tabbar__item { position: relative; z-index: var(--tnu-z-raised); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; color: var(--tnu-meta-in); font-size: var(--tnu-fs-caption2); font-weight: 500; line-height: 13px; min-height: 52px; border-radius: var(--tnu-radius-pill); transition: color var(--tnu-dur); }
 .tnu-tabbar__item[aria-current="page"] { color: var(--tnu-accent-text); }
@@ -1241,6 +1243,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__stamp--skip { right: 20px; color: var(--tnu-tone-red); transform: rotate(12deg); }
 .tnu-deck__card--top[data-dir="right"] .tnu-deck__stamp--like, .tnu-deck__card--top[data-dir="left"] .tnu-deck__stamp--skip { opacity: var(--tnu-deck-p); }
 .tnu-deck__actions { display: flex; justify-content: center; gap: 28px; }
+.tnu-deck--swipe-only { position: relative; gap: 0; }
+.tnu-deck--swipe-only > .tnu-deck__actions { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; gap: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tnu-deck__btn { width: 56px; height: 56px; border-radius: 50%; }
 .tnu-deck__btn.tnu-iconbtn--filled { background: var(--tg-section-bg); box-shadow: inset 0 0 0 1px var(--tg-separator), 0 4px 14px -6px color-mix(in srgb, #000 30%, transparent); }
 /* Mixed toward --tg-text (white in dark, near-black in light) so the glyph keeps >= 3:1 on the button surface whatever the host palette. */
@@ -1323,6 +1327,15 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-seg + .tnu-statgrid, .tnu-tabs + .tnu-statgrid, .tnu-chipgroup + .tnu-statgrid { margin-top: 12px; }
 /* Fields and chip groups placed straight in a Section get the Cell side inset (labels included); wheels get a side margin. */
 .tnu-section__body > :is(.tnu-field, .tnu-chipgroup) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
+/* A field inside a Section is a flat list row like a Cell (Telegram iOS / Web A): no box, no border, hairline between rows. A trailing action is a compact button, the input keeps the width. */
+.tnu-section__body > .tnu-field { position: relative; gap: 0; padding: 0 var(--tnu-cell-px); }
+.tnu-section__body > .tnu-field > .tnu-field__label { padding: 8px 0 0; }
+.tnu-section__body > .tnu-field > .tnu-field__msg { padding: 0 0 8px; }
+.tnu-section__body > .tnu-field > .tnu-field__control { min-height: var(--tnu-h-cell); padding: 0; border: 0; border-radius: 0; background: transparent; }
+.tnu-section__body > .tnu-field--error > .tnu-field__control { box-shadow: inset 0 calc(var(--tnu-hair-w) * -2) 0 var(--tg-destructive); }
+.tnu-section__body > .tnu-field > .tnu-field__control > .tnu-field__side { flex: none; display: inline-flex; align-items: center; }
+.tnu-section__body > .tnu-field .tnu-field__side > .tnu-btn { min-height: calc(var(--tnu-h-ctl-s) - 6px); padding: 0 12px; font-size: var(--tnu-fs-caption); border-radius: var(--tnu-radius-ctl); }
+.tnu-section__body > * + .tnu-field::before, .tnu-section__body > .tnu-field + .tnu-cell::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--tnu-hair-w); background: var(--tnu-hairline); }
 .tnu-section__body > .tnu-wheels { margin-inline: var(--tnu-cell-px); }
 .tnu-section--padded > .tnu-section__body > .tnu-wheels { margin-inline: 0; }
 
