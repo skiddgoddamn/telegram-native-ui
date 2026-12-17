@@ -58,9 +58,9 @@
   --tnu-ease-menu: var(--tnu-ease); --tnu-shadow-card: var(--tnu-shadow-1); --tnu-shadow-pop: var(--tnu-shadow-2); --tnu-font-size: var(--tnu-fs-body);
 }
 @media (prefers-color-scheme: dark) {
-  .tnu-root:not([data-scheme="light"]) { --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #8774e1; --tg-button: #8774e1; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #8774e1; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+  .tnu-root:not([data-scheme="light"]) { --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 }
-.tnu-root[data-scheme="dark"] { --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #8774e1; --tg-button: #8774e1; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #8774e1; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+.tnu-root[data-scheme="dark"] { --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 /* cabinet = Telegram Web A look. Values only. VERIFIED against live Web A 2026-12-17: docs/unify/webA-metrics.md.
  * Web A draws corners with corner-shape: superellipse(2), so radii below are the visual equivalent in plain border-radius. */
 .tnu-root[data-appearance="cabinet"] {

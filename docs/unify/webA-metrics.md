@@ -70,7 +70,7 @@ Important context: this Web A build uses a "glass" design. Surfaces are transluc
 - Press: menu item `transform: scale(.98)` on active; no opacity press.
 
 ## Palette (from `:root` / `.theme-dark`, light | dark)
-background `#fff | #212121`; secondary bg `#f4f4f5 | #0f0f0f`; selected/hover `#f4f4f5 | #2c2c2c`; item-active `#ededed | #292929`; text `#000 | #fff`; secondary text `#707579 | #aaa`; placeholders `#a2acb4`; primary/accent `#3390ec | #8774e1` (dark default is violet); error `#e53935`; success/green `#00c73e`; warning `#fb8c00`; borders `#dadce0 | #303030`; input border `#dadce0 | #5b5b5a`; dividers `#c8c6cc | #3b3b3d`; toast `#202020`; interactive hover/active/rest = text-secondary at .08 / .16 / .12; skeleton `#21212126`; stars `#fa0`. Full list: `webA/css-vars.json`.
+background `#fff | #212121`; secondary bg `#f4f4f5 | #0f0f0f`; selected/hover `#f4f4f5 | #2c2c2c`; item-active `#ededed | #292929`; text `#000 | #fff`; secondary text `#707579 | #aaa`; placeholders `#a2acb4`; primary/accent `#3390ec | #8774e1` (dark default is violet; violet NOT adopted by user decision, kit uses #3390ec in dark too, contrast 4.9 on #212121); error `#e53935`; success/green `#00c73e`; warning `#fb8c00`; borders `#dadce0 | #303030`; input border `#dadce0 | #5b5b5a`; dividers `#c8c6cc | #3b3b3d`; toast `#202020`; interactive hover/active/rest = text-secondary at .08 / .16 / .12; skeleton `#21212126`; stars `#fa0`. Full list: `webA/css-vars.json`.
 
 ## Caveats
 - Dark settings values are the stylesheet vars plus the computed dark island bg `rgb(33 33 33 / .7)`; sizes are theme independent.
