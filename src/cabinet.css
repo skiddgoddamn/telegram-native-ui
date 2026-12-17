@@ -25,7 +25,7 @@
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__rail { border-inline-end-color: var(--tnu-border); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__rbtn { border-radius: var(--tnu-radius-sheet); color: var(--tg-subtitle); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__rbtn--selected { background: color-mix(in srgb, var(--tg-text) 8%, transparent); color: var(--tg-text); }
-.tnu-root[data-appearance="cabinet"] .tnu-sidebar__rbtn--active { color: var(--tg-accent); }
+.tnu-root[data-appearance="cabinet"] .tnu-sidebar__rbtn--active { color: var(--tnu-tint-text); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__rbtn--active.tnu-sidebar__rbtn--selected { background: var(--tnu-primary-soft); color: var(--tnu-tint-text); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__pane--fly { border-color: var(--tnu-border); border-radius: var(--tnu-radius-sheet); box-shadow: var(--tnu-shadow-2); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__ptitle { color: var(--tg-subtitle); }

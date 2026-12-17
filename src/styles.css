@@ -34,9 +34,9 @@
   /* shared surface tokens: the cabinet appearance overrides the values, the names exist in both themes */
   --tnu-surface-2: color-mix(in srgb, var(--tg-text) 5%, var(--tg-section-bg)); --tnu-surface-3: color-mix(in srgb, var(--tg-text) 9%, var(--tg-section-bg));
   --tnu-border: color-mix(in srgb, var(--tg-hint) 28%, transparent); --tnu-border-strong: color-mix(in srgb, var(--tg-hint) 45%, transparent);
-  --tnu-primary-soft: var(--tnu-accent-soft); --tnu-tint-text: var(--tg-accent); 
+  --tnu-primary-soft: var(--tnu-accent-soft); --tnu-tint-text: color-mix(in srgb, var(--tg-accent) 65%, var(--tg-text)); 
   /* AA-safe text roles derived from the theme: secondary text, accent text and the filled-button fill keep the theme hue but never fall below 4.5:1 on the theme's own backgrounds */
-  --tnu-hint: color-mix(in srgb, var(--tg-hint) 65%, var(--tg-text)); --tnu-subtitle: color-mix(in srgb, var(--tg-subtitle, var(--tg-hint)) 65%, var(--tg-text)); --tnu-destructive-text: color-mix(in srgb, var(--tg-destructive) 78%, var(--tg-text)); --tnu-accent-text: color-mix(in srgb, var(--tg-accent) 68%, var(--tg-text)); --tnu-button: color-mix(in srgb, var(--tg-button) 76%, #000);
+  --tnu-hint: color-mix(in srgb, var(--tg-hint) 65%, var(--tg-text)); --tnu-subtitle: color-mix(in srgb, var(--tg-subtitle, var(--tg-hint)) 65%, var(--tg-text)); --tnu-destructive-text: color-mix(in srgb, var(--tg-destructive) 68%, var(--tg-text)); --tnu-accent-text: color-mix(in srgb, var(--tg-accent) 68%, var(--tg-text)); --tnu-button: color-mix(in srgb, var(--tg-button) 76%, #000);
   --tnu-field-bg: var(--tnu-surface-2); --tnu-field-border: var(--tnu-border);
   
   --tnu-msg-size: var(--tnu-fs-sub); --tnu-gap: 1px;
@@ -118,9 +118,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 /* the control owns the shape: inner inputs follow its radius and never paint a host :hover/:focus fill of their own */
 .tnu-field__control > .tnu-input, .tnu-field__control > .tnu-textarea, .tnu-field__control > .tnu-select { border-radius: inherit; }
 .tnu-field__control > .tnu-input:focus, .tnu-field__control > .tnu-textarea:focus, .tnu-field__control > .tnu-select:focus { background: transparent; box-shadow: none; }
-@media (hover: hover) {
 .tnu-field__control > .tnu-input:hover, .tnu-field__control > .tnu-textarea:hover, .tnu-field__control > .tnu-select:hover { background: transparent; box-shadow: none; }
-}
 .tnu-field__msg { margin: 0; font-size: var(--tnu-fs-caption); color: var(--tnu-hint); padding: 0 4px; }
 .tnu-field--error .tnu-field__msg { color: var(--tnu-destructive-text); }
 .tnu-input { flex: 1; min-width: 0; min-height: var(--tnu-h-ctl-m); border: 0; background: transparent; outline: 0; font-size: var(--tnu-fs-sub); line-height: 20px; color: var(--tg-text); resize: none; padding: 0; }
