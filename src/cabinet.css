@@ -31,8 +31,6 @@
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__ptitle { color: var(--tg-subtitle); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__pane .tnu-sidebar__item { min-height: 44px; font-size: var(--tnu-fs-sub); }
 .tnu-root[data-appearance="cabinet"] .tnu-ms--above .tnu-ms__chips { display: flex; flex-wrap: wrap; margin: 0 0 8px; }
-.tnu-root[data-appearance="cabinet"] .tnu-field__control:has(.tnu-date__wrap) > .tnu-field__side:first-child { display: none; }
-.tnu-root[data-appearance="cabinet"] .tnu-field__control:has(.tnu-date__wrap) { padding-inline-start: 14px; }
 
 /* sidebar rail: flat column, kbd hint in the search slot */
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__pane:not(.tnu-sidebar__pane--fly) { padding-inline: 12px; }
@@ -58,4 +56,9 @@
 .tnu-root[data-appearance="cabinet"] .tnu-toast--warning::before { background: var(--tnu-tone-yellow); }
 .tnu-root[data-appearance="cabinet"] .tnu-toast__action { min-height: 30px; padding: 2px 12px; border-radius: var(--tnu-radius-ctl); background: color-mix(in srgb, #fff 7%, transparent); color: var(--tnu-toast-link); font-weight: 500; }
 .tnu-root[data-appearance="cabinet"] .tnu-toast__close { color: #fff; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-inline-start: 2px; border-radius: 50%; color: inherit; opacity: .7; }
-.tnu-root[data-appearance="cabinet"] .tnu-toast__close:hover { opacity: 1; background: color-mix(in srgb, #fff 10%, transparent); }
+@media (hover: hover) {
+.tnu-root[data-appearance="cabinet"] .tnu-toast__close:hover { opacity: 1; background: color-mix(in srgb, #fff 10%, transparent); } }
+
+/* tab bar at desktop width: a full-width bar with a top hairline instead of the floating pill (docs/unify/DECISIONS.md #10) */
+.tnu-root[data-appearance="cabinet"] .tnu-tabbar { margin: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--tnu-border); background: var(--tg-bottom-bar-bg); }
+.tnu-root[data-appearance="cabinet"] .tnu-tabbar__thumb, .tnu-root[data-appearance="cabinet"] .tnu-tabbar__item { border-radius: var(--tnu-radius-ctl); }
