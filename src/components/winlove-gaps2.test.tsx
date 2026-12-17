@@ -11,7 +11,7 @@ describe('round 2', () => {
     expect(rule('.tnu-section--padded > .tnu-section__body > :not(')).toContain('.tnu-btn');
     expect(rule('.tnu-section--padded > .tnu-section__body > :is(.tnu-btn')).toMatch(/margin: 4px var\(--tnu-cell-px\)/);
     const { container } = render(<AppRoot><Section padded><Button stretched>A</Button><Button>B</Button></Section></AppRoot>);
-    expect(container.querySelectorAll('.tnu-section--padded > .tnu-section__body > .tnu-btn')).toHaveLength(2);
+    expect(container.querySelectorAll('.tnu-section--padded > .tnu-section__body > .tnu-section__row > .tnu-btn')).toHaveLength(2);
   });
   it('button links never underline', () => expect(rule('.tnu-btn { text-decoration')).toContain('text-decoration: none'));
   it('FilePicker stretched', () => {

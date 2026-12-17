@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Children, Fragment, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
 import { useOverlayLayer } from './overlay-stack';
@@ -28,12 +28,17 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
   header?: ReactNode; footer?: ReactNode;
   /** Insets non-Cell body children (fields, chip groups, plain content) by the Cell side padding with a little vertical padding, in both appearances. Cells, lists and segmented controls keep their own padding. Off by default. */ padded?: boolean;
 }
+/** A `Button` straight in a Section body becomes a card row: wrapped so it sits on the card surface with the Cell insets (a bare button would leave the grey page color showing around and between it and the Cells). */
+function rowButton(child: ReactNode) {
+  if (!isValidElement(child) || child.type === Fragment || child.type !== Button) return child;
+  return <div className="tnu-section__row">{child}</div>;
+}
 /** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
 export function Section({ header, footer, padded, className, children, ...p }: SectionProps) {
   return (
     <section className={cx('tnu-section', padded && 'tnu-section--padded', className)} {...p}>
       {header && <h2 className="tnu-section__header">{header}</h2>}
-      {children != null && children !== false && <div className="tnu-section__body">{children}</div>}
+      {children != null && children !== false && <div className="tnu-section__body">{Children.map(children, rowButton)}</div>}
       {footer && <p className="tnu-section__footer">{footer}</p>}
     </section>
   );
@@ -477,9 +482,19 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
 
 /** Bottom navigation bar (safe-area aware): a floating rounded pill (Telegram Wallet look); the active tab gets a capsule that slides between tabs. */
 export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: (Omit<Option<T>, 'badge'> & { badge?: number })[]; value: T; onChange: (v: T) => void; label?: string }) {
+  const nav = useRef<HTMLElement>(null);
+  /* Reserve the bar's own room: --tnu-tabbar-space (bar height + bottom offset + bottom inset) on the closest .tnu-root; Page adds it to its bottom padding so the last content is never under the bar. */
+  useLayoutEffect(() => {
+    const el = nav.current; if (!el) return;
+    const host: HTMLElement = el.closest<HTMLElement>('.tnu-root') ?? document.documentElement;
+    const set = () => host.style.setProperty('--tnu-tabbar-space', `calc(${Math.ceil(el.offsetHeight)}px + var(--tnu-tabbar-gap) + var(--tnu-inset-bottom))`);
+    set();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : null; ro?.observe(el);
+    return () => { ro?.disconnect(); host.style.removeProperty('--tnu-tabbar-space'); };
+  }, []);
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <nav className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
+    <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className="tnu-tabbar__item" aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>

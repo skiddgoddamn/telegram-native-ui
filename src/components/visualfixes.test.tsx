@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { AppRoot, Cell, ChipGroup, Modal, ProgressBar, Section, Select, SegmentedControl, Switch, Tabs, Textarea } from '../index';
+import { AppRoot, Button, Cell, ChipGroup, TabBar, Modal, ProgressBar, Section, Select, SegmentedControl, Switch, Tabs, Textarea } from '../index';
 
 describe('Tabs pills and wrap', () => {
   it('adds the pills and wrap modifiers, default stays underline', () => {
@@ -125,5 +125,35 @@ describe('Section padded and ChipGroup showLabel', () => {
     const g = screen.getByRole('group', { name: 'Kind' });
     expect(g.getAttribute('aria-labelledby')).toBe(label.id);
     expect(g.hasAttribute('aria-label')).toBe(false);
+  });
+});
+
+describe('0.55.2 fixes', () => {
+  it('TabBar reserves its own room on the root and clears it on unmount', () => {
+    const opts = [{ value: 'a', label: 'A', icon: 'home' }, { value: 'b', label: 'B', icon: 'user' }];
+    const { container, unmount } = render(<AppRoot><TabBar value="a" onChange={() => {}} options={opts} /></AppRoot>);
+    const root = container.querySelector<HTMLElement>('.tnu-root')!;
+    expect(root.style.getPropertyValue('--tnu-tabbar-space')).toContain('var(--tnu-inset-bottom)');
+    expect(root.style.getPropertyValue('--tnu-tabbar-space')).toContain('var(--tnu-tabbar-gap)');
+    unmount();
+    expect(root.style.getPropertyValue('--tnu-tabbar-space')).toBe('');
+  });
+  it('Page adds the reserved TabBar room to its bottom padding and clips sideways overflow', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.tnu-page \{[^}]*--tnu-tabbar-space[^}]*overflow-x: clip/);
+    expect(css).toMatch(/\.tnu-root:not\(\[data-embedded\]\) \{ overflow-x: clip; \}/);
+  });
+  it('a Button directly in a Section is wrapped in a card row', () => {
+    const { container } = render(<AppRoot><Section><Cell>A</Cell><Button>Go</Button><Cell>B</Cell></Section></AppRoot>);
+    const row = container.querySelector('.tnu-section__body > .tnu-section__row')!;
+    expect(row.querySelector('button.tnu-btn')).toBeTruthy();
+    expect(container.querySelectorAll('.tnu-section__body > .tnu-btn').length).toBe(0);
+  });
+  it('touch devices get at least 16px in every text-entry control', () => {
+    const css = readFileSync('src/styles.css', 'utf8'); const tokens = readFileSync('src/tokens.css', 'utf8');
+    expect(tokens).toContain('--tnu-fs-input-min: 16px');
+    const block = css.slice(css.indexOf('@media (pointer: coarse)'));
+    expect(block).toContain('max(var(--tnu-fs-input-min), var(--tnu-fs-sub))');
+    expect(block).toContain('.tnu-hl__mirror');
   });
 });

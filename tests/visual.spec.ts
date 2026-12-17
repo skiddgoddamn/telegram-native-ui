@@ -77,3 +77,14 @@ for (const id of chatStories) for (const [platform, scheme] of combos) {
     await expect(page).toHaveScreenshot(`${id}-${platform}-${scheme}.png`);
   });
 }
+
+// A Button between Cells in one Section stays on the card surface (grey page color never shows around it).
+for (const [platform, scheme] of combos) {
+  test(`button in section ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.goto(`/iframe.html?id=patterns-overflow--button-in-section&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-section__row');
+    await page.waitForTimeout(300);
+    await expect(page).toHaveScreenshot(`button-in-section-${platform}-${scheme}.png`);
+  });
+}

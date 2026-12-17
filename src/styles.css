@@ -59,7 +59,7 @@
 html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 
 /* layout */
-.tnu-page { min-height: 100dvh; padding: max(12px, var(--tnu-inset-top)) var(--tnu-inset-right) calc(var(--tnu-inset-bottom) + 12px) var(--tnu-inset-left); display: flex; flex-direction: column; }
+.tnu-page { min-height: 100dvh; padding: max(12px, var(--tnu-inset-top)) var(--tnu-inset-right) max(calc(var(--tnu-inset-bottom) + 12px), calc(var(--tnu-tabbar-space, 0px) + 12px)) var(--tnu-inset-left); display: flex; flex-direction: column; overflow-x: clip; }
 .tnu-list { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
 /* Section: BotFather title (18/28, bold, sentence case, theme text color) above a flat list. Rows are separated by a 1px gap that shows the page color. */
 .tnu-section__header { margin: 0; padding: var(--tnu-space-4) var(--tnu-space-4) var(--tnu-space-2); font-size: var(--tnu-header-fs); line-height: var(--tnu-lh-caption); font-weight: var(--tnu-header-w); text-transform: var(--tnu-header-transform); letter-spacing: var(--tnu-header-ls); color: var(--tnu-hint); }
@@ -158,9 +158,11 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-tabs__item { position: relative; flex: none; min-height: 32px; padding: 5px 10px; border-radius: var(--tnu-radius-pill); font-size: var(--tnu-fs-caption); line-height: 17px; font-weight: var(--tnu-w-strong); color: var(--tnu-hint); white-space: nowrap; transition: color var(--tnu-dur), background-color var(--tnu-dur); }
 .tnu-tabs__item[aria-selected="true"] { color: var(--tg-text); background: color-mix(in srgb, var(--tg-hint) 20%, var(--tg-secondary-bg)); }
 /* Floating pill tab bar (Telegram Wallet look): rounded translucent bar inset from the screen edges, icon above label, a sliding capsule under the active tab. */
-.tnu-tabbar { --tnu-tb-pad: 4px; position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: 0 max(12px, var(--tnu-inset-left)) calc(var(--tnu-inset-bottom) + 8px); padding: var(--tnu-tb-pad); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); z-index: var(--tnu-z-tabbar); }
+.tnu-tabbar { --tnu-tb-pad: 4px; position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: 0 max(12px, var(--tnu-inset-left)) calc(var(--tnu-inset-bottom) + var(--tnu-tabbar-gap)); padding: var(--tnu-tb-pad); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); z-index: var(--tnu-z-tabbar); }
 .tnu-tabbar__thumb { position: absolute; top: var(--tnu-tb-pad); bottom: var(--tnu-tb-pad); left: var(--tnu-tb-pad); width: calc((100% - 2 * var(--tnu-tb-pad)) / var(--n, 4)); transform: translateX(0); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-accent) 14%, transparent); transition: transform var(--tnu-dur-slow) var(--tnu-ease-out); pointer-events: none; }
-.tnu-page--flush { padding-top: var(--tnu-inset-top); padding-bottom: var(--tnu-inset-bottom); }
+.tnu-page--flush { padding-top: var(--tnu-inset-top); padding-bottom: max(var(--tnu-inset-bottom), var(--tnu-tabbar-space, 0px)); }
+/* A TabBar that is a direct child of the Page sits in the flow (sticky) at its end, so it needs no extra reserved room. */
+.tnu-page:has(> .tnu-tabbar) { padding-bottom: calc(var(--tnu-inset-bottom) + 12px); } .tnu-page--flush:has(> .tnu-tabbar) { padding-bottom: var(--tnu-inset-bottom); }
 .tnu-page > .tnu-tabbar { margin-top: auto; margin-bottom: calc(-1 * var(--tnu-inset-bottom)); }
 .tnu-tabbar__item { position: relative; z-index: var(--tnu-z-raised); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; color: var(--tnu-meta-in); font-size: var(--tnu-fs-caption2); font-weight: 500; line-height: 13px; min-height: 52px; border-radius: var(--tnu-radius-pill); transition: color var(--tnu-dur); }
 .tnu-tabbar__item[aria-current="page"] { color: var(--tnu-accent-text); }
@@ -838,7 +840,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 } .tnu-dropzone:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
 .tnu-dropzone--disabled { opacity: .5; cursor: default; } .tnu-dropzone__icon { color: var(--tnu-accent-text); } .tnu-dropzone__title { font-size: var(--tnu-fs-body); font-weight: 500; } .tnu-dropzone__hint { font-size: var(--tnu-fs-caption); color: var(--tnu-hint); }
 .tnu-chipgroup { display: flex; flex-wrap: wrap; gap: 8px; }
-.tnu-section--padded > .tnu-section__body > :not(.tnu-cell, .tnu-list, .tnu-seg, .tnu-progress, .tnu-table, .tnu-divider, .tnu-btn, .tnu-filepick) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
+.tnu-section--padded > .tnu-section__body > :not(.tnu-cell, .tnu-list, .tnu-seg, .tnu-progress, .tnu-table, .tnu-divider, .tnu-btn, .tnu-filepick, .tnu-section__row) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
 .tnu-chip2 { display: inline-flex; align-items: center; border-radius: var(--tnu-radius-pill); background: var(--tnu-fill); color: var(--tg-text); font-size: var(--tnu-fs-sub); overflow: hidden; }
 .tnu-chip2__icon { display: inline-grid; place-items: center; flex: none; line-height: 0; }
 .tnu-chip2__main { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; font: inherit; color: inherit; } button.tnu-chip2__main { cursor: pointer; }
@@ -1030,6 +1032,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-tabs--wrap .tnu-tabs__item { white-space: normal; text-align: left; }
 
 /* AppRoot `embedded`: inherit font, size, background and height from the host page. */
+.tnu-root:not([data-embedded]) { overflow-x: clip; }
 .tnu-root[data-embedded] { font-family: inherit; font-size: inherit; line-height: inherit; background: transparent; min-height: 0; }
 
 /* Banner: pinned strip */
@@ -1352,3 +1355,15 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-filepick--stretched { display: flex; width: 100%; } .tnu-filepick--stretched > .tnu-btn { flex: 1; }
 /* PhotoGridEditor with no photos: the lone add tile spans the whole row instead of leaving two empty thirds. */
 .tnu-pgrid__add--solo { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+
+/* ---- 0.55.2 ---- */
+/* A Button straight in a Section is wrapped in a row: card surface, Cell side inset, so the grey page color never shows around it. */
+.tnu-section__body > .tnu-section__row { display: flex; padding: 8px var(--tnu-cell-px); background: var(--tg-section-bg); }
+.tnu-section__row > .tnu-btn { flex: 1; min-width: 0; }
+.tnu-section__body > .tnu-section__row + .tnu-section__row { padding-top: 0; }
+.tnu-drawer__body .tnu-section__body > .tnu-section__row { background: transparent; }
+/* Touch devices: iOS Safari and the Telegram WebView zoom the page when a text field under 16px gets focus, so every text-entry control is at least --tnu-fs-input-min. The overlays that must line up with a field (highlight mirror, formatted date) follow it. */
+@media (pointer: coarse) {
+  .tnu-root :is(input, textarea, select)[class*="tnu-"]:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], .tnu-amount__input),
+  .tnu-root :is(.tnu-hl__mirror, .tnu-date__shown) { font-size: max(var(--tnu-fs-input-min), var(--tnu-fs-sub)); }
+}

@@ -43,6 +43,8 @@
   --tnu-fs-caption2: 11px; --tnu-lh-caption2: 13px;
   --tnu-fs-caption: 13px;  --tnu-lh-caption: 16px;
   --tnu-fs-sub: 15px;      --tnu-lh-sub: 20px;
+  --tnu-fs-input-min: 16px;   /* iOS Safari / Telegram WebView zoom the page on focus of any text field under 16px */
+  --tnu-tabbar-gap: 8px;      /* floating TabBar: gap between the bar and the bottom inset */
   --tnu-fs-body: 17px;     --tnu-lh-body: 22px;
   --tnu-fs-title3: 20px;   --tnu-lh-title3: 25px;
   --tnu-fs-title2: 24px;   --tnu-lh-title2: 28px;

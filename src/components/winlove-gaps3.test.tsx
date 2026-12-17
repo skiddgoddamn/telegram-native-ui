@@ -14,7 +14,7 @@ describe('round 3', () => {
     expect(r).toMatch(/width: auto/);
     expect(r).toMatch(/align-self: stretch/);
     const { container } = render(<AppRoot><Section padded><Button stretched>A</Button><FilePicker stretched onFiles={() => {}}>P</FilePicker></Section></AppRoot>);
-    expect(container.querySelector('.tnu-section--padded > .tnu-section__body > .tnu-btn--stretched')).toBeTruthy();
+    expect(container.querySelector('.tnu-section--padded > .tnu-section__body > .tnu-section__row > .tnu-btn--stretched')).toBeTruthy();
     expect(container.querySelector('.tnu-section--padded > .tnu-section__body > .tnu-filepick--stretched')).toBeTruthy();
   });
 
