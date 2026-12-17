@@ -1,9 +1,9 @@
 import type { Preview } from '@storybook/react-vite';
 import { Fragment, useEffect, useState } from 'react';
 
+import '../src/tokens.css';
 import '../src/styles.css';
 import '../src/cabinet.css';
-import '../src/soft.css';
 import { AppRoot } from '../src';
 import { mockTelegramEnv, type MockWebApp } from '../src/hooks/mock';
 

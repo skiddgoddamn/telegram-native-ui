@@ -28,25 +28,36 @@ export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
    * the native style is kept either way, so one app can ship both. Preset hosts can still override tokens with `theme`.
    */
   appearance?: 'telegram' | 'cabinet';
-  /** Opt-in theme variant. `'soft'`: rounded, airy look (large radii, pill buttons with a blue gradient derived from the theme button/accent colors, soft card shadows); works in light and dark. Default `'default'` leaves the look unchanged. */
+  /** @deprecated since 0.53: there is one look. `'soft'` is a no-op (a dev warning is logged); override tokens with `theme` instead (`--tnu-radius-card`, `--tnu-radius-btn`, ...). Removed in 0.55. */
   variant?: 'default' | 'soft';
+  /** Toasts get a dismiss button. Default: on for `appearance="cabinet"` outside Telegram, off otherwise (the old implicit cabinet behaviour, now explicit). A single toast can still set `dismissible`. */
+  dismissibleToasts?: boolean;
+  /** Dialogs (`confirm`/`prompt`/`choice`/`alert`) show a close button in the corner and a warning badge for destructive confirms. Default: on for `appearance="cabinet"` outside Telegram, off otherwise. */
+  dialogCloseButton?: boolean;
+  /** Locale used by `DateField` when it has no `locale` prop and the document has no `lang`. Default `'ru'` for `appearance="cabinet"` outside Telegram (the old implicit behaviour), otherwise the platform default. */
+  dateLocale?: string;
   /** Embedded mode: the root no longer forces its own font family, page background, text size or full-height; it inherits them from the host page (only the --tg-* and --tnu-* variables and components are themed). */
   embedded?: boolean;
 }
 
 /** Theme + safe-area provider. Renders one wrapper div; all updates happen via CSS variables, never a tree re-render. Copes with a late-loaded Telegram SDK. */
-export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, appearance = 'telegram', variant, embedded, className, children, ...p }: AppRootProps) {
+export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, appearance = 'telegram', variant, dismissibleToasts, dialogCloseButton, dateLocale, embedded, className, children, ...p }: AppRootProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [inTelegram, setInTelegram] = useState(false);
   useEffect(() => onWebAppReady((app) => setInTelegram(app.initData !== '')), []);
   const cabinet = appearance === 'cabinet' && !inTelegram;
+  useEffect(() => { if (variant === 'soft' && process.env.NODE_ENV !== 'production') console.warn('[telegram-native-ui] AppRoot variant="soft" is deprecated and has no effect since 0.53 (one look everywhere). Override tokens through the `theme` prop; removed in 0.55.'); }, [variant]);
+  const toastClose = dismissibleToasts ?? cabinet, dialogClose = dialogCloseButton ?? cabinet, dateLoc = dateLocale ?? (cabinet ? 'ru' : undefined);
   useEffect(() => {
     const d = document.documentElement;
     if (cabinet) d.dataset.tnuAppearance = 'cabinet'; else delete d.dataset.tnuAppearance;
+    if (toastClose) d.dataset.tnuToastClose = '1'; else delete d.dataset.tnuToastClose;
+    if (dialogClose) d.dataset.tnuDialogClose = '1'; else delete d.dataset.tnuDialogClose;
+    if (dateLoc) d.dataset.tnuDateLocale = dateLoc; else delete d.dataset.tnuDateLocale;
     /* a provider-less toast host may have been created before this effect ran */
     document.querySelectorAll<HTMLElement>('.tnu-toasthost').forEach((h) => { if (cabinet) { h.dataset.appearance = 'cabinet'; h.dataset.platform = 'web'; } else delete h.dataset.appearance; });
-    return () => { delete d.dataset.tnuAppearance; };
-  }, [cabinet]);
+    return () => { delete d.dataset.tnuAppearance; delete d.dataset.tnuToastClose; delete d.dataset.tnuDialogClose; delete d.dataset.tnuDateLocale; };
+  }, [cabinet, toastClose, dialogClose, dateLoc]);
   const themeKey = JSON.stringify(theme ?? null);
   useEffect(() => {
     const el = ref.current;
@@ -55,7 +66,7 @@ export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = fa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [platform, scheme, syncBars, ensureContrast, themeKey, cabinet]);
   return (
-    <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-variant={variant === 'soft' ? 'soft' : undefined} data-embedded={embedded ? '' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
+    <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-date-locale={dateLoc} data-embedded={embedded ? '' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
       <ToastProvider>{children}</ToastProvider>
     </div>
   );

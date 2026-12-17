@@ -71,15 +71,15 @@ describe('controls inside a section card', () => {
     render(<AppRoot><Section><Cell after={<Switch inline label="vsc" checked={false} onChange={onChange} />}>vsc</Cell></Section></AppRoot>);
     fireEvent.click(screen.getByRole('switch'));
     expect(onChange).toHaveBeenCalledWith(true);
-    expect(css).toMatch(/\.tnu-switch > input\[type\] \{[^}]*z-index: 1;[^}]*appearance: none/);
+    expect(css).toMatch(/\.tnu-switch > input\[type\] \{[^}]*z-index: var\(--tnu-z-raised\);[^}]*appearance: none/);
   });
   it('switch off state is neutral, not red', () => {
     expect(css).not.toMatch(/--tnu-switch-off: #e3695d/);
-    expect(css).toMatch(/--tnu-switch-off: color-mix\(in srgb, var\(--tg-hint/);
+    expect(readFileSync('src/tokens.css', 'utf8')).toMatch(/--tnu-switch-off: color-mix\(in srgb, var\(--tg-hint/);
   });
   it('segmented control has one unified look, with a thumb that follows the active item and a fit modifier', () => {
     expect(css).toMatch(/\.tnu-seg--fit \{ width: max-content; \}/);
-    expect(css).toMatch(/\.tnu-seg \{ grid-auto-columns: minmax\(max-content, 1fr\); border-radius: 12px; background: color-mix\(in srgb, var\(--tg-text\) 8%/);
+    expect(css).toMatch(/\.tnu-seg \{ grid-auto-columns: minmax\(max-content, 1fr\); border-radius: var\(--tnu-radius-ctl\); background: color-mix\(in srgb, var\(--tg-text\) 8%/);
     expect(css).toMatch(/\.tnu-seg--fit \{ grid-auto-columns: minmax\(max-content, auto\); \}/);
     const { container } = render(<SegmentedControl fit label="S" value="b" onChange={() => {}} options={[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]} />);
     expect(container.querySelector('.tnu-seg--fit')).not.toBeNull(); expect(container.querySelector('.tnu-seg__thumb')).not.toBeNull();

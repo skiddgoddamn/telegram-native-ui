@@ -49,8 +49,8 @@ describe('dialog icon and close', () => {
     expect(d2.querySelector('.tnu-dialog__badge')).toBeNull(); expect(within(d2).queryByRole('button', { name: 'Close' })).toBeNull();
     fireEvent.click(within(d2).getByRole('button', { name: 'Cancel' })); await c2;
   });
-  it('destructive confirm gets a danger badge and X in cabinet appearance', async () => {
-    document.documentElement.dataset.tnuAppearance = 'cabinet';
+  it('destructive confirm gets a danger badge and X when AppRoot dialogCloseButton is on (default in cabinet appearance)', async () => {
+    document.documentElement.dataset.tnuDialogClose = '1';
     const c = dialog.confirm('Delete?', { destructive: true, okLabel: 'Delete' });
     const dlg = await screen.findByRole('dialog');
     expect(dlg.querySelector('.tnu-dialog__badge--danger')).not.toBeNull(); expect(within(dlg).getByRole('button', { name: 'Close' })).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('DateField locale', () => {
     expect(container.querySelector('.tnu-date__shown')?.textContent).toBe('09.12.2026');
     expect(screen.getByLabelText('Due')).toHaveValue('2026-12-09');
   });
-  it('defaults to ru in cabinet appearance and to the browser text otherwise', () => {
+  it('defaults to ru in cabinet appearance (AppRoot dateLocale) and to the browser text otherwise', () => {
     const { container, unmount } = render(<DateField label="Due" value="2026-12-09" onChange={() => {}} />);
     expect(container.querySelector('.tnu-date__shown')).toBeNull(); unmount();
     const r = render(<AppRoot appearance="cabinet"><DateField label="Due" value="2026-12-09" onChange={() => {}} /></AppRoot>);
@@ -131,13 +131,10 @@ describe('button reset against a host global `button` rule', () => {
   });
 });
 
-describe('soft-variant leftovers (css)', () => {
-  it('keeps selected chip fill, switch row padding, tabbar bottom stick and capped profile photo', async () => {
+describe('layout leftovers (css)', () => {
+  it('keeps tabbar bottom stick and capped profile photo', async () => {
     const { readFileSync } = await import('node:fs');
-    const soft = readFileSync('src/soft.css', 'utf8'), css = readFileSync('src/styles.css', 'utf8');
-    expect(soft).toContain('[data-variant="soft"] .tnu-chip2.tnu-chip2--on { background:');
-    expect(soft).toContain('.tnu-section__body > .tnu-switchrow { padding:');
-    expect(soft).toContain('.tnu-onb__skip');
+    const css = readFileSync('src/styles.css', 'utf8');
     expect(css).toMatch(/\.tnu-page > \.tnu-tabbar \{ margin-top: auto;/);
     expect(css).toMatch(/\.tnu-profile__photo \.tnu-carousel \{[^}]*max-height: var\(--tnu-profile-photo-max, 62dvh\)/);
   });

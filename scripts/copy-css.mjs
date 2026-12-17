@@ -1,4 +1,4 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 mkdirSync('dist', { recursive: true });
-// styles.css (native Telegram look) + cabinet.css (opt-in appearance="cabinet") + soft.css (opt-in variant="soft"), one static sheet.
-writeFileSync('dist/styles.css', readFileSync('src/styles.css', 'utf8') + '\n' + readFileSync('src/cabinet.css', 'utf8') + '\n' + readFileSync('src/soft.css', 'utf8'));
+// tokens.css (single token source) + styles.css (native Telegram look) + cabinet.css (opt-in appearance="cabinet"), one static sheet (soft.css is gone since 0.53).
+writeFileSync('dist/styles.css', readFileSync('src/tokens.css', 'utf8') + '\n' + readFileSync('src/styles.css', 'utf8') + '\n' + readFileSync('src/cabinet.css', 'utf8'));

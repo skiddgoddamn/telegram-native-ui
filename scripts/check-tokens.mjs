@@ -1,6 +1,6 @@
 // Every var(--tnu-*) used without a fallback must be defined in the default theme (styles.css), so it never silently drops outside the cabinet appearance.
 import { readFileSync, readdirSync } from 'node:fs';
-const base = readFileSync('src/styles.css', 'utf8');
+const base = readFileSync('src/tokens.css', 'utf8') + readFileSync('src/styles.css', 'utf8');
 const cabinet = readFileSync('src/cabinet.css', 'utf8');
 const defined = new Set([...base.matchAll(/(--tnu-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
 const inline = new Set([...base.matchAll(/--tnu-[a-z0-9-]+/g)].map((m) => m[0]));

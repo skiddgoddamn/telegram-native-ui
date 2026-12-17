@@ -431,7 +431,7 @@ export function ToastList({ items, dismiss }: { items: ToastItem[]; dismiss: (id
     <div className="tnu-toasts" role="status" aria-live="polite" aria-atomic="false">
       {items.map((t) => {
         const ico = t.icon ?? (t.tone && t.tone !== 'default' ? TOAST_ICON[t.tone] : undefined);
-        const closable = t.dismissible ?? (typeof document !== 'undefined' && document.documentElement.dataset.tnuAppearance === 'cabinet');
+        const closable = t.dismissible ?? (typeof document !== 'undefined' && !!document.documentElement.dataset.tnuToastClose);
         return (
           <div key={t.id} className={cx('tnu-toast', t.tone && `tnu-toast--${t.tone}`)}>
             {ico && <Icon name={ico} size={20} />}

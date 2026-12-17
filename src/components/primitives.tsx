@@ -169,7 +169,7 @@ export interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   /** `date` (default), `time` or `datetime-local`. Value formats: `YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`; `''` when empty. */
   mode?: 'date' | 'time' | 'datetime-local';
   value: string; onChange: (value: string) => void; min?: string; max?: string;
-  /** BCP 47 locale for the displayed value (e.g. `ru` shows 09.12.2026). Default: the page's `lang`, else `ru` inside `appearance="cabinet"`, else the browser's own text. The native picker is kept. */ locale?: string;
+  /** BCP 47 locale for the displayed value (e.g. `ru` shows 09.12.2026). Default: the page's `lang`, else `AppRoot dateLocale` (`ru` inside `appearance="cabinet"`), else the browser's own text. The native picker is kept. */ locale?: string;
 }
 const fmtDate = (v: string, mode: string, locale: string) => {
   if (!v) return '';
@@ -183,9 +183,9 @@ const fmtDate = (v: string, mode: string, locale: string) => {
 /** Date, time or date-time input on the platform's native picker (wheel/calendar sheet on phones, popup on desktop), styled as a compact tinted chip on iOS and a plain field on Android. */
 export const DateField = forwardRef<HTMLInputElement, DateFieldProps>(function DateField({ label, error, hint, className, id, value, onChange, mode = 'date', locale, density, fieldClassName, fieldStyle, mono, errorId, ...p }, ref) {
   const auto = useId(); const fid = id ?? auto;
-  const own = useRef<HTMLInputElement | null>(null); const [cab, setCab] = useState(false);
-  useEffect(() => { setCab(!!own.current?.closest('[data-appearance="cabinet"]')); }, []);
-  const loc = locale ?? (typeof document !== 'undefined' ? document.documentElement.lang || (cab ? 'ru' : '') : '');
+  const own = useRef<HTMLInputElement | null>(null); const [dl, setDl] = useState('');
+  useEffect(() => { setDl(own.current?.closest<HTMLElement>('[data-date-locale]')?.dataset.dateLocale ?? ''); }, []);
+  const loc = locale ?? (typeof document !== 'undefined' ? document.documentElement.lang || dl : '');
   const shown = loc ? fmtDate(value, mode, loc) : '';
   const inp = (
     <input ref={(el) => { own.current = el; if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; }} id={fid} type={mode} className={cx('tnu-input tnu-date', shown && 'tnu-date--fmt', className)} data-shown={shown || undefined} value={value} onChange={(e) => { haptic('selection'); onChange(e.target.value); }}
