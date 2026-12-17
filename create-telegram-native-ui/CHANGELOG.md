@@ -1,5 +1,11 @@
 # create-telegram-native-ui
 
+## 0.54.1
+
+### Patch Changes
+
+- 47fb416: Fix `Button stretched` / `FilePicker stretched` overflowing the right edge inside `Section padded` (width is now the inset width), and raise the ProfileDeck skip/like icon contrast (>= 3:1 in light and dark, default and soft).
+
 ## 0.54.0
 
 No changes in this release.
