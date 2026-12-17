@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Avatar, Button, Input, Textarea, Cell, Chip, ChipGroup, ChatRow, List, Page, ProfileDeck, ProfileCard, SearchBar, SegmentedControl, Section, TabBar, Tabs } from '../../src';
+import { Avatar, Button, ButtonCell, Input, Textarea, Cell, Chip, ChipGroup, ChatRow, List, Page, ProfileDeck, ProfileCard, SearchBar, SegmentedControl, Section, TabBar, Tabs } from '../../src';
 
-/** Full-page stories used by tests/overflow.spec.ts: nothing here may be wider than the viewport (360 / 390), and a floating TabBar must leave the last row reachable. */
+/** Full-page stories used by tests/overflow.spec.ts: nothing here may be wider than the viewport (360 / 390), and the fixed TabBar reserves its own room (Profile and Feed are long pages). */
 const meta: Meta = { title: 'Patterns/Overflow', parameters: { layout: 'fullscreen' } };
 export default meta;
 type S = StoryObj;
@@ -41,33 +41,32 @@ export const Feed: S = { render: () => (
   </Page>
 ) };
 
-/** Cell + Button + Cell inside one Section: the Button row stays on the card surface. */
-export const ButtonInSection: S = { render: () => (
+/** Actions in a grouped list (Telegram style): ButtonCell between Cells is a full-width accent row with the Cell metrics; only the group's first and last rows take the outer radius. A primary Button lives outside the list. */
+export const ActionsInList: S = { render: () => (
   <Page>
     <List>
-      <Section header="Account">
-        <Cell subtitle="Signed in">Maria</Cell>
-        <Button variant="plain" stretched>Change password</Button>
-        <Cell>Notifications</Cell>
+      <Section header="Verification">
+        <Cell subtitle="+7 900 000-00-00">Phone number</Cell>
+        <ButtonCell before="check">Verify number</ButtonCell>
+        <Cell subtitle="Not set">Email</Cell>
       </Section>
-      <Section header="Filled">
+      <Section header="Account">
+        <Cell>Notifications</Cell>
+        <ButtonCell tone="danger">Log out</ButtonCell>
+      </Section>
+      <Section header="Bare Button in a Section (renders as an action row, dev warning)">
         <Cell>First</Cell>
-        <Button stretched>Save</Button>
+        <Button>Change password</Button>
         <Cell>Last</Cell>
       </Section>
+      <Button stretched size="l">Save changes</Button>
     </List>
   </Page>
 ) };
 
-/** TabBar mounted outside the Page, pinned to the bottom by the host: it reserves its own room (--tnu-tabbar-space), so the end of the page is never under it. */
-export const PinnedTabBar: S = { render: () => (
-  <>
-    <Page>
-      <List><Section header="Feed">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => <Cell key={n} subtitle="Post">Item {n}</Cell>)}</Section></List>
-      <div data-testid="tail">End of page</div>
-    </Page>
-    <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0 }}><Nav /></div>
-  </>
+/** Short page: the fixed TabBar overlays the bottom, the page needs no scrolling. */
+export const ShortPage: S = { render: () => (
+  <Page><List><Section header="Feed"><Cell>Only item</Cell></Section></List><div data-testid="tail">End of page</div><Nav /></Page>
 ) };
 
 /** Text fields in every shape (plain, compact, mono, textarea, search) for the 16px-on-touch check. */

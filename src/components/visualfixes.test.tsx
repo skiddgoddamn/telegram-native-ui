@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { AppRoot, Button, Cell, ChipGroup, TabBar, Modal, ProgressBar, Section, Select, SegmentedControl, Switch, Tabs, Textarea } from '../index';
+import { AppRoot, Button, ButtonCell, Cell, ChipGroup, TabBar, Modal, ProgressBar, Section, Select, SegmentedControl, Switch, Tabs, Textarea } from '../index';
 
 describe('Tabs pills and wrap', () => {
   it('adds the pills and wrap modifiers, default stays underline', () => {
@@ -134,20 +134,31 @@ describe('0.55.2 fixes', () => {
     const { container, unmount } = render(<AppRoot><TabBar value="a" onChange={() => {}} options={opts} /></AppRoot>);
     const root = container.querySelector<HTMLElement>('.tnu-root')!;
     expect(root.style.getPropertyValue('--tnu-tabbar-space')).toContain('var(--tnu-inset-bottom)');
-    expect(root.style.getPropertyValue('--tnu-tabbar-space')).toContain('var(--tnu-tabbar-gap)');
+    expect(root.style.getPropertyValue('--tnu-tabbar-space')).toContain('var(--tnu-tabbar-gap');
+    expect(root.style.getPropertyValue('--tnu-tabbar-space')).toContain('env(safe-area-inset-bottom');
     unmount();
     expect(root.style.getPropertyValue('--tnu-tabbar-space')).toBe('');
   });
   it('Page adds the reserved TabBar room to its bottom padding and clips sideways overflow', () => {
     const css = readFileSync('src/styles.css', 'utf8');
-    expect(css).toMatch(/\.tnu-page \{[^}]*--tnu-tabbar-space[^}]*overflow-x: clip/);
+    expect(css).toMatch(/\.tnu-page \{[^}]*var\(--tnu-tabbar-space, var\(--tnu-inset-bottom\)\)[^}]*overflow-x: clip/);
+    expect(css).toMatch(/\.tnu-tabbar \{[^}]*position: fixed;[^}]*bottom: calc\(var\(--tnu-tabbar-gap, 12px\) \+ max\(env\(safe-area-inset-bottom, 0px\), var\(--tnu-inset-bottom\)\)\)/);
     expect(css).toMatch(/\.tnu-root:not\(\[data-embedded\]\) \{ overflow-x: clip; \}/);
   });
-  it('a Button directly in a Section is wrapped in a card row', () => {
-    const { container } = render(<AppRoot><Section><Cell>A</Cell><Button>Go</Button><Cell>B</Cell></Section></AppRoot>);
-    const row = container.querySelector('.tnu-section__body > .tnu-section__row')!;
-    expect(row.querySelector('button.tnu-btn')).toBeTruthy();
-    expect(container.querySelectorAll('.tnu-section__body > .tnu-btn').length).toBe(0);
+  it('ButtonCell is an accent Cell button; a Button directly in a Section warns in dev', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {}); const onClick = vi.fn();
+    const { container } = render(<AppRoot><Section><Cell>A</Cell><ButtonCell before="check" onClick={onClick}>Verify</ButtonCell><ButtonCell tone="danger">Out</ButtonCell></Section></AppRoot>);
+    const b = screen.getByRole('button', { name: 'Verify' }); fireEvent.click(b); expect(onClick).toHaveBeenCalled();
+    expect(b.className).toContain('tnu-cell'); expect(b.className).toContain('tnu-cell--accent');
+    expect(screen.getByRole('button', { name: 'Out' }).className).toContain('tnu-cell--destructive');
+    expect(warn).not.toHaveBeenCalled();
+    render(<AppRoot><Section><Button>Go</Button></Section></AppRoot>);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('ButtonCell')); warn.mockRestore();
+    expect(container.querySelector('.tnu-section__body > .tnu-cell--accent')).toBeTruthy();
+  });
+  it('a Button in a Section body takes the Cell metrics and has no radius of its own', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.tnu-section__body > \.tnu-btn[^{]*\{[^}]*min-height: var\(--tnu-h-cell\)[^}]*border-radius: 0[^}]*color: var\(--tnu-accent-text\)/);
   });
   it('touch devices get at least 16px in every text-entry control', () => {
     const css = readFileSync('src/styles.css', 'utf8'); const tokens = readFileSync('src/tokens.css', 'utf8');

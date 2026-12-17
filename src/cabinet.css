@@ -60,5 +60,5 @@
 .tnu-root[data-appearance="cabinet"] .tnu-toast__close:hover { opacity: 1; background: color-mix(in srgb, #fff 10%, transparent); } }
 
 /* tab bar at desktop width: a full-width bar with a top hairline instead of the floating pill (docs/unify/DECISIONS.md #10) */
-.tnu-root[data-appearance="cabinet"] .tnu-tabbar { margin: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--tnu-border); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); }
+.tnu-root[data-appearance="cabinet"] .tnu-tabbar { left: 0; right: 0; bottom: 0; margin: 0; padding-bottom: var(--tnu-inset-bottom); border-radius: 0; box-shadow: none; border-top: 1px solid var(--tnu-border); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); }
 .tnu-root[data-appearance="cabinet"] .tnu-tabbar__thumb, .tnu-root[data-appearance="cabinet"] .tnu-tabbar__item { border-radius: var(--tnu-radius-ctl); }

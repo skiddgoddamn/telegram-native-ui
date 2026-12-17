@@ -78,13 +78,13 @@ for (const id of chatStories) for (const [platform, scheme] of combos) {
   });
 }
 
-// A Button between Cells in one Section stays on the card surface (grey page color never shows around it).
+// Actions in a grouped list: full-width Cell-style rows, radius only at the group edges.
 for (const [platform, scheme] of combos) {
-  test(`button in section ${platform} ${scheme}`, async ({ page }) => {
+  test(`actions in list ${platform} ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
-    await page.goto(`/iframe.html?id=patterns-overflow--button-in-section&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
-    await page.waitForSelector('.tnu-section__row');
+    await page.goto(`/iframe.html?id=patterns-overflow--actions-in-list&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-cell--action');
     await page.waitForTimeout(300);
-    await expect(page).toHaveScreenshot(`button-in-section-${platform}-${scheme}.png`);
+    await expect(page).toHaveScreenshot(`actions-in-list-${platform}-${scheme}.png`);
   });
 }

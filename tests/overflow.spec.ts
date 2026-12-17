@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const url = (id: string, scheme = 'light') => `/iframe.html?id=${id}&viewMode=story&globals=host:platform;platform:ios;scheme:${scheme}`;
 // Main full-page stories: nothing may be wider than the phone viewport.
-const pages = ['patterns-overflow--profile', 'patterns-overflow--feed', 'patterns-overflow--pinned-tab-bar', 'patterns-overflow--button-in-section', 'patterns-overflow--text-fields', 'patterns-profile--card', 'patterns-profile--deck', 'patterns-profile--grid', 'screens--wallet-home', 'screens--settings-screen', 'screens--chat-screen', 'screens--dashboard-screen', 'screens--paywall-screen'];
+const pages = ['patterns-overflow--profile', 'patterns-overflow--feed', 'patterns-overflow--short-page', 'patterns-overflow--actions-in-list', 'patterns-overflow--text-fields', 'patterns-profile--card', 'patterns-profile--deck', 'patterns-profile--grid', 'screens--wallet-home', 'screens--settings-screen', 'screens--chat-screen', 'screens--dashboard-screen', 'screens--paywall-screen'];
 
 for (const width of [360, 390]) for (const id of pages) {
   test(`no horizontal scroll ${id} at ${width}`, async ({ page }) => {
@@ -25,36 +25,46 @@ test('Page and the root clip a stray wide child instead of scrolling sideways', 
   expect(m.sw).toBeLessThanOrEqual(m.cw);
 });
 
-test('a TabBar pinned outside the Page leaves the end of the page reachable', async ({ page }) => {
+for (const width of [360, 390]) for (const scheme of ['light', 'dark']) for (const id of ['patterns-overflow--feed', 'patterns-overflow--profile']) {
+  test(`the fixed TabBar leaves the end of ${id} clear at ${width} ${scheme}, with a simulated iOS safe area`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme as 'light' | 'dark' });
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(url(id, scheme));
+    await page.waitForSelector('.tnu-tabbar');
+    await page.evaluate(() => { document.querySelector<HTMLElement>('.tnu-root')!.style.setProperty('--tg-safe-bottom', '34px'); });
+    const space = await page.evaluate(() => document.querySelector<HTMLElement>('.tnu-root')!.style.getPropertyValue('--tnu-tabbar-space'));
+    expect(space).toContain('calc(');
+    const bar = await page.evaluate(() => { const r = document.querySelector('.tnu-tabbar')!.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, pos: getComputedStyle(document.querySelector('.tnu-tabbar')!).position, vh: innerHeight }; });
+    expect(bar.pos).toBe('fixed');
+    expect(bar.vh - bar.bottom).toBeGreaterThanOrEqual(12 + 34 - 1); // gap + safe area under the bar
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const tail = (await page.getByTestId('tail').boundingBox())!;
+    const bar2 = (await page.locator('.tnu-tabbar').boundingBox())!;
+    expect(tail.y + tail.height).toBeLessThanOrEqual(bar2.y);
+    expect(bar2.x).toBeGreaterThanOrEqual(12 - 1);
+  });
+}
+
+test('a short page keeps its content clear of the fixed TabBar and does not scroll', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto(url('patterns-overflow--pinned-tab-bar'));
+  await page.goto(url('patterns-overflow--short-page'));
   await page.waitForSelector('.tnu-tabbar');
-  expect(await page.evaluate(() => document.querySelector<HTMLElement>('.tnu-root')!.style.getPropertyValue('--tnu-tabbar-space'))).not.toBe('');
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const tail = (await page.getByTestId('tail').boundingBox())!;
   const bar = (await page.locator('.tnu-tabbar').boundingBox())!;
   expect(tail.y + tail.height).toBeLessThanOrEqual(bar.y);
+  expect(bar.y + bar.height).toBeLessThanOrEqual(700);
 });
 
-test('a TabBar directly in the Page does not add reserved room twice', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 700 });
-  await page.goto(url('patterns-overflow--feed'));
-  await page.waitForSelector('.tnu-tabbar');
-  const pad = await page.evaluate(() => getComputedStyle(document.querySelector('.tnu-page')!).paddingBottom);
-  expect(parseFloat(pad)).toBeLessThan(40);
-});
-
-for (const scheme of ['light', 'dark']) test(`a Button inside a Section stays on the card surface (${scheme})`, async ({ page }) => {
+for (const scheme of ['light', 'dark']) test(`actions in a list are full-width Cell rows with no radius of their own (${scheme})`, async ({ page }) => {
   await page.emulateMedia({ colorScheme: scheme as 'light' | 'dark' });
-  await page.goto(url('patterns-overflow--button-in-section', scheme));
-  await page.waitForSelector('.tnu-section__row');
-  const r = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tnu-section__row')].map((row) => {
-    const cell = row.parentElement!.querySelector<HTMLElement>('.tnu-cell')!;
-    const b = row.getBoundingClientRect(), body = row.parentElement!.getBoundingClientRect(), btn = row.firstElementChild!.getBoundingClientRect();
-    return { bg: getComputedStyle(row).backgroundColor, cellBg: getComputedStyle(cell).backgroundColor, full: Math.abs(b.width - body.width) < 1, inset: btn.left - b.left };
+  await page.goto(url('patterns-overflow--actions-in-list', scheme));
+  await page.waitForSelector('.tnu-cell--action');
+  const r = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.tnu-section__body')].map((body) => {
+    const bb = body.getBoundingClientRect(); const kids = [...body.children] as HTMLElement[];
+    const cell = { height: parseFloat(getComputedStyle(kids.find((k) => k.classList.contains('tnu-cell') && !k.classList.contains('tnu-cell--action'))!).minHeight) };
+    return kids.map((k, i) => { const b = k.getBoundingClientRect(), cs = getComputedStyle(k); return { w: Math.round(b.width), bw: Math.round(bb.width), h: Math.round(b.height), cellH: Math.round(cell.height), radius: cs.borderTopLeftRadius + cs.borderBottomLeftRadius, first: i === 0, last: i === kids.length - 1, action: k.matches('.tnu-cell--action, .tnu-btn') }; });
   }));
-  expect(r.length).toBe(2);
-  for (const x of r) { expect(x.bg).toBe(x.cellBg); expect(x.full).toBe(true); expect(x.inset).toBeGreaterThanOrEqual(12); }
+  for (const body of r) for (const k of body) { expect(k.w).toBe(k.bw); expect(k.radius, 'no radius on rows inside the group').toBe('0px0px'); if (k.action) expect(k.h).toBeGreaterThanOrEqual(k.cellH - 1); }
 });
 
 test('on touch every text-entry control is at least 16px (no focus zoom)', async ({ browser }) => {

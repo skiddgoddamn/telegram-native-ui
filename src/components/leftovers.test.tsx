@@ -132,10 +132,10 @@ describe('button reset against a host global `button` rule', () => {
 });
 
 describe('layout leftovers (css)', () => {
-  it('keeps tabbar bottom stick and capped profile photo', async () => {
+  it('pins the tabbar (fixed) and capped profile photo', async () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync('src/styles.css', 'utf8');
-    expect(css).toMatch(/\.tnu-page > \.tnu-tabbar \{ margin-top: auto;/);
+    expect(css).toMatch(/\.tnu-tabbar \{[^}]*position: fixed;/); /* the bar overlays the page; Page reserves its room via --tnu-tabbar-space */
     expect(css).toMatch(/\.tnu-profile__photo \.tnu-carousel \{[^}]*max-height: var\(--tnu-profile-photo-max, 62dvh\)/);
   });
 });
