@@ -77,3 +77,14 @@ for (const id of chatStories) for (const [platform, scheme] of combos) {
     await expect(page).toHaveScreenshot(`${id}-${platform}-${scheme}.png`);
   });
 }
+
+// Actions in a grouped list: full-width Cell-style rows, radius only at the group edges.
+for (const [platform, scheme] of combos) {
+  test(`actions in list ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.goto(`/iframe.html?id=patterns-overflow--actions-in-list&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-cell--action');
+    await page.waitForTimeout(300);
+    await expect(page).toHaveScreenshot(`actions-in-list-${platform}-${scheme}.png`);
+  });
+}

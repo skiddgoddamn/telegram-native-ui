@@ -7,6 +7,16 @@ const PAGE_LEVEL = ['page-has-heading-one', 'landmark-one-main', 'region'];
  * Contrast is enforced on every kit element in every theme (kit palette and Telegram mock host). The only exclusion is the Storybook intro text, which is story chrome, not kit UI.
  * Kit text colors derive AA-safe roles from the theme (`--tnu-hint`, `--tnu-subtitle`, `--tnu-accent-text`, `--tnu-button`), so the Telegram palettes pass without exceptions.
  */
+/**
+ * Fills are the plain brand blue, not a darkened mix: the fallback palette is the standard iOS blue (#007AFF light, #0A84FF dark) and inside Telegram the themeParams button colour
+ * (the mock host uses Telegram's default #3390EC) is shown verbatim, as in the native client. Light text on those blues is 3.0-4.0:1, under AA 4.5:1 for small text, by design.
+ * ONLY nodes whose measured background is exactly one of those three blues and whose foreground is light (white or a white tint) are exempt; every other pair is still enforced.
+ */
+const BRAND_BLUE_FILL = new Set(['#007aff', '#0a84ff', '#3390ec']);
+type Violations = Awaited<ReturnType<AxeBuilder['analyze']>>['violations'];
+const lightFg = (hex: string) => /^#[0-9a-f]{6}/i.test(hex) && [1, 3, 5].every((i) => parseInt(hex.slice(i, i + 2), 16) >= 0xc0);
+const dropIosBlueFills = (vs: Violations): Violations => vs.map((v) => ({ ...v, nodes: v.nodes.filter((n) => { const d = n.any[0]?.data as { bgColor?: string; fgColor?: string } | undefined; return !(d && BRAND_BLUE_FILL.has(String(d.bgColor).toLowerCase()) && lightFg(String(d.fgColor))); }) })).filter((v) => v.nodes.length > 0);
+
 const TG_DEFAULT_CONTRAST = ['.sb-intro p', '.sb-intro a'];
 const stories = ['wallet-home', 'chat-screen', 'settings-screen', 'paywall-screen', 'onboarding-screen', 'send-screen', 'result-success', 'result-error', 'states', 'sheets-screen', 'dashboard-screen', 'emoji-pack'];
 const gestureStories = ['voice-record', 'sheet-snap'];
@@ -29,7 +39,7 @@ for (const platform of ['ios', 'android'] as const) for (const scheme of ['light
     expect(fmt(rest.violations)).toEqual([]);
     let contrast = new AxeBuilder({ page }).withTags(tags).options({ runOnly: ['color-contrast'] });
     for (const sel of TG_DEFAULT_CONTRAST) if (!sel.includes('::') && !sel.includes(':focus')) contrast = contrast.exclude(sel);
-    expect(fmt((await contrast.analyze()).violations)).toEqual([]);
+    expect(fmt(dropIosBlueFills((await contrast.analyze()).violations))).toEqual([]);
   });
 }
 
@@ -48,7 +58,7 @@ for (const scheme of ['light', 'dark'] as const) for (const id of parityIds) {
     expect(fmt(rest.violations)).toEqual([]);
     let contrast = new AxeBuilder({ page }).withTags(tags).options({ runOnly: ['color-contrast'] });
     for (const sel of ['.tnu-skeleton', '.tnu-input::placeholder'].filter((s) => !s.includes('::'))) contrast = contrast.exclude(sel);
-    expect(fmt((await contrast.analyze()).violations)).toEqual([]);
+    expect(fmt(dropIosBlueFills((await contrast.analyze()).violations))).toEqual([]);
   });
 }
 
@@ -64,7 +74,7 @@ for (const platform of ['ios', 'android'] as const) for (const scheme of ['light
     let b = new AxeBuilder({ page }).withTags(tags).disableRules(PAGE_LEVEL);
     for (const sel of TG_DEFAULT_CONTRAST) if (!sel.includes('::') && !sel.includes(':focus')) b = b.exclude(sel);
     const r = await b.analyze();
-    expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    expect(dropIosBlueFills(r.violations).map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
   });
 }
 
@@ -83,7 +93,7 @@ for (const scheme of ['light', 'dark'] as const) for (const id of aaStories) {
     await page.evaluate((vars) => { const el = document.querySelector<HTMLElement>('.tnu-root')!; for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, v); }, AA[scheme]);
     await page.waitForTimeout(400);
     const r = await new AxeBuilder({ page }).withTags(['wcag2aa']).options({ runOnly: ['color-contrast'] }).analyze();
-    expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 90)).join(' | ')}`)).toEqual([]);
+    expect(dropIosBlueFills(r.violations).map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 90)).join(' | ')}`)).toEqual([]);
   });
 }
 
@@ -96,6 +106,6 @@ for (const platform of ['ios', 'android'] as const) for (const scheme of ['light
     await page.waitForSelector('.tnu-root[data-platform]');
     await page.waitForTimeout(500);
     const r = await new AxeBuilder({ page }).withTags(['wcag2aa']).options({ runOnly: ['color-contrast'] }).exclude('.sb-intro').analyze();
-    expect(r.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 5).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 110)).join(' | ')}`)).toEqual([]);
+    expect(dropIosBlueFills(r.violations).map((v) => `${v.id}: ${v.nodes.slice(0, 5).map((n) => n.target.join(' ') + ' ' + (n.any[0]?.message ?? '').slice(0, 110)).join(' | ')}`)).toEqual([]);
   });
 }

@@ -29,16 +29,16 @@ const people = [
 type Person = (typeof people)[number];
 const card = (p: Person) => <ProfileCard photos={[{ src: svg(p.bg, p.name), alt: p.name }, { src: svg('#4f4f4f', p.name), alt: `${p.name} 2` }]} name={p.name} age={p.age} subtitle={p.city} highlights="3 shared interests: Jazz, Coffee, Hiking" chips={p.chips} />;
 
-export const Card: S = { render: () => <div style={{ width: 340 }}>{card(people[0]!)}</div> };
-export const Deck: S = { render: () => <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
-export const DeckEmpty: S = { render: () => <div style={{ width: 340 }}><ProfileDeck<Person> items={[]} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
-export const DeckLogged: S = { render: () => { const [log, setLog] = useState(''); return <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={(p, d) => setLog(`${p.id}:${d}`)} /><div data-testid="log">{log}</div></div>; } };
+export const Card: S = { render: () => <div style={{ width: 'min(340px, calc(100vw - 32px))' }}>{card(people[0]!)}</div> };
+export const Deck: S = { render: () => <div style={{ width: 'min(340px, calc(100vw - 32px))' }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+export const DeckEmpty: S = { render: () => <div style={{ width: 'min(340px, calc(100vw - 32px))' }}><ProfileDeck<Person> items={[]} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+export const DeckLogged: S = { render: () => { const [log, setLog] = useState(''); return <div style={{ width: 'min(340px, calc(100vw - 32px))' }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={(p, d) => setLog(`${p.id}:${d}`)} /><div data-testid="log">{log}</div></div>; } };
 
 const gridAll: GridPhoto[] = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `g${n}`, src: svg(['#2f80ed', '#27ae60', '#eb5757', '#3390ec', '#f2994a', '#4f4f4f'][n - 1]!, String(n)) }));
 const GridDemo = ({ initial }: { initial: GridPhoto[] }) => {
   const [list, setList] = useState(initial);
   return (
-    <div style={{ width: 340 }}>
+    <div style={{ width: 'min(340px, calc(100vw - 32px))' }}>
       <PhotoGridEditor photos={list} onAdd={(files) => setList((l) => [...l, ...files.map((f, i) => ({ id: `n${Date.now()}${i}`, src: svg('#828282', f.name.slice(0, 6)) }))])}
         onRemove={(id) => setList((l) => l.filter((p) => p.id !== id))} onReorder={(ids) => setList((l) => ids.map((id) => l.find((p) => p.id === id)!))} />
     </div>
@@ -52,8 +52,8 @@ export const GridUploadingAndError: S = { render: () => <GridDemo initial={[grid
 function LocationDemo() {
   const loc = useLocation();
   const [out, setOut] = useState('');
-  return <div style={{ width: 320 }}><Button onClick={async () => setOut(JSON.stringify(await loc.request()))}>Request location</Button><div data-testid="location">{out}</div></div>;
+  return <div style={{ width: 'min(320px, calc(100vw - 32px))' }}><Button onClick={async () => setOut(JSON.stringify(await loc.request()))}>Request location</Button><div data-testid="location">{out}</div></div>;
 }
 export const LocationRequest: S = { render: () => { mockTelegramEnv({ version: '8.0', location: { granted: true, data: { latitude: 55.75, longitude: 37.62 } } }); return <LocationDemo />; } };
-export const Grid: S = { render: () => <div style={{ width: 360 }}><CardGrid>{people.map((p) => <div key={p.id}>{card(p)}</div>)}</CardGrid></div> };
-export const DeckSwipeOnly: S = { render: () => <div style={{ width: 340 }}><ProfileDeck swipeOnly items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+export const Grid: S = { render: () => <div style={{ width: 'min(360px, calc(100vw - 32px))' }}><CardGrid>{people.map((p) => <div key={p.id}>{card(p)}</div>)}</CardGrid></div> };
+export const DeckSwipeOnly: S = { render: () => <div style={{ width: 'min(340px, calc(100vw - 32px))' }}><ProfileDeck swipeOnly items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };

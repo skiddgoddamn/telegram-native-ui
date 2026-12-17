@@ -1,5 +1,5 @@
 'use client';
-import { forwardRef, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
 import { useOverlayLayer } from './overlay-stack';
@@ -30,6 +30,7 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
 }
 /** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
 export function Section({ header, footer, padded, className, children, ...p }: SectionProps) {
+  if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('<Button> directly in a <Section> renders as an action row: use <ButtonCell> (a primary <Button> goes outside the list).');
   return (
     <section className={cx('tnu-section', padded && 'tnu-section--padded', className)} {...p}>
       {header && <h2 className="tnu-section__header">{header}</h2>}
@@ -91,6 +92,13 @@ export interface CellIconProps { name: IconLike; tone?: 'blue' | 'green' | 'red'
 export function CellIcon({ name, tone = 'blue', className }: CellIconProps) {
   return <span className={cx('tnu-cellicon', `tnu-cellicon--${tone}`, className)} aria-hidden="true">{renderIcon(name, 18)}</span>;
 }
+
+/** An action row in a grouped list (Telegram style): a full-width Cell with accent text (or `tone="danger"`), optional leading icon, same height and padding as a Cell. The documented way to put an action between Cells; a primary `Button` belongs outside the list. */
+export function ButtonCell({ children, before, tone = 'accent', onClick, disabled, className, ...p }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { children: ReactNode; before?: IconLike; tone?: 'accent' | 'danger' }) {
+  return <Cell accent={tone === 'accent'} destructive={tone === 'danger'} before={before !== undefined ? renderIcon(before, 24) : undefined} disabled={disabled} className={cx('tnu-cell--action', className)} onClick={(e) => { haptic('light'); onClick?.(e as never); }} {...(p as object)}>{children}</Cell>;
+}
+let warned = false;
+function warnOnce(msg: string) { if (!warned) { warned = true; console.warn('[telegram-native-ui] ' + msg); } }
 
 /* ---------- Button ---------- */
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -477,9 +485,19 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
 
 /** Bottom navigation bar (safe-area aware): a floating rounded pill (Telegram Wallet look); the active tab gets a capsule that slides between tabs. */
 export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: (Omit<Option<T>, 'badge'> & { badge?: number })[]; value: T; onChange: (v: T) => void; label?: string }) {
+  const nav = useRef<HTMLElement>(null);
+  /* Reserve the bar's own room: --tnu-tabbar-space (bar height + bottom offset + bottom inset) on the closest .tnu-root; Page adds it to its bottom padding so the last content is never under the bar. */
+  useLayoutEffect(() => {
+    const el = nav.current; if (!el || el.closest('.tnu-shell__tabs')) return; /* inside AppShell the bar is in the flow */
+    const host: HTMLElement = el.closest<HTMLElement>('.tnu-root') ?? document.documentElement;
+    const set = () => host.style.setProperty('--tnu-tabbar-space', `calc(${Math.ceil(el.offsetHeight)}px + var(--tnu-tabbar-gap, 12px) + max(env(safe-area-inset-bottom, 0px), var(--tnu-inset-bottom)))`);
+    set();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : null; ro?.observe(el);
+    return () => { ro?.disconnect(); host.style.removeProperty('--tnu-tabbar-space'); };
+  }, []);
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <nav className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
+    <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className="tnu-tabbar__item" aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
