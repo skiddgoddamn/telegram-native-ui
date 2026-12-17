@@ -76,3 +76,23 @@ background `#fff | #212121`; secondary bg `#f4f4f5 | #0f0f0f`; selected/hover `#
 - Dark settings values are the stylesheet vars plus the computed dark island bg `rgb(33 33 33 / .7)`; sizes are theme independent.
 - Settings main screen is a profile page with island sections; the classic flat list (old Web A) no longer exists in this build.
 - Switch measured from CSS rule text only (no screen in Settings uses `.Switcher`; Notifications use Checkbox).
+
+## Glass (live, 1280px, read-only scan of every element with backdrop-filter)
+
+Everything glass uses ONE recipe: `backdrop-filter: blur(20px) saturate(1.8)`. Found only on three surfaces (main view, burger menu, chat context menu, settings view re-checked: no glass on settings headers, islands, rows, search field or section headers; settings only shows the same tab list/FAB plus a 24px banner with blur(10px)).
+
+| surface | selector | bg light | bg dark | radius | edge / shadow | z |
+| --- | --- | --- | --- | --- | --- | --- |
+| folder TabList (floating) | `div.TabList` | `#fff` at .72 | `#212121` at .70 | 24 (superellipse 1) | `0 10px 20px -10px rgba(0,0,0,.08)`, no edge | auto |
+| FAB / primary round button | `button.Button.primary` (48) | accent at .80 | accent at .80 | 50% | inset `0 1px 0 #fff@.25`, `0 4px 20px -4px rgba(0,0,0,.16)`, ring `0 0 0 1px rgba(0,0,0,.03)` | auto/2 |
+| burger + context menu | `div.bubble.menu-container` | `rgba(255,255,255,.733)` | `rgba(33,33,33,.867)` | 27.44 (superellipse 2) | inset glow stack, see below, plus drop `0 4px 20px -4px` (light .16 / dark .48) | 21 |
+| search field | `.SearchInput` | `#fff` at .72 | n/a | 22 | none, `backdrop-filter: none` (translucent only) | |
+| banner above list | `div.AMmlY...` | amber | amber | 0 | blur(10px) | 2 |
+
+Menu inset edge stack (light, as measured; dark is the same stack with white alphas halved: .10/.05/.07/.036/.031):
+`inset 0 1px 0 #fff@.85, inset 0 -1px 0 #fff@.55, inset 0 10px 12px -10px #fff@.60, inset 0 -10px 12px -10px #fff@.38, inset 0 0 0 1px (hairline)`.
+Menu item: height 32, radius 12, 14/500, transparent bg. Menu animation: `opacity .15s` and `transform .15s` with `cubic-bezier(.2,0,.2,1)`. Accent in dark was violet (#8774e1) here: NOT adopted, kit uses Telegram blue.
+
+Not captured in read-only mode: composer (needs an open chat), tooltips, toasts, modal dialog backdrop (Contacts opened a panel, not a Modal). Kit uses the same recipe for those.
+
+Kit tokens: `--tnu-glass-filter`, `--tnu-glass-a` (72% light, 78% dark, a bit more opaque than Web A's 70% for contrast on busy backgrounds), `--tnu-glass-a-menu` (80/87), `--tnu-glass-a-modal` (92), `--tnu-glass-k` (edge strength), `--tnu-glass-edge`, `--tnu-glass-shadow`. `@supports not (backdrop-filter)` makes all alphas 100%. Contrast check on a worst-case stripe background (yellow/magenta/cyan/black/white): tab text stays readable in both themes (`docs/unify/glass/cmp/Busy-*.png`).
