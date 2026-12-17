@@ -1232,17 +1232,33 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck { overflow-x: clip; display: flex; flex-direction: column; gap: 16px; outline: none; }
 .tnu-deck:focus-visible .tnu-deck__card--top { outline: 2px solid var(--tg-accent); outline-offset: -2px; }
 .tnu-deck--empty { align-items: center; justify-content: center; text-align: center; color: var(--tnu-hint); min-height: 200px; }
-.tnu-deck__stack { position: relative; }
-.tnu-deck__card { --tnu-deck-x: 0px; --tnu-deck-r: 0deg; --tnu-deck-p: 0; border-radius: var(--tnu-radius-card); }
-.tnu-deck__card--next { position: absolute; inset: 0; transform: scale(.95) translateY(10px); pointer-events: none; opacity: .9; }
-.tnu-deck__card--top { position: relative; touch-action: pan-y; user-select: none; cursor: grab; transform: translateX(var(--tnu-deck-x)) rotate(var(--tnu-deck-r)); transition: transform var(--tnu-dur-slow) var(--tnu-ease-spring); will-change: transform; }
+.tnu-deck__stack { position: relative; perspective: 900px; --tnu-deck-p: 0; }
+.tnu-deck__card { --tnu-deck-x: 0px; --tnu-deck-r: 0deg; --tnu-deck-ry: 0deg; --tnu-deck-p: 0; border-radius: var(--tnu-radius-card); }
+/* The next card waits behind the top one, a little smaller and lower, and grows to full size as the top card is dragged away (--tnu-deck-p 0..1). transform and opacity only. */
+.tnu-deck__card--next { position: absolute; inset: 0; transform: translateY(calc(14px * (1 - var(--tnu-deck-p)))) scale(calc(.94 + .06 * var(--tnu-deck-p))); opacity: calc(.75 + .25 * var(--tnu-deck-p)); pointer-events: none; transition: transform var(--tnu-dur-slow) var(--tnu-ease-spring), opacity var(--tnu-dur-slow) var(--tnu-ease-spring); will-change: transform, opacity; }
+.tnu-deck__stack:has(> .tnu-deck__card--drag) > .tnu-deck__card--next, .tnu-deck__stack:has(> .tnu-deck__card--fly) > .tnu-deck__card--next { transition: none; }
+/* The top card turns about its vertical axis like a page (rotateY) and tilts with the finger; released short of the threshold it springs back. */
+.tnu-deck__card--top { position: relative; touch-action: pan-y; user-select: none; cursor: grab; transform: translateX(var(--tnu-deck-x)) rotateY(var(--tnu-deck-ry)) rotate(var(--tnu-deck-r)); transform-origin: 50% 80%; backface-visibility: hidden; transition: transform var(--tnu-dur-slow) var(--tnu-ease-spring); will-change: transform; }
 .tnu-deck__card--drag { transition: none; cursor: grabbing; }
 .tnu-deck__card--fly { transition: transform var(--tnu-dur) ease-in, opacity var(--tnu-dur) ease-in; opacity: 0; }
 .tnu-deck__stamp { position: absolute; top: 24px; padding: 4px 12px; border: 3px solid currentColor; border-radius: var(--tnu-radius-sm); font-size: var(--tnu-fs-title2); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; opacity: 0; pointer-events: none; background: color-mix(in srgb, #000 25%, transparent); }
 .tnu-deck__stamp--like { left: 20px; color: var(--tnu-tone-green); transform: rotate(-12deg); }
 .tnu-deck__stamp--skip { right: 20px; color: var(--tnu-tone-red); transform: rotate(12deg); }
-.tnu-deck__card--top[data-dir="right"] .tnu-deck__stamp--like, .tnu-deck__card--top[data-dir="left"] .tnu-deck__stamp--skip { opacity: var(--tnu-deck-p); }
+.tnu-deck[data-like="left"] .tnu-deck__stamp--like { left: auto; right: 20px; transform: rotate(12deg); }
+.tnu-deck[data-like="left"] .tnu-deck__stamp--skip { right: auto; left: 20px; transform: rotate(-12deg); }
+.tnu-deck__card--top[data-dir="like"] .tnu-deck__stamp--like, .tnu-deck__card--top[data-dir="skip"] .tnu-deck__stamp--skip { opacity: var(--tnu-deck-p); }
 .tnu-deck__actions { display: flex; justify-content: center; gap: 28px; }
+.tnu-deck__actions { align-items: center; }
+.tnu-deck__extra { display: flex; align-items: center; justify-content: center; min-width: var(--tnu-tap-min); min-height: var(--tnu-tap-min); }
+/* fill: the deck takes the rest of the Page height (the Page's bottom padding already holds the TabBar's room), the card fills the deck, the buttons sit under it. */
+.tnu-page:has(> .tnu-deck--fill) { height: 100dvh; min-height: 0; overflow: hidden; }
+.tnu-deck--fill { flex: 1 1 auto; min-height: 0; padding-inline: 12px; }
+.tnu-deck--fill > .tnu-deck__stack { flex: 1 1 0; min-height: 0; }
+.tnu-deck--fill .tnu-deck__card { display: flex; flex-direction: column; }
+.tnu-deck--fill .tnu-deck__card--top { position: absolute; inset: 0; }
+.tnu-deck--fill .tnu-deck__card > .tnu-profile { flex: 1 1 0; min-height: 0; }
+.tnu-deck--fill .tnu-profile__photo { flex: 1 1 0; min-height: 0; }
+.tnu-deck--fill .tnu-profile__photo .tnu-carousel { height: 100%; max-height: none; aspect-ratio: auto; }
 .tnu-deck--swipe-only { position: relative; gap: 0; }
 .tnu-deck--swipe-only > .tnu-deck__actions { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; gap: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tnu-deck__btn { width: 56px; height: 56px; border-radius: 50%; }
@@ -1253,6 +1269,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 @media (prefers-reduced-motion: reduce) {
   .tnu-deck__card--top { transform: translateX(var(--tnu-deck-x)); transition: none; }
   .tnu-deck__card--fly { transition: opacity var(--tnu-dur-fast) linear; }
+  /* reduced motion: a plain cross-fade, the next card is simply there at full size */
+  .tnu-deck__card--next { transform: none; opacity: 1; transition: none; }
 }
 /* PhotoGridEditor */
 .tnu-pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }

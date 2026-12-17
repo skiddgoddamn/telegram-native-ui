@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { useState } from 'react';
@@ -248,5 +249,62 @@ describe('CardGrid', () => {
     expect(g.children.length).toBe(2);
     expect(g.style.getPropertyValue('--tnu-grid-min')).toBe('200px');
     expect(g.style.getPropertyValue('--tnu-grid-gap')).toBe('8px');
+  });
+});
+
+describe('ProfileDeck 0.55.3', () => {
+  const mk = (extra: Partial<React.ComponentProps<typeof ProfileDeck<string>>> = {}) => {
+    const onSwipe = vi.fn();
+    const r = render(<AppRoot><ProfileDeck items={['a', 'b']} getKey={(x) => x} renderCard={(x) => <div>card-{x}</div>} onSwipe={onSwipe} {...extra} /></AppRoot>);
+    const top = () => r.container.querySelector('.tnu-deck__card--top') as HTMLElement;
+    return { onSwipe, top, ...r };
+  };
+  const touch = (el: HTMLElement, type: 'touchStart' | 'touchMove', x: number, y: number) => fireEvent[type](el, { touches: [{ clientX: x, clientY: y }] });
+  it('axis lock: a horizontal touch move is cancelled (page does not scroll), a vertical one is left to the browser', () => {
+    const { top } = mk();
+    touch(top(), 'touchStart', 100, 100);
+    expect(touch(top(), 'touchMove', 140, 104)).toBe(false); // horizontal: preventDefault called
+    touch(top(), 'touchStart', 100, 100);
+    expect(touch(top(), 'touchMove', 104, 150)).toBe(true); // vertical: untouched
+  });
+  it('the card allows only vertical panning natively', () => {
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-deck__card--top \{[^}]*touch-action: pan-y/);
+  });
+  it('threshold: a short drag springs back and does not swipe, a long one swipes', async () => {
+    const { top, onSwipe } = mk();
+    fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 50, clientY: 0 });
+    expect(top().style.getPropertyValue('--tnu-deck-ry')).not.toBe('0deg'); expect(top().dataset.dir).toBe('like');
+    fireEvent.pointerUp(top(), { pointerId: 1, clientX: 50, clientY: 0 });
+    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'); expect(top().style.getPropertyValue('--tnu-deck-ry')).toBe('0.00deg');
+    fireEvent.pointerDown(top(), { pointerId: 2, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 2, clientX: 140, clientY: 0 }); fireEvent.pointerUp(top(), { pointerId: 2, clientX: 140, clientY: 0 });
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
+  });
+  it('the next card grows with the drag (progress var on the stack)', () => {
+    const { top, container } = mk();
+    fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 48, clientY: 0 });
+    expect(container.querySelector<HTMLElement>('.tnu-deck__stack')!.style.getPropertyValue('--tnu-deck-p')).toBe('0.5');
+  });
+  it('reduced motion: no fly-out transform, a cross-fade with the like cue', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false }));
+    const { top, onSwipe } = mk();
+    fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'); expect(top().dataset.dir).toBe('like'); expect(top()).toHaveClass('tnu-deck__card--fly');
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right')); vi.unstubAllGlobals();
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/reduced motion: a plain cross-fade/);
+  });
+  it('likeDirection="left" mirrors drag, arrow keys, stamps and button order; onSwipe keeps right = like', async () => {
+    const { top, onSwipe, container } = mk({ likeDirection: 'left', extraAction: <button type="button">Write</button> });
+    const names = [...container.querySelectorAll('.tnu-deck__actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
+    expect(names).toEqual(['Like', 'Write', 'Skip']);
+    expect(container.querySelector('.tnu-deck')).toHaveAttribute('data-like', 'left');
+    fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: -50, clientY: 0 });
+    expect(top().dataset.dir).toBe('like'); fireEvent.pointerUp(top(), { pointerId: 1, clientX: -50, clientY: 0 });
+    fireEvent.keyDown(screen.getByRole('group', { name: 'Profiles' }), { key: 'ArrowLeft' });
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
+  });
+  it('default order is skip, extra, like; fill adds the modifier; swipeOnly keeps the buttons', () => {
+    const { container } = mk({ fill: true, swipeOnly: true, extraAction: <button type="button">Write</button> });
+    expect([...container.querySelectorAll('.tnu-deck__actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Skip', 'Write', 'Like']);
+    expect(container.querySelector('.tnu-deck')).toHaveClass('tnu-deck--fill', 'tnu-deck--swipe-only');
   });
 });

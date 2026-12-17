@@ -93,3 +93,18 @@ for (const id of triggers) test(`hostile host reset keeps kit control padding: $
   await page.addStyleTag({ content: hostile });
   expect(await snap()).toEqual(base);
 });
+
+for (const width of [360, 390]) test(`ProfileDeck fill: no page scroll, buttons >= 44px between the card and the TabBar at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 780 });
+  await page.goto(url('patterns-profile--feed-fill-like-left'));
+  await page.waitForSelector('.tnu-deck__btn');
+  const m = await page.evaluate(() => {
+    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+    const btns = [...document.querySelectorAll('.tnu-deck__btn, .tnu-deck__extra')].map((e) => e.getBoundingClientRect());
+    return { sh: document.documentElement.scrollHeight, ih: innerHeight, cardBottom: r('.tnu-deck__card--top').bottom, bar: r('.tnu-tabbar').top, tops: btns.map((b) => b.top), bottoms: btns.map((b) => b.bottom), min: Math.min(...btns.map((b) => Math.min(b.width, b.height))), first: document.querySelector('.tnu-deck__actions')!.firstElementChild!.getAttribute('aria-label') };
+  });
+  expect(m.sh).toBeLessThanOrEqual(m.ih);
+  expect(m.min).toBeGreaterThanOrEqual(44);
+  expect(Math.min(...m.tops)).toBeGreaterThanOrEqual(m.cardBottom); expect(Math.max(...m.bottoms)).toBeLessThanOrEqual(m.bar);
+  expect(m.first).toBe('Like'); // likeDirection="left": like on the left
+});

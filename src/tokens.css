@@ -35,7 +35,7 @@
   --tnu-radius-sheet: 16px;  /* bottom sheet / modal top corners */
   --tnu-radius-chip: 10px; --tnu-radius-pill: 999px; --tnu-radius-bubble: 15px; --tnu-radius-bubble-tail: 6px;
   /* control heights */
-  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 42px; --tnu-h-ctl-l: 50px; --tnu-h-cell: 46px; --tnu-h-cell-icon: 52px; --tnu-tap: 44px;
+  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 42px; --tnu-h-ctl-l: 50px; --tnu-h-cell: 46px; --tnu-h-cell-icon: 52px; --tnu-tap: 44px; --tnu-tap-min: 44px;
   /* cell */
   --tnu-cell-px: 16px; --tnu-cell-py: 12px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   /* type: size / line-height */
