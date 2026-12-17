@@ -28,7 +28,7 @@ describe('late-loaded Telegram SDK', () => {
     const root = screen.getByTestId('r');
     expect(root.style.getPropertyValue('--tg-bg')).toBe('');
     act(() => { mockTelegramEnv({ colorScheme: 'dark' }); vi.advanceTimersByTime(150); });
-    expect(root.style.getPropertyValue('--tg-bg')).toBe('#17212b');
+    expect(root.style.getPropertyValue('--tg-bg')).toBe('#212121');
     expect(root.dataset.scheme).toBe('dark');
   });
 });
@@ -57,7 +57,7 @@ describe('AppRoot theme overrides', () => {
     expect(root.style.getPropertyValue('--tnu-radius')).toBe('4px');
     act(() => app.setTheme('dark'));
     expect(root.style.getPropertyValue('--tg-button')).toBe('#ff0066');
-    expect(root.style.getPropertyValue('--tg-bg')).toBe('#17212b');
+    expect(root.style.getPropertyValue('--tg-bg')).toBe('#212121');
   });
   it('applies overrides even with no Telegram at all', () => {
     render(<AppRoot data-testid="r" theme={{ accent_text_color: '#0a0' }}>x</AppRoot>);

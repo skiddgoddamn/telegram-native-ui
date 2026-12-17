@@ -11,10 +11,10 @@ describe('syncTelegramTheme', () => {
     expect(root.style.getPropertyValue('--tg-safe-top')).toBe('47px');
     expect(root.dataset.platform).toBe('ios');
     app.setTheme('dark');
-    expect(root.style.getPropertyValue('--tg-bg')).toBe('#17212b');
+    expect(root.style.getPropertyValue('--tg-bg')).toBe('#212121');
     stop();
     app.setTheme('light');
-    expect(root.style.getPropertyValue('--tg-bg')).toBe('#17212b');
+    expect(root.style.getPropertyValue('--tg-bg')).toBe('#212121');
     root.removeAttribute('style'); root.removeAttribute('data-platform'); root.removeAttribute('data-scheme');
   });
   it('writes to a custom target with overrides', () => {

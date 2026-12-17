@@ -29,7 +29,7 @@ export const ColorAndPlan: S = {
           <ListboxSelect label="Plan" options={PLANS} value={plan} onChange={setPlan} hint="Billed monthly" />
           <ColorField label="Brand color" value={color} onChange={setColor} presets={['#e11d48', '#0a7ef8', '#16a34a', '#f59e0b', '#3390ec']} />
           <ColorField label="Accent" value="#12" onChange={() => {}} />
-          <List><Section header="Custom icon"><Cell before={<CellIcon name={<Dot />} tone="purple" />} chevron onClick={() => {}}>Your own SVG</Cell></Section></List>
+          <List><Section header="Custom icon"><Cell before={<CellIcon name={<Dot />} tone="teal" />} chevron onClick={() => {}}>Your own SVG</Cell></Section></List>
         </div>
       </Page>
     );

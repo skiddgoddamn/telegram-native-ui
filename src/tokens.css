@@ -4,7 +4,7 @@
 .tnu-root {
   /* glass (Telegram Web A, verified: one recipe blur(20px) saturate(1.8)); alpha is the share of the surface color that stays opaque */
   --tnu-glass-filter: blur(20px) saturate(1.8);
-  --tnu-glass-a: 72%; --tnu-glass-a-menu: 80%; --tnu-glass-a-modal: 92%;
+  --tnu-glass-a: 72%; --tnu-glass-a-menu: 80%; --tnu-glass-a-modal: 98%;
   --tnu-glass-k: 1; --tnu-glass-shadow-a: 16%;
   --tnu-glass-edge: inset 0 1px 0 color-mix(in srgb, #fff calc(85% * var(--tnu-glass-k)), transparent), inset 0 -1px 0 color-mix(in srgb, #fff calc(55% * var(--tnu-glass-k)), transparent), inset 0 10px 12px -10px color-mix(in srgb, #fff calc(60% * var(--tnu-glass-k)), transparent), inset 0 -10px 12px -10px color-mix(in srgb, #fff calc(38% * var(--tnu-glass-k)), transparent), inset 0 0 0 1px color-mix(in srgb, #fff calc(20% * var(--tnu-glass-k)), transparent);
   --tnu-glass-shadow: 0 4px 20px -4px color-mix(in srgb, #000 var(--tnu-glass-shadow-a), transparent), 0 0 0 1px color-mix(in srgb, #000 3%, transparent);
@@ -17,10 +17,10 @@
   --tnu-jump-size: 44px; --tnu-badge-bg: #00c73e; --tnu-badge-r: 12px;
   --tnu-cmp-pill-h: 48px; --tnu-cmp-pill-r: 24px; --tnu-cmp-btn: 40px; --tnu-cmp-gap: 4px;
   /* overlays (Web A, docs/unify/webA/overlays.md): menu r16, modal, toast, pop-in 150ms scale .85 -> 1 */
-  --tnu-radius-menu: 16px; --tnu-radius-modal: var(--tnu-radius-sheet); --tnu-glass-a-toast: 80%; --tnu-toast-pad: 15px;
+  --tnu-radius-menu: 16px; --tnu-radius-modal: 32px; --tnu-glass-a-toast: 80%; --tnu-toast-pad: 15px;
   --tnu-dur-menu: 150ms; --tnu-dur-menu-out: 200ms; --tnu-menu-scale: .85; --tnu-modal-shift: 16px; --tnu-dim: .4;
   /* lists + money (Web A): thin hairline divider, balance, gradients (blue/teal, no purple) */
-  --tnu-hair-w: .5px; --tnu-hairline-a: 20%; --tnu-hairline: color-mix(in srgb, var(--tg-text) var(--tnu-hairline-a), var(--tg-section-bg));
+  --tnu-hair-w: .5px; --tnu-sep-c: #c8c6cc; --tnu-hairline-a: 70%; --tnu-hairline: color-mix(in srgb, var(--tnu-sep-c) var(--tnu-hairline-a), transparent); /* Web A dividers #C8C6CC / #3B3B3D; at DPR1 .5px paints as 1px, so the color is lighter there */
   --tnu-balance-fs: 46px; --tnu-balance-w: 700;
   --tnu-stars-gradient: linear-gradient(90deg, #ffaa00 0%, #ffcd3a 100%);
   --tnu-premium-gradient: linear-gradient(84deg, #2a9ef1 -5%, #3390ec 50%, #28c9b7 110%);
@@ -81,9 +81,9 @@
   --tnu-ease-menu: var(--tnu-ease); --tnu-shadow-card: var(--tnu-shadow-1); --tnu-shadow-pop: var(--tnu-shadow-2); --tnu-font-size: var(--tnu-fs-body);
 }
 @media (prefers-color-scheme: dark) {
-  .tnu-root:not([data-scheme="light"]) { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 70%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-hairline-a: 14%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+  .tnu-root:not([data-scheme="light"]) { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 70%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-sep-c: #3b3b3d; --tnu-hairline-a: 100%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 }
-.tnu-root[data-scheme="dark"] { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 70%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-hairline-a: 14%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+.tnu-root[data-scheme="dark"] { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 70%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-sep-c: #3b3b3d; --tnu-hairline-a: 100%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 /* cabinet = Telegram Web A look. Values only. VERIFIED against live Web A 2026-12-17: docs/unify/webA-metrics.md.
  * Web A draws corners with corner-shape: superellipse(2), so radii below are the visual equivalent in plain border-radius. */
 .tnu-root[data-appearance="cabinet"] {
@@ -115,3 +115,5 @@
 
 /* glass turned off by the app (AppRoot glass={false}): same opaque fallback as a browser without backdrop-filter */
 .tnu-root[data-glass="off"] { --tnu-glass-filter: none; --tnu-glass-a: 100%; --tnu-glass-a-toast: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; --tnu-glass-k: 0; }
+
+@media (min-resolution: 2dppx) { .tnu-root { --tnu-hairline-a: 100%; } }

@@ -18,8 +18,8 @@ export const Conversation: S = {
     const [text, setText] = useState('');
     return (
       <Page>
-        <div className="sb-chatbox">
-          <ChatList wallpaper aria-label="Conversation" unread={3}>
+        <div className="sb-chatbox tnu-chatwrap--wallpaper">
+          <ChatList aria-label="Conversation" unread={3}>
             <ChatBubble direction="in" avatarSpace joined tail={false} text="Hello! How can I help?" time="10:01" />
             <ChatBubble direction="in" avatar={<Avatar name="Maria K." size={28} />} text={'Your order is on its way.\n'} time="10:02" />
             <ChatBubble direction="out" text="Thanks, when does it arrive?" time="10:03" status="read" />

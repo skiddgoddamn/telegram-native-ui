@@ -8,7 +8,7 @@ describe('applyTheme', () => {
     const app = mockTelegramEnv({ platform: 'android', colorScheme: 'dark' });
     const el = document.createElement('div');
     applyTheme(app, el);
-    expect(el.style.getPropertyValue('--tg-bg')).toBe('#17212b');
+    expect(el.style.getPropertyValue('--tg-bg')).toBe('#212121');
     expect(el.dataset.platform).toBe('android');
     expect(el.dataset.scheme).toBe('dark');
   });
@@ -24,7 +24,7 @@ describe('applyTheme', () => {
   it('applies Telegram colors verbatim by default (no contrast nudging) and nudges only when opted in', () => {
     const app = mockTelegramEnv({ colorScheme: 'dark' });
     const def = document.createElement('div'); applyTheme(app, def);
-    expect(def.style.getPropertyValue('--tg-button')).toBe('#5288c1');
+    expect(def.style.getPropertyValue('--tg-button')).toBe('#3390ec');
     expect(def.style.getPropertyValue('--tg-hint')).toBe(app.themeParams.hint_color);
     const fixed = document.createElement('div'); applyTheme(app, fixed, { ensureContrast: true });
     expect(contrastRatio(fixed.style.getPropertyValue('--tg-button'), '#ffffff')).toBeGreaterThanOrEqual(4.5);

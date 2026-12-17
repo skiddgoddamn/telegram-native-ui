@@ -17,9 +17,9 @@ export const LIGHT_THEME: Record<string, string> = {
   section_header_text_color: '#6d6d72', section_separator_color: '#c8c7cc', subtitle_text_color: '#8e8e93', destructive_text_color: '#ff3b30',
 };
 export const DARK_THEME: Record<string, string> = {
-  bg_color: '#17212b', text_color: '#f5f5f5', hint_color: '#708499', link_color: '#6ab3f3', button_color: '#5288c1', button_text_color: '#ffffff',
-  secondary_bg_color: '#0e1621', header_bg_color: '#17212b', bottom_bar_bg_color: '#17212b', accent_text_color: '#6ab2f2', section_bg_color: '#17212b',
-  section_header_text_color: '#6ab3f3', section_separator_color: '#0e1621', subtitle_text_color: '#708499', destructive_text_color: '#ec3942',
+  bg_color: '#212121', text_color: '#ffffff', hint_color: '#aaaaaa', link_color: '#3390ec', button_color: '#3390ec', button_text_color: '#ffffff',
+  secondary_bg_color: '#0f0f0f', header_bg_color: '#212121', bottom_bar_bg_color: '#212121', accent_text_color: '#3390ec', section_bg_color: '#212121',
+  section_header_text_color: '#aaaaaa', section_separator_color: '#3b3b3d', subtitle_text_color: '#aaaaaa', destructive_text_color: '#e53935',
 };
 
 function bottomButton(emit: (e: string) => void, prefix: string): BottomButton {
