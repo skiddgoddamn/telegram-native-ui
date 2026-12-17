@@ -1,0 +1,216 @@
+botfather bot-list android dark ─────────────────────────────────
+botfather bot-list android light ────────────────────────────────
+botfather bot-list ios dark ─────────────────────────────────────
+botfather bot-list ios light ────────────────────────────────────
+botfather settings-list android dark ────────────────────────────
+botfather settings-list android light ───────────────────────────
+botfather settings-list ios dark ────────────────────────────────
+botfather settings-list ios light ───────────────────────────────
+cabinet components-chat--conversation android dark ──────────────
+cabinet components-chat--conversation android light ─────────────
+cabinet components-chat--conversation ios dark ──────────────────
+cabinet components-chat--conversation ios light ─────────────────
+cabinet components-datatable--expandable-rows android dark ──────
+cabinet components-datatable--expandable-rows android light ─────
+cabinet components-datatable--expandable-rows ios dark ──────────
+cabinet components-datatable--expandable-rows ios light ─────────
+cabinet components-datatable--wide android dark ──────────────────
+cabinet components-datatable--wide android light ─────────────────
+cabinet components-datatable--wide ios dark ──────────────────────
+cabinet components-datatable--wide ios light ─────────────────────
+cabinet components-dialog--prompt-open android dark ─────────────
+cabinet components-dialog--prompt-open android light ────────────
+cabinet components-dialog--prompt-open ios dark ─────────────────
+cabinet components-dialog--prompt-open ios light ────────────────
+cabinet components-drawer--default android dark ──────────────────
+cabinet components-drawer--default android light ─────────────────
+cabinet components-drawer--default ios dark ──────────────────────
+cabinet components-drawer--default ios light ─────────────────────
+cabinet components-listboxselect--groups-open android dark ──────
+cabinet components-listboxselect--groups-open android light ─────
+cabinet components-listboxselect--groups-open ios dark ──────────
+cabinet components-listboxselect--groups-open ios light ─────────
+cabinet components-listboxselect--open android dark ─────────────
+cabinet components-listboxselect--open android light ────────────
+cabinet components-listboxselect--open ios dark ─────────────────
+cabinet components-listboxselect--open ios light ────────────────
+cabinet components-menu--open android dark ───────────────────────
+cabinet components-menu--open android light ──────────────────────
+cabinet components-menu--open ios dark ───────────────────────────
+cabinet components-menu--open ios light ──────────────────────────
+cabinet components-menu--rich-open android dark ─────────────────
+cabinet components-menu--rich-open android light ────────────────
+cabinet components-menu--rich-open ios dark ─────────────────────
+cabinet components-menu--rich-open ios light ────────────────────
+cabinet components-modal--open android dark ─────────────────────
+cabinet components-modal--open android light ────────────────────
+cabinet components-modal--open ios dark ─────────────────────────
+cabinet components-modal--open ios light ────────────────────────
+cabinet components-multiselect--open android dark ────────────────
+cabinet components-multiselect--open android light ───────────────
+cabinet components-multiselect--open ios dark ────────────────────
+cabinet components-multiselect--open ios light ───────────────────
+cabinet components-multiselect--tree-open android dark ──────────
+cabinet components-multiselect--tree-open android light ─────────
+cabinet components-multiselect--tree-open ios dark ──────────────
+cabinet components-multiselect--tree-open ios light ─────────────
+cabinet patterns-cabinet-shell--custom-icons-and-panel android dark 
+cabinet patterns-cabinet-shell--custom-icons-and-panel android light 
+cabinet patterns-cabinet-shell--custom-icons-and-panel ios dark
+cabinet patterns-cabinet-shell--custom-icons-and-panel ios light 
+cabinet patterns-cabinet-shell--desktop android dark ─────────────
+cabinet patterns-cabinet-shell--desktop android light ────────────
+cabinet patterns-cabinet-shell--desktop ios dark ─────────────────
+cabinet patterns-cabinet-shell--desktop ios light ────────────────
+cabinet patterns-cabinet-shell--drawer-open android dark ─────────
+cabinet patterns-cabinet-shell--drawer-open android light ────────
+cabinet patterns-cabinet-shell--drawer-open ios dark ─────────────
+cabinet patterns-cabinet-shell--drawer-open ios light ────────────
+cabinet patterns-cabinet-shell--phone android dark ───────────────
+cabinet patterns-cabinet-shell--phone android light ──────────────
+cabinet patterns-cabinet-shell--phone ios dark ───────────────────
+cabinet patterns-cabinet-shell--phone ios light ──────────────────
+cabinet patterns-control-sampler--color-and-plan android dark ───
+cabinet patterns-control-sampler--color-and-plan android light ──
+cabinet patterns-control-sampler--color-and-plan ios dark ───────
+cabinet patterns-control-sampler--color-and-plan ios light ──────
+cabinet patterns-control-sampler--controls android dark ─────────
+cabinet patterns-control-sampler--controls android light ────────
+cabinet patterns-control-sampler--controls ios dark ─────────────
+cabinet patterns-control-sampler--controls ios light ────────────
+cabinet patterns-control-sampler--fields android dark ────────────
+cabinet patterns-control-sampler--fields android light ───────────
+cabinet patterns-control-sampler--fields ios dark ────────────────
+cabinet patterns-control-sampler--fields ios light ───────────────
+cabinet patterns-control-sampler--menus-tooltips-and-errors android dark 
+cabinet patterns-control-sampler--menus-tooltips-and-errors android light 
+cabinet patterns-control-sampler--menus-tooltips-and-errors ios dark 
+cabinet patterns-control-sampler--menus-tooltips-and-errors ios light 
+cabinet patterns-control-sampler--pickers-and-cards android dark 
+cabinet patterns-control-sampler--pickers-and-cards android light 
+cabinet patterns-control-sampler--pickers-and-cards ios dark ────
+cabinet patterns-control-sampler--pickers-and-cards ios light ───
+cabinet patterns-control-sampler--time-tabs-and-states android dark 
+cabinet patterns-control-sampler--time-tabs-and-states android light 
+cabinet patterns-control-sampler--time-tabs-and-states ios dark
+cabinet patterns-control-sampler--time-tabs-and-states ios light 
+cabinet patterns-host-integration--host-styles android dark ─────
+cabinet patterns-host-integration--host-styles android light ────
+cabinet patterns-host-integration--host-styles ios dark ─────────
+cabinet patterns-host-integration--host-styles ios light ────────
+cabinet patterns-host-integration--page-chrome android dark ─────
+cabinet patterns-host-integration--page-chrome android light ────
+cabinet patterns-host-integration--page-chrome ios dark ─────────
+cabinet patterns-host-integration--page-chrome ios light ────────
+cabinet patterns-host-integration--theme-overrides android dark
+cabinet patterns-host-integration--theme-overrides android light 
+cabinet patterns-host-integration--theme-overrides ios dark ──────
+cabinet patterns-host-integration--theme-overrides ios light ─────
+chat-screen android dark ──────────────────────────────────────────
+chat-screen android light ─────────────────────────────────────────
+chat-screen ios dark ──────────────────────────────────────────────
+chat-screen ios light ─────────────────────────────────────────────
+dashboard-screen android dark ─────────────────────────────────────
+dashboard-screen android light ────────────────────────────────────
+dashboard-screen ios dark ─────────────────────────────────────────
+dashboard-screen ios light ────────────────────────────────────────
+onboarding-screen android dark ────────────────────────────────────
+onboarding-screen android light ───────────────────────────────────
+onboarding-screen ios dark ────────────────────────────────────────
+onboarding-screen ios light ───────────────────────────────────────
+parity alert-story dark ─────────────────────────────────────────
+parity alert-story light ────────────────────────────────────────
+parity button-story dark ────────────────────────────────────────
+parity button-story light ───────────────────────────────────────
+parity datefield dark ───────────────────────────────────────────
+parity datefield light ──────────────────────────────────────────
+parity dialogs dark ─────────────────────────────────────────────
+parity dialogs light ────────────────────────────────────────────
+parity drawer-story dark ────────────────────────────────────────
+parity drawer-story light ───────────────────────────────────────
+parity inlineedit dark ──────────────────────────────────────────
+parity inlineedit light ─────────────────────────────────────────
+parity inputs dark ──────────────────────────────────────────────
+parity inputs light ─────────────────────────────────────────────
+parity modal-story dark ─────────────────────────────────────────
+parity modal-story light ────────────────────────────────────────
+parity multipicker dark ─────────────────────────────────────────
+parity multipicker light ────────────────────────────────────────
+parity placeholder-story dark ───────────────────────────────────
+parity placeholder-story light ──────────────────────────────────
+parity section-story dark ───────────────────────────────────────
+parity section-story light ──────────────────────────────────────
+parity segtabs dark ─────────────────────────────────────────────
+parity segtabs light ────────────────────────────────────────────
+parity sidebar-story dark ───────────────────────────────────────
+parity sidebar-story light ──────────────────────────────────────
+parity skeleton-story dark ──────────────────────────────────────
+parity skeleton-story light ─────────────────────────────────────
+parity switch-story dark ────────────────────────────────────────
+parity switch-story light ───────────────────────────────────────
+parity toast-story dark ─────────────────────────────────────────
+parity toast-story light ────────────────────────────────────────
+paywall-screen android dark ───────────────────────────────────────
+paywall-screen android light ──────────────────────────────────────
+paywall-screen ios dark ───────────────────────────────────────────
+paywall-screen ios light ──────────────────────────────────────────
+result-error android dark ─────────────────────────────────────────
+result-error android light ────────────────────────────────────────
+result-error ios dark ─────────────────────────────────────────────
+result-error ios light ────────────────────────────────────────────
+result-success android dark ───────────────────────────────────────
+result-success android light ──────────────────────────────────────
+result-success ios dark ───────────────────────────────────────────
+result-success ios light ──────────────────────────────────────────
+send-screen android dark ──────────────────────────────────────────
+send-screen android light ─────────────────────────────────────────
+send-screen ios dark ──────────────────────────────────────────────
+send-screen ios light ─────────────────────────────────────────────
+sessions composer-mic android dark ──────────────────────────────
+sessions composer-mic android light ─────────────────────────────
+sessions composer-mic ios dark ──────────────────────────────────
+sessions composer-mic ios light ─────────────────────────────────
+sessions composer-send android dark ─────────────────────────────
+sessions composer-send android light ────────────────────────────
+sessions composer-send ios dark ─────────────────────────────────
+sessions composer-send ios light ────────────────────────────────
+sessions project-sheet-open android dark ────────────────────────
+sessions project-sheet-open android light ───────────────────────
+sessions project-sheet-open ios dark ────────────────────────────
+sessions project-sheet-open ios light ───────────────────────────
+sessions session-list-compact android dark ──────────────────────
+sessions session-list-compact android light ─────────────────────
+sessions session-list-compact ios dark ──────────────────────────
+sessions session-list-compact ios light ─────────────────────────
+sessions session-list-empty-search android dark ─────────────────
+sessions session-list-empty-search android light ────────────────
+sessions session-list-empty-search ios dark ─────────────────────
+sessions session-list-empty-search ios light ────────────────────
+sessions session-list-loading android dark ──────────────────────
+sessions session-list-loading android light ─────────────────────
+sessions session-list-loading ios dark ──────────────────────────
+sessions session-list-loading ios light ─────────────────────────
+sessions session-list-project android dark ──────────────────────
+sessions session-list-project android light ─────────────────────
+sessions session-list-project ios dark ──────────────────────────
+sessions session-list-project ios light ─────────────────────────
+sessions session-list-screen android dark ───────────────────────
+sessions session-list-screen android light ──────────────────────
+sessions session-list-screen ios dark ───────────────────────────
+sessions session-list-screen ios light ──────────────────────────
+settings-screen android dark ──────────────────────────────────────
+settings-screen android light ─────────────────────────────────────
+settings-screen ios dark ──────────────────────────────────────────
+settings-screen ios light ─────────────────────────────────────────
+sheets-screen android dark ────────────────────────────────────────
+sheets-screen android light ───────────────────────────────────────
+sheets-screen ios dark ────────────────────────────────────────────
+sheets-screen ios light ───────────────────────────────────────────
+states android dark ───────────────────────────────────────────────
+states android light ──────────────────────────────────────────────
+states ios dark ───────────────────────────────────────────────────
+states ios light ──────────────────────────────────────────────────
+wallet-home android dark ──────────────────────────────────────────
+wallet-home android light ─────────────────────────────────────────
+wallet-home ios dark ──────────────────────────────────────────────
+wallet-home ios light ─────────────────────────────────────────────

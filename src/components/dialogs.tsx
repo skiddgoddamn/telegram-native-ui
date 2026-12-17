@@ -133,10 +133,10 @@ function DialogHost() {
       </form>
     );
   }
-  const cabinet = typeof document !== 'undefined' && !!document.documentElement.dataset.tnuAppearance;
-  const ic = item.o.icon ?? (cabinet && item.kind === 'confirm' && item.o.destructive ? 'danger' : undefined);
+  const roomy = typeof document !== 'undefined' && !!document.documentElement.dataset.tnuDialogClose;
+  const ic = item.o.icon ?? (roomy && item.kind === 'confirm' && item.o.destructive ? 'danger' : undefined);
   const badge = ic === 'warning' || ic === 'danger' ? <span className={cx('tnu-dialog__badge', `tnu-dialog__badge--${ic}`)} aria-hidden="true"><Icon name="warning" size={20} /></span> : ic ? <span className="tnu-dialog__badge" aria-hidden="true">{ic}</span> : null;
-  return <Modal open onClose={cancel} closeButton={item.o.closeButton ?? cabinet} icon={badge} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
+  return <Modal open onClose={cancel} closeButton={item.o.closeButton ?? roomy} icon={badge} title={item.o.title ?? (item.kind === 'confirm' ? 'Confirm' : item.kind === 'prompt' ? 'Enter a value' : item.kind === 'choice' ? 'Choose' : 'Notice')} actions={actions}>{body}</Modal>;
 }
 
 /* ---------- toast without a provider ---------- */

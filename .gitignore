@@ -9,3 +9,7 @@ playwright-report
 .env*
 !.env.example
 .audit
+
+# Web A screenshots contain private chats
+docs/unify/webA/**/*.png
+docs/unify/webA/**/*.json

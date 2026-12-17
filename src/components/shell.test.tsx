@@ -154,11 +154,11 @@ describe('Sidebar expandable groups', () => {
 });
 
 describe('soft variant and VerifiedBadge', () => {
-  it('AppRoot sets data-variant only for soft', () => {
-    const { container, rerender } = render(<AppRoot>x</AppRoot>);
+  it('AppRoot variant="soft" is a deprecated no-op that warns in dev', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { container } = render(<AppRoot variant="soft">x</AppRoot>);
     expect(container.querySelector('.tnu-root')?.hasAttribute('data-variant')).toBe(false);
-    rerender(<AppRoot variant="soft">x</AppRoot>);
-    expect(container.querySelector('.tnu-root')?.getAttribute('data-variant')).toBe('soft');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('deprecated')); warn.mockRestore();
   });
   it('VerifiedBadge is an img with a label, size and decorative mode', () => {
     render(<><VerifiedBadge size={20} /><VerifiedBadge label="Checked" /><VerifiedBadge label="" className="x" /></>);

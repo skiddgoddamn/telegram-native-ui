@@ -22,8 +22,7 @@ export const Default: S = {
   render: (args) => (
     <Page>
       <Drawer {...args} footer={<><Button variant="tinted">Cancel</Button><Button>Save</Button></>}>
-        <List><Section header="Profile"><Cell subtitle="Pro plan">Client 3</Cell><Cell subtitle="Telegram">Channel</Cell></Section></List>
-        <InlineEdit label="Note" value="Prefers evening calls" onSave={() => {}} />
+        <List><Section padded header="Profile"><Cell subtitle="Pro plan">Client 3</Cell><Cell subtitle="Telegram">Channel</Cell><InlineEdit label="Note" value="Prefers evening calls" onSave={() => {}} /></Section></List>
       </Drawer>
     </Page>
   ),

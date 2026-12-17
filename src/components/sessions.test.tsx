@@ -218,9 +218,9 @@ describe('Composer desktop layout', () => {
     expect(meta).toBeTruthy(); expect(bar.lastElementChild).toBe(meta); expect(meta.textContent).toBe('chips');
     expect(bar.querySelector('.tnu-composer__send .tnu-ico-desk')).toBeTruthy();
   });
-  it('css: plane without a circle only for pointer: fine outside iOS/Android; meta aligns to the field', () => {
+  it('css: one send icon for every platform (the desktop plane variant is gone); meta aligns to the field', () => {
     const css = readFileSync('src/styles.css', 'utf8');
-    const i = css.indexOf('@media (pointer: fine)'); expect(i).toBeGreaterThan(0); expect(css.slice(i)).toContain('.tnu-composer__send { background: transparent; color: var(--tg-button); }');
+    expect(css).toContain('.tnu-ico-desk { display: none; }'); expect(css).not.toContain('@media (pointer: fine) { .tnu-root');
     expect(css).toContain('--tnu-cmp-fl'); expect(css).toContain('--tnu-composer-max');
   });
 });

@@ -154,10 +154,11 @@ export function Drawer({ open, onClose, title, children, side = 'end', width, fo
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialog(open && shown, onClose, ref);
-  /* Land on the first field of the content, not on the close X (an explicit `data-autofocus` still wins). */
+  /* Land on the first text field of the content, else on the panel itself: never on the close X, a button or an inline-edit row (an explicit `data-autofocus` still wins). */
   useEffect(() => {
     const el = ref.current; if (!open || !shown || !el || el.querySelector('[data-autofocus]')) return;
-    [...el.querySelectorAll<HTMLElement>(FOCUSABLE_VISIBLE)].find((n) => !n.closest('.tnu-drawer__head'))?.focus({ preventScroll: true });
+    const field = [...el.querySelectorAll<HTMLElement>(FOCUSABLE_VISIBLE)].find((n) => n.closest('.tnu-drawer__body') && n.matches('input, textarea, select, [contenteditable]'));
+    (field ?? el).focus({ preventScroll: true });
   }, [open, shown]);
   useEffect(() => {
     const el = ref.current; if (!el || !mounted) return;
@@ -431,7 +432,7 @@ export function ToastList({ items, dismiss }: { items: ToastItem[]; dismiss: (id
     <div className="tnu-toasts" role="status" aria-live="polite" aria-atomic="false">
       {items.map((t) => {
         const ico = t.icon ?? (t.tone && t.tone !== 'default' ? TOAST_ICON[t.tone] : undefined);
-        const closable = t.dismissible ?? (typeof document !== 'undefined' && document.documentElement.dataset.tnuAppearance === 'cabinet');
+        const closable = t.dismissible ?? (typeof document !== 'undefined' && !!document.documentElement.dataset.tnuToastClose);
         return (
           <div key={t.id} className={cx('tnu-toast', t.tone && `tnu-toast--${t.tone}`)}>
             {ico && <Icon name={ico} size={20} />}

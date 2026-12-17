@@ -44,13 +44,68 @@ export function AssetRow({ name, symbol, icon, amount, fiat, change, onClick }: 
   );
 }
 
-export function TransactionRow({ icon = 'send', title, subtitle, amount, positive, status, onClick }: { icon?: IconName; title: ReactNode; subtitle?: ReactNode; amount: ReactNode; positive?: boolean; status?: 'pending' | 'failed'; onClick?: () => void }) {
+export interface TransactionRowProps { icon?: IconName; /** Avatar of the counterparty; replaces the round icon. */ avatar?: ReactNode; title: ReactNode; /** Type line under the title ("Incoming collectible"). */ subtitle?: ReactNode; date?: ReactNode; amount: ReactNode; positive?: boolean; status?: 'pending' | 'failed'; onClick?: () => void }
+export function TransactionRow({ icon = 'send', avatar, title, subtitle, date, amount, positive, status, onClick }: TransactionRowProps) {
   return (
-    <Cell before={<span className={cx('tnu-tx__icon', positive && 'tnu-tx__icon--in')}><Icon name={positive ? 'receive' : icon} size={20} /></span>} onClick={onClick}
-      subtitle={<>{subtitle}{status && <span className={cx('tnu-tx__status', `tnu-tx__status--${status}`)}>{status}</span>}</>}
-      after={<span className={cx('tnu-tx__amount', positive && 'tnu-pos')}>{positive ? '+' : ''}{amount}</span>}>
+    <Cell before={avatar ?? <span className={cx('tnu-tx__icon', positive && 'tnu-tx__icon--in')}><Icon name={positive ? 'receive' : icon} size={20} /></span>} onClick={onClick}
+      subtitle={<>{subtitle}{status && <span className={cx('tnu-tx__status', `tnu-tx__status--${status}`)}>{status}</span>}{date && <span className="tnu-tx__date">{date}</span>}</>}
+      after={<span className={cx('tnu-tx__amount', positive && 'tnu-pos')}>{positive ? '+' : positive === false ? '\u2212' : ''}{amount}</span>}>
       {title}
     </Cell>
+  );
+}
+
+/** Gradient balance card (blue to teal) with optional action buttons below it, as in Telegram Web A Money. */
+export function BalanceCard({ label, amount, currency, fiat, actions, className }: { label?: ReactNode; amount: ReactNode; currency?: string; fiat?: ReactNode; actions?: ReactNode; className?: string }) {
+  return (
+    <div className={cx('tnu-bcard', className)}>
+      <div className="tnu-bcard__card">
+        {label && <p className="tnu-bcard__label">{label}</p>}
+        <p className="tnu-bcard__amount"><span className="tnu-bcard__num">{amount}</span>{currency && <span className="tnu-bcard__cur">{currency}</span>}</p>
+        {fiat && <p className="tnu-bcard__fiat">{fiat}</p>}
+      </div>
+      {actions && <div className="tnu-bcard__actions">{actions}</div>}
+    </div>
+  );
+}
+
+/** Highlighted row with a colored round icon and a chevron ("Earn ~15% per year"). */
+export function EarnRow({ icon = 'bolt', title, subtitle, onClick }: { icon?: IconName; title: ReactNode; subtitle?: ReactNode; onClick?: () => void }) {
+  return (
+    <div className="tnu-earn">
+      <Cell before={<span className="tnu-earn__icon"><Icon name={icon} size={22} /></span>} subtitle={subtitle} chevron onClick={onClick}>{title}</Cell>
+    </div>
+  );
+}
+
+export interface TopUpOption { id: string; title: ReactNode; price?: ReactNode; icon?: ReactNode; badge?: ReactNode }
+/** Top-up amounts in a two-column grid of glass tiles. */
+export function TopUpGrid({ options, value, onSelect, label, className }: { options: TopUpOption[]; value?: string; onSelect: (id: string) => void; label: string; className?: string }) {
+  return (
+    <div className={cx('tnu-topup', className)} role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.id} type="button" className="tnu-topup__item" aria-pressed={value === o.id} onClick={() => { haptic('light'); onSelect(o.id); }}>
+          {o.badge && <span className="tnu-topup__badge">{o.badge}</span>}
+          {o.icon && <span className="tnu-topup__icon">{o.icon}</span>}
+          <span className="tnu-topup__title">{o.title}</span>
+          {o.price && <span className="tnu-topup__price">{o.price}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Transaction details: hero (media, title, amount, fiat, note) and a label/value table. */
+export function TransactionDetail({ media, title, amount, fiat, note, rows, className }: { media?: ReactNode; title?: ReactNode; amount: ReactNode; fiat?: ReactNode; note?: ReactNode; rows?: { label: ReactNode; value: ReactNode }[]; className?: string }) {
+  return (
+    <div className={cx('tnu-txd', className)}>
+      {media && <div className="tnu-txd__media">{media}</div>}
+      {title && <p className="tnu-txd__title">{title}</p>}
+      <p className="tnu-txd__amount">{amount}</p>
+      {fiat && <p className="tnu-txd__sub">{fiat}</p>}
+      {note && <p className="tnu-txd__sub">{note}</p>}
+      {rows && rows.length > 0 && <dl className="tnu-txd__rows">{rows.map((r, i) => <div key={i} className="tnu-txd__row"><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
+    </div>
   );
 }
 
