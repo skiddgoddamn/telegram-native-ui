@@ -556,11 +556,12 @@ export interface PlaceholderProps {
   /** Large illustration slot (SVG, image, Lottie/sticker); replaces the icon bubble. */ art?: ReactNode;
   media?: ReactNode; icon?: IconLike;
   /** Example line under the description, e.g. `Try: "order status"`. */ example?: ReactNode; title: ReactNode; description?: ReactNode; action?: ReactNode; tone?: 'default' | 'error'; className?: string;
+  /** Full-screen state: grows to the free height of a flex column page and centres its content vertically. Off by default. */ fill?: boolean;
   /** Heading level of the title (default 3). Use 1 when the placeholder is the page's intro. */ level?: 1 | 2 | 3 }
-export function Placeholder({ art, media, icon, example, title, description, action, tone = 'default', className, level = 3 }: PlaceholderProps) {
+export function Placeholder({ art, media, icon, example, title, description, action, tone = 'default', fill, className, level = 3 }: PlaceholderProps) {
   const H = `h${level}` as 'h1' | 'h2' | 'h3';
   return (
-    <div className={cx('tnu-placeholder', tone === 'error' && 'tnu-placeholder--error', className)}>
+    <div className={cx('tnu-placeholder', tone === 'error' && 'tnu-placeholder--error', fill && 'tnu-placeholder--fill', className)}>
       {art && <div className="tnu-placeholder__art">{art}</div>}
       {!art && (media || icon) && <div className="tnu-placeholder__media">{media ?? renderIcon(icon, 44)}</div>}
       <H className="tnu-placeholder__title">{title}</H>
