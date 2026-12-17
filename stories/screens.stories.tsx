@@ -78,8 +78,10 @@ function Settings() {
           <Cell before={<CellIcon name="settings" tone="gray" />} after={<Badge count={2} />} chevron onClick={() => {}}>Devices</Cell>
           <Cell destructive onClick={() => { void popup.confirm('Log out of this account?'); }}>Log out</Cell>
         </Section>
-        <Input label="Display name" placeholder="Your name" defaultValue="Alex" />
-        <Input label="Email" error="Enter a valid email" defaultValue="alex@" />
+        <Section header="Profile" padded>
+          <Input label="Display name" placeholder="Your name" defaultValue="Alex" />
+          <Input label="Email" error="Enter a valid email" defaultValue="alex@" />
+        </Section>
       </List>
     </Page>
   );
