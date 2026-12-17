@@ -57,3 +57,25 @@ export const PaddedSectionButtons: S = { render: () => (
 export const EmptyPhotoGrid: S = { render: () => (
   <AppRoot variant="soft" syncBars={false}><Page><PhotoGridEditor photos={[]} onAdd={() => {}} onRemove={() => {}} onReorder={() => {}} /></Page></AppRoot>
 ) };
+
+export const PaddedStretchedDefault: S = { render: () => (
+  <AppRoot syncBars={false}><Page>
+    <Section padded header="Selfie review">
+      <Button stretched>Approve</Button>
+      <Button stretched variant="danger">Reject</Button>
+      <FilePicker stretched onFiles={() => {}}>Upload photo</FilePicker>
+    </Section>
+  </Page></AppRoot>
+) };
+export const DeckActionsDark: S = { render: () => {
+  const items = [{ id: 'a', name: 'Anna' }, { id: 'b', name: 'Boris' }];
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['default', 'soft'] as const).map((v) => (
+        <AppRoot key={v} scheme="dark" variant={v === 'soft' ? 'soft' : undefined} syncBars={false}>
+          <ProfileDeck items={items} getKey={(i) => i.id} getLabel={(i) => i.name} renderCard={(i) => <div style={{ height: 80 }}>{i.name}</div>} onSwipe={() => {}} />
+        </AppRoot>
+      ))}
+    </div>
+  );
+} };
