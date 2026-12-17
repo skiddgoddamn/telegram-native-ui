@@ -28,6 +28,8 @@ export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
    * the native style is kept either way, so one app can ship both. Preset hosts can still override tokens with `theme`.
    */
   appearance?: 'telegram' | 'cabinet';
+  /** Frosted glass on bars, menus, modals, toasts (Telegram Web A recipe). `false` turns it off: surfaces become opaque. Default true. */
+  glass?: boolean;
   /** @deprecated since 0.53: there is one look. `'soft'` is a no-op (a dev warning is logged); override tokens with `theme` instead (`--tnu-radius-card`, `--tnu-radius-btn`, ...). Removed in 0.55. */
   variant?: 'default' | 'soft';
   /** Toasts get a dismiss button. Default: on for `appearance="cabinet"` outside Telegram, off otherwise (the old implicit cabinet behaviour, now explicit). A single toast can still set `dismissible`. */
@@ -41,7 +43,7 @@ export interface AppRootProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Theme + safe-area provider. Renders one wrapper div; all updates happen via CSS variables, never a tree re-render. Copes with a late-loaded Telegram SDK. */
-export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, appearance = 'telegram', variant, dismissibleToasts, dialogCloseButton, dateLocale, embedded, className, children, ...p }: AppRootProps) {
+export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = false, theme, appearance = 'telegram', glass = true, variant, dismissibleToasts, dialogCloseButton, dateLocale, embedded, className, children, ...p }: AppRootProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [inTelegram, setInTelegram] = useState(false);
   useEffect(() => onWebAppReady((app) => setInTelegram(app.initData !== '')), []);
@@ -66,7 +68,7 @@ export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = fa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [platform, scheme, syncBars, ensureContrast, themeKey, cabinet]);
   return (
-    <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-date-locale={dateLoc} data-embedded={embedded ? '' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
+    <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-glass={glass ? undefined : 'off'} data-date-locale={dateLoc} data-embedded={embedded ? '' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
       <ToastProvider>{children}</ToastProvider>
     </div>
   );

@@ -1268,3 +1268,6 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-btn--shine::after { content: ""; position: absolute; inset: 0; z-index: calc(var(--tnu-z-raised) * -1); background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 32%, transparent), transparent); transform: translateX(-100%); animation: tnu-wave var(--tnu-wave-dur) var(--tnu-wave-ease) infinite; pointer-events: none; }
 @keyframes tnu-wave { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .tnu-btn--shine::after { animation: none; } }
+
+/* hover on glass: Web A --interactive-element-hover (8% of the secondary text color) */
+@media (hover: hover) { .tnu-pop :is(.tnu-menu__item, .tnu-cell--interactive):hover, .tnu-composer--glass :is(.tnu-iconbtn, .tnu-composer__emoji):hover { background: var(--tnu-hover); } }
