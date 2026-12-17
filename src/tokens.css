@@ -14,7 +14,7 @@
   /* control heights */
   --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 42px; --tnu-h-ctl-l: 50px; --tnu-h-cell: 46px; --tnu-h-cell-icon: 52px; --tnu-tap: 44px;
   /* cell */
-  --tnu-cell-px: 16px; --tnu-cell-py: 12px; --tnu-cell-gap: 16px; --tnu-sep-inset: 16px; --tnu-sep-inset-icon: 56px;
+  --tnu-cell-px: 16px; --tnu-cell-py: 12px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   /* type: size / line-height */
   --tnu-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --tnu-fs-caption2: 11px; --tnu-lh-caption2: 13px;
@@ -72,7 +72,7 @@
   --tnu-radius-sheet: 28px;   /* modal dialog (54.88 superellipse) */
   --tnu-radius-chip: 12px;    /* MenuItem.compact .75rem */
   --tnu-h-ctl-s: 28px; --tnu-h-ctl-m: 40px; --tnu-h-ctl-l: 48px; --tnu-h-cell: 52px; --tnu-h-cell-icon: 52px; --tnu-tap: 32px;
-  --tnu-cell-px: 16px; --tnu-cell-py: 14px; --tnu-cell-gap: 16px; --tnu-sep-inset: 16px; --tnu-sep-inset-icon: 62px;
+  --tnu-cell-px: 16px; --tnu-cell-py: 14px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   --tnu-fs-caption2: 11px; --tnu-lh-caption2: 14px; --tnu-fs-caption: 13px; --tnu-lh-caption: 16px;
   --tnu-fs-sub: 14px; --tnu-lh-sub: 20px; --tnu-fs-body: 16px; --tnu-lh-body: 24px;
   --tnu-fs-title3: 20px; --tnu-lh-title3: 30px; --tnu-fs-title2: 24px; --tnu-lh-title2: 30px; --tnu-fs-title1: 28px; --tnu-lh-title1: 34px;
