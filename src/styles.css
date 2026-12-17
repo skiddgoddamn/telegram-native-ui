@@ -157,7 +157,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-tabs__item { position: relative; flex: none; min-height: 32px; padding: 5px 10px; border-radius: var(--tnu-radius-pill); font-size: var(--tnu-fs-caption); line-height: 17px; font-weight: var(--tnu-w-strong); color: var(--tnu-hint); white-space: nowrap; transition: color var(--tnu-dur), background-color var(--tnu-dur); }
 .tnu-tabs__item[aria-selected="true"] { color: var(--tg-text); background: color-mix(in srgb, var(--tg-hint) 20%, var(--tg-secondary-bg)); }
 /* Floating pill tab bar (Telegram Wallet look): rounded translucent bar inset from the screen edges, icon above label, a sliding capsule under the active tab. */
-.tnu-tabbar { --tnu-tb-pad: 4px; position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: 0 max(12px, var(--tnu-inset-left)) calc(var(--tnu-inset-bottom) + 8px); padding: var(--tnu-tb-pad); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-shadow); z-index: var(--tnu-z-tabbar); }
+.tnu-tabbar { --tnu-tb-pad: 4px; position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: 0 max(12px, var(--tnu-inset-left)) calc(var(--tnu-inset-bottom) + 8px); padding: var(--tnu-tb-pad); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); z-index: var(--tnu-z-tabbar); }
 .tnu-tabbar__thumb { position: absolute; top: var(--tnu-tb-pad); bottom: var(--tnu-tb-pad); left: var(--tnu-tb-pad); width: calc((100% - 2 * var(--tnu-tb-pad)) / var(--n, 4)); transform: translateX(0); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-accent) 14%, transparent); transition: transform var(--tnu-dur-slow) var(--tnu-ease-out); pointer-events: none; }
 .tnu-page > .tnu-tabbar { margin-top: auto; margin-bottom: calc(-1 * var(--tnu-inset-bottom)); }
 .tnu-tabbar__item { position: relative; z-index: var(--tnu-z-raised); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; color: var(--tg-hint); font-size: var(--tnu-fs-caption2); font-weight: 500; line-height: 13px; min-height: 52px; border-radius: var(--tnu-radius-pill); transition: color var(--tnu-dur); }
@@ -266,12 +266,12 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--tg-hint); animation: tnu-bounce 1.2s infinite ease-in-out; }
 .tnu-typing i:nth-child(2) { animation-delay: .15s; } .tnu-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes tnu-bounce { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
-.tnu-composer { --tnu-cmp-pl: max(8px, calc((100% - var(--tnu-composer-max, 860px)) / 2)); --tnu-cmp-h: 42px; --tnu-cmp-bd: 2px; --tnu-cmp-lh: 20px; --tnu-cmp-pv: calc((var(--tnu-cmp-h) - var(--tnu-cmp-bd) - var(--tnu-cmp-lh)) / 2); position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; row-gap: 0; padding: 8px var(--tnu-cmp-pl) calc(var(--tnu-inset-bottom) + 8px); background: color-mix(in srgb, var(--tnu-composer-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); }
+.tnu-composer { --tnu-cmp-pl: max(8px, calc((100% - var(--tnu-composer-max, 860px)) / 2)); --tnu-cmp-h: 42px; --tnu-cmp-bd: 2px; --tnu-cmp-lh: 20px; --tnu-cmp-pv: calc((var(--tnu-cmp-h) - var(--tnu-cmp-bd) - var(--tnu-cmp-lh)) / 2); position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; row-gap: 0; padding: 8px var(--tnu-cmp-pl) calc(var(--tnu-inset-bottom) + 8px); background: transparent; }
 /* One row unit (--tnu-cmp-h) for the field and every button: one line centers the icons on the field, more lines keep them on the last line. */
 .tnu-composer { --tnu-cmp-h: var(--tnu-cmp-btn); --tnu-cmp-lh: 22px; gap: var(--tnu-cmp-gap); }
 .tnu-composer > .tnu-iconbtn { width: var(--tnu-cmp-h); height: var(--tnu-cmp-h); flex: none; }
 /* No focus ring on the field: Telegram's input does not change on focus (the caret is the indicator). */
-.tnu-composer__field { display: flex; align-items: flex-end; flex: 1 1 0; min-width: 0; min-height: var(--tnu-cmp-pill-h); box-sizing: border-box; background: var(--tnu-input-bg); border: 1px solid var(--tnu-input-stroke); border-radius: var(--tnu-cmp-pill-r); }
+.tnu-composer__field { display: flex; align-items: flex-end; flex: 1 1 0; min-width: 0; min-height: var(--tnu-cmp-pill-h); box-sizing: border-box; background: color-mix(in srgb, var(--tnu-composer-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-shadow); border: 1px solid var(--tnu-input-stroke); border-radius: var(--tnu-cmp-pill-r); }
 .tnu-composer__input { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; padding: var(--tnu-cmp-pv) 14px; font-size: var(--tnu-fs-sub); line-height: var(--tnu-cmp-lh); max-height: 160px; outline: 0; color: var(--tg-text); }
 .tnu-composer__input::placeholder { color: var(--tnu-hint); }
 .tnu-composer__emoji { display: none; place-items: center; flex: none; width: calc(var(--tnu-cmp-h) - var(--tnu-cmp-bd)); height: calc(var(--tnu-cmp-h) - var(--tnu-cmp-bd)); color: var(--tnu-hint); }
@@ -309,7 +309,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-overlay--center { align-items: center; padding: 24px; }
 .tnu-backdrop { position: absolute; inset: 0; background: color-mix(in srgb, #000 calc(var(--tnu-dim, .4) * 100%), transparent); opacity: 0; transition: opacity var(--tnu-dur); }
 .tnu-overlay--shown .tnu-backdrop { opacity: 1; }
-.tnu-sheet { position: relative; width: 100%; max-width: 560px; max-height: 94dvh; display: flex; flex-direction: column; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-modal), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); color: var(--tg-text); border-radius: var(--tnu-radius-sheet) var(--tnu-radius-sheet) 0 0; transform: translateY(100%); transition: transform var(--tnu-dur-slow) var(--tnu-ease-out), height var(--tnu-dur) var(--tnu-ease-out); outline: 0; }
+.tnu-sheet { position: relative; width: 100%; max-width: 560px; max-height: 94dvh; display: flex; flex-direction: column; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-modal), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); color: var(--tg-text); border-radius: var(--tnu-radius-sheet) var(--tnu-radius-sheet) 0 0; box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); transform: translateY(100%); transition: transform var(--tnu-dur-slow) var(--tnu-ease-out), height var(--tnu-dur) var(--tnu-ease-out); outline: 0; }
 .tnu-overlay--shown .tnu-sheet { transform: none; }
 .tnu-sheet--dragging { transition: none !important; }
 .tnu-sheet__grab { display: grid; place-items: center; height: 28px; touch-action: none; cursor: grab; flex: none; }
@@ -325,7 +325,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-sheet--actions .tnu-sheet__grab { display: none; }
 .tnu-sheet--actions .tnu-sheet__title { background: var(--tg-section-bg); border-radius: var(--tnu-radius-sheet); margin-bottom: 8px; padding: 14px; font-size: var(--tnu-fs-sub); color: var(--tnu-hint); font-weight: 500; }
 /* Modal is a fallback for custom content. For plain confirm/alert prefer Telegram's native popup (usePopup().confirm / show). iOS look: UIAlertController; Android look: AlertDialog. */
-.tnu-modal { position: relative; width: 100%; max-width: 400px; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-modal), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); border-radius: var(--tnu-radius-modal); padding: 20px 20px 12px; text-align: start; overflow: hidden; transform: translateY(var(--tnu-modal-shift)) scale(.92); opacity: 0; transition: transform var(--tnu-dur) var(--tnu-ease-out), opacity var(--tnu-dur); outline: 0; }
+.tnu-modal { position: relative; width: 100%; max-width: 400px; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-modal), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); border-radius: var(--tnu-radius-modal); padding: 20px 20px 12px; text-align: start; overflow: hidden; box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); transform: translateY(var(--tnu-modal-shift)) scale(.92); opacity: 0; transition: transform var(--tnu-dur) var(--tnu-ease-out), opacity var(--tnu-dur); outline: 0; }
 .tnu-overlay--shown .tnu-modal { transform: none; opacity: 1; }
 .tnu-modal__title { margin: 0 0 4px; font-size: var(--tnu-fs-body); font-weight: var(--tnu-w-strong); } .tnu-modal__body { color: var(--tg-text); font-size: var(--tnu-fs-caption); }
 .tnu-modal__actions { display: flex; justify-content: flex-end; gap: 8px; margin: 16px 0 0; }
@@ -390,7 +390,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-stat > p { margin: 0; } .tnu-stat__label { display: flex; align-items: center; gap: 6px; font-size: var(--tnu-fs-caption); color: var(--tnu-hint); }
 .tnu-stat__icon { display: inline-flex; color: var(--tnu-accent-text); } .tnu-stat__value { font-size: var(--tnu-fs-title2); font-weight: var(--tnu-w-strong); line-height: 1.15; overflow-wrap: anywhere; }
 .tnu-stat__sub { display: flex; align-items: center; gap: 6px; font-size: var(--tnu-fs-caption); } .tnu-stat__hint { color: var(--tnu-hint); } .tnu-stat__skel { height: 28px; width: 60%; }
-.tnu-spark { display: block; width: 100%; height: 36px; } .tnu-chart__line { fill: none; stroke: var(--tnu-c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tnu-spark { display: block; width: 100%; height: 36px; overflow: hidden; } .tnu-chart__line { fill: none; stroke: var(--tnu-c); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tnu-spark .tnu-chart__fill { fill: var(--tnu-c); opacity: .15; }
 .tnu-areachart { margin: 0 16px 16px; padding: 12px 12px 8px; background: var(--tg-section-bg); border-radius: var(--tnu-radius-card); }
 .tnu-areachart svg { display: block; width: 100%; height: auto; touch-action: pan-y; } .tnu-areachart svg g { color: var(--tnu-c); }
@@ -403,7 +403,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-areachart__read span, .tnu-areachart__legend span { color: var(--tg-text); display: inline-flex; align-items: center; gap: 5px; }
 .tnu-areachart__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tnu-c); display: inline-block; }
 .tnu-funnel { list-style: none; margin: 0 16px 16px; padding: 14px 16px; background: var(--tg-section-bg); border-radius: var(--tnu-radius-card); display: flex; flex-direction: column; gap: 12px; }
-.tnu-funnel li { display: flex; flex-direction: column; gap: 4px; } .tnu-funnel svg { display: block; width: 100%; height: 10px; }
+.tnu-funnel li { display: flex; flex-direction: column; gap: 4px; } .tnu-funnel svg { display: block; width: 100%; height: 8px; }
 .tnu-funnel__row { display: flex; justify-content: space-between; margin: 0; font-size: var(--tnu-fs-sub); } .tnu-funnel__val { color: var(--tnu-hint); }
 .tnu-funnel__track { fill: var(--tnu-fill); } .tnu-funnel__bar { fill: var(--tg-accent); }
 .tnu-table { margin: 0 16px 16px; background: var(--tg-section-bg); border-radius: var(--tnu-radius-card); overflow: hidden; }
@@ -540,7 +540,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-menu__item[aria-disabled="true"] { opacity: var(--tnu-disabled); cursor: default; }
 .tnu-menu__item--danger, .tnu-menu__item--danger svg { color: var(--tnu-destructive-text); }
 .tnu-menu__sep { border: 0; height: 1px; margin: 6px 0; background: var(--tg-separator); }
-.tnu-root .tnu-menu__sep { height: 6px; margin: 0; background: var(--tnu-fill); }
+.tnu-root .tnu-menu__sep { height: 1px; margin: 4px 0; background: color-mix(in srgb, var(--tg-text) 10%, transparent); }
 
 /* DateField: native picker, compact tinted chip on iOS */
 .tnu-date { color-scheme: light; font-variant-numeric: tabular-nums; }
@@ -641,7 +641,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-tooltip--start .tnu-tooltip__bubble { right: calc(100% + 6px); } .tnu-tooltip--end .tnu-tooltip__bubble { left: calc(100% + 6px); }
 .tnu-inline-wrap { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; } .tnu-inline__saved { font-size: var(--tnu-fs-caption); color: var(--tnu-green); white-space: nowrap; } .tnu-inline__saved:empty { display: none; }
 .tnu-ms__opt[data-depth="1"] { padding-inline-start: 36px; } .tnu-ms__opt[data-depth="2"] { padding-inline-start: 56px; } .tnu-ms__opt[data-depth="3"] { padding-inline-start: 76px; }
-.tnu-menu__icon { display: grid; flex: none; color: var(--tnu-icon); } .tnu-menu__label { flex: 1; min-width: 0; }
+.tnu-menu__icon { display: grid; place-items: center; flex: none; width: 24px; color: var(--tnu-icon); } .tnu-menu__label { flex: 1; min-width: 0; }
 .tnu-menu__hint { margin-inline-start: 16px; font: inherit; font-size: var(--tnu-fs-caption); color: var(--tnu-hint); } a.tnu-menu__item { text-decoration: none; }
 
 /* imperative dialogs */

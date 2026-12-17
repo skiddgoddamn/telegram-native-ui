@@ -116,7 +116,7 @@ export function Funnel({ steps, className }: { steps: FunnelStep[]; className?: 
         <li key={s.label}>
           <p className="tnu-funnel__row"><span>{s.label}</span><span className="tnu-funnel__val">{s.value.toLocaleString()}{s.conversion ? ` · ${s.conversion}` : i > 0 && ` · ${Math.round((s.value / first) * 100)}%`}</span></p>
           {s.note && <p className="tnu-funnel__note">{s.note}</p>}
-          <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect className="tnu-funnel__track" width="100" height="8" rx="4" /><rect className="tnu-funnel__bar" width={Math.max((s.value / max) * 100, 2)} height="8" rx="4" /></svg>
+          <svg aria-hidden="true"><rect className="tnu-funnel__track" width="100%" height="8" rx="4" /><rect className="tnu-funnel__bar" width={`${Math.max((s.value / max) * 100, 2)}%`} height="8" rx="4" /></svg>
         </li>
       ))}
     </ol>
