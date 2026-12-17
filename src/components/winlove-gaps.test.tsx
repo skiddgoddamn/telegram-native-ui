@@ -18,7 +18,7 @@ describe('Placeholder fill', () => {
 
 describe('CSS gaps', () => {
   it('gaps stacked Section buttons', () => expect(rule('.tnu-section__body > .tnu-btn + .tnu-btn')).toContain('margin-top: 8px'));
-  it('spaces the stat grid from the sibling above', () => expect(rule('* + .tnu-statgrid')).toContain('margin-top: 12px'));
+  it('spaces the stat grid from the sibling above', () => expect(rule('.tnu-seg + .tnu-statgrid')).toContain('margin-top: 12px'));
   it('insets fields and chip groups in a Section by the cell padding', () => expect(rule('.tnu-section__body > :is(.tnu-field')).toContain('var(--tnu-cell-px)'));
   it('deck buttons use a neutral surface and text-safe colours, not raw red/green on the accent fill', () => {
     const r = rule('.tnu-deck__btn');

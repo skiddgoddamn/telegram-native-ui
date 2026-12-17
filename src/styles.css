@@ -1387,8 +1387,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-placeholder--fill { flex: 1 1 auto; justify-content: center; min-height: 60dvh; }
 /* Buttons stacked straight in a Section body keep a gap between them. */
 .tnu-section__body > .tnu-btn + .tnu-btn { margin-top: 8px; }
-/* A stat grid right under a range switch / any sibling is not flush against it. */
-* + .tnu-statgrid { margin-top: 12px; }
+/* A stat grid right under a range switch / a segmented control, tabs or chips is not flush against it. */
+.tnu-seg + .tnu-statgrid, .tnu-tabs + .tnu-statgrid, .tnu-chipgroup + .tnu-statgrid { margin-top: 12px; }
 /* Fields and chip groups placed straight in a Section get the Cell side inset (labels included); wheels get a side margin. */
 .tnu-section__body > :is(.tnu-field, .tnu-chipgroup) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
 .tnu-section__body > .tnu-wheels { margin-inline: var(--tnu-cell-px); }
