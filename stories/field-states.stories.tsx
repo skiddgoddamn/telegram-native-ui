@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Cell, Checkbox, Chip, Input, ListboxSelect, Section, Select, SearchBar, ToggleChip } from '../src';
+import { Button, Cell, Page, Checkbox, Chip, Input, ListboxSelect, Section, Select, SearchBar, ToggleChip } from '../src';
 
 const meta: Meta = { title: 'Patterns/Field states', parameters: { layout: 'padded' } };
 export default meta;
@@ -50,4 +50,7 @@ export const InputInSection: StoryObj = {
       </Section>
     </div>
   ),
+};
+export const PageFlush: StoryObj = {
+  render: () => <Page flush><div style={{ height: 160, background: 'var(--tnu-fill)' }}>Full-bleed first block starts at y=0</div><Section header="Profile"><Cell>Name</Cell></Section></Page>,
 };

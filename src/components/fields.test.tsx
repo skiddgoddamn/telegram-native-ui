@@ -90,3 +90,12 @@ describe('Input in a Section', () => {
     expect(row!.querySelector('.tnu-field__control > .tnu-field__side > .tnu-btn--s')).not.toBeNull();
   });
 });
+
+describe('Page flush', () => {
+  it('adds tnu-page--flush only when asked', async () => {
+    const { Page } = await import('../index');
+    const { container } = render(<><Page>a</Page><Page flush>b</Page></>);
+    const [a, b] = Array.from(container.querySelectorAll('main'));
+    expect(a).not.toHaveClass('tnu-page--flush'); expect(b).toHaveClass('tnu-page--flush');
+  });
+});
