@@ -551,6 +551,9 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-drawer__title { flex: 1; margin: 0; font-size: var(--tnu-fs-title3); font-weight: var(--tnu-w-display); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tnu-drawer__close { margin-inline-start: auto; }
 .tnu-drawer__body { flex: 1; overflow-y: auto; padding: 16px 20px; overscroll-behavior: contain; }
+.tnu-drawer__body > .tnu-list { padding-inline: 0; }
+.tnu-drawer__body .tnu-section__body { background: var(--tnu-fill); }
+.tnu-drawer__body .tnu-section__body > * { background: transparent; }
 .tnu-drawer__foot { flex: none; display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px calc(var(--tnu-inset-bottom) + 12px); border-top: var(--tnu-hair-w) solid var(--tnu-hairline); }
 
 /* Popover + Menu */
