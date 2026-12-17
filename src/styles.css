@@ -601,6 +601,10 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 button.tnu-inline:hover { background: var(--tnu-fill); }
 }
 .tnu-inline__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tnu-inline__text--empty { color: var(--tnu-hint); }
+.tnu-section__body > .tnu-inline-wrap { display: block; position: relative; }
+.tnu-section__body > * + .tnu-inline-wrap::before { content: ""; position: absolute; inset: 0 0 auto 0; border-top: var(--tnu-hair-w) solid var(--tnu-hairline); }
+.tnu-section__body .tnu-inline { width: calc(100% + 16px); justify-content: space-between; }
+.tnu-section__body .tnu-inline__icon { opacity: .5; }
 .tnu-inline__icon { flex: none; color: var(--tnu-hint); opacity: 0; transition: opacity var(--tnu-dur-fast); }
 .tnu-inline:focus-visible .tnu-inline__icon { opacity: 1; }
 @media (hover: hover) {
