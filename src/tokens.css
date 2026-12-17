@@ -16,6 +16,9 @@
   --tnu-date-bg: color-mix(in srgb, #000 25%, transparent); --tnu-date-fs: 15px; --tnu-date-r: 15px;
   --tnu-jump-size: 44px; --tnu-badge-bg: #00c73e; --tnu-badge-r: 12px;
   --tnu-cmp-pill-h: 48px; --tnu-cmp-pill-r: 24px; --tnu-cmp-btn: 40px; --tnu-cmp-gap: 4px;
+  /* overlays (Web A, docs/unify/webA/overlays.md): menu r16, modal, toast, pop-in 150ms scale .85 -> 1 */
+  --tnu-radius-menu: 16px; --tnu-radius-modal: var(--tnu-radius-sheet); --tnu-glass-a-toast: 80%; --tnu-toast-pad: 15px;
+  --tnu-dur-menu: 150ms; --tnu-dur-menu-out: 200ms; --tnu-menu-scale: .85; --tnu-modal-shift: 16px; --tnu-dim: .4;
   /* space */
   --tnu-space-1: 4px; --tnu-space-2: 8px; --tnu-space-3: 12px; --tnu-space-4: 16px; --tnu-space-5: 20px; --tnu-space-6: 24px;
   /* radius */
@@ -83,7 +86,9 @@
   --tnu-radius-btn: var(--tnui-radius, var(--tnu-radius, 999px));    /* buttons are pills (--border-radius-button 1.75rem at h 40) */
   --tnu-radius-cell: var(--tnui-radius, var(--tnu-radius, 16px));    /* list row hover (list-item 27.44 superellipse) */
   --tnu-radius-card: var(--tnui-radius, var(--tnu-radius, 24px));    /* settings island (41 superellipse) */
-  --tnu-radius-sheet: 28px;   /* modal dialog (54.88 superellipse) */
+  --tnu-radius-sheet: 28px;   /* sheet (54.88 superellipse) */
+  --tnu-radius-modal: 32px;   /* modal dialog (Web A 2rem) */
+  --tnu-dim: .25;             /* Web A backdrop rgba(0,0,0,.25) */
   --tnu-radius-chip: 12px;    /* MenuItem.compact .75rem */
   --tnu-h-ctl-s: 28px; --tnu-h-ctl-m: 40px; --tnu-h-ctl-l: 48px; --tnu-h-cell: 52px; --tnu-h-cell-icon: 52px; --tnu-tap: 32px;
   --tnu-cell-px: 16px; --tnu-cell-py: 14px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
@@ -99,5 +104,5 @@
 
 /* no backdrop-filter: opaque surfaces so text never sits on a see-through bar */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tnu-root { --tnu-glass-filter: none; --tnu-glass-a: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; }
+  .tnu-root { --tnu-glass-filter: none; --tnu-glass-a: 100%; --tnu-glass-a-toast: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; }
 }

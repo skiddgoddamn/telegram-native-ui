@@ -325,7 +325,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-sheet--actions .tnu-sheet__grab { display: none; }
 .tnu-sheet--actions .tnu-sheet__title { background: var(--tg-section-bg); border-radius: var(--tnu-radius-sheet); margin-bottom: 8px; padding: 14px; font-size: var(--tnu-fs-sub); color: var(--tnu-hint); font-weight: 500; }
 /* Modal is a fallback for custom content. For plain confirm/alert prefer Telegram's native popup (usePopup().confirm / show). iOS look: UIAlertController; Android look: AlertDialog. */
-.tnu-modal { position: relative; width: 100%; max-width: 270px; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-modal), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); border-radius: var(--tnu-radius-sheet); padding: 20px 16px 0; text-align: center; overflow: hidden; transform: scale(.92); opacity: 0; transition: transform var(--tnu-dur) var(--tnu-ease-out), opacity var(--tnu-dur); outline: 0; }
+.tnu-modal { position: relative; width: 100%; max-width: 270px; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-modal), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); border-radius: var(--tnu-radius-modal); padding: 20px 16px 0; text-align: center; overflow: hidden; transform: translateY(var(--tnu-modal-shift)) scale(.92); opacity: 0; transition: transform var(--tnu-dur) var(--tnu-ease-out), opacity var(--tnu-dur); outline: 0; }
 .tnu-overlay--shown .tnu-modal { transform: none; opacity: 1; }
 .tnu-modal__title { margin: 0 0 4px; font-size: var(--tnu-fs-body); font-weight: var(--tnu-w-strong); } .tnu-modal__body { color: var(--tg-text); font-size: var(--tnu-fs-caption); }
 .tnu-modal__actions { display: flex; margin: 18px -16px 0; border-top: 1px solid var(--tg-separator); }
@@ -335,7 +335,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-modal__actions .tnu-btn + .tnu-btn { border-left: 1px solid var(--tg-separator); }
 .tnu-modal__actions:has(> :nth-child(3)) .tnu-btn + .tnu-btn { border-left: 0; border-top: 1px solid var(--tg-separator); }
 .tnu-toasts { position: fixed; left: 0; right: 0; bottom: calc(var(--tnu-inset-bottom) + 30px); display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; z-index: var(--tnu-z-toast); pointer-events: none; }
-.tnu-toast { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 11px 16px; border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tnu-toast-bg) 88%, transparent); color: #fff; font-size: var(--tnu-fs-caption); box-shadow: var(--tnu-glass-shadow); animation: tnu-toast-up var(--tnu-dur-slow) var(--tnu-ease-out); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); }
+.tnu-toast { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: var(--tnu-toast-pad); border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tnu-toast-bg) var(--tnu-glass-a-toast), transparent); color: #fff; font-size: var(--tnu-fs-caption); box-shadow: var(--tnu-glass-shadow); animation: tnu-toast-up var(--tnu-dur-slow) var(--tnu-ease-out); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); }
 .tnu-toast { pointer-events: auto; } .tnu-toast__action { margin-inline-start: 6px; padding: 4px 8px; min-height: 32px; border-radius: var(--tnu-radius-sm); color: var(--tnu-toast-link); font-weight: 600; } .tnu-toast__action:active { background: color-mix(in srgb, #fff 12%, transparent); }
 .tnu-toast--success svg { color: var(--tnu-tone-green); } .tnu-toast--error svg { color: var(--tnu-tone-red); }
 @keyframes tnu-toast-in { from { transform: translateY(16px) scale(.96); opacity: 0; } }
@@ -428,7 +428,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 
 /* ---------- Platform fidelity ---------- */
 /* iOS: hairline separators (half a CSS px = one device px on 2x), flat press highlight, UISegmentedControl corners, round checkbox, trailing-checkmark radio, softer dim. */
-.tnu-root { --tnu-dim: .4; }
+
 
 .tnu-root .tnu-composer__emoji { display: grid; }
 
@@ -529,7 +529,9 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-drawer__foot { flex: none; display: flex; gap: 8px; justify-content: flex-end; padding: 12px 20px calc(var(--tnu-inset-bottom) + 12px); border-top: 1px solid var(--tg-separator); }
 
 /* Popover + Menu */
-.tnu-pop { backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); position: fixed; z-index: var(--tnu-z-pop); left: var(--tnu-pop-x, 0); top: var(--tnu-pop-y, 0); min-width: var(--tnu-pop-w, 216px); max-width: min(320px, calc(100vw - 16px)); max-height: min(60dvh, 420px); overflow-y: auto; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-menu), transparent); color: var(--tg-text); border-radius: var(--tnu-radius-sheet); box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); padding: 6px 0; }
+.tnu-pop { backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); position: fixed; z-index: var(--tnu-z-pop); left: var(--tnu-pop-x, 0); top: var(--tnu-pop-y, 0); min-width: var(--tnu-pop-w, 216px); max-width: min(320px, calc(100vw - 16px)); max-height: min(60dvh, 420px); overflow-y: auto; background: color-mix(in srgb, var(--tg-section-bg) var(--tnu-glass-a-menu), transparent); color: var(--tg-text); border-radius: var(--tnu-radius-menu); box-shadow: var(--tnu-glass-edge), var(--tnu-glass-shadow); padding: 6px 0; transform-origin: var(--tnu-pop-ox, top left); animation: tnu-menu-in var(--tnu-dur-menu) var(--tnu-ease); }
+@keyframes tnu-menu-in { from { transform: scale(var(--tnu-menu-scale)); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tnu-pop { animation: none; } }
 .tnu-menu__list { display: flex; flex-direction: column; }
 .tnu-menu__item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--tnu-menu-item-h); padding: 0 16px; font-size: var(--tnu-fs-body); font-weight: 500; text-align: start; color: var(--tg-text); transition: background-color var(--tnu-dur) ease-in-out; }
 .tnu-menu__item svg { color: var(--tnu-icon); flex: none; }
