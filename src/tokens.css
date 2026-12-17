@@ -35,7 +35,7 @@
   --tnu-radius-sheet: 16px;  /* bottom sheet / modal top corners */
   --tnu-radius-chip: 10px; --tnu-radius-pill: 999px; --tnu-radius-bubble: 15px; --tnu-radius-bubble-tail: 6px;
   /* control heights */
-  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 42px; --tnu-h-ctl-l: 50px; --tnu-h-cell: 46px; --tnu-h-cell-icon: 52px; --tnu-tap: 44px;
+  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 42px; --tnu-h-ctl-l: 50px; --tnu-h-cell: 46px; --tnu-h-cell-icon: 52px; --tnu-tap: 44px; --tnu-tap-min: 44px;
   /* cell */
   --tnu-cell-px: 16px; --tnu-cell-py: 12px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   /* type: size / line-height */
@@ -98,7 +98,7 @@
   --tnu-radius-modal: 32px;   /* modal dialog (Web A 2rem) */
   --tnu-dim: .25;             /* Web A backdrop rgba(0,0,0,.25) */
   --tnu-radius-chip: 12px;    /* MenuItem.compact .75rem */
-  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 40px; --tnu-h-ctl-l: 48px; --tnu-h-cell: 52px; --tnu-h-cell-icon: 52px; --tnu-tap: 32px; --tnu-tap-min: 44px;
+  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 40px; --tnu-h-ctl-l: 48px; --tnu-h-cell: 52px; --tnu-h-cell-icon: 52px; --tnu-tap: 32px;
   --tnu-cell-px: 16px; --tnu-cell-py: 14px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   --tnu-fs-caption2: 11px; --tnu-lh-caption2: 14px; --tnu-fs-caption: 13px; --tnu-lh-caption: 16px;
   --tnu-fs-sub: 14px; --tnu-lh-sub: 20px; --tnu-fs-body: 16px; --tnu-lh-body: 24px;
