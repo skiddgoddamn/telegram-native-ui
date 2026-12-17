@@ -1,0 +1,51 @@
+/* DRAFT (phase 1, 0.53.0 unify). Not imported by any component or build step yet. Single source of tokens: one iOS-like look on every platform,
+ * cabinet (Telegram Desktop/Web A density) overrides VALUES only, never component selectors. Values: docs/unify/spec.md. Colors come from --tg-* / color-mix only;
+ * the only literals allowed are the neutral black/white mix anchors and the tone palette below (see DECISIONS.md #6). */
+.tnu-root {
+  /* space */
+  --tnu-space-1: 4px; --tnu-space-2: 8px; --tnu-space-3: 12px; --tnu-space-4: 16px; --tnu-space-5: 20px; --tnu-space-6: 24px;
+  /* radius */
+  --tnu-radius-ctl: 12px;    /* buttons, inputs, segmented, search */
+  --tnu-radius-cell: 12px;   /* section body / grouped list */
+  --tnu-radius-card: 12px;   /* cards, popovers, tooltips */
+  --tnu-radius-sheet: 16px;  /* bottom sheet / modal top corners */
+  --tnu-radius-chip: 10px; --tnu-radius-pill: 999px; --tnu-radius-bubble: 16px; --tnu-radius-bubble-tail: 6px;
+  /* control heights */
+  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 42px; --tnu-h-ctl-l: 50px; --tnu-h-cell: 46px; --tnu-h-cell-icon: 52px; --tnu-tap: 44px;
+  /* cell */
+  --tnu-cell-px: 16px; --tnu-cell-py: 12px; --tnu-cell-gap: 16px; --tnu-sep-inset: 16px; --tnu-sep-inset-icon: 56px;
+  /* type: size / line-height */
+  --tnu-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --tnu-fs-caption2: 11px; --tnu-lh-caption2: 13px;
+  --tnu-fs-caption: 13px;  --tnu-lh-caption: 16px;
+  --tnu-fs-sub: 15px;      --tnu-lh-sub: 20px;
+  --tnu-fs-body: 17px;     --tnu-lh-body: 22px;
+  --tnu-fs-title3: 20px;   --tnu-lh-title3: 25px;
+  --tnu-fs-title2: 24px;   --tnu-lh-title2: 28px;
+  --tnu-fs-title1: 28px;   --tnu-lh-title1: 34px;
+  --tnu-fs-large: 34px;    --tnu-lh-large: 41px;
+  --tnu-w-regular: 400; --tnu-w-medium: 500; --tnu-w-strong: 600; --tnu-w-display: 700;
+  /* shadow (neutral black mix, no literal rgba) */
+  --tnu-shadow-1: 0 1px 2px color-mix(in srgb, #000 10%, transparent);
+  --tnu-shadow-2: 0 4px 16px color-mix(in srgb, #000 16%, transparent);
+  --tnu-shadow-3: 0 12px 32px -8px color-mix(in srgb, #000 30%, transparent);
+  /* motion */
+  --tnu-dur-fast: 120ms; --tnu-dur: 200ms; --tnu-dur-slow: 300ms;
+  --tnu-ease: cubic-bezier(.2, 0, .2, 1); --tnu-ease-out: cubic-bezier(.2, .8, .2, 1); --tnu-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --tnu-press-opacity: .65; --tnu-disabled: .4;
+  /* z layers */
+  --tnu-z-raised: 1; --tnu-z-sticky: 10; --tnu-z-tabbar: 20; --tnu-z-sheet: 40; --tnu-z-modal: 50; --tnu-z-toast: 60; --tnu-z-tooltip: 70;
+  /* icons */
+  --tnu-icon-s: 16px; --tnu-icon-m: 20px; --tnu-icon-l: 24px; --tnu-icon-stroke: 1.8;
+}
+/* cabinet = Telegram Desktop / Web A density. Values only. */
+.tnu-root[data-appearance="cabinet"] {
+  --tnu-radius-ctl: 8px; --tnu-radius-cell: 10px; --tnu-radius-card: 12px; --tnu-radius-sheet: 12px; --tnu-radius-chip: 8px;
+  --tnu-h-ctl-s: 28px; --tnu-h-ctl-m: 36px; --tnu-h-ctl-l: 44px; --tnu-h-cell: 40px; --tnu-h-cell-icon: 48px; --tnu-tap: 32px;
+  --tnu-cell-px: 12px; --tnu-cell-py: 8px; --tnu-cell-gap: 12px; --tnu-sep-inset: 12px; --tnu-sep-inset-icon: 48px;
+  --tnu-fs-caption2: 11px; --tnu-lh-caption2: 14px; --tnu-fs-caption: 12px; --tnu-lh-caption: 16px;
+  --tnu-fs-sub: 13px; --tnu-lh-sub: 18px; --tnu-fs-body: 14px; --tnu-lh-body: 20px;
+  --tnu-fs-title3: 16px; --tnu-lh-title3: 22px; --tnu-fs-title2: 20px; --tnu-lh-title2: 26px; --tnu-fs-title1: 24px; --tnu-lh-title1: 30px;
+  --tnu-w-strong: 500; --tnu-w-display: 600;
+  --tnu-dur: 150ms; --tnu-dur-slow: 220ms; --tnu-press-opacity: 1;
+}
