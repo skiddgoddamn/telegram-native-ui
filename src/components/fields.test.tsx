@@ -79,3 +79,14 @@ describe('density="compact"', () => {
     expect(container.querySelector('.tnu-lb.tnu-field--compact')).not.toBeNull();
   });
 });
+
+describe('Input in a Section', () => {
+  it('renders the field as a direct Section row with the trailing button in the side slot (flat-row CSS contract)', async () => {
+    const { Section, Input, Button } = await import('../index');
+    const { container } = render(<Section><Input placeholder="Key" after={<Button size="s">Save</Button>} /></Section>);
+    const row = container.querySelector('.tnu-section__body > .tnu-field');
+    expect(row).not.toBeNull();
+    expect(row!.querySelector('.tnu-field__control > .tnu-input')).not.toBeNull();
+    expect(row!.querySelector('.tnu-field__control > .tnu-field__side > .tnu-btn--s')).not.toBeNull();
+  });
+});

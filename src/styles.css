@@ -1323,6 +1323,15 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-seg + .tnu-statgrid, .tnu-tabs + .tnu-statgrid, .tnu-chipgroup + .tnu-statgrid { margin-top: 12px; }
 /* Fields and chip groups placed straight in a Section get the Cell side inset (labels included); wheels get a side margin. */
 .tnu-section__body > :is(.tnu-field, .tnu-chipgroup) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
+/* A field inside a Section is a flat list row like a Cell (Telegram iOS / Web A): no box, no border, hairline between rows. A trailing action is a compact button, the input keeps the width. */
+.tnu-section__body > .tnu-field { position: relative; gap: 0; padding: 0 var(--tnu-cell-px); }
+.tnu-section__body > .tnu-field > .tnu-field__label { padding: 8px 0 0; }
+.tnu-section__body > .tnu-field > .tnu-field__msg { padding: 0 0 8px; }
+.tnu-section__body > .tnu-field > .tnu-field__control { min-height: var(--tnu-h-cell); padding: 0; border: 0; border-radius: 0; background: transparent; }
+.tnu-section__body > .tnu-field--error > .tnu-field__control { box-shadow: inset 0 calc(var(--tnu-hair-w) * -2) 0 var(--tg-destructive); }
+.tnu-section__body > .tnu-field > .tnu-field__control > .tnu-field__side { flex: none; display: inline-flex; align-items: center; }
+.tnu-section__body > .tnu-field .tnu-field__side > .tnu-btn { min-height: calc(var(--tnu-h-ctl-s) - 6px); padding: 0 12px; font-size: var(--tnu-fs-caption); border-radius: var(--tnu-radius-ctl); }
+.tnu-section__body > * + .tnu-field::before, .tnu-section__body > .tnu-field + .tnu-cell::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: var(--tnu-hair-w); background: var(--tnu-hairline); }
 .tnu-section__body > .tnu-wheels { margin-inline: var(--tnu-cell-px); }
 .tnu-section--padded > .tnu-section__body > .tnu-wheels { margin-inline: 0; }
 

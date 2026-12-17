@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Checkbox, Chip, ListboxSelect, Select, SearchBar, ToggleChip } from '../src';
+import { Button, Cell, Checkbox, Chip, Input, ListboxSelect, Section, Select, SearchBar, ToggleChip } from '../src';
 
 const meta: Meta = { title: 'Patterns/Field states', parameters: { layout: 'padded' } };
 export default meta;
@@ -34,6 +34,20 @@ export const ToolbarRow: StoryObj = {
       <SearchBar value="" onChange={() => {}} label="Search" placeholder="Search" clearLabel="Clear" />
       <ListboxSelect compact fit label="Period" labelHidden value="all" onChange={() => {}} options={[{ value: 'all', label: 'All time' }, { value: 'week', label: 'Week' }]} />
       <ToggleChip size="m" selected={false} onToggle={() => {}}>With media</ToggleChip>
+    </div>
+  ),
+};
+export const InputInSection: StoryObj = {
+  render: () => (
+    <div style={{ maxWidth: 390 }}>
+      <Section header="API key" footer="Saved key sk-ant-...a1b2">
+        <Input type="password" placeholder="New key, if needed" after={<Button size="s">Save</Button>} />
+      </Section>
+      <Section header="Balance">
+        <Input before={<span>Left in Console</span>} type="number" defaultValue="0.00" after={<Button size="s">Check</Button>} />
+        <Input before={<span>Starting credits</span>} type="number" defaultValue="198.00" after={<Button size="s">Apply</Button>} />
+        <Cell>Reset spent</Cell>
+      </Section>
     </div>
   ),
 };
