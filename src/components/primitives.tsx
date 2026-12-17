@@ -30,7 +30,7 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
 }
 /** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
 export function Section({ header, footer, padded, className, children, ...p }: SectionProps) {
-  if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('button-in-section', '[telegram-native-ui] <Button> directly inside <Section> renders as a full-width action row. Use <ButtonCell> for an action in a list; keep a primary <Button> outside the Section (below it or in its footer).');
+  if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('<Button> directly in a <Section> renders as an action row: use <ButtonCell> (a primary <Button> goes outside the list).');
   return (
     <section className={cx('tnu-section', padded && 'tnu-section--padded', className)} {...p}>
       {header && <h2 className="tnu-section__header">{header}</h2>}
@@ -97,8 +97,8 @@ export function CellIcon({ name, tone = 'blue', className }: CellIconProps) {
 export function ButtonCell({ children, before, tone = 'accent', onClick, disabled, className, ...p }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { children: ReactNode; before?: IconLike; tone?: 'accent' | 'danger' }) {
   return <Cell accent={tone === 'accent'} destructive={tone === 'danger'} before={before !== undefined ? renderIcon(before, 24) : undefined} disabled={disabled} className={cx('tnu-cell--action', className)} onClick={(e) => { haptic('light'); onClick?.(e as never); }} {...(p as object)}>{children}</Cell>;
 }
-const warned = new Set<string>();
-function warnOnce(key: string, msg: string) { if (warned.has(key)) return; warned.add(key); console.warn(msg); }
+let warned = false;
+function warnOnce(msg: string) { if (!warned) { warned = true; console.warn('[telegram-native-ui] ' + msg); } }
 
 /* ---------- Button ---------- */
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

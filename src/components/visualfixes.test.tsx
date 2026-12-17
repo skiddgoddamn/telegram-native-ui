@@ -160,6 +160,16 @@ describe('0.55.2 fixes', () => {
     const css = readFileSync('src/styles.css', 'utf8');
     expect(css).toMatch(/\.tnu-section__body > \.tnu-btn[^{]*\{[^}]*min-height: var\(--tnu-h-cell\)[^}]*border-radius: 0[^}]*color: var\(--tnu-accent-text\)/);
   });
+  it('selected chips, choice marks and filled buttons use the plain button colour; the fallback palette is the iOS blue', () => {
+    const css = readFileSync('src/styles.css', 'utf8'); const tokens = readFileSync('src/tokens.css', 'utf8');
+    expect(css).toMatch(/\.tnu-chip2--on \{ background: var\(--tg-button\);/);
+    expect(css).toMatch(/\.tnu-choice--on \.tnu-choice__mark \{ background: var\(--tg-button\);/);
+    expect(css).toMatch(/--tnu-button: var\(--tg-button\);/);
+    expect(css).not.toMatch(/var\(--tg-button\) \d+%, #000/);
+    expect(tokens).toMatch(/--tg-link: #007AFF; --tg-button: #007AFF;[^\n]*--tg-accent: #007AFF;/);
+    expect(tokens).toContain('--tg-button: #0A84FF');
+    expect(tokens).toMatch(/--tnu-bubble-out: color-mix\(in srgb, var\(--tg-button\) 80%, #000\)/); /* Web A darkens the dark outgoing bubble */
+  });
   it('touch devices get at least 16px in every text-entry control', () => {
     const css = readFileSync('src/styles.css', 'utf8'); const tokens = readFileSync('src/tokens.css', 'utf8');
     expect(tokens).toContain('--tnu-fs-input-min: 16px');

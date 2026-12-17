@@ -37,7 +37,7 @@
   --tnu-border: color-mix(in srgb, var(--tg-hint) 28%, transparent); --tnu-border-strong: color-mix(in srgb, var(--tg-hint) 45%, transparent);
   --tnu-primary-soft: var(--tnu-accent-soft); --tnu-tint-text: color-mix(in srgb, var(--tg-accent) 65%, var(--tg-text)); 
   /* AA-safe text roles derived from the theme: secondary text, accent text and the filled-button fill keep the theme hue but never fall below 4.5:1 on the theme's own backgrounds */
-  --tnu-hint: color-mix(in srgb, var(--tg-hint) 65%, var(--tg-text)); --tnu-subtitle: color-mix(in srgb, var(--tg-subtitle, var(--tg-hint)) 65%, var(--tg-text)); --tnu-destructive-text: color-mix(in srgb, var(--tg-destructive) 68%, var(--tg-text)); --tnu-accent-text: color-mix(in srgb, var(--tg-accent) 68%, var(--tg-text)); --tnu-button: color-mix(in srgb, var(--tg-button) 76%, #000);
+  --tnu-hint: color-mix(in srgb, var(--tg-hint) 65%, var(--tg-text)); --tnu-subtitle: color-mix(in srgb, var(--tg-subtitle, var(--tg-hint)) 65%, var(--tg-text)); --tnu-destructive-text: color-mix(in srgb, var(--tg-destructive) 68%, var(--tg-text)); --tnu-accent-text: color-mix(in srgb, var(--tg-accent) 68%, var(--tg-text)); --tnu-button: var(--tg-button);
   --tnu-field-bg: var(--tnu-surface-2); --tnu-field-border: var(--tnu-border);
   
   --tnu-msg-size: var(--tnu-fs-sub); --tnu-gap: 1px;
@@ -844,7 +844,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-chip2--removable .tnu-chip2__main { padding-inline-end: 4px; } .tnu-chip2__count { font-size: var(--tnu-fs-caption); color: var(--tnu-hint); font-variant-numeric: tabular-nums; }
 .tnu-chip2__x { display: grid; place-items: center; width: 28px; height: 32px; color: var(--tnu-hint); } @media (hover: hover) { .tnu-chip2__x:hover { color: var(--tg-text); }
 }
-.tnu-chip2--on { background: color-mix(in srgb, var(--tg-button) 62%, #000); color: var(--tg-button-text); } .tnu-chip2--on .tnu-chip2__count, .tnu-chip2--on .tnu-chip2__x { color: inherit; opacity: .85; }
+.tnu-chip2--on { background: var(--tg-button); color: var(--tg-button-text); } .tnu-chip2--on .tnu-chip2__count, .tnu-chip2--on .tnu-chip2__x { color: inherit; opacity: .85; }
 .tnu-chip2--m { height: var(--tnu-h-ctl-s); } .tnu-chip2--m .tnu-chip2__main { align-self: stretch; padding-inline: 16px; }
 .tnu-chip2--soft { background: var(--tnu-accent-soft); }
 .tnu-chip2--disabled { opacity: var(--tnu-disabled); } .tnu-chip2:has(:focus-visible) { outline: 2px solid var(--tg-accent); outline-offset: 2px; } .tnu-chip2 :focus-visible { outline: 0; }
@@ -864,7 +864,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-card__hit { display: block; color: inherit; text-decoration: none; text-align: start; } .tnu-card__hit::after { content: ""; position: absolute; inset: 0; z-index: var(--tnu-z-raised); }
 .tnu-card--click { transition: background-color var(--tnu-dur-fast); } .tnu-card--click:has(.tnu-card__hit:active) { background: var(--tnu-pressed); } .tnu-card:has(.tnu-card__hit:focus-visible) { outline: 2px solid var(--tg-accent); outline-offset: 2px; } .tnu-card__hit:focus-visible { outline: 0; }
 .tnu-card--accent { box-shadow: inset 3px 0 0 var(--tg-accent); } .tnu-card--success { box-shadow: inset 3px 0 0 var(--tnu-green); } .tnu-card--warning { box-shadow: inset 3px 0 0 var(--tnu-warn); } .tnu-card--danger { box-shadow: inset 3px 0 0 var(--tg-destructive); }
-.tnu-choice--on .tnu-choice__mark { background: color-mix(in srgb, var(--tg-button) 62%, #000); border-color: transparent; color: #fff; }
+.tnu-choice--on .tnu-choice__mark { background: var(--tg-button); border-color: transparent; color: #fff; }
 
 /* === api-gap additions (agent A appends here) === */
 .tnu-sk-list, .tnu-sk-table, .tnu-sk-cards { display: grid; gap: 12px; }
