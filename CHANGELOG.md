@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.52.2
+
+### Patch Changes
+
+- 2fefe85: Sticker: the static fallback is now sized to the sticker box (it collapsed to zero height under line-height 0, so the emoji vanished when the lottie download was blocked or slow) and a stalled download times out after 10 s into the fallback. A ProgressBar placed directly in a Page gets the same side inset as section headers.
+
 ## 0.52.1
 
 ### Patch Changes
