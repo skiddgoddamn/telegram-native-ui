@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, type GridPhoto } from '../src';
+import { Button, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, type GridPhoto } from '../src';
 import { mockTelegramEnv, useLocation } from '../src/hooks';
 
 const meta: Meta = { title: 'Patterns/Profile', parameters: { layout: 'centered' } };
@@ -57,3 +57,18 @@ function LocationDemo() {
 export const LocationRequest: S = { render: () => { mockTelegramEnv({ version: '8.0', location: { granted: true, data: { latitude: 55.75, longitude: 37.62 } } }); return <LocationDemo />; } };
 export const Grid: S = { render: () => <div style={{ width: 'min(360px, calc(100vw - 32px))' }}><CardGrid>{people.map((p) => <div key={p.id}>{card(p)}</div>)}</CardGrid></div> };
 export const DeckSwipeOnly: S = { render: () => <div style={{ width: 'min(340px, calc(100vw - 32px))' }}><ProfileDeck swipeOnly items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
+
+/** Card stack that fills the page between the header and the TabBar: no page scroll, round skip/like buttons plus an app action in the middle. `likeDirection` mirrors the whole deck (gesture, fly-out, arrow keys, stamps, button order). */
+const FeedFill = ({ likeDirection }: { likeDirection: 'left' | 'right' }) => {
+  const [tab, setTab] = useState('feed');
+  return (
+    <Page>
+      <h1 style={{ margin: '0 0 8px', fontSize: 20 }}>Feed</h1>
+      <ProfileDeck fill likeDirection={likeDirection} items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>}
+        extraAction={<Button variant="tinted" size="s">Message</Button>} />
+      <TabBar value={tab} onChange={setTab} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart' }, { value: 'me', label: 'Profile', icon: 'user' }]} />
+    </Page>
+  );
+};
+export const FeedFillStory: S = { name: 'Feed fill', parameters: { layout: 'fullscreen' }, argTypes: { likeDirection: { control: 'inline-radio', options: ['right', 'left'] } }, args: { likeDirection: 'right' }, render: (a) => <FeedFill likeDirection={(a as { likeDirection: 'left' | 'right' }).likeDirection} /> };
+export const FeedFillLikeLeft: S = { name: 'Feed fill, like on the left', parameters: { layout: 'fullscreen' }, render: () => <FeedFill likeDirection="left" /> };

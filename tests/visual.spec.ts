@@ -88,3 +88,15 @@ for (const [platform, scheme] of combos) {
     await expect(page).toHaveScreenshot(`actions-in-list-${platform}-${scheme}.png`);
   });
 }
+
+// ProfileDeck filling the page between header and TabBar, with the app action and like on the left, at both phone widths.
+for (const width of [360, 390]) for (const [platform, scheme] of combos) {
+  test(`profile deck fill like-left ${width} ${platform} ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: scheme });
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto(`/iframe.html?id=patterns-profile--feed-fill-like-left&viewMode=story&globals=host:platform;platform:${platform};scheme:${scheme}`);
+    await page.waitForSelector('.tnu-deck__btn');
+    await page.waitForTimeout(400);
+    await expect(page).toHaveScreenshot(`profile-deck-fill-${width}-${platform}-${scheme}.png`);
+  });
+}

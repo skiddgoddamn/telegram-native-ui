@@ -92,15 +92,18 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
 export type DeckDirection = 'left' | 'right';
 export interface ProfileDeckProps<T> {
   items: T[]; getKey: (item: T) => string; /** Screen-reader name of a card. Default "Profile N of M". */ getLabel?: (item: T) => string; renderCard: (item: T) => ReactNode;
-  /** `right` = like, `left` = skip. */ onSwipe: (item: T, dir: DeckDirection) => void;
+  /** `right` = like, `left` = skip, whichever way `likeDirection` makes the gesture go. */ onSwipe: (item: T, dir: DeckDirection) => void;
   /** Called once the last card has flown away. */ onEmpty?: () => void; empty?: ReactNode;
   /** Drag distance in px that commits a swipe. Default 96. */ threshold?: number;
   likeLabel?: string; skipLabel?: string; label?: string; className?: string;
+  /** Which way a swipe (and arrow key) likes. `'left'` mirrors the gesture, the fly-out, the arrow keys, the stamps and the order of the buttons (like on the left). Default `'right'`. */ likeDirection?: DeckDirection;
+  /** The deck fills the height of its Page between the header and the TabBar (the page itself no longer scrolls); the buttons sit under the card, above the bar. Give the deck a Page with no other tall content. */ fill?: boolean;
+  /** A third button between skip and like (for example a "Write" action); rendered in a 44px+ slot. */ extraAction?: ReactNode;
   /** Swipe (and arrow keys) only: the like and skip buttons stay in the DOM, focusable, as visually hidden screen-reader actions, and take no space below the stack. Default false. */ swipeOnly?: boolean;
 }
 const FLY_MS = 220;
 /** Stack of swipeable cards (top + next visible): drag right to like, left to skip; buttons and arrow keys do the same. */
-export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false }: ProfileDeckProps<T>) {
+export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false, likeDirection = 'right', fill = false, extraAction }: ProfileDeckProps<T>) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const left = items.filter((it) => !done.has(getKey(it)));
   const top = left[0]; const next = left[1];
@@ -109,16 +112,20 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   keysRef.current = new Set(items.map(getKey));
   /* Forget swiped keys that left `items`, so one that comes back shows again. */
   useEffect(() => { setDone((d) => { const k = [...d].filter((x) => keysRef.current.has(x)); return k.length === d.size ? d : new Set(k); }); }, [items]);
-  const card = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null); const stack = useRef<HTMLDivElement>(null);
+  const likeSign = likeDirection === 'left' ? -1 : 1;
   const drag = useRef<{ id: number; x: number; y: number; axis: 'x' | 'y' | null; dx: number } | null>(null);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /* One drag offset drives everything with transform/opacity only: the top card slides, turns about the vertical axis (rotateY, like a page) and tilts with the finger; the next card (a sibling, so the vars live on the stack) grows to full size. */
   const set = (x: number) => {
     const el = card.current; if (!el) return;
+    const p = String(Math.min(Math.abs(x) / threshold, 1));
     el.style.setProperty('--tnu-deck-x', `${x}px`);
-    el.style.setProperty('--tnu-deck-r', `${(x / 20).toFixed(2)}deg`);
-    el.style.setProperty('--tnu-deck-p', String(Math.min(Math.abs(x) / threshold, 1)));
-    el.dataset.dir = x > 0 ? 'right' : x < 0 ? 'left' : '';
+    el.style.setProperty('--tnu-deck-r', `${(x / 24).toFixed(2)}deg`);
+    el.style.setProperty('--tnu-deck-ry', `${Math.max(-40, Math.min(40, x / 6)).toFixed(2)}deg`);
+    el.style.setProperty('--tnu-deck-p', p); stack.current?.style.setProperty('--tnu-deck-p', p);
+    el.dataset.dir = x === 0 ? '' : x * likeSign > 0 ? 'like' : 'skip';
   };
   useLayoutEffect(() => { busy.current = false; card.current?.classList.remove('tnu-deck__card--fly', 'tnu-deck__card--drag'); set(0); }, [topKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -128,15 +135,31 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     busy.current = true; haptic('medium');
     const el = card.current; el?.classList.remove('tnu-deck__card--drag'); el?.classList.add('tnu-deck__card--fly');
     const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) { set(0); el?.setAttribute('data-dir', dir); } else set(dir === 'right' ? 600 : -600); el?.style.setProperty('--tnu-deck-p', '1');
+    if (calm) { set(0); el?.setAttribute('data-dir', dir === likeDirection ? 'like' : 'skip'); } else set(dir === 'right' ? 600 : -600);
+    el?.style.setProperty('--tnu-deck-p', '1'); stack.current?.style.setProperty('--tnu-deck-p', '1');
     timer.current = setTimeout(() => {
       if (!keysRef.current.has(topKey)) return; /* the topKey layout effect resets the new top card */
-      onSwipe(top, dir);
+      onSwipe(top, dir === likeDirection ? 'right' : 'left');
       /* Flush now: a parent that removes the card in onSwipe and re-adds it moments later (failed like) must get a render without it in between. */
       flushSync(() => setDone((d) => new Set(d).add(topKey)));
       if (left.length === 1) onEmpty?.();
     }, FLY_MS);
-  }, [top, topKey, left.length, onSwipe, onEmpty]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [top, topKey, left.length, onSwipe, onEmpty, likeDirection]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Axis lock for touch: the first move decides. While the gesture is horizontal, touchmove is cancelled (non-passive listener) so the page never scrolls under the swipe; touch-action: pan-y on the card keeps vertical scrolling for vertical gestures. */
+  useEffect(() => {
+    const el = card.current; if (!el) return;
+    let t: { x: number; y: number; axis: 'x' | 'y' | null } | null = null;
+    const start = (e: TouchEvent) => { const c = e.touches[0]; t = c ? { x: c.clientX, y: c.clientY, axis: null } : null; };
+    const mv = (e: TouchEvent) => {
+      const c = e.touches[0]; if (!t || !c) return;
+      if (!t.axis) { const dx = Math.abs(c.clientX - t.x), dy = Math.abs(c.clientY - t.y); if (Math.max(dx, dy) < 6) return; t.axis = dx >= dy ? 'x' : 'y'; }
+      if (t.axis === 'x' && e.cancelable) e.preventDefault();
+    };
+    const end = () => { t = null; };
+    el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', mv, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
+  }, [topKey]);
 
   const down = (e: PointerEvent<HTMLDivElement>) => { if (busy.current || (e.pointerType === 'mouse' && e.button !== 0)) return; drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, dx: 0 }; };
   const move = (e: PointerEvent<HTMLDivElement>) => {
@@ -159,13 +182,14 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); fly('right'); } else if (e.key === 'ArrowLeft') { e.preventDefault(); fly('left'); }
+    /* ArrowLeft/ArrowRight are physical directions: with likeDirection="left", ArrowLeft likes. */
   };
 
   if (top === undefined) return <div className={cx('tnu-deck', 'tnu-deck--empty', className)}>{empty}</div>;
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the deck itself takes arrow keys (like/skip); the buttons below are the pointer/AT path
-    <div className={cx('tnu-deck', swipeOnly && 'tnu-deck--swipe-only', className)} role="group" aria-label={label} aria-keyshortcuts="ArrowLeft ArrowRight" tabIndex={0} onKeyDown={key}>
-      <div className="tnu-deck__stack">
+    <div className={cx('tnu-deck', swipeOnly && 'tnu-deck--swipe-only', fill && 'tnu-deck--fill', className)} data-like={likeDirection} role="group" aria-label={label} aria-keyshortcuts="ArrowLeft ArrowRight" tabIndex={0} onKeyDown={key}>
+      <div ref={stack} className="tnu-deck__stack">
         {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{renderCard(next)}</div>}
         <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={getLabel ? getLabel(top) : `Profile ${items.length - left.length + 1} of ${items.length}`}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
@@ -175,8 +199,12 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
         </div>
       </div>
       <div className="tnu-deck__actions">
-        <IconButton icon="close" label={skipLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--skip" onClick={() => fly('left')} />
-        <IconButton icon="heart" label={likeLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--like" onClick={() => fly('right')} />
+        {(() => {
+          const skip = <IconButton key="skip" icon="close" label={skipLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--skip" onClick={() => fly(likeDirection === 'right' ? 'left' : 'right')} />;
+          const like = <IconButton key="like" icon="heart" label={likeLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--like" onClick={() => fly(likeDirection)} />;
+          const extra = extraAction != null && <div key="extra" className="tnu-deck__extra">{extraAction}</div>;
+          return likeDirection === 'left' ? [like, extra, skip] : [skip, extra, like];
+        })()}
       </div>
     </div>
   );
