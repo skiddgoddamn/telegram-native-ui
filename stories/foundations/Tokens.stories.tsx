@@ -4,9 +4,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 const GROUPS: Record<string, string[]> = {
   'Telegram colors (--tg-*)': ['bg', 'text', 'hint', 'link', 'button', 'button-text', 'secondary-bg', 'header-bg', 'bottom-bar-bg', 'accent', 'section-bg', 'section-header', 'separator', 'subtitle', 'destructive'].map((n) => `--tg-${n}`),
   'Derived colors (--tnu-*)': ['--tnu-green', '--tnu-switch-on', '--tnu-pressed', '--tnu-icon', '--tnu-chevron', '--tnu-bubble-in', '--tnu-bubble-out', '--tnu-fill', '--tnu-fill-strong', '--tnu-accent-soft', '--tnu-toast-bg'],
-  'Control heights (--tnu-h-*, --tnu-ctl-*)': ['--tnu-h-s', '--tnu-h-m', '--tnu-h-l', '--tnu-search-h', '--tnu-ctl-r', '--tnu-ctl-fill'],
-  'Radii': ['--tnu-r-section', '--tnu-r-card', '--tnu-r-btn', '--tnu-r-bubble', '--tnu-r-bubble-s', '--tnu-r-sheet', '--tnu-r-toast'],
-  'Typography': ['--tnu-font', '--tnu-font-size', '--tnu-w-strong', '--tnu-w-display', '--tnu-cell-title', '--tnu-msg-size', '--tnu-cell-h', '--tnu-cell-px'],
+  'Control heights': ['--tnu-h-ctl-s', '--tnu-h-ctl-m', '--tnu-h-ctl-l', '--tnu-h-cell', '--tnu-search-h', '--tnu-ctl-fill'],
+  'Radii': ['--tnu-radius-xs', '--tnu-radius-sm', '--tnu-radius-ctl', '--tnu-radius-btn', '--tnu-radius-cell', '--tnu-radius-card', '--tnu-radius-sheet', '--tnu-radius-chip', '--tnu-radius-pill', '--tnu-radius-bubble'],
+  'Typography': ['--tnu-font', '--tnu-fs-caption', '--tnu-fs-sub', '--tnu-fs-body', '--tnu-fs-title3', '--tnu-w-strong', '--tnu-msg-size', '--tnu-cell-px'],
 };
 const isColor = (n: string) => n.startsWith('--tg-') && !n.includes('safe') || /green|switch|pressed|icon|chevron|bubble-in|bubble-out|fill|soft|toast-bg|ctl-fill/.test(n);
 

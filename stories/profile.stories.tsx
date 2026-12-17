@@ -23,7 +23,7 @@ const people = [
   { id: 'anna', name: 'Anna', age: 24, city: 'Berlin, 3 km', bg: '#2f80ed', chips: ['Hiking', 'Jazz', 'Coffee'] },
   { id: 'ben', name: 'Ben', age: 28, city: 'Hamburg, 12 km', bg: '#27ae60', chips: ['Chess', 'Cycling'] },
   { id: 'carla', name: 'Carla', age: 26, city: 'Berlin, 5 km', bg: '#eb5757', chips: ['Films', 'Yoga'] },
-  { id: 'dan', name: 'Dan', age: 31, city: 'Potsdam, 20 km', bg: '#9b51e0', chips: ['Cooking', 'Travel'] },
+  { id: 'dan', name: 'Dan', age: 31, city: 'Potsdam, 20 km', bg: '#3390ec', chips: ['Cooking', 'Travel'] },
   { id: 'eva', name: 'Eva', age: 23, city: 'Berlin, 1 km', bg: '#f2994a', chips: ['Music', 'Art'] },
 ];
 type Person = (typeof people)[number];
@@ -34,7 +34,7 @@ export const Deck: S = { render: () => <div style={{ width: 340 }}><ProfileDeck 
 export const DeckEmpty: S = { render: () => <div style={{ width: 340 }}><ProfileDeck<Person> items={[]} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };
 export const DeckLogged: S = { render: () => { const [log, setLog] = useState(''); return <div style={{ width: 340 }}><ProfileDeck items={people} getKey={(p) => p.id} renderCard={card} onSwipe={(p, d) => setLog(`${p.id}:${d}`)} /><div data-testid="log">{log}</div></div>; } };
 
-const gridAll: GridPhoto[] = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `g${n}`, src: svg(['#2f80ed', '#27ae60', '#eb5757', '#9b51e0', '#f2994a', '#4f4f4f'][n - 1]!, String(n)) }));
+const gridAll: GridPhoto[] = [1, 2, 3, 4, 5, 6].map((n) => ({ id: `g${n}`, src: svg(['#2f80ed', '#27ae60', '#eb5757', '#3390ec', '#f2994a', '#4f4f4f'][n - 1]!, String(n)) }));
 const GridDemo = ({ initial }: { initial: GridPhoto[] }) => {
   const [list, setList] = useState(initial);
   return (

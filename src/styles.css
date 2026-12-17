@@ -67,7 +67,6 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-section__body > * { background: var(--tg-section-bg); }
 .tnu-divider { border: 0; height: 1px; margin: 0; background: var(--tg-separator); }
 .tnu-cell + .tnu-cell::before { content: ""; position: absolute; top: 0; left: var(--tnu-sep-inset); right: 0; height: 1px; background: var(--tg-separator); }
-.tnu-cell + .tnu-cell:has(> .tnu-cell__before)::before { left: 72px; }
 .tnu-cell + .tnu-cell:has(> .tnu-cell__before .tnu-cellicon)::before { left: var(--tnu-sep-inset-icon); }
 /* cell: min 42 (52 with a 34px avatar), padding 9/14, chevron 9x17 at right 12 */
 .tnu-cell { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tnu-h-cell); padding: 9px var(--tnu-cell-px); text-align: left; text-decoration: none; color: inherit; position: relative; }
@@ -898,7 +897,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-ms--above > .tnu-ms__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; }
 
 /* ---------- SessionList (chat-list look: avatar, title + time, preview + badge) ---------- */
-.tnu-sess + .tnu-sess .tnu-sess__btn::before { content: ""; position: absolute; top: 0; left: 66px; right: 10px; height: 1px; background: var(--tg-separator); }
+.tnu-sess + .tnu-sess .tnu-sess__btn::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--tg-separator); }
 .tnu-sl { display: flex; flex-direction: column; min-height: 0; background: var(--tg-secondary-bg); color: var(--tg-text); }
 .tnu-sl__list { list-style: none; margin: 0; padding: 0 16px 12px; display: flex; flex-direction: column; gap: var(--tnu-gap); overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
 .tnu-sl__list > .tnu-sess:first-child, .tnu-sl__list > .tnu-sess:first-child .tnu-sess__btn { border-top-left-radius: var(--tnu-radius-cell); border-top-right-radius: var(--tnu-radius-cell); } .tnu-sl__list > .tnu-sess:last-child, .tnu-sl__list > .tnu-sess:last-child .tnu-sess__btn { border-bottom-left-radius: var(--tnu-radius-cell); border-bottom-right-radius: var(--tnu-radius-cell); }
