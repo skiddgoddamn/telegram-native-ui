@@ -23,7 +23,7 @@ describe('CSS gaps', () => {
   it('deck buttons use a neutral surface and text-safe colours, not raw red/green on the accent fill', () => {
     const r = rule('.tnu-deck__btn');
     expect(r).toContain('var(--tg-section-bg)');
-    expect(r).toContain('var(--tnu-destructive-text)');
+    expect(r).toContain('var(--tg-destructive)');
     expect(r).not.toContain('#ff3b30; }\n.tnu-deck__btn--skip');
   });
 });
