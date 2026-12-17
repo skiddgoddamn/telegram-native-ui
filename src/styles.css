@@ -1333,8 +1333,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__card--top[data-dir="right"] .tnu-deck__stamp--like, .tnu-deck__card--top[data-dir="left"] .tnu-deck__stamp--skip { opacity: var(--tnu-deck-p); }
 .tnu-deck__actions { display: flex; justify-content: center; gap: 28px; }
 .tnu-deck__btn { width: 56px; height: 56px; border-radius: 50%; }
-.tnu-deck__btn--like { color: #34c759; }
-.tnu-deck__btn--skip { color: #ff3b30; }
+.tnu-deck__btn.tnu-iconbtn--filled { background: var(--tg-section-bg); box-shadow: inset 0 0 0 1px var(--tg-separator), 0 4px 14px -6px color-mix(in srgb, #000 30%, transparent); }
+.tnu-deck__btn--like { color: var(--tnu-green); }
+.tnu-deck__btn--skip { color: var(--tnu-destructive-text); }
 @media (prefers-reduced-motion: reduce) {
   .tnu-deck__card--top { transform: translateX(var(--tnu-deck-x)); transition: none; }
   .tnu-deck__card--fly { transition: opacity .12s linear; }
@@ -1380,3 +1381,15 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-sidebar--rail .tnu-sidebar__user { justify-content: center; padding: 6px 0; } .tnu-sidebar--rail .tnu-sidebar__user-text { display: none; }
 /* A `fit` segmented control sizes each item to its own label (never below it), so a long label does not make every item as wide as the longest, and the row scrolls instead of squeezing labels over each other. */
 .tnu-seg--fit { grid-auto-columns: minmax(max-content, auto); }
+
+/* ---- Gaps: full-screen states, stacked buttons, stat grid spacing, form fields inside a Section ---- */
+/* Placeholder / EmptyState / ErrorState `fill`: take the free height of a flex column page and centre vertically. */
+.tnu-placeholder--fill { flex: 1 1 auto; justify-content: center; min-height: 60dvh; }
+/* Buttons stacked straight in a Section body keep a gap between them. */
+.tnu-section__body > .tnu-btn + .tnu-btn { margin-top: 8px; }
+/* A stat grid right under a range switch / a segmented control, tabs or chips is not flush against it. */
+.tnu-seg + .tnu-statgrid, .tnu-tabs + .tnu-statgrid, .tnu-chipgroup + .tnu-statgrid { margin-top: 12px; }
+/* Fields and chip groups placed straight in a Section get the Cell side inset (labels included); wheels get a side margin. */
+.tnu-section__body > :is(.tnu-field, .tnu-chipgroup) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
+.tnu-section__body > .tnu-wheels { margin-inline: var(--tnu-cell-px); }
+.tnu-section--padded > .tnu-section__body > .tnu-wheels { margin-inline: 0; }

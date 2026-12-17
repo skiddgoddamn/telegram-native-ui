@@ -1,0 +1,44 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { AppRoot, Button, ChipGroup, EmptyState, ErrorState, Input, Page, ProfileDeck, SegmentedControl, Section } from '../../src';
+import { StatCard, StatGrid } from '../../src/data';
+
+const meta = { title: 'Foundations/Soft variant gaps', parameters: { layout: 'fullscreen' } } satisfies Meta;
+export default meta;
+type S = StoryObj<typeof meta>;
+
+export const FullScreenStates: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page>
+    <EmptyState fill icon="search" title="Nobody here yet" description="Come back later." />
+  </Page></AppRoot>
+) };
+export const FullScreenError: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page>
+    <ErrorState fill title="Something went wrong" description="Check your connection." action={<Button>Retry</Button>} />
+  </Page></AppRoot>
+) };
+export const StackedButtonsAndFields: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page>
+    <Section header="Profile">
+      <Input label="Name" placeholder="Anna" />
+      <ChipGroup showLabel label="Interests" multiple value={['a'] as string[]} onChange={() => {}} options={[{ value: 'a', label: 'Hiking' }, { value: 'b', label: 'Jazz' }]} />
+      <Button>Save</Button>
+      <Button variant="tinted">Cancel</Button>
+    </Section>
+  </Page></AppRoot>
+) };
+export const StatsUnderRangeSwitch: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page>
+    <SegmentedControl label="Range" value={'7' as string} onChange={() => {}} options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} />
+    <StatGrid><StatCard label="Likes" value="128" /><StatCard label="Matches" value="12" /></StatGrid>
+  </Page></AppRoot>
+) };
+const items = [{ id: 'a', name: 'Anna' }, { id: 'b', name: 'Ben' }];
+export const DeckButtonsContrast: S = { render: () => (
+  <div style={{ display: 'grid', gap: 16 }}>
+    {(['light', 'dark'] as const).map((scheme) => (
+      <AppRoot key={scheme} variant="soft" scheme={scheme} syncBars={false} style={{ padding: 16, minHeight: 0 }}>
+        <ProfileDeck items={items} getKey={(i) => i.id} getLabel={(i) => i.name} renderCard={(i) => <div style={{ height: 120 }}>{i.name}</div>} onSwipe={() => {}} />
+      </AppRoot>
+    ))}
+  </div>
+) };
