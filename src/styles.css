@@ -836,7 +836,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 } .tnu-dropzone:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
 .tnu-dropzone--disabled { opacity: .5; cursor: default; } .tnu-dropzone__icon { color: var(--tnu-accent-text); } .tnu-dropzone__title { font-size: var(--tnu-fs-body); font-weight: 500; } .tnu-dropzone__hint { font-size: var(--tnu-fs-caption); color: var(--tnu-hint); }
 .tnu-chipgroup { display: flex; flex-wrap: wrap; gap: 8px; }
-.tnu-section--padded > .tnu-section__body > :not(.tnu-cell, .tnu-list, .tnu-seg, .tnu-progress, .tnu-table, .tnu-divider) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
+.tnu-section--padded > .tnu-section__body > :not(.tnu-cell, .tnu-list, .tnu-seg, .tnu-progress, .tnu-table, .tnu-divider, .tnu-btn, .tnu-filepick) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
 .tnu-chip2 { display: inline-flex; align-items: center; border-radius: var(--tnu-radius-pill); background: var(--tnu-fill); color: var(--tg-text); font-size: var(--tnu-fs-sub); overflow: hidden; }
 .tnu-chip2__icon { display: inline-grid; place-items: center; flex: none; line-height: 0; }
 .tnu-chip2__main { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; font: inherit; color: inherit; } button.tnu-chip2__main { cursor: pointer; }
@@ -1242,8 +1242,10 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__card--top[data-dir="right"] .tnu-deck__stamp--like, .tnu-deck__card--top[data-dir="left"] .tnu-deck__stamp--skip { opacity: var(--tnu-deck-p); }
 .tnu-deck__actions { display: flex; justify-content: center; gap: 28px; }
 .tnu-deck__btn { width: 56px; height: 56px; border-radius: 50%; }
-.tnu-deck__btn--like { color: var(--tnu-tone-green); }
-.tnu-deck__btn--skip { color: var(--tnu-tone-red); }
+.tnu-deck__btn.tnu-iconbtn--filled { background: var(--tg-section-bg); box-shadow: inset 0 0 0 1px var(--tg-separator), 0 4px 14px -6px color-mix(in srgb, #000 30%, transparent); }
+/* Mixed toward --tg-text (white in dark, near-black in light) so the glyph keeps >= 3:1 on the button surface whatever the host palette. */
+.tnu-deck__btn--like { color: color-mix(in srgb, var(--tnu-green) 60%, var(--tg-text)); }
+.tnu-deck__btn--skip { color: color-mix(in srgb, var(--tg-destructive) 50%, var(--tg-text)); }
 @media (prefers-reduced-motion: reduce) {
   .tnu-deck__card--top { transform: translateX(var(--tnu-deck-x)); transition: none; }
   .tnu-deck__card--fly { transition: opacity var(--tnu-dur-fast) linear; }
@@ -1311,3 +1313,29 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-backdrop { backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
 .tnu-root[data-glass="off"] .tnu-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .tnu-placeholder__action .tnu-btn { font-size: var(--tnu-fs-sub); }
+
+/* ---- Gaps: full-screen states, stacked buttons, stat grid spacing, form fields inside a Section ---- */
+/* Placeholder / EmptyState / ErrorState `fill`: take the free height of a flex column page and centre vertically. */
+.tnu-placeholder--fill { flex: 1 1 auto; justify-content: center; min-height: 60dvh; }
+/* Buttons stacked straight in a Section body keep a gap between them. */
+.tnu-section__body > .tnu-btn + .tnu-btn { margin-top: 8px; }
+/* A stat grid right under a range switch / a segmented control, tabs or chips is not flush against it. */
+.tnu-seg + .tnu-statgrid, .tnu-tabs + .tnu-statgrid, .tnu-chipgroup + .tnu-statgrid { margin-top: 12px; }
+/* Fields and chip groups placed straight in a Section get the Cell side inset (labels included); wheels get a side margin. */
+.tnu-section__body > :is(.tnu-field, .tnu-chipgroup) { box-sizing: border-box; padding: 10px var(--tnu-cell-px); }
+.tnu-section__body > .tnu-wheels { margin-inline: var(--tnu-cell-px); }
+.tnu-section--padded > .tnu-section__body > .tnu-wheels { margin-inline: 0; }
+
+/* ---- Gaps round 2 ---- */
+/* Buttons (and file-pick buttons) in a padded Section: side inset and a gap between them by margin, since padding on the button itself would only shrink its label. */
+.tnu-section--padded > .tnu-section__body > :is(.tnu-btn, .tnu-filepick) { margin: 4px var(--tnu-cell-px); }
+.tnu-section--padded > .tnu-section__body > .tnu-filepick { display: flex; }
+.tnu-section--padded > .tnu-section__body > .tnu-filepick > .tnu-btn { width: 100%; }
+/* `stretched` there must fill the inset width, not 100% + margin (which overflows the right edge). */
+.tnu-section--padded > .tnu-section__body > :is(.tnu-btn--stretched, .tnu-filepick--stretched) { width: auto; align-self: stretch; }
+/* A button rendered as a link never underlines its label. */
+.tnu-btn { text-decoration: none; }
+/* FilePicker `stretched`. */
+.tnu-filepick--stretched { display: flex; width: 100%; } .tnu-filepick--stretched > .tnu-btn { flex: 1; }
+/* PhotoGridEditor with no photos: the lone add tile spans the whole row instead of leaving two empty thirds. */
+.tnu-pgrid__add--solo { grid-column: 1 / -1; aspect-ratio: 3 / 2; }

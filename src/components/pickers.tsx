@@ -16,7 +16,7 @@ export interface FilePickerProps {
   /** Called for each rejected file (wrong type, too big, or more than one file when not `multiple`). */ onReject?: (file: File, reason: FileRejectReason) => void;
   /** `button` (default) is an upload button; `dropzone` is a large drag-and-drop target that also opens the picker on click, Enter and Space. */ variant?: 'button' | 'dropzone';
   /** Button text or dropzone title. */ children?: ReactNode; /** Dropzone helper line, e.g. "PNG or PDF, up to 10 MB". */ hint?: ReactNode;
-  /** Button look when `variant="button"`. */ buttonVariant?: ButtonProps['variant']; icon?: IconLike; className?: string; name?: string;
+  /** Button look when `variant="button"`. */ buttonVariant?: ButtonProps['variant']; /** Full-width button (`variant="button"`). */ stretched?: boolean; icon?: IconLike; className?: string; name?: string;
 }
 function accepts(file: File, accept?: string) {
   if (!accept) return true;
@@ -24,7 +24,7 @@ function accepts(file: File, accept?: string) {
   return accept.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).some((t) => (t.startsWith('.') ? name.endsWith(t) : t.endsWith('/*') ? type.startsWith(t.slice(0, -1)) : type === t));
 }
 /** File chooser: a button or a drag-and-drop zone around a hidden native `<input type="file">`. */
-export function FilePicker({ onFiles, accept, multiple, capture, disabled, maxSize, onReject, variant = 'button', children, hint, buttonVariant = 'tinted', icon = 'paperclip', className, name }: FilePickerProps) {
+export function FilePicker({ onFiles, accept, multiple, capture, disabled, maxSize, onReject, variant = 'button', children, hint, buttonVariant = 'tinted', stretched, icon = 'paperclip', className, name }: FilePickerProps) {
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const id = useId();
@@ -41,7 +41,7 @@ export function FilePicker({ onFiles, accept, multiple, capture, disabled, maxSi
   };
   const open = () => { if (!disabled) input.current?.click(); };
   const field = <input ref={input} id={id} type="file" name={name} accept={accept} capture={capture} multiple={multiple} disabled={disabled} hidden tabIndex={-1} onChange={(e) => { take(e.target.files); e.target.value = ''; }} />;
-  if (variant === 'button') return <span className={cx('tnu-filepick', className)}>{field}<Button variant={buttonVariant} disabled={disabled} before={renderIcon(icon, 20)} onClick={open}>{children ?? 'Choose file'}</Button></span>;
+  if (variant === 'button') return <span className={cx('tnu-filepick', stretched && 'tnu-filepick--stretched', className)}>{field}<Button variant={buttonVariant} stretched={stretched} disabled={disabled} before={renderIcon(icon, 20)} onClick={open}>{children ?? 'Choose file'}</Button></span>;
   return (
     <div className={cx('tnu-dropzone', drag && 'tnu-dropzone--drag', disabled && 'tnu-dropzone--disabled', className)} role="button" tabIndex={disabled ? -1 : 0} aria-disabled={disabled || undefined}
       onClick={open} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
@@ -175,22 +175,25 @@ function Wheel({ label, items, index, onIndex }: { label: string; items: string[
 }
 export interface DateWheelsProps {
   /** ISO date `YYYY-MM-DD`. */ value: string; onChange: (value: string) => void;
-  /** Accessible name of the group. */ label?: string; locale?: string; minYear?: number; maxYear?: number; className?: string;
+  /** Accessible name of the group (also the visible caption with `showLabel`). */ label?: string; /** Show `label` as a visible field caption above the wheels. */ showLabel?: boolean; locale?: string; minYear?: number; maxYear?: number; className?: string;
   /** Accessible names of the three columns. */ labels?: { month?: string; day?: string; year?: string };
 }
 /** iOS-style date wheels: month, day and year columns with a highlight band. Scroll or use Up/Down on a focused column; the day clamps to the month length. */
-export function DateWheels({ value, onChange, label = 'Date', locale, minYear, maxYear, className, labels }: DateWheelsProps) {
+export function DateWheels({ value, onChange, label = 'Date', showLabel, locale, minYear, maxYear, className, labels }: DateWheelsProps) {
+  const labelId = useId();
   const [now] = useState(() => new Date().getFullYear());
   const [y0 = now, m0 = 1, d0 = 1] = value.split('-').map(Number);
   const lo = minYear ?? Math.min(y0, now - 100), hi = maxYear ?? Math.max(y0, now + 20);
   const dim = new Date(y0, m0, 0).getDate();
   const months = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(2000, i, 1)));
   const emit = (y: number, m: number, d: number) => { const n = new Date(y, m, 0).getDate(); onChange(`${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(Math.min(d, n)).padStart(2, '0')}`); };
-  return (
-    <div className={cx('tnu-wheels', className)} role="group" aria-label={label}>
+  const wheels = (
+    <div className={cx('tnu-wheels', className)} role="group" aria-label={showLabel ? undefined : label} aria-labelledby={showLabel ? labelId : undefined}>
       <Wheel label={labels?.month ?? 'Month'} items={months} index={m0 - 1} onIndex={(i) => emit(y0, i + 1, d0)} />
       <Wheel label={labels?.day ?? 'Day'} items={Array.from({ length: dim }, (_, i) => String(i + 1))} index={Math.min(d0, dim) - 1} onIndex={(i) => emit(y0, m0, i + 1)} />
       <Wheel label={labels?.year ?? 'Year'} items={Array.from({ length: hi - lo + 1 }, (_, i) => String(lo + i))} index={y0 - lo} onIndex={(i) => emit(lo + i, m0, d0)} />
     </div>
   );
+  if (!showLabel) return wheels;
+  return <div className="tnu-field"><span className="tnu-field__label" id={labelId}>{label}</span>{wheels}</div>;
 }

@@ -1,5 +1,23 @@
 # telegram-native-ui
 
+## 0.54.1
+
+### Patch Changes
+
+- 47fb416: Fix `Button stretched` / `FilePicker stretched` overflowing the right edge inside `Section padded` (width is now the inset width), and raise the ProfileDeck skip/like icon contrast (>= 3:1 in light and dark, default and soft).
+
+## 0.54.0
+
+### Minor Changes
+
+- c868f72: Section `padded` now insets Buttons and FilePicker buttons by margin (side inset plus a gap between them) instead of padding the button itself. `FilePicker` gets `stretched`. `Button as="a"` no longer underlines its label. `DateWheels` gets `showLabel` (visible caption). `PhotoGridEditor` with no photos shows a full-row add tile.
+
+## 0.53.0
+
+### Minor Changes
+
+- b802f31: Placeholder, EmptyState and ErrorState get a `fill` prop (vertically centred full-screen state). Buttons stacked in a Section keep an 8px gap. ProfileDeck action buttons sit on a neutral surface with theme-safe icon colours (skip icon contrast over 3:1 in light and dark). StatGrid no longer touches the element above it. Fields and chip groups placed straight in a Section get the Cell side inset, labels included.
+
 ## 0.52.2
 
 ### Patch Changes

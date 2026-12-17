@@ -278,7 +278,7 @@ export function PhotoGridEditor({ photos, max = 6, min = 1, onAdd, onRemove, onR
       {photos.length < max && (
         <>
           <input ref={input} type="file" accept={accept} multiple hidden tabIndex={-1} onChange={(e) => { take(e.target.files); e.target.value = ''; }} />
-          <button type="button" className="tnu-pgrid__cell tnu-pgrid__add" aria-label={L.add} onClick={() => input.current?.click()}><Icon name="plus" size={28} /></button>
+          <button type="button" className={cx('tnu-pgrid__cell', 'tnu-pgrid__add', photos.length === 0 && 'tnu-pgrid__add--solo')} aria-label={L.add} onClick={() => input.current?.click()}><Icon name="plus" size={28} /></button>
         </>
       )}
     </div>
