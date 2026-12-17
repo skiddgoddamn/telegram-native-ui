@@ -2,7 +2,7 @@
 
 Decisions applied (user): (1) reference = live Telegram clients + exact TGUI metrics; (2) ONE iOS-like look everywhere, no `data-platform` branching in styles, system font stack; (3) cabinet = Telegram Desktop/Web A density via token VALUES only, colors from themeParams/color-mix, no hex palette; (4) release 0.53.0 minor, old variants kept as deprecated aliases.
 
-Sources: TGUI = `@telegram-apps/telegram-ui` 2.1.13, original module.css via its source map, full citations in the scratch dump `scratchpad/tgui-metrics.md` (file + selector for each number; excerpt copied below). "client" = Telegram live client. HONEST LIMIT: I had no access to a live Telegram client or its screenshots in this session. Every `client` value for Desktop/Web A below is from knowledge of the tdesktop/Web A sources and is marked (unverified); they need a confirmation against screenshots from the user (DECISIONS #3, #4).
+Sources: TGUI = `@telegram-apps/telegram-ui` 2.1.13, original module.css via its source map, full citations in the scratch dump `scratchpad/tgui-metrics.md` (file + selector for each number; excerpt copied below). "client" = Telegram live client. UPDATE 2026-12-17: cabinet column is now VERIFIED against live Web A (see `webA-metrics.md`, raw vars `webA/css-vars.json`). All 15 DECISIONS taken as recommended (R). Notable corrections vs the draft: Web A body is 16/24 (not 14), row title 16, subtitle 14, menu 14/500, no 600 weight, single-line row 52, input 48, buttons are pills, radii are superellipse (visual equivalents used), font is Roboto.
 
 Machine-readable draft: `src/tokens.css` (not wired to components).
 
@@ -55,3 +55,8 @@ No new hex. Surfaces: existing `--tg-*` (+ BotFather fallbacks in `.tnu-root` fo
 ## TGUI excerpt (iOS column, reference)
 
 Cell 46px single-line (pad 12, lh 22, gap 16, px 16); Section body r12, header `16px 16px 8px` caption caps; Button s36/m42/l50, r8 (m iOS 12, s 20), pad m `8 14`; FormInput body r12; Chip r10 pad `8 12`; Card r20 pad (shadow `0 32 64 .04`); Modal top r16 max-h 96% grabber 36x4; Tabbar item `8 12 4`, label Caption2 w600; Placeholder pad 32 gap 24; Switch 52x32 r16 thumb 28; type scale above. Full table: scratch `tgui-metrics.md`.
+
+
+## Cabinet column, verified values (Web A, 2026-12-17)
+
+radius ctl 16 / btn pill / cell 16 / card 24 / sheet 28 / chip 12; heights ctl 28/40/48, cell 52; cell pad 16/14/gap 16; type body 16/24, sub 14/20, caption 13/16, title3 20/30; weight strong 500; shadow-1 `0 1px 4px 5%`, shadow-2 `0 4px 20px -4px 16%`, shadow-3 `0 4px 8px 2px`; durations 100/150/300ms; press opacity 1 (hover wash text-secondary 8%, active 16%). Section header is 14/20/500 secondary sentence case (so DECISIONS #2 "caps 13 on cabinet" is superseded by the measured style for cabinet). Fallback palette (the one hex block, DECISIONS #3 B): bg #fff/#212121, secondary #f4f4f5/#0f0f0f, text #000/#fff, hint #707579/#aaa, accent #3390ec/#8774e1, destructive #e53935, border #dadce0/#303030.
