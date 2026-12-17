@@ -19,6 +19,12 @@
   /* overlays (Web A, docs/unify/webA/overlays.md): menu r16, modal, toast, pop-in 150ms scale .85 -> 1 */
   --tnu-radius-menu: 16px; --tnu-radius-modal: var(--tnu-radius-sheet); --tnu-glass-a-toast: 80%; --tnu-toast-pad: 15px;
   --tnu-dur-menu: 150ms; --tnu-dur-menu-out: 200ms; --tnu-menu-scale: .85; --tnu-modal-shift: 16px; --tnu-dim: .4;
+  /* lists + money (Web A): thin hairline divider, balance, gradients (blue/teal, no purple) */
+  --tnu-hair-w: .5px; --tnu-hairline-a: 20%; --tnu-hairline: color-mix(in srgb, var(--tg-text) var(--tnu-hairline-a), var(--tg-section-bg));
+  --tnu-balance-fs: 46px; --tnu-balance-w: 700;
+  --tnu-stars-gradient: linear-gradient(90deg, #ffaa00 0%, #ffcd3a 100%);
+  --tnu-premium-gradient: linear-gradient(84deg, #2a9ef1 -5%, #3390ec 50%, #28c9b7 110%);
+  --tnu-stars-btn: #ffb727; --tnu-wave-dur: 2s; --tnu-wave-ease: cubic-bezier(.4, 0, .6, 1);
   /* space */
   --tnu-space-1: 4px; --tnu-space-2: 8px; --tnu-space-3: 12px; --tnu-space-4: 16px; --tnu-space-5: 20px; --tnu-space-6: 24px;
   /* radius */
@@ -75,9 +81,9 @@
   --tnu-ease-menu: var(--tnu-ease); --tnu-shadow-card: var(--tnu-shadow-1); --tnu-shadow-pop: var(--tnu-shadow-2); --tnu-font-size: var(--tnu-fs-body);
 }
 @media (prefers-color-scheme: dark) {
-  .tnu-root:not([data-scheme="light"]) { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 52%, #000); --tnu-bubble-out-text: #fff; --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-glass-a: 78%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .12; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+  .tnu-root:not([data-scheme="light"]) { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 52%, #000); --tnu-bubble-out-text: #fff; --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-hairline-a: 14%; --tnu-glass-a: 78%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .12; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 }
-.tnu-root[data-scheme="dark"] { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 52%, #000); --tnu-bubble-out-text: #fff; --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-glass-a: 78%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .12; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+.tnu-root[data-scheme="dark"] { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 52%, #000); --tnu-bubble-out-text: #fff; --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-hairline-a: 14%; --tnu-glass-a: 78%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .12; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #3390ec; --tg-button: #3390ec; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #3390ec; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 /* cabinet = Telegram Web A look. Values only. VERIFIED against live Web A 2026-12-17: docs/unify/webA-metrics.md.
  * Web A draws corners with corner-shape: superellipse(2), so radii below are the visual equivalent in plain border-radius. */
 .tnu-root[data-appearance="cabinet"] {
@@ -90,12 +96,12 @@
   --tnu-radius-modal: 32px;   /* modal dialog (Web A 2rem) */
   --tnu-dim: .25;             /* Web A backdrop rgba(0,0,0,.25) */
   --tnu-radius-chip: 12px;    /* MenuItem.compact .75rem */
-  --tnu-h-ctl-s: 28px; --tnu-h-ctl-m: 40px; --tnu-h-ctl-l: 48px; --tnu-h-cell: 52px; --tnu-h-cell-icon: 52px; --tnu-tap: 32px;
+  --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 40px; --tnu-h-ctl-l: 48px; --tnu-h-cell: 52px; --tnu-h-cell-icon: 52px; --tnu-tap: 32px;
   --tnu-cell-px: 16px; --tnu-cell-py: 14px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   --tnu-fs-caption2: 11px; --tnu-lh-caption2: 14px; --tnu-fs-caption: 13px; --tnu-lh-caption: 16px;
   --tnu-fs-sub: 14px; --tnu-lh-sub: 20px; --tnu-fs-body: 16px; --tnu-lh-body: 24px;
   --tnu-fs-title3: 20px; --tnu-lh-title3: 30px; --tnu-fs-title2: 24px; --tnu-lh-title2: 30px; --tnu-fs-title1: 28px; --tnu-lh-title1: 34px;
-  --tnu-w-strong: 500; --tnu-gap: 0px; --tnu-header-transform: none; --tnu-header-fs: var(--tnu-fs-sub); --tnu-header-ls: 0;
+  --tnu-balance-fs: 28px; --tnu-balance-w: 500; --tnu-w-strong: 500; --tnu-gap: 0px; --tnu-header-transform: none; --tnu-header-fs: var(--tnu-fs-sub); --tnu-header-ls: 0;
   --tnu-shadow-1: 0 1px 4px 0 color-mix(in srgb, #000 5%, transparent);
   --tnu-shadow-2: 0 4px 20px -4px color-mix(in srgb, #000 16%, transparent);
   --tnu-shadow-3: 0 4px 8px 2px color-mix(in srgb, #727272 25%, transparent);
