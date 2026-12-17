@@ -1334,8 +1334,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__actions { display: flex; justify-content: center; gap: 28px; }
 .tnu-deck__btn { width: 56px; height: 56px; border-radius: 50%; }
 .tnu-deck__btn.tnu-iconbtn--filled { background: var(--tg-section-bg); box-shadow: inset 0 0 0 1px var(--tg-separator), 0 4px 14px -6px color-mix(in srgb, #000 30%, transparent); }
-.tnu-deck__btn--like { color: var(--tnu-green); }
-.tnu-deck__btn--skip { color: var(--tnu-destructive-text); }
+/* Mixed toward --tg-text (white in dark, near-black in light) so the glyph keeps >= 3:1 on the button surface whatever the host palette. */
+.tnu-deck__btn--like { color: color-mix(in srgb, var(--tnu-green) 60%, var(--tg-text)); }
+.tnu-deck__btn--skip { color: color-mix(in srgb, var(--tg-destructive) 50%, var(--tg-text)); }
 @media (prefers-reduced-motion: reduce) {
   .tnu-deck__card--top { transform: translateX(var(--tnu-deck-x)); transition: none; }
   .tnu-deck__card--fly { transition: opacity .12s linear; }
@@ -1399,6 +1400,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-section--padded > .tnu-section__body > :is(.tnu-btn, .tnu-filepick) { margin: 4px var(--tnu-cell-px); }
 .tnu-section--padded > .tnu-section__body > .tnu-filepick { display: flex; }
 .tnu-section--padded > .tnu-section__body > .tnu-filepick > .tnu-btn { width: 100%; }
+/* `stretched` there must fill the inset width, not 100% + margin (which overflows the right edge). */
+.tnu-section--padded > .tnu-section__body > :is(.tnu-btn--stretched, .tnu-filepick--stretched) { width: auto; align-self: stretch; }
 /* A button rendered as a link never underlines its label. */
 .tnu-btn { text-decoration: none; }
 /* FilePicker `stretched`. */
