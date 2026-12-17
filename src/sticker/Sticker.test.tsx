@@ -1,0 +1,22 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import { Sticker } from './Sticker';
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Sticker fallback', () => {
+  it('keeps the fallback and reports error when the download fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 }));
+    render(<Sticker src="/missing.json" label="house" fallback={<span>H</span>} />);
+    expect(screen.getByText('H')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('img', { name: 'house' })).toHaveAttribute('data-state', 'error'));
+    expect(screen.getByText('H')).toBeInTheDocument();
+  });
+  it('passes a timeout signal so a stalled download falls back', async () => {
+    const f = vi.fn().mockResolvedValue({ ok: false, status: 500 });
+    vi.stubGlobal('fetch', f);
+    render(<Sticker src="/slow.json" fallback={<span>H</span>} />);
+    await waitFor(() => expect(f).toHaveBeenCalled());
+    expect(f.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+});

@@ -7,7 +7,7 @@ export interface StickerProps {
   /** URL of a `.tgs` or Lottie `.json`, or an already-parsed animation object. */
   src: string | Record<string, unknown>;
   size?: StickerSize; loop?: boolean; autoplay?: boolean; label?: string;
-  /** Rendered while loading, on error, and under prefers-reduced-motion with no first frame. */
+  /** Rendered while loading and on error (a blocked or truncated download times out after 10 s); sized to the sticker box. */
   fallback?: ReactNode; className?: string;
 }
 
@@ -15,7 +15,7 @@ type Player = { destroy(): void; play(): void; pause(): void; goToAndStop(v: num
 const cache = new Map<string, Promise<Record<string, unknown>>>();
 const load = (src: string) => {
   let p = cache.get(src);
-  if (!p) { p = fetch(src).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeLottie); p.catch(() => cache.delete(src)); cache.set(src, p); }
+  if (!p) { p = fetch(src, { signal: AbortSignal.timeout?.(10_000) }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeLottie); p.catch(() => cache.delete(src)); cache.set(src, p); }
   return p;
 };
 
