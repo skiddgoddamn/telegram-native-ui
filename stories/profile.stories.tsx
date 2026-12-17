@@ -56,3 +56,4 @@ function LocationDemo() {
 }
 export const LocationRequest: S = { render: () => { mockTelegramEnv({ version: '8.0', location: { granted: true, data: { latitude: 55.75, longitude: 37.62 } } }); return <LocationDemo />; } };
 export const Grid: S = { render: () => <div style={{ width: 360 }}><CardGrid>{people.map((p) => <div key={p.id}>{card(p)}</div>)}</CardGrid></div> };
+export const DeckSwipeOnly: S = { render: () => <div style={{ width: 340 }}><ProfileDeck swipeOnly items={people} getKey={(p) => p.id} renderCard={card} onSwipe={() => {}} empty={<span>No more profiles nearby</span>} /></div> };

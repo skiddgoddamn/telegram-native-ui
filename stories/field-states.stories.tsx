@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Cell, Page, Checkbox, Chip, Input, ListboxSelect, Section, Select, SearchBar, ToggleChip } from '../src';
+import { AppRoot, Button, Cell, Page, Checkbox, Chip, Input, ListboxSelect, Section, Select, SearchBar, ToggleChip } from '../src';
 
 const meta: Meta = { title: 'Patterns/Field states', parameters: { layout: 'padded' } };
 export default meta;
@@ -53,4 +53,21 @@ export const InputInSection: StoryObj = {
 };
 export const PageFlush: StoryObj = {
   render: () => <Page flush><div style={{ height: 160, background: 'var(--tnu-fill)' }}>Full-bleed first block starts at y=0</div><Section header="Profile"><Cell>Name</Cell></Section></Page>,
+};
+/** Regression: a host class on a `plain` ListboxSelect trigger (padding, border) must survive the kit button reset, and a hostile global `button { padding: 0 }` must not strip the default trigger's inner padding. */
+export const SelectTriggerPadding: StoryObj = {
+  render: () => {
+    const opts = [{ value: 'a', label: 'Site' }, { value: 'b', label: 'Other' }];
+    return (
+      <div style={{ display: 'grid', gap: 12, maxWidth: 360 }}>
+        <style>{'.host-select { width: 100%; padding: 11px 16px; border: 1px solid #ccc; border-radius: 12px; background: #fff; color: #111; } button { padding: 0; }'}</style>
+        <div data-testid="default"><ListboxSelect label="Default" value="a" onChange={() => {}} options={opts} /></div>
+        <div data-testid="plain"><ListboxSelect plain triggerClassName="host-select" label="Plain" value="a" onChange={() => {}} options={opts} /></div>
+        <AppRoot appearance="cabinet">
+          <div data-testid="cabinet-default"><ListboxSelect label="Cabinet" value="a" onChange={() => {}} options={opts} /></div>
+          <div data-testid="cabinet-plain"><ListboxSelect plain triggerClassName="host-select" label="Cabinet plain" value="a" onChange={() => {}} options={opts} /></div>
+        </AppRoot>
+      </div>
+    );
+  },
 };

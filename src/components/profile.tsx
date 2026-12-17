@@ -96,10 +96,11 @@ export interface ProfileDeckProps<T> {
   /** Called once the last card has flown away. */ onEmpty?: () => void; empty?: ReactNode;
   /** Drag distance in px that commits a swipe. Default 96. */ threshold?: number;
   likeLabel?: string; skipLabel?: string; label?: string; className?: string;
+  /** Swipe (and arrow keys) only: the like and skip buttons stay in the DOM, focusable, as visually hidden screen-reader actions, and take no space below the stack. Default false. */ swipeOnly?: boolean;
 }
 const FLY_MS = 220;
 /** Stack of swipeable cards (top + next visible): drag right to like, left to skip; buttons and arrow keys do the same. */
-export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className }: ProfileDeckProps<T>) {
+export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false }: ProfileDeckProps<T>) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const left = items.filter((it) => !done.has(getKey(it)));
   const top = left[0]; const next = left[1];
@@ -163,7 +164,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   if (top === undefined) return <div className={cx('tnu-deck', 'tnu-deck--empty', className)}>{empty}</div>;
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the deck itself takes arrow keys (like/skip); the buttons below are the pointer/AT path
-    <div className={cx('tnu-deck', className)} role="group" aria-label={label} tabIndex={0} onKeyDown={key}>
+    <div className={cx('tnu-deck', swipeOnly && 'tnu-deck--swipe-only', className)} role="group" aria-label={label} aria-keyshortcuts="ArrowLeft ArrowRight" tabIndex={0} onKeyDown={key}>
       <div className="tnu-deck__stack">
         {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{renderCard(next)}</div>}
         <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={getLabel ? getLabel(top) : `Profile ${items.length - left.length + 1} of ${items.length}`}
