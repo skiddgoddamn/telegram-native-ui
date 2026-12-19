@@ -64,3 +64,50 @@ export function throwStep(x: number, v: number, dir: -1 | 1, dt: number): { x: n
 
 /** True when the movement and duration of a pointer gesture make it a tap. */
 export const isTap = (dist: number, ms: number) => dist < TAP_SLOP && ms < TAP_MS;
+
+/* ---------- Page curl ----------
+ * Geometry of a page folded by pulling corner C to point P (the approach of StPageFlip by Nodlik, MIT, https://github.com/Nodlik/StPageFlip,
+ * reduced to a flat fold): the fold line is the perpendicular bisector of C→P; the part of the page on C's side of it is flipped over
+ * (reflected across the fold line), the rest stays. Everything is expressed as clip-path polygons and one 2D matrix, so the browser only
+ * composites transforms and clips. */
+export type Pt = { x: number; y: number };
+export interface Curl {
+  /** Page part that stays (clip-path polygon, page coords). */ front: Pt[];
+  /** Page part that is folded over (clip-path polygon, page coords; the flap shows it through `matrix`). */ flap: Pt[];
+  /** Reflection across the fold line as CSS matrix(a, b, c, d, e, f) with transform-origin 0 0. */ matrix: [number, number, number, number, number, number];
+  /** Midpoint of C→P (on the fold line) and the fold line angle in degrees (direction of the line, for shadow bands). */ mid: Pt; angle: number;
+  /** Unit normal of the fold pointing from the folded side to the kept side. */ n: Pt;
+}
+/** Sutherland-Hodgman: keep the part of `poly` where (X - m)·n >= 0 (sign 1) or <= 0 (sign -1). */
+export function clipHalf(poly: Pt[], m: Pt, n: Pt, sign: 1 | -1): Pt[] {
+  const f = (p: Pt) => sign * ((p.x - m.x) * n.x + (p.y - m.y) * n.y);
+  const out: Pt[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!, b = poly[(i + 1) % poly.length]!;
+    const fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a);
+    if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); }
+  }
+  return out;
+}
+/** Fold of a w×h page whose corner (cx, cy) is pulled to (px, py); null when the corner has not moved. */
+export function curlGeometry(w: number, h: number, c: Pt, p: Pt): Curl | null {
+  const dx = p.x - c.x, dy = p.y - c.y, len = Math.hypot(dx, dy);
+  if (len < 0.5) return null;
+  const n = { x: dx / len, y: dy / len };
+  const mid = { x: (c.x + p.x) / 2, y: (c.y + p.y) / 2 };
+  const rect = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
+  /* Reflection across the line through `mid` with normal n: X' = X - 2((X - mid)·n) n. */
+  const a = 1 - 2 * n.x * n.x, b = -2 * n.x * n.y, d = 1 - 2 * n.y * n.y;
+  const k = 2 * (mid.x * n.x + mid.y * n.y);
+  return { front: clipHalf(rect, mid, n, 1), flap: clipHalf(rect, mid, n, -1), matrix: [a, b, b, d, k * n.x, k * n.y], mid, angle: Math.atan2(n.x, -n.y) * 180 / Math.PI, n };
+}
+/** Point the grabbed corner is pulled to for a horizontal drag `x` (sign = direction) and a vertical finger offset `y`:
+ * the corner also lifts a little as it travels, so the fold slants like a real page. */
+export function curlTarget(w: number, h: number, x: number, y: number, top: boolean): { c: Pt; p: Pt } {
+  const c = { x: x < 0 ? w : 0, y: top ? 0 : h };
+  const lift = Math.min(Math.abs(x) * 0.18, h * 0.22) * (top ? 1 : -1);
+  const vy = clamp(y * 0.5, -h * 0.3, h * 0.3);
+  return { c, p: { x: c.x + x, y: c.y + lift + vy } };
+}
+export const polygon = (pts: Pt[]) => pts.length < 3 ? 'polygon(0 0, 0 0, 0 0)' : `polygon(${pts.map((q) => `${q.x.toFixed(1)}px ${q.y.toFixed(1)}px`).join(', ')})`;

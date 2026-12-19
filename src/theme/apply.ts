@@ -114,7 +114,10 @@ export function applyBarColors(app: TelegramWebApp, colors: { header?: string; b
   const h = colors.header && toHexColor(colors.header);
   const b = colors.background && toHexColor(colors.background);
   const bt = colors.bottom && toHexColor(colors.bottom);
-  try { if (h) app.setHeaderColor?.(h); if (b) app.setBackgroundColor?.(b); if (bt) app.setBottomBarColor?.(bt); } catch { /* old client */ }
+  const at = (v: string) => { try { return typeof app.isVersionAtLeast !== 'function' || app.isVersionAtLeast(v); } catch { return false; } };
+  try { if (h && at('6.1')) app.setHeaderColor?.(h); if (b && at('6.1')) app.setBackgroundColor?.(b); if (bt && at('7.10')) app.setBottomBarColor?.(bt); } catch { /* old client */ }
+  /* The rubber-band overscroll area shows html/body, not .tnu-root: paint them the background bar color so it is never browser white. */
+  if (b && typeof document !== 'undefined') { document.documentElement.style.backgroundColor = b; if (document.body) document.body.style.backgroundColor = b; }
 }
 
 /** Dev aid: WCAG warnings for theme combos below 4.5:1. */
