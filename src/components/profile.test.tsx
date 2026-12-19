@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { useState } from 'react';
-import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CellSkeleton, CardSkeleton, SkeletonList, Skeleton, Section, sheenPlacement } from '../index';
+import { AppRoot, IconButton, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CellSkeleton, CardSkeleton, SkeletonList, Skeleton, Section, sheenPlacement } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 const P = (n: number) => Array.from({ length: n }, (_, i) => ({ src: `data:image/gif;base64,${i}`, alt: `p${i}` }));
@@ -434,5 +434,38 @@ describe('skeletons 0.58', () => {
     expect(r.container.querySelector('.tnu-skeleton')!.getAttribute('style')).toContain('--tnu-sk-delay: 300ms');
     expect((r.container.querySelector('.tnu-profile--sk') as HTMLElement).style.getPropertyValue('--tnu-sk-delay')).toBe('0ms');
     expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-skeleton \{ animation: tnu-sk-in [^}]*var\(--tnu-sk-delay, 150ms\)/);
+  });
+});
+
+describe('ProfileCard compact + IconButton glass badge', () => {
+  it('compact: one 1:1 photo, no carousel nav, badge in the title line, overlay top-right, no chips', () => {
+    const { container } = W(<ProfileCard variant="compact" photos={P(3)} name="Anastasia-Very-Long-Name" age={24} subtitle="Moscow, 2 km" chips={['Jazz']} highlights="x" badge={<span>new</span>} overlay={<button type="button">like</button>} />);
+    expect(container.querySelector('.tnu-profile--compact')).not.toBeNull();
+    expect(container.querySelectorAll('img')).toHaveLength(1);
+    expect(container.querySelector('.tnu-carousel__bar')).toBeNull();
+    expect(container.querySelector('.tnu-profile__title .tnu-profile__tbadge')?.textContent).toBe('new');
+    expect(container.querySelector('.tnu-profile__overlay button')).not.toBeNull();
+    expect(container.querySelector('.tnu-chip')).toBeNull();
+    expect(container.querySelector('.tnu-profile__hl')).toBeNull();
+  });
+  it('compact css: fixed info height, ellipsis on name and subtitle', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.tnu-profile--compact \.tnu-profile__info \{[^}]*height: var\(--tnu-profile-compact-info-h/);
+    expect(css).toMatch(/\.tnu-profile__name \{[^}]*text-overflow: ellipsis/);
+    expect(css).toMatch(/\.tnu-profile--compact \.tnu-profile__sub \{[^}]*text-overflow: ellipsis/);
+  });
+});
+
+describe('IconButton badge', () => {
+  it('glass variant with a count badge, capped and in the accessible name', () => {
+    const { container, rerender } = W(<IconButton variant="glass" icon="filter" label="Filters" badge={3} />);
+    const b = screen.getByRole('button', { name: 'Filters (3)' });
+    expect(b.className).toContain('tnu-iconbtn--glass');
+    expect(container.querySelector('.tnu-iconbtn__badge')?.textContent).toBe('3');
+    rerender(<AppRoot><IconButton variant="glass" icon="filter" label="Filters" badge={120} /></AppRoot>);
+    expect(container.querySelector('.tnu-iconbtn__badge')?.textContent).toBe('99+');
+    rerender(<AppRoot><IconButton variant="glass" icon="filter" label="Filters" badge={0} /></AppRoot>);
+    expect(container.querySelector('.tnu-iconbtn__badge')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy();
   });
 });

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CardSkeleton, SkeletonList, Section, List, Cell, Avatar, type GridPhoto } from '../src';
+import { Button, IconButton, Tabs, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CardSkeleton, SkeletonList, Section, List, Cell, Avatar, type GridPhoto } from '../src';
 import { mockTelegramEnv, useLocation } from '../src/hooks';
 import { expect, waitFor, fireEvent } from 'storybook/test';
 
@@ -161,3 +161,7 @@ export const TabBarAnimatedIcons: S = {
     { value: 'me', label: 'Profile', icon: 'user' },
   ]} /></Page>; },
 };
+
+/* Compact grid tiles (People screen) and the glass filter button next to glass Tabs. */
+export const GridCompact: S = { render: () => <div style={{ width: 'min(360px, calc(100vw - 32px))' }}><CardGrid minItemWidth={150}>{people.map((p, i) => <ProfileCard key={p.id} variant="compact" photos={[{ src: svg(p.bg, p.name), alt: p.name }]} name={i === 1 ? 'Александра-Константинова' : p.name} age={p.age} subtitle={`${p.city}, очень длинная строка с расстоянием и интересами`} badge={i % 2 ? <span style={{ background: '#3390ec', color: '#fff', borderRadius: 999, padding: '1px 6px', fontSize: 11 }}>new</span> : undefined} overlay={<IconButton variant="glass" compact icon="heart" label="Like" size={16} />} />)}</CardGrid></div> };
+export const GlassFilterButton: S = { render: () => { const [v, setV] = useState<'all' | 'near' | 'new'>('all'); return <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: 16, background: 'linear-gradient(135deg,#eb5757,#3390ec)' }}><Tabs variant="glass" label="People" value={v} onChange={setV} options={[{ value: 'all', label: 'Все' }, { value: 'near', label: 'Рядом' }, { value: 'new', label: 'Новые' }]} /><IconButton variant="glass" icon="filter" label="Фильтры" badge={2} /></div>; } };
