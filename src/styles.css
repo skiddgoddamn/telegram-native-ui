@@ -1287,13 +1287,16 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 /* The top card follows the finger: translate plus a rotation about its bottom edge, written by JS once per frame (drag, spring back, throw); no transition. */
 .tnu-deck__card--top { position: relative; touch-action: pan-y; user-select: none; cursor: grab; transform: translate3d(var(--tnu-deck-x), 0, 0) rotate(var(--tnu-deck-r)); transform-origin: 50% 100%; backface-visibility: hidden; will-change: transform; }
 .tnu-deck__card--drag { cursor: grabbing; }
+/* Default transition: the next card rises by a compositor transition toggled once per gesture (stack classes), not by per-frame writes. */
+.tnu-deck:not(.tnu-deck--curl) .tnu-deck__stack--moving > .tnu-deck__card--next { opacity: 1; transform: scale(.95); transition: transform 180ms var(--tnu-ease-out), opacity 140ms linear; }
+.tnu-deck:not(.tnu-deck--curl) .tnu-deck__stack--leaving > .tnu-deck__card--next { transform: scale(1); }
 .tnu-deck__card--fly { transition: transform var(--tnu-dur) ease-in, opacity var(--tnu-dur) ease-in; opacity: 0; }
 .tnu-deck__stamp { position: absolute; top: 24px; padding: 4px 12px; border: 3px solid currentColor; border-radius: var(--tnu-radius-sm); font-size: var(--tnu-fs-title2); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; opacity: 0; pointer-events: none; background: color-mix(in srgb, #000 25%, transparent); }
-.tnu-deck__stamp { z-index: calc(var(--tnu-z-raised) + 1); --tnu-stamp-r: -12deg; transform: rotate(var(--tnu-stamp-r)) scale(calc(1.3 - .3 * var(--tnu-deck-p))); }
+.tnu-deck__stamp { z-index: calc(var(--tnu-z-raised) + 1); --tnu-stamp-r: -12deg; transform: rotate(var(--tnu-stamp-r)); will-change: opacity; }
 .tnu-deck__stamp--like { left: 20px; color: var(--tnu-tone-green); }
 .tnu-deck__stamp--skip { right: 20px; color: var(--tnu-tone-red); --tnu-stamp-r: 12deg; }
-/* renderStamp: custom content (an emoji sticker) centred on the card, popping from small to a slight overshoot with the drag progress. */
-.tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: scale(calc(.4 + .6 * var(--tnu-deck-p) + .6 * var(--tnu-deck-g, 0))); filter: drop-shadow(0 4px 12px color-mix(in srgb, #000 35%, transparent)); }
+/* renderStamp: custom content (an emoji sticker) centred on the card; only its opacity follows the drag (static first frame, the pop plays). */
+.tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: none; }
 /* transition="pageCurl": the top card stays put and is clipped along the fold (clip-path written per frame); the flap is the folded part reflected
    across the fold line (one matrix), painted as the page's backside with a shading band at the fold; a second band casts the fold shadow on the
    next card, which lies flat underneath. Geometry after StPageFlip (MIT). */
