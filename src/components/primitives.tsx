@@ -507,19 +507,21 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
   }, []);
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   /* Replay the activation animation of the newly active tab (not on first render). */
-  const [play, setPlay] = useState<string | null>(null);
-  const prev = useRef(value);
-  useEffect(() => {
-    if (prev.current === value) return; prev.current = value;
+  /* Also replayed on a tap of the tab that is already active. `n` remounts the icon so the CSS animation restarts. */
+  const [play, setPlay] = useState<{ v: string; n: number } | null>(null);
+  const prev = useRef(value); const playTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const replay = (v: string) => {
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setPlay(value); const t = setTimeout(() => setPlay(null), 700); return () => clearTimeout(t);
-  }, [value]);
+    clearTimeout(playTimer.current); setPlay((p) => ({ v, n: (p?.n ?? 0) + 1 })); playTimer.current = setTimeout(() => setPlay(null), 700);
+  };
+  useEffect(() => { if (prev.current === value) return; prev.current = value; replay(value); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => clearTimeout(playTimer.current), []);
   return (
     <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i} data-bare={options[i]?.bare || undefined}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
-        <button key={o.value} type="button" className={cx('tnu-tabbar__item', o.hideLabel && 'tnu-tabbar__item--icon-only')} aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
-          <span key={play === o.value ? 'play' : 'idle'} className={cx('tnu-tabbar__icon', play === o.value && 'tnu-tabbar__icon--play')}>
+        <button key={o.value} type="button" className={cx('tnu-tabbar__item', o.hideLabel && 'tnu-tabbar__item--icon-only')} aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); if (o.value === value) replay(o.value); onChange(o.value); }}>
+          <span key={play?.v === o.value ? `play${play.n}` : 'idle'} className={cx('tnu-tabbar__icon', play?.v === o.value && 'tnu-tabbar__icon--play')}>
             {o.animatedIcon != null && !o.avatar ? o.animatedIcon : o.avatar
               ? <span className={cx('tnu-tabbar__avatar', `tnu-tabbar__avatar--${o.avatar.size ?? 26}`)} aria-hidden="true"><Avatar src={o.avatar.src} name={o.avatar.name} size={28} /></span>
               : o.icon && renderIcon(o.icon, 24)}
