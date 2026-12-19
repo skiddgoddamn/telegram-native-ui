@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.65.0
+
+### Minor Changes
+
+- e4dad20: ProfileCard `highlight` (opt-in): a static gradient ring around the card from `{ stops, angle?, width?, glow? }`, also on the compact variant and inside ProfileDeck. Invalid colors are ignored; no animation, filter or per-frame work.
+
 ## 0.64.0
 
 ### Minor Changes
