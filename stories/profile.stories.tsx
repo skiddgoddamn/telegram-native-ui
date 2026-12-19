@@ -99,7 +99,8 @@ export const DeckPhysicsInteraction: S = {
     await expect(canvasElement.querySelector('[data-testid="log"]')!.textContent).toContain('tap:');
   },
 };
-export const CardSheen: S = { render: () => <div style={{ width: 'min(340px, calc(100vw - 32px))' }}><ProfileCard sheen photos={[{ src: svg(people[0]!.bg, people[0]!.name), alt: people[0]!.name }]} name={people[0]!.name} age={people[0]!.age} subtitle={people[0]!.city} /></div> };
+/** Glossy photo finish: the highlight sits only on the photo, seeded per card (three cards, three placements). */
+export const CardSheen: S = { render: () => <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>{people.slice(0, 3).map((p) => <div key={p.id} style={{ width: 'min(240px, calc(100vw - 32px))' }}><ProfileCard sheen photos={[{ src: svg(p.bg, p.name), alt: p.name }]} name={p.name} age={p.age} subtitle={p.city} /></div>)}</div> };
 
 const details = (p: Person) => <>
   <p style={{ margin: 0 }}>Coffee nerd, weekend hikes, looking for someone to explore the city with. Long enough text to scroll the card on a phone.</p>

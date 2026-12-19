@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 import { getWebApp } from '../hooks/webapp';
 import { cx } from './util';
 
@@ -28,14 +28,34 @@ function subscribe(cb: TiltCb) {
   return () => { subs.delete(cb); if (subs.size === 0) { stop?.(); stop = null; } };
 }
 
+/** Stable 32-bit hash (FNV-1a) of a seed string. */
+export function sheenHash(seed: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+/** Seeded placement of the highlight: x/y in % of the photo (upper half, never dead centre on a face), angle in deg. */
+export function sheenPlacement(seed: string): { x: number; y: number; angle: number } {
+  const h = sheenHash(seed);
+  return { x: 15 + (h % 70), y: 6 + ((h >>> 8) % 34), angle: -35 + ((h >>> 16) % 70) };
+}
+
 export interface SheenProps {
   /** Follow device tilt where it needs no permission prompt (Telegram DeviceOrientation, Android). Default true. */ tilt?: boolean;
+  /** Seed for a per-card placement and angle of the highlight (for example the photo URL or the profile id). */ seed?: string;
   className?: string;
 }
-/** Soft diagonal specular highlight, like light on a glossy photo. Place it inside a `position: relative` card with a border radius; it never takes pointer events.
- *  It shifts with `--tnu-sheen-x` (-1..1) set by an ancestor (ProfileDeck sets it from the drag) and with device tilt. Static under prefers-reduced-motion. */
-export function Sheen({ tilt = true, className }: SheenProps) {
+/** Glossy photo finish: a soft radial specular highlight, a faint secondary reflection and a very light grain (inline SVG noise, no banding), blended with screen/overlay at low opacity.
+ *  Place it inside the photo box (`position: relative`, clipped); it never takes pointer events. Its placement is seeded by `seed`; it drifts with `--tnu-sheen-x` (-1..1, ProfileDeck sets it from the drag)
+ *  and device tilt. Static under prefers-reduced-motion. */
+export function Sheen({ tilt = true, seed = '', className }: SheenProps) {
   const ref = useRef<HTMLSpanElement>(null);
+  const fid = `tnu-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const p = sheenPlacement(seed);
+    el.style.setProperty('--tnu-sheen-px', `${p.x}%`); el.style.setProperty('--tnu-sheen-py', `${p.y}%`); el.style.setProperty('--tnu-sheen-a', `${p.angle}deg`);
+  }, [seed]);
   useEffect(() => {
     const el = ref.current; if (!el || !tilt) return;
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -46,5 +66,14 @@ export function Sheen({ tilt = true, className }: SheenProps) {
     });
     return () => { unsub(); cancelAnimationFrame(raf); };
   }, [tilt]);
-  return <span ref={ref} className={cx('tnu-sheen', className)} aria-hidden="true" />;
+  return (
+    <span ref={ref} className={cx('tnu-sheen', className)} aria-hidden="true">
+      <span className="tnu-sheen__spec" />
+      <span className="tnu-sheen__ref" />
+      <svg className="tnu-sheen__grain" width="100%" height="100%" focusable="false">
+        <filter id={fid}><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="100%" height="100%" filter={`url(#${fid})`} />
+      </svg>
+    </span>
+  );
 }
