@@ -1,5 +1,16 @@
 # telegram-native-ui
 
+## 0.60.0
+
+### Minor Changes
+
+- 1ff9517: ProfileDeck `likeButtonSide`: put the like button on either side independently of the swipe direction.
+- 1ff9517: ProfileDeck `renderStamp(kind)`: custom stamp content (for example an animated emoji Sticker) centred on the card, popping in with the drag progress.
+
+### Patch Changes
+
+- 1ff9517: ProfileDeck: the next card stays fully hidden behind the top card at rest (clipped to its box, opacity 0) and fades/scales in only as the top card is dragged away.
+
 ## 0.59.0
 
 ### Minor Changes
