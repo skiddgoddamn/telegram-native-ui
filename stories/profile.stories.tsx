@@ -130,3 +130,6 @@ export const DeckWithSectionsBelow: S = {
     <TabBar value="feed" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart' }, { value: 'me', label: 'Profile', icon: 'user' }]} />
   </Page>; },
 };
+
+/** Square photos for grids (`aspect="1/1"`); an absolutely positioned overlay in the photo stays on its corner. */
+export const CardSquare: S = { render: () => <div style={{ width: 180 }}><ProfileCard aspect="1/1" photos={[{ src: svg(people[0]!.bg, people[0]!.name), alt: people[0]!.name }]} name={people[0]!.name} age={people[0]!.age} badge={<span style={{ background: '#000a', color: '#fff', borderRadius: 999, padding: '2px 8px' }}>new</span>} /></div> };

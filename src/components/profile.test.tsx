@@ -363,3 +363,13 @@ describe('ProfileDeck 0.57.1: fixed bar on a scrolling page', () => {
     expect(css).toMatch(/\.tnu-deck--fill\.tnu-deck--actions-fixed:not\(\.tnu-deck--details\)/);
   });
 });
+
+describe('ProfileCard aspect', () => {
+  it('passes the aspect to the carousel; default stays 3/4', () => {
+    const sq = W(<ProfileCard photos={P(1)} name="A" aspect="1/1" />);
+    expect(sq.container.querySelector('.tnu-profile__photo .tnu-carousel')).toHaveClass('tnu-carousel--1x1'); cleanup();
+    const df = W(<ProfileCard photos={P(1)} name="A" />);
+    expect(df.container.querySelector('.tnu-carousel')).toHaveClass('tnu-carousel--3x4');
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-carousel__img \{[^}]*object-fit: cover/);
+  });
+});

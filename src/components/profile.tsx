@@ -64,10 +64,11 @@ export interface ProfileCardProps {
   chips?: string[]; badge?: ReactNode; footer?: ReactNode;
   /** Makes the info block a button that opens the full profile. */ onOpen?: () => void;
   /** Glossy highlight over the photo (static, tilts with the device where allowed). Default false. */ sheen?: boolean;
+  /** Photo aspect ratio, passed to the carousel (images cover the frame). Default `'3/4'`. */ aspect?: PhotoCarouselProps['aspect'];
   className?: string;
 }
 /** Dating-style profile card: photo carousel with the name, age and a few interest chips under it. */
-export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen = false, className }: ProfileCardProps) {
+export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen = false, aspect, className }: ProfileCardProps) {
   const title = age === undefined ? name : <>{name}, {age}</>;
   const body = (
     <>
@@ -79,7 +80,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
   return (
     <article className={cx('tnu-profile', className)}>
       <div className="tnu-profile__photo">
-        <PhotoCarousel photos={photos} />
+        <PhotoCarousel photos={photos} aspect={aspect} />
         {sheen && <Sheen />}
         {badge && <div className="tnu-profile__badge">{badge}</div>}
       </div>
