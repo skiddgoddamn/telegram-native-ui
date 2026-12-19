@@ -148,3 +148,15 @@ export const Skeletons: S = {
   },
 };
 export const DeckSkeleton: S = { parameters: { layout: 'fullscreen' }, render: () => <Page><ProfileDeckSkeleton actionsPlacement="fixed" chips={2} /><TabBar value="feed" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'me', label: 'Profile', icon: 'user' }]} /></Page> };
+
+const demoCss = `.sb-cards .c2 { transform-origin: 12px 20px; } .tnu-tabbar__icon--play .sb-cards .c2 { animation: sb-shuffle .5s ease-out; } @keyframes sb-shuffle { 40% { transform: translate(3px,-2px) rotate(10deg); } }
+.tnu-tabbar__icon--play .sb-bulb .ray { animation: sb-ray .5s ease-out both; } @keyframes sb-ray { from { opacity: 0; } }`;
+/** Animated tab icons: the newly active tab's icon pops and its SVG parts animate (cards shuffle, bulb rays light up). */
+export const TabBarAnimatedIcons: S = {
+  parameters: { layout: 'fullscreen' },
+  render: () => { const [tab, setTab] = useState('feed'); return <Page><style>{demoCss}</style><TabBar value={tab} onChange={setTab} options={[
+    { value: 'feed', label: 'Feed', animatedIcon: <svg className="sb-cards" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="5" y="5" width="12" height="15" rx="2.5" /><rect className="c2" x="8" y="3" width="12" height="15" rx="2.5" fill="var(--tg-bottom-bar-bg, #fff)" /></svg> },
+    { value: 'tests', label: 'Tests', animatedIcon: <svg className="sb-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z" /><path className="ray" d="M3 9h1M20 9h1M5 3.5l.8.8M19 3.5l-.8.8" /></svg> },
+    { value: 'me', label: 'Profile', icon: 'user' },
+  ]} /></Page>; },
+};

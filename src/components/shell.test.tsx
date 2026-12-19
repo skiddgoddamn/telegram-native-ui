@@ -221,3 +221,14 @@ describe('TabBar bare + 32px avatar', () => {
     expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-tabbar\[data-bare\] > \.tnu-tabbar__thumb \{ opacity: 0/);
   });
 });
+
+describe('TabBar animatedIcon', () => {
+  it('plays on activation only (class on the icon slot), static otherwise', () => {
+    const opts = [{ value: 'a', label: 'A', animatedIcon: <svg data-testid="ia" /> }, { value: 'b', label: 'B', animatedIcon: <svg data-testid="ib" /> }];
+    const r = render(<AppRoot><TabBar value="a" onChange={() => {}} options={opts} /></AppRoot>);
+    expect(r.container.querySelector('.tnu-tabbar__icon--play')).toBeNull();
+    r.rerender(<AppRoot><TabBar value="b" onChange={() => {}} options={opts} /></AppRoot>);
+    const playing = r.container.querySelector('.tnu-tabbar__icon--play')!;
+    expect(playing.querySelector('[data-testid="ib"]')).not.toBeNull();
+  });
+});

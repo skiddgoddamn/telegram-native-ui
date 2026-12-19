@@ -488,6 +488,7 @@ export interface TabBarOption<T extends string> extends Omit<Option<T>, 'badge'>
   badge?: number;
   /** Round avatar in the icon slot instead of `icon` (for a "Me" tab): photo, or initials from `name` when there is no photo or it fails to load. The active tab gets an accent ring. */ avatar?: { src?: string; name?: string; size?: 24 | 26 | 28 | 30 | 32 };
   /** While this tab is active the sliding pill is hidden (fades out); the avatar ring alone marks it. `aria-current` is unchanged. */ bare?: boolean;
+  /** An icon that animates when the tab becomes active (instead of `icon`): an inline SVG (24-28px, `currentColor`). For ~700ms after activation the icon slot has the class `tnu-tabbar__icon--play`: the kit adds a small pop, and your CSS can animate parts of the SVG under `.tnu-tabbar__icon--play` (cards shuffle, a bulb lights up...). Static when inactive and under prefers-reduced-motion. */ animatedIcon?: ReactNode;
   /** Hide the label visually; it stays the button's accessible name. The item keeps its height and centres the icon/avatar. */ hideLabel?: boolean;
 }
 export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: TabBarOption<T>[]; value: T; onChange: (v: T) => void; label?: string }) {
@@ -502,13 +503,21 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
     return () => { ro?.disconnect(); host.style.removeProperty('--tnu-tabbar-space'); };
   }, []);
   const i = Math.max(0, options.findIndex((o) => o.value === value));
+  /* Replay the activation animation of the newly active tab (not on first render). */
+  const [play, setPlay] = useState<string | null>(null);
+  const prev = useRef(value);
+  useEffect(() => {
+    if (prev.current === value) return; prev.current = value;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setPlay(value); const t = setTimeout(() => setPlay(null), 700); return () => clearTimeout(t);
+  }, [value]);
   return (
     <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i} data-bare={options[i]?.bare || undefined}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className={cx('tnu-tabbar__item', o.hideLabel && 'tnu-tabbar__item--icon-only')} aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
-          <span className="tnu-tabbar__icon">
-            {o.avatar
+          <span key={play === o.value ? 'play' : 'idle'} className={cx('tnu-tabbar__icon', play === o.value && 'tnu-tabbar__icon--play')}>
+            {o.animatedIcon != null && !o.avatar ? o.animatedIcon : o.avatar
               ? <span className={cx('tnu-tabbar__avatar', `tnu-tabbar__avatar--${o.avatar.size ?? 26}`)} aria-hidden="true"><Avatar src={o.avatar.src} name={o.avatar.name} size={28} /></span>
               : o.icon && renderIcon(o.icon, 24)}
             {!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}

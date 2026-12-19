@@ -172,6 +172,9 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-tabbar__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
 .tnu-tabbar__avatar--24 { transform: scale(calc(24 / 28)); } .tnu-tabbar__avatar--26 { transform: scale(calc(26 / 28)); } .tnu-tabbar__avatar--30 { transform: scale(calc(30 / 28)); } .tnu-tabbar__avatar--32 { transform: scale(calc(32 / 28)); }
 /* bare active tab: no pill behind it (fades out, slides back in with the next tab) */
+.tnu-tabbar__icon > svg { display: block; width: 24px; height: 24px; }
+.tnu-tabbar__icon--play > svg { animation: tnu-tab-pop .42s var(--tnu-ease-spring) both; }
+@keyframes tnu-tab-pop { 0% { transform: scale(1); } 35% { transform: scale(.82); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .tnu-tabbar__thumb { transition-property: transform, opacity; } .tnu-tabbar[data-bare] > .tnu-tabbar__thumb { opacity: 0; }
 .tnu-tabbar__item[aria-current="page"] .tnu-tabbar__avatar { box-shadow: 0 0 0 1.5px var(--tg-bottom-bar-bg), 0 0 0 3.5px var(--tg-accent); }
 .tnu-tabbar__item--icon-only { justify-content: center; }
