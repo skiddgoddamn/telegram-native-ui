@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.62.0
+
+### Minor Changes
+
+- 367bca8: ProfileDeck stamps: `stampVariants` (random variant per card and kind, passed to `renderStamp(kind, { variant, phase })`), `stampPop` (the committed stamp pops over the deck: appear, bounce, fade; also on buttons and arrow keys; a short fade under reduced motion), and the custom stamp keeps growing with the drag distance. `preloadSticker(src)` in `telegram-native-ui/sticker` warms the TGS cache.
+
 ## 0.61.0
 
 ### Minor Changes
