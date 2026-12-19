@@ -192,6 +192,15 @@ test.describe('profile deck', () => {
     await expect(page.locator('.tnu-deck__card--top')).toContainText('Ben, 28');
     await expect(page.getByTestId('log')).toHaveText('anna:right');
   });
+  test('at rest the next card is hidden inside the top card box', async ({ page }) => {
+    await page.goto('/iframe.html?id=patterns-profile--deck-physics&viewMode=story&globals=host:platform');
+    const top = page.locator('.tnu-deck__card--top'), next = page.locator('.tnu-deck__card--next');
+    await expect(top).toContainText('Anna, 24');
+    const t = (await top.boundingBox())!, n = (await next.boundingBox())!;
+    expect(n.x).toBeGreaterThanOrEqual(t.x - 0.5); expect(n.y).toBeGreaterThanOrEqual(t.y - 0.5);
+    expect(n.x + n.width).toBeLessThanOrEqual(t.x + t.width + 0.5); expect(n.y + n.height).toBeLessThanOrEqual(t.y + t.height + 0.5);
+    expect(Number(await next.evaluate((e) => getComputedStyle(e).opacity))).toBe(0);
+  });
   test('physics: slow short drag springs back, fast short flick throws, still tap fires onCardTap', async ({ page }) => {
     await page.goto('/iframe.html?id=patterns-profile--deck-physics&viewMode=story&globals=host:platform');
     const top = page.locator('.tnu-deck__card--top');
