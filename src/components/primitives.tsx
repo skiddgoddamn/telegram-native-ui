@@ -486,7 +486,8 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
 /** Bottom navigation bar (safe-area aware): a floating rounded pill (Telegram Wallet look); the active tab gets a capsule that slides between tabs. */
 export interface TabBarOption<T extends string> extends Omit<Option<T>, 'badge'> {
   badge?: number;
-  /** Round avatar in the icon slot instead of `icon` (for a "Me" tab): photo, or initials from `name` when there is no photo or it fails to load. The active tab gets an accent ring. */ avatar?: { src?: string; name?: string; size?: 24 | 26 | 28 };
+  /** Round avatar in the icon slot instead of `icon` (for a "Me" tab): photo, or initials from `name` when there is no photo or it fails to load. The active tab gets an accent ring. */ avatar?: { src?: string; name?: string; size?: 24 | 26 | 28 | 30 | 32 };
+  /** While this tab is active the sliding pill is hidden (fades out); the avatar ring alone marks it. `aria-current` is unchanged. */ bare?: boolean;
   /** Hide the label visually; it stays the button's accessible name. The item keeps its height and centres the icon/avatar. */ hideLabel?: boolean;
 }
 export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: TabBarOption<T>[]; value: T; onChange: (v: T) => void; label?: string }) {
@@ -502,7 +503,7 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
   }, []);
   const i = Math.max(0, options.findIndex((o) => o.value === value));
   return (
-    <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
+    <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i} data-bare={options[i]?.bare || undefined}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className={cx('tnu-tabbar__item', o.hideLabel && 'tnu-tabbar__item--icon-only')} aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>

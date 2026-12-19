@@ -118,7 +118,7 @@ export const DeckScrollableFixed: S = {
 /** TabBar with an avatar "Me" tab (label hidden, still the accessible name); the active avatar gets an accent ring. */
 export const TabBarAvatar: S = {
   parameters: { layout: 'fullscreen' },
-  render: () => { const [tab, setTab] = useState('me'); return <Page><TabBar value={tab} onChange={setTab} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart', badge: 3 }, { value: 'me', label: 'Profile', hideLabel: true, avatar: { src: svg('#3a5f8f', 'A'), name: 'Anna Lee' } }, { value: 'x', label: 'Broken', hideLabel: true, avatar: { src: '/missing.png', name: 'Bo Kim' } }]} /></Page>; },
+  render: () => { const [tab, setTab] = useState('me'); return <Page><TabBar value={tab} onChange={setTab} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart', badge: 3 }, { value: 'me', label: 'Profile', hideLabel: true, bare: true, avatar: { src: svg('#3a5f8f', 'A'), name: 'Anna Lee', size: 32 } }, { value: 'x', label: 'Broken', hideLabel: true, avatar: { src: '/missing.png', name: 'Bo Kim' } }]} /></Page>; },
 };
 
 /** Deck on a scrolling page: photo card on top (swipe), the full profile below as Sections, like/skip pinned above the TabBar. */

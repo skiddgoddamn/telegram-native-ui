@@ -10,3 +10,5 @@ Skeletons that match the loaded layout with no layout shift:
 - `Skeleton` takes `delay` (ms, default 150, also inherited from skeleton containers): it stays an empty box of its final size until the delay, then fades in; under reduced motion it is static.
 - New `ProfileCardSkeleton` ({ aspect, chips, subtitle, highlights, like }), `ProfileDeckSkeleton` (same `fill`/`details`/`actionsPlacement`/`extra`/`swipeOnly` boxes as ProfileDeck), `CellSkeleton` ({ avatar 28/36/44/56, subtitle, after }), `CardSkeleton` ({ media: true | height px, subtitle }) and `SkeletonText`. All of them reuse the real component classes.
 - `SkeletonList` with `avatar`/`subtitle` renders CellSkeleton rows for use inside a Section.
+
+TabBar: the avatar `size` also accepts 30 and 32, and a new option `bare` hides the sliding pill while that tab is active, so the avatar ring alone marks it.
