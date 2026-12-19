@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Banner, DateWheels, Alert, AppRoot, AppShell, Avatar, Button, Cell, DateField, Drawer, IconButton, Input, InlineEdit, Menu, Modal, MultiSelect, Placeholder, SegmentedControl, Section, Select, Sidebar, Skeleton, SkeletonCards, SkeletonList, Switch, Textarea, Tooltip, dialog, toast, Card } from '../src';
 
-/** Parity with Retensy's original cabinet UI: kit components under appearance="cabinet" (see .scratch/kit-retheme). */
+/** Parity with a reference cabinet UI: kit components under appearance="cabinet". */
 const meta: Meta = {
   title: 'Patterns/Parity',
   parameters: { layout: 'fullscreen', ownRoot: true },
@@ -243,7 +243,7 @@ export const SidebarStory: S = {
     const [nav, setNav] = useState('dash');
     return (
       <AppShell
-        sidebar={<Sidebar variant="rail" value={nav} onChange={setNav} header={<Avatar name="Retensy" size={36} />}
+        sidebar={<Sidebar variant="rail" value={nav} onChange={setNav} header={<Avatar name="Acme" size={36} />}
           searchHint="Ctrl K" search={<Input aria-label="Поиск по кабинету" placeholder="Поиск по кабинету" />}
           groups={[
             { value: 'ai', label: 'Обзор', icon: 'home', items: [{ value: 'dash', label: 'Обзор', icon: 'home' }, { value: 'chats', label: 'Диалоги', icon: 'chat', badge: 12 }, { value: 'clients', label: 'Клиенты', icon: 'user' }] },

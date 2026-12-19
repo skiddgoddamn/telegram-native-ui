@@ -14,7 +14,7 @@ for (const id of stories) for (const [platform, scheme] of combos) {
   });
 }
 
-// Retensy cabinet kit (AppShell/Sidebar, Drawer, Menu, DateField, MultiSelect, InlineEdit, wide DataTable). Wide stories render at desktop width.
+// Cabinet kit (AppShell/Sidebar, Drawer, Menu, DateField, MultiSelect, InlineEdit, wide DataTable). Wide stories render at desktop width.
 const cabinet = ['patterns-cabinet-shell--phone', 'patterns-cabinet-shell--desktop', 'patterns-cabinet-shell--drawer-open', 'components-datatable--wide', 'components-drawer--default', 'components-menu--open', 'patterns-control-sampler--fields', 'components-multiselect--open', 'patterns-host-integration--theme-overrides', 'patterns-host-integration--page-chrome', 'components-listboxselect--open', 'patterns-control-sampler--color-and-plan', 'patterns-cabinet-shell--custom-icons-and-panel', 'patterns-host-integration--host-styles', 'patterns-control-sampler--time-tabs-and-states', 'components-multiselect--tree-open', 'components-menu--rich-open', 'components-dialog--prompt-open', 'patterns-control-sampler--controls', 'components-chat--conversation', 'components-datatable--expandable-rows', 'components-listboxselect--groups-open', 'components-modal--open', 'patterns-control-sampler--menus-tooltips-and-errors', 'patterns-control-sampler--pickers-and-cards'];
 const wide = ['patterns-cabinet-shell--desktop', 'components-datatable--wide', 'patterns-cabinet-shell--custom-icons-and-panel'];
 for (const id of cabinet) for (const [platform, scheme] of combos) {
@@ -30,7 +30,7 @@ for (const id of cabinet) for (const [platform, scheme] of combos) {
   });
 }
 
-// appearance="cabinet" parity stories (Retensy-style preset, own AppRoot per story; platform is forced to web).
+// appearance="cabinet" parity stories (cabinet-style preset, own AppRoot per story; platform is forced to web).
 const parity = ['button-story', 'inputs', 'segtabs', 'inlineedit', 'multipicker', 'datefield', 'switch-story', 'skeleton-story', 'placeholder-story', 'alert-story', 'modal-story', 'dialogs', 'toast-story', 'tooltip-story', 'menu-story', 'drawer-story', 'iconbutton', 'section-story', 'sidebar-story'];
 for (const id of parity) for (const scheme of ['light', 'dark'] as const) {
   test(`parity ${id} ${scheme}`, async ({ page }) => {

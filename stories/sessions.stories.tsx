@@ -14,7 +14,7 @@ const projects: SessionProject[] = [
   { id: 'api', name: 'api', path: 'D:/work/shop/api' },
   { id: 'api2', name: 'api', path: 'D:/work/billing/api' },
   { id: 'web', name: 'web', path: 'D:/work/shop/web' },
-  { id: 'kit', name: 'telegram-native-ui', path: 'D:/projects/telegram-native-ui' },
+  { id: 'kit', name: 'telegram-native-ui', path: 'D:/work/ui/telegram-native-ui' },
 ];
 const sessions: SessionItem[] = [
   { id: '1', projectId: 'kit', title: 'Session list and unified composer button', state: 'running', at: at(0, 14, 58), timeLabel: 'now' },

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, AppShell, Avatar, Button, Cell, IconButton, Input, List, PageHeader, Section, Sidebar } from '../../src';
 import { Cabinet, Dot } from '../fixtures';
 
-/** Retensy cabinet shell: AppShell with Sidebar (sections, rail, groups, panel), top bar and content. */
+/** Cabinet shell: AppShell with Sidebar (sections, rail, groups, panel), top bar and content. */
 const meta: Meta = {
   title: 'Patterns/Cabinet shell',
   parameters: { layout: 'fullscreen', docs: { description: { component: 'AppShell with a Sidebar in its section, custom-icon, rail and grouped variants, plus a top bar and cabinet content.' } } },
@@ -20,7 +20,7 @@ export const CustomIconsAndPanel: S = {
     <AppShell
       linkComponent={({ children, ...p }) => <a {...p} data-routed="1">{children}</a>}
       sidebar={
-        <Sidebar value="inbox" header={<span>Retensy</span>}
+        <Sidebar value="inbox" header={<span>Acme</span>}
           sections={[{ items: [{ value: 'inbox', label: 'Inbox', icon: <Dot />, dot: true }, { value: 'tasks', label: 'Tasks', icon: 'check', badge: 4 }, { value: 'docs', label: 'Docs', icon: 'copy', href: '#docs' }] }]}
           panel={<List><Section header="Recent chats"><Cell subtitle="2 min ago">Maria K.</Cell><Cell subtitle="1 h ago">Alex P.</Cell><Cell subtitle="Yesterday">Support</Cell></Section></List>} />
       }
