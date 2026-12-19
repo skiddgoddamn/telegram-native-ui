@@ -36,7 +36,7 @@ export function Cabinet({ navOpen }: { navOpen?: boolean }) {
   return (
     <AppShell
       defaultNavOpen={navOpen}
-      sidebar={<Sidebar value={nav} onChange={setNav} sections={NAV} header={<><Avatar name="Retensy" size={28} /><span>Retensy</span></>} footer={<Cell before={<Avatar name="Ann Lee" size={28} />} subtitle="Owner">Ann Lee</Cell>} />}
+      sidebar={<Sidebar value={nav} onChange={setNav} sections={NAV} header={<><Avatar name="Acme" size={28} /><span>Acme</span></>} footer={<Cell before={<Avatar name="Ann Lee" size={28} />} subtitle="Owner">Ann Lee</Cell>} />}
       topbar={
         <>
           <h1 className="sb-h1">Dashboard</h1>

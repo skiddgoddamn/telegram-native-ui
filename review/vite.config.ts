@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const FILE = 'D:/projects/claude/.scratch/tnui-review/choices.json';
+const FILE = process.env.REVIEW_CHOICES_FILE ?? new URL('./choices.json', import.meta.url).pathname;
 const read = (): unknown[] => { try { const v = JSON.parse(fs.readFileSync(FILE, 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
 
 function choices(): Plugin {

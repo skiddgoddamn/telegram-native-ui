@@ -113,7 +113,7 @@ export const MenusTooltipsAndErrors: S = {
           <InlineEdit label="Slug" value="spring-sale" defaultEditing onSave={() => Promise.reject(new Error('This slug is already taken'))} />
           <Input label="Email" error="Enter a valid email" defaultValue="maria@" />
           <Select label="Country" error="Choose a country"><option>Germany</option></Select>
-          <div className="sb-row"><QrCode value="https://t.me/retensy_bot?start=invite" label="Invite QR code" size={160} /><QrCode value="https://t.me/retensy_bot?start=invite" tone="classic" size={96} label="Classic QR code" /></div>
+          <div className="sb-row"><QrCode value="https://t.me/acme_bot?start=invite" label="Invite QR code" size={160} /><QrCode value="https://t.me/acme_bot?start=invite" tone="classic" size={96} label="Classic QR code" /></div>
           <JumpButton fixed={false} threshold={-1} count={2} label="Jump to latest" direction="up" />
         </div>
       </Page>

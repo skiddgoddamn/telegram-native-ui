@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Checkbox, Slider, ProgressBar, Spinner, SkeletonList, ChipGroup, SearchField, Menu, DateField, Card, Alert, Button, Tooltip, Stepper, Cell, Section, Icon } from '../../src';
 
-/* Reference values: Telegram Web K (tweb, src/scss/...) unless noted; see .scratch/tnui-review/DECISIONS.md. Re-implemented, not copied. */
+/* Reference values: Telegram Web K (tweb, src/scss/...) unless noted. Re-implemented, not copied. */
 const hint = 'var(--tg-hint)', acc = 'var(--tg-accent)', card = 'var(--tg-section-bg)', sep = 'var(--tg-separator)';
 const Col = ({ children, pad = 16 }: { children: ReactNode; pad?: number }) => <div className="v" style={{ padding: pad, display: 'flex', flexDirection: 'column', gap: 18 }}>{children}</div>;
 const Cap = ({ children }: { children: ReactNode }) => <div className="v-h" style={{ padding: '0 0 2px' }}>{children}</div>;
