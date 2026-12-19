@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { haptic } from '../hooks/webapp';
 import { cx } from './util';
@@ -63,12 +63,14 @@ export interface ProfileCardProps {
   /** "3 shared interests: ..." */ highlights?: ReactNode;
   chips?: string[]; badge?: ReactNode; footer?: ReactNode;
   /** Makes the info block a button that opens the full profile. */ onOpen?: () => void;
-  /** Glossy highlight over the photo (static, tilts with the device where allowed). Default false. */ sheen?: boolean;
+  /** Glossy finish on the photo (seeded per card, tilts with the device where allowed). Defaults to the enclosing ProfileDeck's `sheen`, else false. */ sheen?: boolean;
   /** Photo aspect ratio, passed to the carousel (images cover the frame). Default `'3/4'`. */ aspect?: PhotoCarouselProps['aspect'];
   className?: string;
 }
 /** Dating-style profile card: photo carousel with the name, age and a few interest chips under it. */
-export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen = false, aspect, className }: ProfileCardProps) {
+export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen: sheenProp, aspect, className }: ProfileCardProps) {
+  const deckSheen = useContext(DeckSheen);
+  const sheen = sheenProp ?? deckSheen;
   const title = age === undefined ? name : <>{name}, {age}</>;
   const body = (
     <>
@@ -81,7 +83,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
     <article className={cx('tnu-profile', className)}>
       <div className="tnu-profile__photo">
         <PhotoCarousel photos={photos} aspect={aspect} />
-        {sheen && <Sheen />}
+        {sheen && <Sheen seed={photos[0]?.src ?? (typeof name === 'string' ? name : '')} />}
         {badge && <div className="tnu-profile__badge">{badge}</div>}
       </div>
       <div className="tnu-profile__info">
@@ -94,6 +96,8 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
 }
 
 /* ---------- ProfileDeck ---------- */
+/** ProfileDeck `sheen` reaches the ProfileCards it renders: the finish sits on the photo only. */
+const DeckSheen = createContext(false);
 export type DeckDirection = 'left' | 'right';
 export interface ProfileDeckProps<T> {
   items: T[]; getKey: (item: T) => string; /** Screen-reader name of a card. Default "Profile N of M". */ getLabel?: (item: T) => string; renderCard: (item: T) => ReactNode;
@@ -106,7 +110,7 @@ export interface ProfileDeckProps<T> {
   /** A third button between skip and like (for example a "Write" action); rendered in a 44px+ slot. */ extraAction?: ReactNode;
   /** Swipe (and arrow keys) only: the like and skip buttons stay in the DOM, focusable, as visually hidden screen-reader actions, and take no space below the stack. Default false. */ swipeOnly?: boolean;
   /** A tap on the top card (under 8px of movement and 300ms) outside its own buttons and links, for example to open the full profile from the photo. */ onCardTap?: (item: T) => void;
-  /** Glossy highlight over the cards that follows the drag and, where available without a permission prompt, device tilt. Default false. */ sheen?: boolean;
+  /** Glossy finish on the card photos (ProfileCard inside `renderCard`; a custom card can place `<Sheen />` in its own photo box): seeded per card, drifts with the drag and, where available without a permission prompt, device tilt. Default false. */ sheen?: boolean;
   /** Full profile under the card (about, interests, more photos...). The card becomes vertically scrollable: a vertical gesture scrolls it, a horizontal one still swipes, whatever the scroll position. */ renderDetails?: (item: T) => ReactNode;
   /** `'fixed'`: the like / skip / extra bar is pinned above the TabBar (or the bottom safe area), always visible; the card gets bottom padding so its last content clears the bar. Default `'inline'` (under the card). */ actionsPlacement?: 'inline' | 'fixed';
 }
@@ -262,16 +266,17 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the deck itself takes arrow keys (like/skip); the buttons below are the pointer/AT path
     <div className={cx('tnu-deck', swipeOnly && 'tnu-deck--swipe-only', fill && 'tnu-deck--fill', renderDetails && 'tnu-deck--details', actionsPlacement === 'fixed' && 'tnu-deck--actions-fixed', className)} data-like={likeDirection} role="group" aria-label={label} aria-keyshortcuts="ArrowLeft ArrowRight" tabIndex={0} onKeyDown={key}>
+      <DeckSheen.Provider value={sheen}>
       <div ref={stack} className="tnu-deck__stack">
-        {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{body(next)}{sheen && <Sheen tilt={false} />}</div>}
+        {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{body(next)}</div>}
         <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={getLabel ? getLabel(top) : `Profile ${items.length - left.length + 1} of ${items.length}`}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           {body(top)}
-          {sheen && <Sheen />}
           <span className="tnu-deck__stamp tnu-deck__stamp--like" aria-hidden="true">{likeLabel}</span>
           <span className="tnu-deck__stamp tnu-deck__stamp--skip" aria-hidden="true">{skipLabel}</span>
         </div>
       </div>
+      </DeckSheen.Provider>
       <div className="tnu-deck__actions">
         {(() => {
           const skip = <IconButton key="skip" icon="close" label={skipLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--skip" onClick={() => fly(likeDirection === 'right' ? 'left' : 'right')} />;

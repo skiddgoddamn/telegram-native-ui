@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { useState } from 'react';
-import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CellSkeleton, CardSkeleton, SkeletonList, Skeleton, Section } from '../index';
+import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CellSkeleton, CardSkeleton, SkeletonList, Skeleton, Section, sheenPlacement } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 const P = (n: number) => Array.from({ length: n }, (_, i) => ({ src: `data:image/gif;base64,${i}`, alt: `p${i}` }));
@@ -331,8 +331,18 @@ describe('ProfileDeck 0.56: tap and sheen', () => {
   });
   it('sheen is opt-in and never takes pointer events', () => {
     const off = mk(); expect(off.container.querySelector('.tnu-sheen')).toBeNull(); cleanup();
-    const on = mk({ sheen: true }); expect(on.top().querySelector('.tnu-sheen')).toHaveAttribute('aria-hidden', 'true');
+    const on = mk({ sheen: true }); expect(on.top().querySelector(':scope > .tnu-sheen')).toBeNull(); cleanup();
+    const card = W(<ProfileDeck items={['a', 'b']} getKey={(x) => x} sheen renderCard={(x) => <ProfileCard photos={[{ src: `${x}.jpg` }]} name={x} />} onSwipe={() => {}} />);
+    const tops = card.container.querySelectorAll('.tnu-deck__card--top .tnu-profile__photo > .tnu-sheen');
+    expect(tops).toHaveLength(1); expect(tops[0]).toHaveAttribute('aria-hidden', 'true');
     expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-sheen \{[^}]*pointer-events: none/);
+  });
+  it('sheen placement is seeded: stable per seed, different across seeds, inside the photo', () => {
+    expect(sheenPlacement('a.jpg')).toEqual(sheenPlacement('a.jpg'));
+    const ps = ['a.jpg', 'b.jpg', 'c.jpg'].map(sheenPlacement);
+    expect(new Set(ps.map((p) => `${p.x}/${p.y}/${p.angle}`)).size).toBe(3);
+    for (const p of ps) { expect(p.x).toBeGreaterThanOrEqual(15); expect(p.x).toBeLessThan(85); expect(p.y).toBeLessThan(40); }
+    expect(readFileSync('src/styles.css', 'utf8')).not.toMatch(/\.tnu-sheen[^{]*\{[^}]*linear-gradient/);
   });
   it('ProfileCard sheen prop renders the overlay on the photo', () => {
     const r = W(<ProfileCard photos={P(1)} name="A" sheen />);
