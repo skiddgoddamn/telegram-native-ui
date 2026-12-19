@@ -1,0 +1,41 @@
+import { describe, it, expect } from 'vitest';
+import { rotationFor, progressFor, velocityOf, commitDirection, springStep, springAtRest, throwStep, isTap, MAX_ROTATE } from './deckPhysics';
+
+describe('deckPhysics', () => {
+  it('rotation is proportional to dx over width and clamped', () => {
+    expect(rotationFor(0, 300)).toBe(0);
+    expect(rotationFor(300, 300)).toBeCloseTo(MAX_ROTATE);
+    expect(rotationFor(-150, 300)).toBeCloseTo(-MAX_ROTATE / 2);
+    expect(rotationFor(5000, 300)).toBeCloseTo(MAX_ROTATE * 1.4);
+  });
+  it('progress is |dx|/threshold clamped to 0..1', () => {
+    expect(progressFor(48, 96)).toBe(0.5); expect(progressFor(-200, 96)).toBe(1);
+  });
+  it('velocity uses only the last 100ms', () => {
+    expect(velocityOf([{ t: 0, x: 0 }, { t: 200, x: 0 }, { t: 250, x: 50 }, { t: 300, x: 100 }])).toBeCloseTo(1);
+    expect(velocityOf([{ t: 0, x: 0 }])).toBe(0);
+  });
+  it('commit: threshold, fling, and fling-back cancels', () => {
+    expect(commitDirection(100, 0, 96)).toBe(1);
+    expect(commitDirection(-100, 0, 96)).toBe(-1);
+    expect(commitDirection(40, 0.1, 96)).toBe(0);
+    expect(commitDirection(40, 0.8, 96)).toBe(1); // fast fling below threshold
+    expect(commitDirection(10, 2, 96)).toBe(0); // too little travel
+    expect(commitDirection(120, -1, 96)).toBe(0); // flung back hard
+    expect(commitDirection(0, 5, 96)).toBe(0);
+  });
+  it('spring settles at 0 in under a second without blowing up', () => {
+    let s = { x: 120, v: 0 }, t = 0;
+    while (!springAtRest(s.x, s.v) && t < 2) { s = springStep(s.x, s.v, 1 / 60); t += 1 / 60; expect(Math.abs(s.x)).toBeLessThan(130); }
+    expect(t).toBeLessThan(1);
+  });
+  it('throw leaves a 390px screen within 300ms even from rest, keeping a fast release speed', () => {
+    let s = { x: 0, v: 0 }, t = 0;
+    while (Math.abs(s.x) < 390 * 1.5 + 40) { s = throwStep(s.x, s.v, 1, 1 / 60); t += 1 / 60; }
+    expect(t).toBeLessThan(0.3);
+    expect(throwStep(0, -3000, -1, 0.016).v).toBeLessThan(-3000);
+  });
+  it('tap: < 8px and < 300ms', () => {
+    expect(isTap(3, 100)).toBe(true); expect(isTap(9, 100)).toBe(false); expect(isTap(2, 400)).toBe(false);
+  });
+});
