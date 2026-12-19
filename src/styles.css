@@ -168,6 +168,11 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-tabbar[data-i="1"] .tnu-tabbar__thumb { transform: translateX(100%); } .tnu-tabbar[data-i="2"] .tnu-tabbar__thumb { transform: translateX(200%); } .tnu-tabbar[data-i="3"] .tnu-tabbar__thumb { transform: translateX(300%); } .tnu-tabbar[data-i="4"] .tnu-tabbar__thumb { transform: translateX(400%); } .tnu-tabbar[data-i="5"] .tnu-tabbar__thumb { transform: translateX(500%); }
 @media (prefers-reduced-motion: reduce) { .tnu-tabbar__thumb { transition: none; } }
 .tnu-tabbar__icon { position: relative; display: grid; }
+/* Avatar tab: the 28px Avatar scaled to 24/26/28 (transform, so the initials scale too); the active tab gets a 2px accent ring with a 1.5px gap in the bar colour. */
+.tnu-tabbar__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.tnu-tabbar__avatar--24 { transform: scale(calc(24 / 28)); } .tnu-tabbar__avatar--26 { transform: scale(calc(26 / 28)); }
+.tnu-tabbar__item[aria-current="page"] .tnu-tabbar__avatar { box-shadow: 0 0 0 1.5px var(--tg-bottom-bar-bg), 0 0 0 3.5px var(--tg-accent); }
+.tnu-tabbar__item--icon-only { justify-content: center; }
 .tnu-tabbar__badge { position: absolute; top: -4px; left: 55%; }
 
 /* display */
