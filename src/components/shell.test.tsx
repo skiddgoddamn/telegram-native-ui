@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { AppRoot, AppShell, Sidebar, VerifiedBadge, Drawer, Menu, Button, IconButton } from '../index';
+import { AppRoot, AppShell, Sidebar, VerifiedBadge, Tabs, Drawer, Menu, Button, IconButton } from '../index';
 
 const sections = [
   { title: 'Work', items: [{ value: 'inbox', label: 'Inbox', icon: 'chat' as const, badge: 3 }, { value: 'tasks', label: 'Tasks', icon: 'check' as const }] },
@@ -168,5 +168,25 @@ describe('soft variant and VerifiedBadge', () => {
     expect(screen.getByRole('img', { name: 'Checked' })).toBeTruthy();
     expect(svgs[2]!.getAttribute('aria-hidden')).toBe('true');
     expect(svgs[2]!.hasAttribute('role')).toBe(false);
+  });
+});
+
+describe('VerifiedBadge icon', () => {
+  it('renders a custom icon with the label, default sizing in CSS, explicit size as a var', () => {
+    const r = render(<VerifiedBadge icon={<svg data-testid="heart" />} />);
+    const b = r.getByRole('img', { name: 'Verified' });
+    expect(b).toHaveClass('tnu-verified--icon'); expect(b.querySelector('[data-testid="heart"]')).not.toBeNull();
+    expect(b.style.getPropertyValue('--tnu-verified-size')).toBe('');
+    r.rerender(<VerifiedBadge icon={<svg />} size={20} label="" />);
+    expect(r.container.querySelector('.tnu-verified--icon')).toHaveAttribute('aria-hidden', 'true');
+    expect((r.container.querySelector('.tnu-verified--icon') as HTMLElement).style.getPropertyValue('--tnu-verified-size')).toBe('20px');
+  });
+});
+
+describe('Tabs glass', () => {
+  it('variant="glass" scrollable: glass class on the tablist and wrapper, number badge shown, 0 hidden', () => {
+    const r = render(<AppRoot><Tabs variant="glass" scrollable label="Topics" value="a" onChange={() => {}} options={[{ value: 'a', label: 'All', badge: 3 }, { value: 'b', label: 'Love', badge: 0 }]} /></AppRoot>);
+    expect(r.getByRole('tablist')).toHaveClass('tnu-tabs--glass'); expect(r.container.querySelector('.tnu-tabswrap--glass')).not.toBeNull();
+    expect(r.getAllByRole('tab')[0]!.textContent).toContain('3'); expect(r.getAllByRole('tab')[1]!.textContent).toBe('Love');
   });
 });

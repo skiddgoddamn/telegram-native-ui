@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Button, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, type GridPhoto } from '../src';
 import { mockTelegramEnv, useLocation } from '../src/hooks';
+import { expect, waitFor, fireEvent } from 'storybook/test';
 
 const meta: Meta = { title: 'Patterns/Profile', parameters: { layout: 'centered' } };
 export default meta;
@@ -72,3 +73,44 @@ const FeedFill = ({ likeDirection }: { likeDirection: 'left' | 'right' }) => {
 };
 export const FeedFillStory: S = { name: 'Feed fill', parameters: { layout: 'fullscreen' }, argTypes: { likeDirection: { control: 'inline-radio', options: ['right', 'left'] } }, args: { likeDirection: 'right' }, render: (a) => <FeedFill likeDirection={(a as { likeDirection: 'left' | 'right' }).likeDirection} /> };
 export const FeedFillLikeLeft: S = { name: 'Feed fill, like on the left', parameters: { layout: 'fullscreen' }, render: () => <FeedFill likeDirection="left" /> };
+
+/** Physics deck: the card follows the finger and turns about its bottom edge, the next card rises with the drag, a fast flick throws it (spring back below the threshold), stamps fade in, glossy sheen follows the drag. Tap the middle of the photo for onCardTap. The play test throws the first card with the Like button and checks a tap. */
+export const DeckPhysics: S = {
+  render: () => {
+    const [log, setLog] = useState<string[]>([]);
+    return <div style={{ width: 'min(340px, calc(100vw - 32px))' }}>
+      <ProfileDeck sheen likeDirection="left" items={people} getKey={(p) => p.id} renderCard={card} onSwipe={(p, d) => setLog((l) => [...l, `${p.id}:${d}`])} onCardTap={(p) => setLog((l) => [...l, `tap:${p.id}`])} extraAction={<Button variant="tinted">Write</Button>} empty={<span>No more profiles nearby</span>} />
+      <div data-testid="log">{log.join(' ')}</div>
+    </div>;
+  },
+};
+/** Same deck with an interaction test: Like throws the first card, a tap on the info area reports onCardTap. */
+export const DeckPhysicsInteraction: S = {
+  render: DeckPhysics.render,
+  play: async ({ canvasElement }) => {
+    const top = () => canvasElement.querySelector('.tnu-deck__card--top') as HTMLElement;
+    const first = top().getAttribute('aria-label');
+    const like = canvasElement.querySelector('.tnu-deck__btn--like') as HTMLElement;
+    like.click();
+    await waitFor(() => expect(canvasElement.querySelector('[data-testid="log"]')!.textContent).toContain(':right'), { timeout: 2000 });
+    await waitFor(() => expect(top().getAttribute('aria-label')).not.toBe(first));
+    const photo = top().querySelector('.tnu-profile__info') as HTMLElement;
+    fireEvent.pointerDown(photo, { pointerId: 7, clientX: 50, clientY: 50 }); fireEvent.pointerUp(photo, { pointerId: 7, clientX: 50, clientY: 50 });
+    await expect(canvasElement.querySelector('[data-testid="log"]')!.textContent).toContain('tap:');
+  },
+};
+export const CardSheen: S = { render: () => <div style={{ width: 'min(340px, calc(100vw - 32px))' }}><ProfileCard sheen photos={[{ src: svg(people[0]!.bg, people[0]!.name), alt: people[0]!.name }]} name={people[0]!.name} age={people[0]!.age} subtitle={people[0]!.city} /></div> };
+
+const details = (p: Person) => <>
+  <p style={{ margin: 0 }}>Coffee nerd, weekend hikes, looking for someone to explore the city with. Long enough text to scroll the card on a phone.</p>
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, rowGap: 8 }}>{p.chips.map((c) => <span key={c} className="tnu-chip">{c}</span>)}</div>
+  {[1, 2].map((i) => <img key={i} alt="" src={svg(i === 1 ? '#3a5f8f' : '#7a4f6f', `${p.name} ${i + 1}`)} style={{ width: '100%', borderRadius: 12 }} />)}
+</>;
+/** Full feed layout: fill deck in a Page with TabBar, each card scrolls vertically (photo, then the whole profile); like/skip/write pinned above the TabBar. */
+export const DeckScrollableFixed: S = {
+  parameters: { layout: 'fullscreen' },
+  render: () => <Page>
+    <ProfileDeck fill sheen likeDirection="left" actionsPlacement="fixed" items={people} getKey={(p) => p.id} renderCard={card} renderDetails={details} onSwipe={() => {}} extraAction={<Button variant="tinted">Write</Button>} empty={<span>No more profiles nearby</span>} />
+    <TabBar value="feed" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart' }, { value: 'me', label: 'Profile', icon: 'user' }]} />
+  </Page>,
+};

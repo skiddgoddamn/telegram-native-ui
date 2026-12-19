@@ -81,7 +81,7 @@ describe('ProfileDeck', () => {
   it('deck: pointer drag past threshold swipes, short drag returns', async () => {
     const { onSwipe, top } = setup();
     drag(top(), 40, 0);
-    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px');
+    await waitFor(() => expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'));
     await new Promise((r) => setTimeout(r, 300));
     expect(onSwipe).not.toHaveBeenCalled();
     drag(top(), 150, 10);
@@ -273,16 +273,17 @@ describe('ProfileDeck 0.55.3', () => {
   it('threshold: a short drag springs back and does not swipe, a long one swipes', async () => {
     const { top, onSwipe } = mk();
     fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 50, clientY: 0 });
-    expect(top().style.getPropertyValue('--tnu-deck-ry')).not.toBe('0deg'); expect(top().dataset.dir).toBe('like');
+    await waitFor(() => expect(top().dataset.dir).toBe('like')); expect(top().style.getPropertyValue('--tnu-deck-r')).not.toBe('0.00deg');
     fireEvent.pointerUp(top(), { pointerId: 1, clientX: 50, clientY: 0 });
-    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'); expect(top().style.getPropertyValue('--tnu-deck-ry')).toBe('0.00deg');
+    await waitFor(() => { expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'); expect(top().style.getPropertyValue('--tnu-deck-r')).toBe('0.00deg'); });
+    expect(onSwipe).not.toHaveBeenCalled();
     fireEvent.pointerDown(top(), { pointerId: 2, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 2, clientX: 140, clientY: 0 }); fireEvent.pointerUp(top(), { pointerId: 2, clientX: 140, clientY: 0 });
     await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
   });
-  it('the next card grows with the drag (progress var on the stack)', () => {
+  it('the next card grows with the drag (progress var on the stack)', async () => {
     const { top, container } = mk();
     fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 48, clientY: 0 });
-    expect(container.querySelector<HTMLElement>('.tnu-deck__stack')!.style.getPropertyValue('--tnu-deck-p')).toBe('0.5');
+    await waitFor(() => expect(container.querySelector<HTMLElement>('.tnu-deck__stack')!.style.getPropertyValue('--tnu-deck-p')).toBe('0.5'));
   });
   it('reduced motion: no fly-out transform, a cross-fade with the like cue', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false }));
@@ -298,7 +299,7 @@ describe('ProfileDeck 0.55.3', () => {
     expect(names).toEqual(['Like', 'Write', 'Skip']);
     expect(container.querySelector('.tnu-deck')).toHaveAttribute('data-like', 'left');
     fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: -50, clientY: 0 });
-    expect(top().dataset.dir).toBe('like'); fireEvent.pointerUp(top(), { pointerId: 1, clientX: -50, clientY: 0 });
+    await waitFor(() => expect(top().dataset.dir).toBe('like')); fireEvent.pointerUp(top(), { pointerId: 1, clientX: -50, clientY: 0 });
     fireEvent.keyDown(screen.getByRole('group', { name: 'Profiles' }), { key: 'ArrowLeft' });
     await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
   });
@@ -306,5 +307,51 @@ describe('ProfileDeck 0.55.3', () => {
     const { container } = mk({ fill: true, swipeOnly: true, extraAction: <button type="button">Write</button> });
     expect([...container.querySelectorAll('.tnu-deck__actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Skip', 'Write', 'Like']);
     expect(container.querySelector('.tnu-deck')).toHaveClass('tnu-deck--fill', 'tnu-deck--swipe-only');
+  });
+});
+
+describe('ProfileDeck 0.56: tap and sheen', () => {
+  const mk = (extra: Partial<React.ComponentProps<typeof ProfileDeck<string>>> = {}) => {
+    const onSwipe = vi.fn(); const onCardTap = vi.fn();
+    const r = render(<AppRoot><ProfileDeck items={['a', 'b']} getKey={(x) => x} renderCard={(x) => <div>card-{x}<button type="button">inner</button></div>} onSwipe={onSwipe} onCardTap={onCardTap} {...extra} /></AppRoot>);
+    const top = () => r.container.querySelector('.tnu-deck__card--top') as HTMLElement;
+    return { onSwipe, onCardTap, top, ...r };
+  };
+  it('a short still press is a tap: onCardTap(item), no swipe', () => {
+    const { top, onCardTap, onSwipe } = mk();
+    fireEvent.pointerDown(top(), { pointerId: 1, clientX: 10, clientY: 10 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 13, clientY: 12 }); fireEvent.pointerUp(top(), { pointerId: 1, clientX: 13, clientY: 12 });
+    expect(onCardTap).toHaveBeenCalledWith('a'); expect(onSwipe).not.toHaveBeenCalled();
+  });
+  it('no tap after movement or on a button inside the card', () => {
+    const { top, onCardTap } = mk();
+    fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 0, clientY: 30 }); fireEvent.pointerUp(top(), { pointerId: 1, clientX: 0, clientY: 30 });
+    const inner = screen.getAllByRole('button', { name: 'inner' }).find((b) => top().contains(b))!;
+    fireEvent.pointerDown(inner, { pointerId: 2, clientX: 0, clientY: 0 }); fireEvent.pointerUp(inner, { pointerId: 2, clientX: 0, clientY: 0 });
+    expect(onCardTap).not.toHaveBeenCalled();
+  });
+  it('sheen is opt-in and never takes pointer events', () => {
+    const off = mk(); expect(off.container.querySelector('.tnu-sheen')).toBeNull(); cleanup();
+    const on = mk({ sheen: true }); expect(on.top().querySelector('.tnu-sheen')).toHaveAttribute('aria-hidden', 'true');
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-sheen \{[^}]*pointer-events: none/);
+  });
+  it('ProfileCard sheen prop renders the overlay on the photo', () => {
+    const r = W(<ProfileCard photos={P(1)} name="A" sheen />);
+    expect(r.container.querySelector('.tnu-profile__photo .tnu-sheen')).not.toBeNull();
+  });
+});
+
+describe('ProfileDeck 0.56: details and fixed actions', () => {
+  it('renderDetails wraps card + details in a vertical scroller; actionsPlacement fixed adds the modifier', () => {
+    const r = W(<ProfileDeck items={['a', 'b']} getKey={(x) => x} renderCard={(x) => <div>card-{x}</div>} renderDetails={(x) => <p>about-{x}</p>} actionsPlacement="fixed" onSwipe={() => {}} />);
+    const top = r.container.querySelector('.tnu-deck__card--top')!;
+    expect(top.querySelector('.tnu-deck__scroll .tnu-deck__details')!.textContent).toBe('about-a');
+    expect(r.container.querySelector('.tnu-deck')).toHaveClass('tnu-deck--details', 'tnu-deck--actions-fixed');
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.tnu-deck__scroll \{[^}]*overflow-y: auto/);
+    expect(css).toMatch(/actions-fixed[^{]*> \.tnu-deck__actions \{[^}]*position: fixed; [^}]*--tnu-tabbar-space/);
+  });
+  it('default stays inline without a scroller', () => {
+    const r = W(<ProfileDeck items={['a']} getKey={(x) => x} renderCard={(x) => <div>card-{x}</div>} onSwipe={() => {}} />);
+    expect(r.container.querySelector('.tnu-deck__scroll')).toBeNull(); expect(r.container.querySelector('.tnu-deck--actions-fixed')).toBeNull();
   });
 });

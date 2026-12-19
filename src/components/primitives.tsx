@@ -401,7 +401,7 @@ function roveIndex(key: string, i: number, n: number, off?: (k: number) => boole
 }
 
 /** Underlined top tabs with roving arrow-key navigation. Pass `idPrefix` to link tabs and panels: tabs get `id="{idPrefix}-tab-{value}"` and `aria-controls="{idPrefix}-panel-{value}"`; give your panel `role="tabpanel"`, `id="{idPrefix}-panel-{value}"` and `aria-labelledby="{idPrefix}-tab-{value}"`. Items may carry a dot/badge and, with `href`, render as links (pass `linkComponent` for `next/link`). `scrollable` makes a category strip: it scrolls sideways, keeps the active tab in view and shows arrow buttons on desktop pointers. */
-export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable, variant = 'underline', wrap, idPrefix }: { idPrefix?: string; options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; /** `pills`: rounded filled pills instead of the underline (cabinet look; the native Telegram look is already pill-like). */ variant?: 'underline' | 'pills'; /** Wrap tabs onto several lines instead of clipping/scrolling (use on mobile for a few long labels). Ignored with `scrollable`. */ wrap?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
+export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable, variant = 'underline', wrap, idPrefix }: { idPrefix?: string; options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; /** `pills`: rounded filled pills instead of the underline (cabinet look; the native Telegram look is already pill-like). `glass`: the Telegram chat-folder bar: one translucent blurred pill container, transparent item pills, the active one filled grey; pair with `scrollable` for many items. */ variant?: 'underline' | 'pills' | 'glass'; /** Wrap tabs onto several lines instead of clipping/scrolling (use on mobile for a few long labels). Ignored with `scrollable`. */ wrap?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
   const list = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
   const onKey = (e: React.KeyboardEvent) => {
@@ -424,7 +424,7 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
   const A = linkComponent ?? 'a';
   const scrollBy = (d: 1 | -1) => list.current?.scrollBy({ left: d * Math.max(160, list.current.clientWidth * 0.6), behavior: 'smooth' });
   const tablist = (
-    <div ref={list} className={cx('tnu-tabs', scrollable && 'tnu-tabs--scroll', variant === 'pills' && 'tnu-tabs--pills', wrap && !scrollable && 'tnu-tabs--wrap', !scrollable && className)} role="tablist" aria-label={label} onKeyDown={onKey} onScroll={scrollable ? measure : undefined}>
+    <div ref={list} className={cx('tnu-tabs', scrollable && 'tnu-tabs--scroll', variant === 'pills' && 'tnu-tabs--pills', variant === 'glass' && 'tnu-tabs--glass', wrap && !scrollable && 'tnu-tabs--wrap', !scrollable && className)} role="tablist" aria-label={label} onKeyDown={onKey} onScroll={scrollable ? measure : undefined}>
       {options.map((o) => {
         const common = { role: 'tab', id: idPrefix ? `${idPrefix}-tab-${o.value}` : undefined, 'aria-controls': idPrefix ? `${idPrefix}-panel-${o.value}` : undefined, 'aria-selected': o.value === value, tabIndex: o.value === value ? 0 : -1, className: 'tnu-tabs__item', title: o.tooltip, 'aria-disabled': o.disabled || undefined } as const;
         const body = <>{o.label}<Marks o={o} /></>;
@@ -436,7 +436,7 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
   );
   if (!scrollable) return tablist;
   return (
-    <div className={cx('tnu-tabswrap', edge.start && 'tnu-tabswrap--start', edge.end && 'tnu-tabswrap--end', className)}>
+    <div className={cx('tnu-tabswrap', variant === 'glass' && 'tnu-tabswrap--glass', edge.start && 'tnu-tabswrap--start', edge.end && 'tnu-tabswrap--end', className)}>
       <button type="button" className="tnu-tabswrap__arrow tnu-tabswrap__arrow--start" tabIndex={-1} aria-hidden="true" onClick={() => scrollBy(-1)}><Icon name="chevron-left" size={18} /></button>
       {tablist}
       <button type="button" className="tnu-tabswrap__arrow tnu-tabswrap__arrow--end" tabIndex={-1} aria-hidden="true" onClick={() => scrollBy(1)}><Icon name="chevron-right" size={18} /></button>
@@ -532,11 +532,19 @@ export function Badge({ count, dot, tone = 'accent', max = 99, className, childr
   return <span className={cx('tnu-badge', `tnu-badge--${tone === 'warn' ? 'warning' : tone}`, dot && 'tnu-badge--dot', className)}>{dot ? null : children ?? (count! > max ? `${max}+` : count)}</span>;
 }
 
-export interface VerifiedBadgeProps { /** Pixel size. Default 16. */ size?: number; /** Accessible name. Pass `''` to hide the badge from assistive tech (decorative). Default `'Verified'`. */ label?: string; className?: string }
-/** Blue "verified" check badge (scalloped seal with a check), inline SVG. Color follows the theme accent unless overridden via `--tnu-verified`. */
-export function VerifiedBadge({ size = 16, label = 'Verified', className }: VerifiedBadgeProps) {
+export interface VerifiedBadgeProps {
+  /** Pixel size. Default 16 for the built-in seal; with `icon`, default `max(16px, 1.15em)` (scales with the text). */ size?: number;
+  /** Accessible name. Pass `''` to hide the badge from assistive tech (decorative). Default `'Verified'`. */ label?: string; className?: string;
+  /** Your own mark (for example a brand heart SVG with `width/height: 100%` or a viewBox) in place of the seal; sized and vertically centred with the text. */ icon?: ReactNode;
+}
+/** Blue "verified" check badge (scalloped seal with a check), inline SVG. Color follows the theme accent unless overridden via `--tnu-verified`. Pass `icon` for a custom mark. */
+export function VerifiedBadge({ size, label = 'Verified', className, icon }: VerifiedBadgeProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => { if (icon != null) { if (size) ref.current?.style.setProperty('--tnu-verified-size', `${size}px`); else ref.current?.style.removeProperty('--tnu-verified-size'); } }, [size, icon]);
+  if (icon != null) return <span ref={ref} className={cx('tnu-verified', 'tnu-verified--icon', className)} role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true}>{icon}</span>;
+  const px = size ?? 16;
   return (
-    <svg className={cx('tnu-verified', className)} width={size} height={size} viewBox="0 0 24 24" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} focusable="false">
+    <svg className={cx('tnu-verified', className)} width={px} height={px} viewBox="0 0 24 24" role={label ? 'img' : undefined} aria-label={label || undefined} aria-hidden={label ? undefined : true} focusable="false">
       <path className="tnu-verified__seal" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.8-.9 3.1.9 3.1-2.6 1.8-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1L2.6 15.8l.9-3.1-.9-3.1 2.6-1.8 1-3.1 3.2.1z" />
       <path className="tnu-verified__check" d="M8 12.3l2.7 2.7L16.2 9.5" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>

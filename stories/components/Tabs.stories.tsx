@@ -12,7 +12,7 @@ const meta = {
   args: { label: 'Inbox', value: 'all', onChange: () => {}, options: OPTS.slice(0, 3), variant: 'underline', wrap: false, scrollable: false },
   argTypes: {
     label: { control: 'text' },
-    variant: { control: 'select', options: ['underline', 'pills'] },
+    variant: { control: 'select', options: ['underline', 'pills', 'glass'] },
     wrap: { control: 'boolean' },
     scrollable: { control: 'boolean' },
   },
@@ -40,5 +40,14 @@ export const Playground: S = {
   render: (args) => {
     const [v, setV] = useState(args.value);
     return <Page><div className="sb-pad"><Tabs {...args} value={v} onChange={setV} /></div></Page>;
+  },
+};
+
+const TOPICS = ['All', 'Relationships', 'Character', 'Love', 'Career', 'Friends', 'Family', 'Fun', 'Values', 'Mind'].map((l, i) => ({ value: l.toLowerCase(), label: l, badge: i === 1 ? 4 : 0 }));
+/** Telegram chat-folder bar: `variant="glass" scrollable`, over a picture so the blur shows. */
+export const Glass: S = {
+  render: () => {
+    const [v, setV] = useState('all');
+    return <Page><div className="sb-pad" style={{ background: 'linear-gradient(135deg, #6a8dff, #f78fb3)', padding: 16 }}><Tabs variant="glass" scrollable label="Topics" value={v} onChange={setV} options={TOPICS} /></div></Page>;
   },
 };

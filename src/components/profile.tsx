@@ -7,6 +7,8 @@ import { Chip } from './pickers';
 import { IconButton, Spinner } from './primitives';
 import { Icon } from './icons';
 import { Menu } from './overlays';
+import { Sheen } from './sheen';
+import { clamp, commitDirection, isTap, progressFor, rotationFor, springAtRest, springStep, TAP_SLOP, throwStep, velocityOf, type Sample } from './deckPhysics';
 
 /* ---------- PhotoCarousel ---------- */
 export interface PhotoCarouselProps {
@@ -61,10 +63,11 @@ export interface ProfileCardProps {
   /** "3 shared interests: ..." */ highlights?: ReactNode;
   chips?: string[]; badge?: ReactNode; footer?: ReactNode;
   /** Makes the info block a button that opens the full profile. */ onOpen?: () => void;
+  /** Glossy highlight over the photo (static, tilts with the device where allowed). Default false. */ sheen?: boolean;
   className?: string;
 }
 /** Dating-style profile card: photo carousel with the name, age and a few interest chips under it. */
-export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, className }: ProfileCardProps) {
+export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen = false, className }: ProfileCardProps) {
   const title = age === undefined ? name : <>{name}, {age}</>;
   const body = (
     <>
@@ -77,6 +80,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
     <article className={cx('tnu-profile', className)}>
       <div className="tnu-profile__photo">
         <PhotoCarousel photos={photos} />
+        {sheen && <Sheen />}
         {badge && <div className="tnu-profile__badge">{badge}</div>}
       </div>
       <div className="tnu-profile__info">
@@ -100,10 +104,20 @@ export interface ProfileDeckProps<T> {
   /** The deck fills the height of its Page between the header and the TabBar (the page itself no longer scrolls); the buttons sit under the card, above the bar. Give the deck a Page with no other tall content. */ fill?: boolean;
   /** A third button between skip and like (for example a "Write" action); rendered in a 44px+ slot. */ extraAction?: ReactNode;
   /** Swipe (and arrow keys) only: the like and skip buttons stay in the DOM, focusable, as visually hidden screen-reader actions, and take no space below the stack. Default false. */ swipeOnly?: boolean;
+  /** A tap on the top card (under 8px of movement and 300ms) outside its own buttons and links, for example to open the full profile from the photo. */ onCardTap?: (item: T) => void;
+  /** Glossy highlight over the cards that follows the drag and, where available without a permission prompt, device tilt. Default false. */ sheen?: boolean;
+  /** Full profile under the card (about, interests, more photos...). The card becomes vertically scrollable: a vertical gesture scrolls it, a horizontal one still swipes, whatever the scroll position. */ renderDetails?: (item: T) => ReactNode;
+  /** `'fixed'`: the like / skip / extra bar is pinned above the TabBar (or the bottom safe area), always visible; the card gets bottom padding so its last content clears the bar. Default `'inline'` (under the card). */ actionsPlacement?: 'inline' | 'fixed';
 }
 const FLY_MS = 220;
+const BUTTON_THROW = 1800; // px/s, initial speed of a button/arrow-key swipe
+const THROW_FALLBACK_MS = 700; // finish the swipe even if animation frames stop (hidden tab)
+const NO_TAP = 'button, a, input, select, textarea, label, [role="button"], [data-tnu-no-card-tap]';
+const raf = (cb: (t: number) => void): number => typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : (setTimeout(() => cb(performance.now()), 16) as unknown as number);
+const caf = (id: number) => { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id); else clearTimeout(id); };
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Stack of swipeable cards (top + next visible): drag right to like, left to skip; buttons and arrow keys do the same. */
-export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false, likeDirection = 'right', fill = false, extraAction }: ProfileDeckProps<T>) {
+export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, onCardTap, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false, likeDirection = 'right', fill = false, extraAction, sheen = false, renderDetails, actionsPlacement = 'inline' }: ProfileDeckProps<T>) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const left = items.filter((it) => !done.has(getKey(it)));
   const top = left[0]; const next = left[1];
@@ -114,36 +128,71 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   useEffect(() => { setDone((d) => { const k = [...d].filter((x) => keysRef.current.has(x)); return k.length === d.size ? d : new Set(k); }); }, [items]);
   const card = useRef<HTMLDivElement>(null); const stack = useRef<HTMLDivElement>(null);
   const likeSign = likeDirection === 'left' ? -1 : 1;
-  const drag = useRef<{ id: number; x: number; y: number; axis: 'x' | 'y' | null; dx: number } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; base: number; t: number; axis: 'x' | 'y' | null; dx: number; dist: number; samples: Sample[] } | null>(null);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  /* One drag offset drives everything with transform/opacity only: the top card slides, turns about the vertical axis (rotateY, like a page) and tilts with the finger; the next card (a sibling, so the vars live on the stack) grows to full size. */
+  /* Physics state of the top card: offset (px) and velocity (px/s). One animation loop at a time; pointer moves are coalesced into one write per frame. */
+  const pos = useRef({ x: 0, v: 0 });
+  const anim = useRef(0); const frame = useRef(0); const pending = useRef<number | null>(null);
+  const stopAnim = () => { if (anim.current) caf(anim.current); anim.current = 0; };
+  /* One offset drives everything with transform/opacity only: the top card slides and turns about its bottom edge in proportion to the offset; the next card (a sibling, so the progress var also lives on the stack) rises and grows; the stamps fade in; the sheen shifts. */
   const set = (x: number) => {
+    pos.current.x = x;
     const el = card.current; if (!el) return;
-    const p = String(Math.min(Math.abs(x) / threshold, 1));
-    el.style.setProperty('--tnu-deck-x', `${x}px`);
-    el.style.setProperty('--tnu-deck-r', `${(x / 24).toFixed(2)}deg`);
-    el.style.setProperty('--tnu-deck-ry', `${Math.max(-40, Math.min(40, x / 6)).toFixed(2)}deg`);
+    const w = el.offsetWidth || 320;
+    const p = String(Math.round(progressFor(x, threshold) * 1000) / 1000);
+    el.style.setProperty('--tnu-deck-x', `${Math.round(x * 10) / 10}px`);
+    el.style.setProperty('--tnu-deck-r', `${rotationFor(x, w).toFixed(2)}deg`);
+    el.style.setProperty('--tnu-sheen-x', clamp(x / w, -1, 1).toFixed(3));
     el.style.setProperty('--tnu-deck-p', p); stack.current?.style.setProperty('--tnu-deck-p', p);
     el.dataset.dir = x === 0 ? '' : x * likeSign > 0 ? 'like' : 'skip';
   };
-  useLayoutEffect(() => { busy.current = false; card.current?.classList.remove('tnu-deck__card--fly', 'tnu-deck__card--drag'); set(0); }, [topKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => clearTimeout(timer.current), []);
+  /* dir 0: spring back to rest; -1/1: throw off screen keeping the release velocity, then `onDone`. */
+  const run = (dir: -1 | 0 | 1, onDone?: () => void) => {
+    stopAnim();
+    let last = performance.now();
+    const exit = (card.current?.offsetWidth || 320) * 1.5 + 40;
+    const step = (now: number) => {
+      const dt = clamp((now - last) / 1000, 0.001, 0.032); last = now;
+      const s = pos.current;
+      const n = dir === 0 ? springStep(s.x, s.v, dt) : throwStep(s.x, s.v, dir, dt);
+      s.v = n.v;
+      if (dir === 0 && springAtRest(n.x, n.v)) { s.v = 0; set(0); anim.current = 0; return; }
+      set(n.x);
+      if (dir !== 0 && Math.abs(n.x) >= exit) { anim.current = 0; onDone?.(); return; }
+      anim.current = raf(step);
+    };
+    anim.current = raf(step);
+  };
+  useLayoutEffect(() => {
+    busy.current = false; stopAnim(); clearTimeout(timer.current); pos.current = { x: 0, v: 0 };
+    card.current?.classList.remove('tnu-deck__card--fly', 'tnu-deck__card--drag'); set(0);
+  }, [topKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { clearTimeout(timer.current); stopAnim(); caf(frame.current); }, []);
 
-  const fly = useCallback((dir: DeckDirection) => {
+  /* `v0`: release velocity in px/s (0 for buttons and keys, which throw at BUTTON_THROW). Buttons, keys and gestures share the same throw. */
+  const fly = useCallback((dir: DeckDirection, v0 = 0) => {
     if (top === undefined || busy.current) return;
     busy.current = true; haptic('medium');
-    const el = card.current; el?.classList.remove('tnu-deck__card--drag'); el?.classList.add('tnu-deck__card--fly');
-    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) { set(0); el?.setAttribute('data-dir', dir === likeDirection ? 'like' : 'skip'); } else set(dir === 'right' ? 600 : -600);
-    el?.style.setProperty('--tnu-deck-p', '1'); stack.current?.style.setProperty('--tnu-deck-p', '1');
-    timer.current = setTimeout(() => {
+    const el = card.current; el?.classList.remove('tnu-deck__card--drag');
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true; stopAnim(); clearTimeout(timer.current);
       if (!keysRef.current.has(topKey)) return; /* the topKey layout effect resets the new top card */
       onSwipe(top, dir === likeDirection ? 'right' : 'left');
       /* Flush now: a parent that removes the card in onSwipe and re-adds it moments later (failed like) must get a render without it in between. */
       flushSync(() => setDone((d) => new Set(d).add(topKey)));
       if (left.length === 1) onEmpty?.();
-    }, FLY_MS);
+    };
+    const sign = dir === 'right' ? 1 : -1;
+    if (reducedMotion()) {
+      stopAnim(); el?.classList.add('tnu-deck__card--fly'); set(0); el?.setAttribute('data-dir', dir === likeDirection ? 'like' : 'skip');
+      el?.style.setProperty('--tnu-deck-p', '1'); stack.current?.style.setProperty('--tnu-deck-p', '1');
+      timer.current = setTimeout(finish, FLY_MS); return;
+    }
+    pos.current.v = v0 || sign * BUTTON_THROW;
+    run(sign, finish);
+    timer.current = setTimeout(finish, THROW_FALLBACK_MS);
   }, [top, topKey, left.length, onSwipe, onEmpty, likeDirection]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Axis lock for touch: the first move decides. While the gesture is horizontal, touchmove is cancelled (non-passive listener) so the page never scrolls under the swipe; touch-action: pan-y on the card keeps vertical scrolling for vertical gestures. */
@@ -157,27 +206,49 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
       if (t.axis === 'x' && e.cancelable) e.preventDefault();
     };
     const end = () => { t = null; };
+    /* Native image drag would cancel the pointer stream mid-swipe. */
+    const noDrag = (e: Event) => e.preventDefault(); el.addEventListener('dragstart', noDrag);
     el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', mv, { passive: false }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
-    return () => { el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
+    return () => { el.removeEventListener('dragstart', noDrag); el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
   }, [topKey]);
 
-  const down = (e: PointerEvent<HTMLDivElement>) => { if (busy.current || (e.pointerType === 'mouse' && e.button !== 0)) return; drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, axis: null, dx: 0 }; };
+  const flush = () => { caf(frame.current); frame.current = 0; if (pending.current !== null) { set(pending.current); pending.current = null; } };
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if (busy.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    /* Grabbing a card that is still springing back catches it where it is. */
+    stopAnim(); pos.current.v = 0;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, base: pos.current.x, t: performance.now(), axis: null, dx: pos.current.x, dist: 0, samples: [] };
+  };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current; if (!d || d.id !== e.pointerId) return;
-    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    const mx = e.clientX - d.x, my = e.clientY - d.y;
+    d.dist = Math.max(d.dist, Math.hypot(mx, my));
     if (!d.axis) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
-      d.axis = Math.abs(dx) >= 1.5 * Math.abs(dy) ? 'x' : 'y';
+      if (Math.max(Math.abs(mx), Math.abs(my)) < TAP_SLOP) return;
+      d.axis = Math.abs(mx) >= 1.5 * Math.abs(my) || d.base !== 0 ? 'x' : 'y';
       if (d.axis === 'x') { card.current?.classList.add('tnu-deck__card--drag'); try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* ignore */ } }
     }
     if (d.axis !== 'x') return;
-    d.dx = dx; set(dx);
+    d.dx = d.base + mx;
+    d.samples.push({ t: performance.now(), x: d.dx }); if (d.samples.length > 12) d.samples.shift();
+    pending.current = d.dx;
+    if (!frame.current) frame.current = raf(() => { frame.current = 0; if (pending.current !== null) { set(pending.current); pending.current = null; } });
   };
   const up = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current; if (!d || d.id !== e.pointerId) return; drag.current = null;
+    if (d.axis === null) {
+      if (d.base !== 0) { run(0); return; } /* caught mid-spring and let go: finish the spring */
+      const target = e.target as Element | null;
+      if (e.type === 'pointerup' && onCardTap && top !== undefined && isTap(d.dist, performance.now() - d.t) && !target?.closest?.(NO_TAP)) onCardTap(top);
+      return;
+    }
     if (d.axis !== 'x') return;
-    if (e.type === 'pointerup' && Math.abs(d.dx) >= threshold) fly(d.dx > 0 ? 'right' : 'left');
-    else { card.current?.classList.remove('tnu-deck__card--drag'); set(0); }
+    flush();
+    card.current?.classList.remove('tnu-deck__card--drag');
+    const vx = velocityOf(d.samples, performance.now());
+    const dir = e.type === 'pointerup' ? commitDirection(d.dx, vx, threshold) : 0;
+    if (dir !== 0) fly(dir > 0 ? 'right' : 'left', vx * 1000);
+    else { pos.current.v = vx * 1000; run(0); }
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.target !== e.currentTarget) return;
@@ -185,15 +256,17 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     /* ArrowLeft/ArrowRight are physical directions: with likeDirection="left", ArrowLeft likes. */
   };
 
+  const body = (item: T) => renderDetails ? <div className="tnu-deck__scroll">{renderCard(item)}<div className="tnu-deck__details">{renderDetails(item)}</div></div> : renderCard(item);
   if (top === undefined) return <div className={cx('tnu-deck', 'tnu-deck--empty', className)}>{empty}</div>;
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the deck itself takes arrow keys (like/skip); the buttons below are the pointer/AT path
-    <div className={cx('tnu-deck', swipeOnly && 'tnu-deck--swipe-only', fill && 'tnu-deck--fill', className)} data-like={likeDirection} role="group" aria-label={label} aria-keyshortcuts="ArrowLeft ArrowRight" tabIndex={0} onKeyDown={key}>
+    <div className={cx('tnu-deck', swipeOnly && 'tnu-deck--swipe-only', fill && 'tnu-deck--fill', renderDetails && 'tnu-deck--details', actionsPlacement === 'fixed' && 'tnu-deck--actions-fixed', className)} data-like={likeDirection} role="group" aria-label={label} aria-keyshortcuts="ArrowLeft ArrowRight" tabIndex={0} onKeyDown={key}>
       <div ref={stack} className="tnu-deck__stack">
-        {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{renderCard(next)}</div>}
+        {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{body(next)}{sheen && <Sheen tilt={false} />}</div>}
         <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={getLabel ? getLabel(top) : `Profile ${items.length - left.length + 1} of ${items.length}`}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          {renderCard(top)}
+          {body(top)}
+          {sheen && <Sheen />}
           <span className="tnu-deck__stamp tnu-deck__stamp--like" aria-hidden="true">{likeLabel}</span>
           <span className="tnu-deck__stamp tnu-deck__stamp--skip" aria-hidden="true">{skipLabel}</span>
         </div>

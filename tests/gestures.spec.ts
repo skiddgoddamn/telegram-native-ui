@@ -192,4 +192,46 @@ test.describe('profile deck', () => {
     await expect(page.locator('.tnu-deck__card--top')).toContainText('Ben, 28');
     await expect(page.getByTestId('log')).toHaveText('anna:right');
   });
+  test('physics: slow short drag springs back, fast short flick throws, still tap fires onCardTap', async ({ page }) => {
+    await page.goto('/iframe.html?id=patterns-profile--deck-physics&viewMode=story&globals=host:platform');
+    const top = page.locator('.tnu-deck__card--top');
+    await expect(top).toContainText('Anna, 24');
+    const b = (await top.boundingBox())!;
+    const x = b.x + b.width / 2, y = b.y + b.height * 0.85;
+    // slow 60px drag left (like side, likeDirection="left"): springs back
+    await page.mouse.move(x, y); await page.mouse.down();
+    for (let i = 1; i <= 6; i++) { await page.mouse.move(x - i * 10, y); await page.waitForTimeout(60); }
+    await page.waitForTimeout(150); await page.mouse.up();
+    await expect.poll(() => top.evaluate((el) => el.style.getPropertyValue('--tnu-deck-x'))).toBe('0px');
+    await expect(top).toContainText('Anna, 24');
+    // fast 60px flick to the left: thrown (velocity commit below the 96px threshold)
+    // dispatched in-page at ~1.5px/ms (a real finger flick); the Playwright mouse is too slow under parallel load
+    await top.evaluate(async (el, [x0, y0]) => {
+      const ev = (type: string, cx: number) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: cx, clientY: y0 }));
+      ev('pointerdown', x0);
+      for (let i = 1; i <= 6; i++) { await new Promise((r) => setTimeout(r, 8)); ev('pointermove', x0 - i * 12); }
+      ev('pointerup', x0 - 72);
+    }, [x, y] as const);
+    await expect(page.getByTestId('log')).toHaveText('anna:right');
+    await expect(top).toContainText('Ben, 28');
+    // tap the middle of the photo (outside the carousel zones)
+    const nb = (await top.boundingBox())!;
+    await page.mouse.click(nb.x + nb.width / 2, nb.y + nb.height * 0.3);
+    await expect(page.getByTestId('log')).toContainText('tap:ben');
+  });
+  test('scrollable card + fixed bar: wheel/vertical scroll does not swipe, bar sits above the TabBar, horizontal drag still swipes', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.goto('/iframe.html?id=patterns-profile--deck-scrollable-fixed&viewMode=story&globals=host:platform');
+    const top = page.locator('.tnu-deck__card--top'); await expect(top).toContainText('Anna, 24');
+    const scroller = top.locator('.tnu-deck__scroll');
+    const b = (await top.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.wheel(0, 600);
+    await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+    await expect(top).toContainText('Anna, 24');
+    const bar = (await page.locator('.tnu-deck__actions').boundingBox())!, tab = (await page.locator('.tnu-tabbar').boundingBox())!;
+    expect(bar.y + bar.height).toBeLessThanOrEqual(tab.y); expect(tab.y - (bar.y + bar.height)).toBeLessThan(24);
+    const x = b.x + b.width / 2, y = b.y + b.height * 0.4;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 100, y + 3, { steps: 6 }); await page.mouse.move(x - 200, y + 5, { steps: 6 }); await page.mouse.up();
+    await expect(top).toContainText('Ben, 28');
+  });
 });
