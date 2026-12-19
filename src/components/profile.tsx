@@ -106,6 +106,7 @@ export interface ProfileDeckProps<T> {
   /** Drag distance in px that commits a swipe. Default 96. */ threshold?: number;
   likeLabel?: string; skipLabel?: string; label?: string; className?: string;
   /** Which way a swipe (and arrow key) likes. `'left'` mirrors the gesture, the fly-out, the arrow keys, the stamps and the order of the buttons (like on the left). Default `'right'`. */ likeDirection?: DeckDirection;
+  /** Side of the like button, independent of the swipe direction. Default: follows `likeDirection`. */ likeButtonSide?: DeckDirection;
   /** The deck fills the height of its Page between the header and the TabBar (the page itself no longer scrolls); the buttons sit under the card, above the bar. Give the deck a Page with no other tall content. */ fill?: boolean;
   /** A third button between skip and like (for example a "Write" action); rendered in a 44px+ slot. */ extraAction?: ReactNode;
   /** Swipe (and arrow keys) only: the like and skip buttons stay in the DOM, focusable, as visually hidden screen-reader actions, and take no space below the stack. Default false. */ swipeOnly?: boolean;
@@ -122,7 +123,7 @@ const raf = (cb: (t: number) => void): number => typeof requestAnimationFrame ==
 const caf = (id: number) => { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id); else clearTimeout(id); };
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Stack of swipeable cards (top + next visible): drag right to like, left to skip; buttons and arrow keys do the same. */
-export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, onCardTap, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false, likeDirection = 'right', fill = false, extraAction, sheen = false, renderDetails, actionsPlacement = 'inline' }: ProfileDeckProps<T>) {
+export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, onCardTap, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false, likeDirection = 'right', fill = false, extraAction, sheen = false, renderDetails, actionsPlacement = 'inline', likeButtonSide }: ProfileDeckProps<T>) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const left = items.filter((it) => !done.has(getKey(it)));
   const top = left[0]; const next = left[1];
@@ -282,7 +283,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
           const skip = <IconButton key="skip" icon="close" label={skipLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--skip" onClick={() => fly(likeDirection === 'right' ? 'left' : 'right')} />;
           const like = <IconButton key="like" icon="heart" label={likeLabel} variant="filled" size={26} className="tnu-deck__btn tnu-deck__btn--like" onClick={() => fly(likeDirection)} />;
           const extra = extraAction != null && <div key="extra" className="tnu-deck__extra">{extraAction}</div>;
-          return likeDirection === 'left' ? [like, extra, skip] : [skip, extra, like];
+          return (likeButtonSide ?? likeDirection) === 'left' ? [like, extra, skip] : [skip, extra, like];
         })()}
       </div>
     </div>
