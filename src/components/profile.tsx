@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { haptic } from '../hooks/webapp';
 import { cx } from './util';
@@ -68,10 +68,27 @@ export interface ProfileCardProps {
   /** Photo aspect ratio, passed to the carousel (images cover the frame). Default `'3/4'`. */ aspect?: PhotoCarouselProps['aspect'];
   /** `compact`: a fixed-height grid tile: one 1:1 photo (no carousel), a single name + age line (the `badge` sits at its end and the name truncates first), one ellipsized `subtitle` line; `highlights` and `chips` are not shown. Default `'default'`. */ variant?: 'default' | 'compact';
   /** Content pinned to the photo's top-right corner (for example a like button or a distance pill). */ overlay?: ReactNode;
+  /** Static colored ring around the card (a premium or cosmetic highlight). Opt-in; no animation, filter or per-frame work. `stops`: 1 to 4 `#rrggbb` colors (others ignored; none valid renders no ring), `angle` 0-360 (default 135), `width` 1-6 px (default 3), `glow` adds a static soft shadow in the first color (for epic or legendary looks). Default none. */ highlight?: ProfileHighlight;
   className?: string;
 }
+export interface ProfileHighlight { stops: string[]; angle?: number; width?: number; glow?: boolean }
+const HL_HEX = /^#[0-9a-f]{6}$/i;
+/** Inline style for a `highlight` ring, or undefined when it has no valid color. The ring is a transparent border over two stacked backgrounds (card surface in the padding box, gradient in the border box). */
+export function highlightStyle(h: ProfileHighlight | undefined): CSSProperties | undefined {
+  const c = (Array.isArray(h?.stops) ? h!.stops : []).filter((x) => typeof x === 'string' && HL_HEX.test(x)).slice(0, 4);
+  if (!h || c.length === 0) return undefined;
+  const w = Number.isFinite(h.width) ? Math.min(6, Math.max(1, Math.round(h.width!))) : 3;
+  const a = Number.isFinite(h.angle) && h.angle! >= 0 && h.angle! <= 360 ? h.angle! : 135;
+  const ring = c.length === 1 ? `linear-gradient(${c[0]}, ${c[0]})` : `linear-gradient(${a}deg, ${c.join(', ')})`;
+  return {
+    border: `${w}px solid transparent`,
+    background: `linear-gradient(var(--tg-section-bg, var(--tg-bg)), var(--tg-section-bg, var(--tg-bg))) padding-box, ${ring} border-box`,
+    ...(h.glow ? { boxShadow: `0 0 14px ${c[0]}66` } : null),
+  };
+}
 /** Dating-style profile card: photo carousel with the name, age and a few interest chips under it. */
-export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen: sheenProp, aspect, variant = 'default', overlay, className }: ProfileCardProps) {
+export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen: sheenProp, aspect, variant = 'default', overlay, highlight, className }: ProfileCardProps) {
+  const hl = highlightStyle(highlight);
   const deckSheen = useContext(DeckSheen);
   const sheen = sheenProp ?? deckSheen;
   const title = age === undefined ? name : <>{name}, {age}</>;
@@ -84,7 +101,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
     );
     const ph = photos[0];
     return (
-      <article className={cx('tnu-profile', 'tnu-profile--compact', className)}>
+      <article className={cx('tnu-profile', 'tnu-profile--compact', hl && 'tnu-profile--hl', className)} style={hl}>
         <div className="tnu-profile__photo">
           <div className="tnu-carousel tnu-carousel--1x1">{ph ? <img className="tnu-carousel__img" src={ph.src} alt={ph.alt ?? ''} loading="lazy" decoding="async" draggable={false} /> : null}</div>
           {sheen && <Sheen seed={ph?.src ?? (typeof name === 'string' ? name : '')} />}
@@ -105,7 +122,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
     </>
   );
   return (
-    <article className={cx('tnu-profile', className)}>
+    <article className={cx('tnu-profile', hl && 'tnu-profile--hl', className)} style={hl}>
       <div className="tnu-profile__photo">
         <PhotoCarousel photos={photos} aspect={aspect} />
         {sheen && <Sheen seed={photos[0]?.src ?? (typeof name === 'string' ? name : '')} />}

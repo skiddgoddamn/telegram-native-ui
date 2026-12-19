@@ -532,3 +532,30 @@ describe('ProfileDeck pageCurl', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('ProfileCard highlight', () => {
+  it('is opt-in: no ring class or inline style by default', () => {
+    const { container } = render(<AppRoot><ProfileCard photos={[{ src: 'a.jpg' }]} name="A" /></AppRoot>);
+    const el = container.querySelector('.tnu-profile') as HTMLElement;
+    expect(el.classList.contains('tnu-profile--hl')).toBe(false);
+    expect(el.getAttribute('style')).toBeNull();
+  });
+  it('draws a static gradient ring, sanitizes colors, glow only on request', () => {
+    const { container } = render(<AppRoot><ProfileCard photos={[{ src: 'a.jpg' }]} name="A" highlight={{ stops: ['#ff0000', 'red', '#00ff00'], width: 99, glow: true }} /></AppRoot>);
+    const el = container.querySelector('.tnu-profile') as HTMLElement;
+    expect(el.classList.contains('tnu-profile--hl')).toBe(true);
+    expect(el.style.border).toContain('6px');
+    expect(el.style.background).toContain('#ff0000');
+    expect(el.style.background).not.toContain('red,');
+    expect(el.style.boxShadow).toContain('rgba(255, 0, 0, 0.4)');
+    expect(el.style.animation).toBe('');
+    expect(el.style.filter).toBe('');
+  });
+  it('renders no ring without a valid color, and on the compact card too', () => {
+    const { container } = render(<AppRoot><ProfileCard variant="compact" photos={[{ src: 'a.jpg' }]} name="A" highlight={{ stops: ['nope'] }} /><ProfileCard variant="compact" photos={[{ src: 'a.jpg' }]} name="B" highlight={{ stops: ['#3366ff'] }} /></AppRoot>);
+    const [a, b] = [...container.querySelectorAll('.tnu-profile')] as HTMLElement[];
+    expect(a!.classList.contains('tnu-profile--hl')).toBe(false);
+    expect(b!.classList.contains('tnu-profile--hl')).toBe(true);
+    expect(b!.style.boxShadow).toBe('');
+  });
+});
