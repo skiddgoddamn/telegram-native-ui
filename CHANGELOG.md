@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.66.1
+
+### Patch Changes
+
+- 0a67603: The thin themed scrollbar now also applies to the page (html) scrollbar: the thumb colour no longer depends on `--tnu-hint` being defined inside `.tnu-root`.
+
 ## 0.66.0
 
 ### Minor Changes
