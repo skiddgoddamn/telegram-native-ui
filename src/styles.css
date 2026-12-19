@@ -846,6 +846,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-switchrow__count { flex: none; }
 .tnu-tabswrap { position: relative; display: flex; align-items: stretch; } .tnu-tabswrap .tnu-tabs { flex: 1; min-width: 0; border-bottom: 0; scroll-snap-type: x proximity; }
 .tnu-tabswrap .tnu-tabs__item { scroll-snap-align: center; }
+.tnu-tabswrap--start .tnu-tabs { -webkit-mask-image: linear-gradient(to right, transparent, #000 20px); mask-image: linear-gradient(to right, transparent, #000 20px); }
+.tnu-tabswrap--end .tnu-tabs { -webkit-mask-image: linear-gradient(to left, transparent, #000 20px); mask-image: linear-gradient(to left, transparent, #000 20px); }
+.tnu-tabswrap--start.tnu-tabswrap--end .tnu-tabs { -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent); }
 .tnu-tabswrap__arrow { display: none; place-items: center; flex: none; width: 32px; color: var(--tnu-hint); border: 0; background: transparent; padding: 0; } @media (hover: hover) { .tnu-tabswrap__arrow:hover { color: var(--tg-text); background: var(--tnu-fill); }
 }
 @media (hover: hover) and (pointer: fine) { .tnu-tabswrap--start .tnu-tabswrap__arrow--start, .tnu-tabswrap--end .tnu-tabswrap__arrow--end { display: grid; } }
@@ -1266,12 +1269,11 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 /* Compact grid tile: 1:1 photo + a fixed two-line info block, so every tile in a CardGrid row has the same height. */
 .tnu-profile--compact { height: var(--tnu-profile-compact-h, auto); }
 .tnu-profile--compact .tnu-carousel { aspect-ratio: 1 / 1; max-height: none; }
-.tnu-profile--compact .tnu-profile__info { gap: 2px; padding: 8px 10px 10px; height: var(--tnu-profile-compact-info-h, 58px); box-sizing: border-box; overflow: hidden; }
+.tnu-profile--compact .tnu-profile__info { gap: 2px; padding: 8px 10px 10px; min-height: var(--tnu-profile-compact-info-h, 58px); box-sizing: border-box; }
 .tnu-profile--compact .tnu-profile__open { gap: 2px; min-width: 0; }
-.tnu-profile--compact .tnu-profile__title { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--tnu-fs-body, 16px); font-weight: 600; line-height: 22px; white-space: nowrap; }
-.tnu-profile__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.tnu-profile__age { flex: none; margin-left: -6px; white-space: pre; }
-.tnu-profile__tbadge { flex: none; display: inline-flex; max-width: 50%; overflow: hidden; }
+.tnu-profile--compact .tnu-profile__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-width: 0; font-size: var(--tnu-fs-body, 16px); font-weight: 600; line-height: 22px; overflow-wrap: anywhere; }
+.tnu-profile__age { white-space: nowrap; }
+.tnu-profile__tbadge { display: inline-flex; vertical-align: middle; margin-inline-start: 6px; }
 .tnu-profile--compact .tnu-profile__sub { min-width: 0; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* CardGrid */
 .tnu-cardgrid { display: grid; gap: var(--tnu-grid-gap, 12px); grid-template-columns: repeat(auto-fill, minmax(min(var(--tnu-grid-min, 160px), calc((100% - var(--tnu-grid-gap, 12px)) / 2)), 1fr)); }
