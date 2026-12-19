@@ -465,10 +465,11 @@ describe('ProfileCard compact + IconButton glass badge', () => {
     expect(container.querySelector('.tnu-chip')).toBeNull();
     expect(container.querySelector('.tnu-profile__hl')).toBeNull();
   });
-  it('compact css: fixed info height, ellipsis on name and subtitle', () => {
+  it('compact css: min info height, two-line clamp on the title, ellipsis on subtitle', () => {
     const css = readFileSync('src/styles.css', 'utf8');
-    expect(css).toMatch(/\.tnu-profile--compact \.tnu-profile__info \{[^}]*height: var\(--tnu-profile-compact-info-h/);
-    expect(css).toMatch(/\.tnu-profile__name \{[^}]*text-overflow: ellipsis/);
+    expect(css).toMatch(/\.tnu-profile--compact \.tnu-profile__info \{[^}]*min-height: var\(--tnu-profile-compact-info-h/);
+    expect(css).toMatch(/\.tnu-profile--compact \.tnu-profile__title \{[^}]*-webkit-line-clamp: 2/);
+    expect(css).toMatch(/\.tnu-tabswrap--end \.tnu-tabs \{[^}]*mask-image/);
     expect(css).toMatch(/\.tnu-profile--compact \.tnu-profile__sub \{[^}]*text-overflow: ellipsis/);
   });
 });
