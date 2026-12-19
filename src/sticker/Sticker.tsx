@@ -24,7 +24,7 @@ let lottieMod: Promise<unknown> | undefined;
 const loadLottie = (): Promise<unknown> => {
   if (!lottieMod) {
     /* Inside try: bundlers treat the optional peer lottie-web as optional (an app without it still builds and shows the fallback). */
-    const get = async (): Promise<unknown> => { try { return await import('lottie-web/build/player/lottie_light_canvas'); } catch (e) { throw e; } };
+    const get = async (): Promise<unknown> => { try { return await import('lottie-web/build/player/lottie_light_canvas'); } catch (e) { throw new Error('lottie-web unavailable', { cause: e }); } };
     lottieMod = get().catch(() => new Promise((r) => setTimeout(r, 1500)).then(get));
     lottieMod.catch(() => { lottieMod = undefined; });
   }
