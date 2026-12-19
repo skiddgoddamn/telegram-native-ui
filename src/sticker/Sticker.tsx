@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { StickerPlayback } from './playback';
 import { decodeLottie } from './decode';
 
 export type StickerSize = 's' | 'm' | 'l' | 'xl';
@@ -18,8 +19,18 @@ const load = (src: string) => {
   if (!p) { p = fetch(src, { signal: AbortSignal.timeout?.(10_000) }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeLottie); p.catch(() => cache.delete(src)); cache.set(src, p); }
   return p;
 };
+/* lottie-web chunk: one shared import, retried once (a flaky mobile network or a proxy that cuts large files). */
+let lottieMod: Promise<unknown> | undefined;
+const loadLottie = (): Promise<unknown> => {
+  if (!lottieMod) {
+    const get = () => import('lottie-web/build/player/lottie_light_canvas');
+    lottieMod = get().catch(() => new Promise((r) => setTimeout(r, 1500)).then(get));
+    lottieMod.catch(() => { lottieMod = undefined; });
+  }
+  return lottieMod;
+};
 /** Fetch and decode a `.tgs` / Lottie URL ahead of time (for example stamps shown mid-gesture), so the Sticker that shows it later starts at once. Failures are swallowed and retried on the next load. */
-export function preloadSticker(src: string): void { load(src).catch(() => {}); }
+export function preloadSticker(src: string): void { load(src).catch(() => {}); loadLottie().catch(() => {}); }
 
 /**
  * Animated sticker / emoji renderer. lottie-web's light canvas build is imported lazily (no eval, no inline styles),
@@ -28,6 +39,11 @@ export function preloadSticker(src: string): void { load(src).catch(() => {}); }
 export function Sticker({ src, size = 'l', loop = true, autoplay = true, label, fallback, className }: StickerProps) {
   const box = useRef<HTMLSpanElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const active = useContext(StickerPlayback);
+  const activeRef = useRef(active); activeRef.current = active;
+  const playerRef = useRef<Player | undefined>(undefined); const visible = useRef(false);
+  /* Paused by StickerPlayback: hold the first frame; resume where visible. */
+  useEffect(() => { const p = playerRef.current; if (!p || !autoplay) return; if (active && visible.current) p.play(); else if (!active) p.goToAndStop(0, true); }, [active, autoplay]);
 
   useEffect(() => {
     const el = box.current; if (!el) return;
@@ -35,18 +51,19 @@ export function Sticker({ src, size = 'l', loop = true, autoplay = true, label, 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     (async () => {
       try {
-        const [data, mod] = await Promise.all([typeof src === 'string' ? load(src) : Promise.resolve(src), import('lottie-web/build/player/lottie_light_canvas')]);
+        const [data, mod] = await Promise.all([typeof src === 'string' ? load(src) : Promise.resolve(src), loadLottie()]);
         if (dead) return;
         const lottie = ((mod as { default?: unknown }).default ?? mod) as { loadAnimation(o: object): Player };
         player = lottie.loadAnimation({ container: el, renderer: 'canvas', loop: loop && !reduced, autoplay: false, animationData: structuredClone(data), rendererSettings: { clearCanvas: true, progressiveLoad: true } });
-        setState('ready');
+        setState('ready'); playerRef.current = player;
         if (reduced) { player.goToAndStop(0, true); return; }
         if (!autoplay) return;
-        io = new IntersectionObserver(([e]) => { if (e?.isIntersecting) player?.play(); else player?.pause(); }, { threshold: 0.1 });
+        if (!activeRef.current) player.goToAndStop(0, true);
+        io = new IntersectionObserver(([e]) => { visible.current = !!e?.isIntersecting; if (e?.isIntersecting && activeRef.current) player?.play(); else player?.pause(); }, { threshold: 0.1 });
         io.observe(el);
       } catch { if (!dead) setState('error'); }
     })();
-    return () => { dead = true; io?.disconnect(); player?.destroy(); };
+    return () => { dead = true; io?.disconnect(); player?.destroy(); playerRef.current = undefined; };
   }, [src, loop, autoplay]);
 
   return (

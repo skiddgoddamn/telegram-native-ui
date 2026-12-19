@@ -8,6 +8,7 @@ import { IconButton, Skeleton, SkeletonText, Spinner } from './primitives';
 import { Icon } from './icons';
 import { Menu } from './overlays';
 import { Sheen } from './sheen';
+import { StickerPlayback } from '../sticker/playback';
 import { clamp, curlGeometry, curlTarget, polygon, commitDirection, isTap, progressFor, rotationFor, springAtRest, springStep, TAP_SLOP, throwStep, velocityOf, type Sample } from './deckPhysics';
 
 /* ---------- PhotoCarousel ---------- */
@@ -183,6 +184,10 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   const curlOn = useRef(curl); curlOn.current = curl;
   const grabTop = useRef(false); const size = useRef({ w: 0, h: 0 });
   const curlEl = useRef<HTMLDivElement>(null);
+  const nextEl = useRef<HTMLDivElement>(null); const likeStamp = useRef<HTMLSpanElement>(null); const skipStamp = useRef<HTMLSpanElement>(null);
+  const rmRef = useRef(false); rmRef.current = rm;
+  /* Which stamp is showing: only its Sticker plays (state changes once per direction change, not per frame). */
+  const [activeStamp, setActiveStamp] = useState('');
   const measure = () => { const el = card.current; size.current = { w: el?.offsetWidth || 320, h: el?.offsetHeight || 480 }; };
   const paintCurl = (el: HTMLDivElement, x: number) => {
     const layer = curlEl.current; const { w, h } = size.current.w ? size.current : (measure(), size.current);
@@ -200,21 +205,40 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   const anim = useRef(0); const frame = useRef(0); const pending = useRef<number | null>(null);
   const stopAnim = () => { if (anim.current) caf(anim.current); anim.current = 0; };
   /* One offset drives everything with transform/opacity only: the top card slides and turns about its bottom edge in proportion to the offset; the next card (a sibling, so the progress var also lives on the stack) rises and grows; the stamps fade in; the sheen shifts. */
-  const set = (x: number) => {
-    pos.current.x = x;
+  /* Per-frame writes go straight to the few elements that move (transform / opacity on the top card, the next card, the two stamps and the
+     sheen layers). No custom properties on the cards: a var set on a card restyles its whole subtree every frame (the full profile with
+     renderDetails), which was the main cost on phones. The width is measured once per gesture. */
+  const sheens = useRef<HTMLElement[] | null>(null);
+  const paint = (x: number, pOverride?: number) => {
     const el = card.current; if (!el) return;
-    const w = (curlOn.current && size.current.w) || el.offsetWidth || 320;
-    const p = String(Math.round(progressFor(x, threshold) * 1000) / 1000);
+    if (!size.current.w) measure();
+    const w = size.current.w || 320;
+    const p = pOverride ?? progressFor(x, threshold);
+    const g = clamp(Math.abs(x) / w, 0, 1);
+    const reduce = rmRef.current;
     if (curlOn.current) paintCurl(el, x);
-    else {
-      el.style.setProperty('--tnu-deck-x', `${Math.round(x * 10) / 10}px`);
-      el.style.setProperty('--tnu-deck-r', `${rotationFor(x, w).toFixed(2)}deg`);
+    else el.style.transform = x === 0 ? '' : reduce ? `translateX(${x.toFixed(1)}px)` : `translate3d(${x.toFixed(1)}px, 0, 0) rotate(${rotationFor(x, w).toFixed(2)}deg)`;
+    const nx = nextEl.current;
+    if (nx) {
+      if (p === 0) { nx.style.transform = ''; nx.style.opacity = ''; }
+      else if (reduce) { nx.style.transform = 'none'; nx.style.opacity = String(Math.min(1, p * 2.5)); }
+      else if (curlOn.current) { nx.style.transform = `scale(${(0.97 + 0.03 * p).toFixed(4)})`; nx.style.opacity = '1'; }
+      else { nx.style.transform = `scale(${(0.92 + 0.08 * p).toFixed(4)})`; nx.style.opacity = String(Math.min(1, p * 2.5)); }
     }
-    el.style.setProperty('--tnu-sheen-x', clamp(x / w, -1, 1).toFixed(3));
-    el.style.setProperty('--tnu-deck-p', p); stack.current?.style.setProperty('--tnu-deck-p', p);
-    el.style.setProperty('--tnu-deck-g', clamp(Math.abs(x) / w, 0, 1).toFixed(3));
-    el.dataset.dir = x === 0 ? '' : x * likeSign > 0 ? 'like' : 'skip';
+    const dir = x === 0 && pOverride === undefined ? '' : (pOverride !== undefined ? el.dataset.dir ?? '' : x * likeSign > 0 ? 'like' : 'skip');
+    for (const [kind, st] of [['like', likeStamp.current], ['skip', skipStamp.current]] as const) {
+      if (!st) continue;
+      const on = dir === kind;
+      st.style.opacity = on ? p.toFixed(3) : '0';
+      if (!on) continue;
+      st.style.transform = renderStamp ? (reduce ? 'none' : `scale(${(0.4 + 0.6 * p + 0.6 * g).toFixed(4)})`) : `rotate(${kind === 'like' ? -likeSign * 12 : likeSign * 12}deg) scale(${reduce ? 1 : (1.3 - 0.3 * p).toFixed(4)})`;
+    }
+    if (pOverride === undefined && el.dataset.dir !== dir) { el.dataset.dir = dir; setActiveStamp(dir); }
+    if (sheens.current === null) sheens.current = [...el.querySelectorAll<HTMLElement>('.tnu-sheen')];
+    const sx = clamp(x / w, -1, 1).toFixed(3);
+    for (const sh of sheens.current) sh.style.setProperty('--tnu-sheen-x', sx);
   };
+  const set = (x: number) => { pos.current.x = x; paint(x); };
   /* dir 0: spring back to rest; -1/1: throw off screen keeping the release velocity, then `onDone`. */
   const run = (dir: -1 | 0 | 1, onDone?: () => void) => {
     stopAnim();
@@ -239,7 +263,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   };
   useLayoutEffect(() => {
     busy.current = false; stopAnim(); clearTimeout(timer.current); pos.current = { x: 0, v: 0, y: 0 }; size.current = { w: 0, h: 0 };
-    card.current?.classList.remove('tnu-deck__card--fly', 'tnu-deck__card--drag'); set(0);
+    card.current?.classList.remove('tnu-deck__card--fly', 'tnu-deck__card--drag'); sheens.current = null; set(0); setActiveStamp('');
   }, [topKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { clearTimeout(timer.current); stopAnim(); caf(frame.current); }, []);
 
@@ -261,7 +285,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     const sign = dir === 'right' ? 1 : -1;
     if (reducedMotion()) {
       stopAnim(); el?.classList.add('tnu-deck__card--fly'); set(0); el?.setAttribute('data-dir', dir === likeDirection ? 'like' : 'skip');
-      el?.style.setProperty('--tnu-deck-p', '1'); stack.current?.style.setProperty('--tnu-deck-p', '1');
+      paint(0, 1);
       timer.current = setTimeout(finish, FLY_MS); return;
     }
     pos.current.v = v0 || sign * BUTTON_THROW;
@@ -339,12 +363,12 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     <div className={cx('tnu-deck', curl && 'tnu-deck--curl', swipeOnly && 'tnu-deck--swipe-only', fill && 'tnu-deck--fill', renderDetails && 'tnu-deck--details', actionsPlacement === 'fixed' && 'tnu-deck--actions-fixed', className)} data-like={likeDirection} role="group" aria-label={label} aria-keyshortcuts="ArrowLeft ArrowRight" tabIndex={0} onKeyDown={key}>
       <DeckSheen.Provider value={sheen}>
       <div ref={stack} className="tnu-deck__stack">
-        {next !== undefined && <div key={getKey(next)} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{body(next)}</div>}
+        {next !== undefined && <div key={getKey(next)} ref={nextEl} className="tnu-deck__card tnu-deck__card--next" aria-hidden="true" inert>{body(next)}</div>}
         <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={getLabel ? getLabel(top) : `Profile ${items.length - left.length + 1} of ${items.length}`}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           {body(top)}
-          <span className={cx('tnu-deck__stamp', 'tnu-deck__stamp--like', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? renderStamp('like', { variant: cur.like, phase: 'drag' }) : likeLabel}</span>
-          <span className={cx('tnu-deck__stamp', 'tnu-deck__stamp--skip', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? renderStamp('skip', { variant: cur.skip, phase: 'drag' }) : skipLabel}</span>
+          <span ref={likeStamp} className={cx('tnu-deck__stamp', 'tnu-deck__stamp--like', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? <StickerPlayback.Provider value={activeStamp === 'like'}>{renderStamp('like', { variant: cur.like, phase: 'drag' })}</StickerPlayback.Provider> : likeLabel}</span>
+          <span ref={skipStamp} className={cx('tnu-deck__stamp', 'tnu-deck__stamp--skip', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? <StickerPlayback.Provider value={activeStamp === 'skip'}>{renderStamp('skip', { variant: cur.skip, phase: 'drag' })}</StickerPlayback.Provider> : skipLabel}</span>
         </div>
         {curl && <div ref={curlEl} className="tnu-deck__curl" aria-hidden="true"><div className="tnu-deck__curl-shadow"><i className="tnu-deck__band" /></div><div className="tnu-deck__flap"><i className="tnu-deck__band" /></div></div>}
         {pop && renderStamp && <span key={pop.n} className={cx('tnu-deck__pop', `tnu-deck__pop--${pop.kind}`)} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setPop((p) => (p?.n === pop.n ? null : p)); }}>{renderStamp(pop.kind, { variant: pop.variant, phase: 'pop' })}</span>}
