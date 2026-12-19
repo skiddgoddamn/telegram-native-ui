@@ -570,16 +570,56 @@ export function Spinner({ size = 24, label = 'Loading' }: { size?: number; label
 export interface SkeletonProps {
   variant?: 'line' | 'circle' | 'block'; className?: string;
   /** CSS sizes, e.g. `120px`, `40%`, or a number of px. Override the variant's defaults. */ width?: string | number; height?: string | number; radius?: string | number;
+  /** ms before the placeholder fades in (an empty box of the same size until then, so fast loads never flicker). Default 150, inherited from a skeleton container. */ delay?: number;
 }
 const px = (v: string | number | undefined) => (typeof v === 'number' ? `${v}px` : v);
-export function Skeleton({ variant = 'line', className, width, height, radius }: SkeletonProps) {
+export function Skeleton({ variant = 'line', className, width, height, radius, delay }: SkeletonProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  useCssVars(ref, { '--tnu-sk-w': px(width), '--tnu-sk-h': px(height), '--tnu-sk-r': px(radius) });
+  useCssVars(ref, { '--tnu-sk-w': px(width), '--tnu-sk-h': px(height), '--tnu-sk-r': px(radius), '--tnu-sk-delay': delay === undefined ? undefined : `${delay}ms` });
   return <span ref={ref} className={cx('tnu-skeleton', `tnu-skeleton--${variant}`, className)} aria-hidden="true" />;
 }
 
-/** Loading placeholder for a list: avatar + two lines per row. */
-export function SkeletonList({ rows = 5, className }: { rows?: number; className?: string }) {
+/** Sets the fade-in delay of every skeleton inside (CSS var, inherited). */
+function useSkDelay<T extends HTMLElement>(delay: number | undefined) {
+  const ref = useRef<T>(null);
+  useCssVars(ref, { '--tnu-sk-delay': delay === undefined ? undefined : `${delay}ms` });
+  return ref;
+}
+/** A text-line placeholder that takes exactly one line box of the surrounding text style (put it inside the real title/subtitle element). */
+export function SkeletonText({ width = '60%' }: { width?: string | number }) {
+  return <Skeleton className="tnu-sk-inline" width={width} />;
+}
+export interface CellSkeletonProps { /** Avatar size in the `before` slot. */ avatar?: 28 | 36 | 44 | 56; subtitle?: boolean; after?: boolean; delay?: number; className?: string }
+/** Loading row with the exact box of a `Cell` with the same slots (real Cell classes: same height, insets and separators inside a Section). */
+export function CellSkeleton({ avatar, subtitle, after, delay, className }: CellSkeletonProps) {
+  const ref = useSkDelay<HTMLDivElement>(delay);
+  return (
+    <div ref={ref} className={cx('tnu-cell', 'tnu-cell--sk', className)} aria-hidden="true">
+      {avatar && <span className="tnu-cell__before"><Skeleton variant="circle" width={avatar} height={avatar} /></span>}
+      <span className="tnu-cell__main">
+        <span className="tnu-cell__title"><SkeletonText width="55%" /></span>
+        {subtitle && <span className="tnu-cell__subtitle"><SkeletonText width="80%" /></span>}
+      </span>
+      {after && <span className="tnu-cell__after"><SkeletonText width={40} /></span>}
+    </div>
+  );
+}
+export interface CardSkeletonProps { /** Media slot: `true` = the default 16:9 media box, a number = a media child of that height in px (like `media={<Cover height={112} />}`). */ media?: boolean | number; subtitle?: boolean; delay?: number; className?: string }
+/** Loading `Card` with the same DOM box (real Card classes); use inside `CardGrid`. */
+export function CardSkeleton({ media = true, subtitle = true, delay, className }: CardSkeletonProps) {
+  const ref = useSkDelay<HTMLElement>(delay);
+  const h = typeof media === 'number' ? media : undefined;
+  return (
+    <article ref={ref} className={cx('tnu-card', 'tnu-card--sk', className)} aria-hidden="true">
+      {media !== false && <div className="tnu-card__media">{h ? <Skeleton variant="block" height={h} radius={0} /> : <Skeleton className="tnu-sk-fill" variant="block" radius={0} />}</div>}
+      <div className="tnu-card__body"><span className="tnu-card__headline"><span className="tnu-card__title"><SkeletonText width="70%" /></span>{subtitle && <span className="tnu-card__sub"><SkeletonText width="45%" /></span>}</span></div>
+    </article>
+  );
+}
+
+/** Loading placeholder for a list: avatar + two lines per row. With `avatar` or `subtitle`, it renders `rows` CellSkeletons instead (exact Cell boxes, for use inside a Section). */
+export function SkeletonList({ rows = 5, className, avatar, subtitle, after, delay }: { rows?: number; className?: string } & Omit<CellSkeletonProps, 'className'>) {
+  if (avatar !== undefined || subtitle !== undefined) return <>{Array.from({ length: rows }, (_, i) => <CellSkeleton key={i} avatar={avatar} subtitle={subtitle} after={after} delay={delay} className={className} />)}</>;
   return <div className={cx('tnu-sk-list', className)} aria-hidden="true">{Array.from({ length: rows }, (_, i) => <div key={i} className="tnu-sk-row"><Skeleton variant="circle" width={40} height={40} /><div className="tnu-sk-row__text"><Skeleton width="55%" /><Skeleton width="85%" height={10} /></div></div>)}</div>;
 }
 /** Loading placeholder for a table: a header line and `rows` x `cols` cells. */

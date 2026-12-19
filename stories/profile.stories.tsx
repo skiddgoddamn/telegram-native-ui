@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, type GridPhoto } from '../src';
+import { Button, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CardSkeleton, SkeletonList, Section, List, Cell, Avatar, type GridPhoto } from '../src';
 import { mockTelegramEnv, useLocation } from '../src/hooks';
 import { expect, waitFor, fireEvent } from 'storybook/test';
 
@@ -133,3 +133,18 @@ export const DeckWithSectionsBelow: S = {
 
 /** Square photos for grids (`aspect="1/1"`); an absolutely positioned overlay in the photo stays on its corner. */
 export const CardSquare: S = { render: () => <div style={{ width: 180 }}><ProfileCard aspect="1/1" photos={[{ src: svg(people[0]!.bg, people[0]!.name), alt: people[0]!.name }]} name={people[0]!.name} age={people[0]!.age} badge={<span style={{ background: '#000a', color: '#fff', borderRadius: 999, padding: '2px 8px' }}>new</span>} /></div> };
+
+/** Skeletons that match the loaded layout box for box (toggle to compare): ProfileCard grid, deck, Cell rows, Card grid. */
+export const Skeletons: S = {
+  parameters: { layout: 'fullscreen' },
+  render: () => {
+    const [loaded, setLoaded] = useState(false);
+    return <Page><List>
+      <Button onClick={() => setLoaded((v) => !v)}>{loaded ? 'Show skeletons' : 'Show content'}</Button>
+      <CardGrid minItemWidth={150}>{people.slice(0, 2).map((p) => loaded ? <ProfileCard key={p.id} aspect="1/1" photos={[{ src: svg(p.bg, p.name), alt: p.name }]} name={p.name} age={p.age} subtitle={p.city} chips={p.chips.slice(0, 2)} /> : <ProfileCardSkeleton key={p.id} aspect="1/1" like />)}</CardGrid>
+      <Section header="Likes">{loaded ? people.slice(0, 3).map((p) => <Cell key={p.id} before={<Avatar name={p.name} size={56} />} subtitle={p.city}>{p.name}</Cell>) : <SkeletonList rows={3} avatar={56} subtitle />}</Section>
+      <CardGrid minItemWidth={160}>{[0, 1].map((i) => <CardSkeleton key={i} media={112} />)}</CardGrid>
+    </List></Page>;
+  },
+};
+export const DeckSkeleton: S = { parameters: { layout: 'fullscreen' }, render: () => <Page><ProfileDeckSkeleton actionsPlacement="fixed" chips={2} /><TabBar value="feed" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'me', label: 'Profile', icon: 'user' }]} /></Page> };

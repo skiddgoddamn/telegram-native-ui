@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { useState } from 'react';
-import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid } from '../index';
+import { AppRoot, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CellSkeleton, CardSkeleton, SkeletonList, Skeleton, Section } from '../index';
 
 const W = (n: React.ReactNode) => render(<AppRoot>{n}</AppRoot>);
 const P = (n: number) => Array.from({ length: n }, (_, i) => ({ src: `data:image/gif;base64,${i}`, alt: `p${i}` }));
@@ -371,5 +371,45 @@ describe('ProfileCard aspect', () => {
     const df = W(<ProfileCard photos={P(1)} name="A" />);
     expect(df.container.querySelector('.tnu-carousel')).toHaveClass('tnu-carousel--3x4');
     expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-carousel__img \{[^}]*object-fit: cover/);
+  });
+});
+
+describe('skeletons 0.58', () => {
+  it('ProfileCardSkeleton uses the real ProfileCard/carousel classes, aspect, chips and the like circle', () => {
+    const r = W(<CardGrid><ProfileCardSkeleton aspect="1/1" like chips={3} /></CardGrid>);
+    const a = r.container.querySelector('article.tnu-profile.tnu-profile--sk')!;
+    expect(a).toHaveAttribute('aria-hidden', 'true');
+    expect(a.querySelector('.tnu-profile__photo > .tnu-carousel.tnu-carousel--1x1')).not.toBeNull();
+    expect(a.querySelectorAll('.tnu-profile__chips .tnu-chip2')).toHaveLength(3);
+    expect(a.querySelector('.tnu-profile__photo > .tnu-sk-like')).not.toBeNull();
+    expect(a.querySelector('.tnu-profile__title .tnu-sk-inline')).not.toBeNull();
+  });
+  it('ProfileDeckSkeleton mirrors the deck modifiers', () => {
+    const r = W(<ProfileDeckSkeleton fill details actionsPlacement="fixed" extra />);
+    expect(r.container.querySelector('.tnu-deck')).toHaveClass('tnu-deck--sk', 'tnu-deck--fill', 'tnu-deck--details', 'tnu-deck--actions-fixed');
+    expect(r.container.querySelector('.tnu-deck__card--top .tnu-deck__scroll .tnu-profile--sk')).not.toBeNull();
+    expect(r.container.querySelectorAll('.tnu-deck__actions .tnu-deck__btn')).toHaveLength(2);
+  });
+  it('CellSkeleton and SkeletonList rows are real Cell boxes with the asked slots', () => {
+    const r = W(<Section><SkeletonList rows={3} avatar={56} subtitle /></Section>);
+    const rows = r.container.querySelectorAll('.tnu-cell.tnu-cell--sk');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]!.querySelector('.tnu-cell__before .tnu-skeleton--circle')).not.toBeNull();
+    expect(rows[0]!.querySelector('.tnu-cell__subtitle')).not.toBeNull();
+    cleanup();
+    const c = W(<CellSkeleton after />);
+    expect(c.container.querySelector('.tnu-cell__after')).not.toBeNull(); expect(c.container.querySelector('.tnu-cell__before')).toBeNull();
+    cleanup();
+    const old = W(<SkeletonList rows={2} />); expect(old.container.querySelector('.tnu-sk-list')).not.toBeNull();
+  });
+  it('CardSkeleton: real Card box, media child height', () => {
+    const r = W(<CardSkeleton media={112} />);
+    expect(r.container.querySelector('.tnu-card.tnu-card--sk .tnu-card__media .tnu-skeleton--block')!.getAttribute('style')).toContain('--tnu-sk-h: 112px');
+  });
+  it('delay: per skeleton or inherited from a container; CSS keeps the box and fades in after the delay', () => {
+    const r = W(<><Skeleton delay={300} /><ProfileCardSkeleton delay={0} /></>);
+    expect(r.container.querySelector('.tnu-skeleton')!.getAttribute('style')).toContain('--tnu-sk-delay: 300ms');
+    expect((r.container.querySelector('.tnu-profile--sk') as HTMLElement).style.getPropertyValue('--tnu-sk-delay')).toBe('0ms');
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-skeleton \{ animation: tnu-sk-in [^}]*var\(--tnu-sk-delay, 150ms\)/);
   });
 });

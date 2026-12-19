@@ -190,6 +190,15 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-skeleton { display: block; background: linear-gradient(90deg, var(--tnu-fill) 25%, var(--tnu-fill-strong) 50%, var(--tnu-fill) 75%); background-size: 200% 100%; animation: tnu-shimmer 1.4s linear infinite; border-radius: var(--tnu-radius-sm); }
 .tnu-skeleton--line { height: var(--tnu-sk-h, 14px); width: var(--tnu-sk-w, 100%); border-radius: var(--tnu-sk-r, var(--tnu-radius-sm)); } .tnu-skeleton--circle { width: var(--tnu-sk-w, 44px); height: var(--tnu-sk-h, 44px); border-radius: var(--tnu-sk-r, 50%); } .tnu-skeleton--block { height: var(--tnu-sk-h, 96px); width: var(--tnu-sk-w, auto); border-radius: var(--tnu-sk-r, var(--tnu-radius-card)); }
 @keyframes tnu-shimmer { to { background-position: -200% 0; } }
+/* Delayed fade-in: until --tnu-sk-delay (default 150ms) a skeleton is an empty box of its final size (no flicker on fast loads, no layout shift). Reduced motion: the global rule zeroes durations, so it appears static after the delay. */
+.tnu-skeleton { animation: tnu-sk-in .2s ease-out var(--tnu-sk-delay, 150ms) both, tnu-shimmer 1.4s linear calc(var(--tnu-sk-delay, 150ms)) infinite; }
+@keyframes tnu-sk-in { from { opacity: 0; } }
+.tnu-sk-inline { display: inline-block; vertical-align: middle; height: .9em; max-width: 100%; }
+.tnu-sk-fill { position: absolute; inset: 0; width: auto; height: auto; }
+.tnu-card__media:has(> .tnu-sk-fill) { position: relative; }
+.tnu-sk-like { position: absolute; top: 8px; right: 8px; }
+.tnu-chip2--sk { background: var(--tnu-fill); border-color: transparent; color: transparent; animation: tnu-sk-in .2s ease-out var(--tnu-sk-delay, 150ms) both; }
+.tnu-deck--sk .tnu-deck__card--top { cursor: default; }
 .tnu-placeholder { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 32px 28px; }
 .tnu-placeholder__media { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: var(--tnu-accent-soft); color: var(--tnu-accent-text); margin-bottom: 8px; }
 .tnu-placeholder--error .tnu-placeholder__media { background: color-mix(in srgb, var(--tg-destructive) 14%, transparent); color: var(--tnu-destructive-text); }
