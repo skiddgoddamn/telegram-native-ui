@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { Sticker } from './Sticker';
+import { Sticker, preloadSticker } from './Sticker';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -18,5 +18,16 @@ describe('Sticker fallback', () => {
     render(<Sticker src="/slow.json" fallback={<span>H</span>} />);
     await waitFor(() => expect(f).toHaveBeenCalled());
     expect(f.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe('preloadSticker', () => {
+  it('fetches once and swallows errors', async () => {
+    const f = vi.fn().mockRejectedValue(new Error('offline'));
+    vi.stubGlobal('fetch', f);
+    preloadSticker('/x/pre.tgs'); preloadSticker('/x/pre.tgs');
+    expect(f).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 0));
+    vi.unstubAllGlobals();
   });
 });

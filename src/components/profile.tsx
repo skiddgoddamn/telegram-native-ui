@@ -132,7 +132,9 @@ export interface ProfileDeckProps<T> {
   likeLabel?: string; skipLabel?: string; label?: string; className?: string;
   /** Which way a swipe (and arrow key) likes. `'left'` mirrors the gesture, the fly-out, the arrow keys, the stamps and the order of the buttons (like on the left). Default `'right'`. */ likeDirection?: DeckDirection;
   /** Side of the like button, independent of the swipe direction. Default: follows `likeDirection`. */ likeButtonSide?: DeckDirection;
-  /** Custom stamp content instead of the text label (for example an animated emoji Sticker): centred on the card, grows and fades in with the drag progress. Called once per card. */ renderStamp?: (kind: 'like' | 'skip') => ReactNode;
+  /** Custom stamp content instead of the text label (for example an animated emoji Sticker): centred on the card, fades in with the drag progress and keeps growing with the drag distance. `variant` is the random pick for this card (see `stampVariants`); `phase` is `'drag'` for the stamp on the card and `'pop'` for the commit pop (`stampPop`). */ renderStamp?: (kind: 'like' | 'skip', ctx: { variant: number; phase: 'drag' | 'pop' }) => ReactNode;
+  /** How many stamp variants per kind: each new top card picks a random `variant` in `[0, n)` per kind (the drag stamp and the pop show the same pick). Default `{ like: 1, skip: 1 }`. */ stampVariants?: { like: number; skip: number };
+  /** On a committed swipe (gesture, button or arrow key) the stamp pops over the deck: appears, bounces, fades (about 0.7 s), while the card leaves. Needs `renderStamp`. Under reduced motion a short fade. Default false. */ stampPop?: boolean;
   /** The deck fills the height of its Page between the header and the TabBar (the page itself no longer scrolls); the buttons sit under the card, above the bar. Give the deck a Page with no other tall content. */ fill?: boolean;
   /** A third button between skip and like (for example a "Write" action); rendered in a 44px+ slot. */ extraAction?: ReactNode;
   /** Swipe (and arrow keys) only: the like and skip buttons stay in the DOM, focusable, as visually hidden screen-reader actions, and take no space below the stack. Default false. */ swipeOnly?: boolean;
@@ -149,7 +151,7 @@ const raf = (cb: (t: number) => void): number => typeof requestAnimationFrame ==
 const caf = (id: number) => { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id); else clearTimeout(id); };
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Stack of swipeable cards (top + next visible): drag right to like, left to skip; buttons and arrow keys do the same. */
-export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, onCardTap, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false, likeDirection = 'right', fill = false, extraAction, sheen = false, renderDetails, actionsPlacement = 'inline', likeButtonSide, renderStamp }: ProfileDeckProps<T>) {
+export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, onEmpty, onCardTap, empty, threshold = 96, likeLabel = 'Like', skipLabel = 'Skip', label = 'Profiles', className, swipeOnly = false, likeDirection = 'right', fill = false, extraAction, sheen = false, renderDetails, actionsPlacement = 'inline', likeButtonSide, renderStamp, stampVariants, stampPop = false }: ProfileDeckProps<T>) {
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
   const left = items.filter((it) => !done.has(getKey(it)));
   const top = left[0]; const next = left[1];
@@ -159,6 +161,14 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   /* Forget swiped keys that left `items`, so one that comes back shows again. */
   useEffect(() => { setDone((d) => { const k = [...d].filter((x) => keysRef.current.has(x)); return k.length === d.size ? d : new Set(k); }); }, [items]);
   const card = useRef<HTMLDivElement>(null); const stack = useRef<HTMLDivElement>(null);
+  /* Random stamp variant per kind, re-rolled for every new top card. */
+  const pickFor = (n = 1) => (n > 1 ? Math.floor(Math.random() * n) : 0);
+  const [pick, setPick] = useState(() => ({ key: topKey, like: pickFor(stampVariants?.like), skip: pickFor(stampVariants?.skip) }));
+  const cur = pick.key === topKey ? pick : { key: topKey, like: pickFor(stampVariants?.like), skip: pickFor(stampVariants?.skip) };
+  if (cur !== pick) setPick(cur);
+  const [pop, setPop] = useState<{ n: number; kind: 'like' | 'skip'; variant: number } | null>(null);
+  /* The pop clears itself on animationend; this timer covers hidden tabs and engines that skip the event. */
+  useEffect(() => { if (!pop) return; const n = pop.n; const t = setTimeout(() => setPop((p) => (p?.n === n ? null : p)), 900); return () => clearTimeout(t); }, [pop]);
   const likeSign = likeDirection === 'left' ? -1 : 1;
   const drag = useRef<{ id: number; x: number; y: number; base: number; t: number; axis: 'x' | 'y' | null; dx: number; dist: number; samples: Sample[] } | null>(null);
   const busy = useRef(false);
@@ -177,6 +187,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     el.style.setProperty('--tnu-deck-r', `${rotationFor(x, w).toFixed(2)}deg`);
     el.style.setProperty('--tnu-sheen-x', clamp(x / w, -1, 1).toFixed(3));
     el.style.setProperty('--tnu-deck-p', p); stack.current?.style.setProperty('--tnu-deck-p', p);
+    el.style.setProperty('--tnu-deck-g', clamp(Math.abs(x) / w, 0, 1).toFixed(3));
     el.dataset.dir = x === 0 ? '' : x * likeSign > 0 ? 'like' : 'skip';
   };
   /* dir 0: spring back to rest; -1/1: throw off screen keeping the release velocity, then `onDone`. */
@@ -207,6 +218,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     if (top === undefined || busy.current) return;
     busy.current = true; haptic('medium');
     const el = card.current; el?.classList.remove('tnu-deck__card--drag');
+    if (stampPop && renderStamp) { const kind = dir === likeDirection ? 'like' : 'skip'; setPop((p) => ({ n: (p?.n ?? 0) + 1, kind, variant: cur[kind] })); }
     let finished = false;
     const finish = () => {
       if (finished) return; finished = true; stopAnim(); clearTimeout(timer.current);
@@ -225,7 +237,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     pos.current.v = v0 || sign * BUTTON_THROW;
     run(sign, finish);
     timer.current = setTimeout(finish, THROW_FALLBACK_MS);
-  }, [top, topKey, left.length, onSwipe, onEmpty, likeDirection]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [top, topKey, left.length, onSwipe, onEmpty, likeDirection, stampPop, renderStamp, cur.like, cur.skip]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Axis lock for touch: the first move decides. While the gesture is horizontal, touchmove is cancelled (non-passive listener) so the page never scrolls under the swipe; touch-action: pan-y on the card keeps vertical scrolling for vertical gestures. */
   useEffect(() => {
@@ -299,9 +311,10 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
         <div key={topKey} ref={card} className="tnu-deck__card tnu-deck__card--top" role="group" aria-roledescription="card" aria-label={getLabel ? getLabel(top) : `Profile ${items.length - left.length + 1} of ${items.length}`}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           {body(top)}
-          <span className={cx('tnu-deck__stamp', 'tnu-deck__stamp--like', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? renderStamp('like') : likeLabel}</span>
-          <span className={cx('tnu-deck__stamp', 'tnu-deck__stamp--skip', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? renderStamp('skip') : skipLabel}</span>
+          <span className={cx('tnu-deck__stamp', 'tnu-deck__stamp--like', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? renderStamp('like', { variant: cur.like, phase: 'drag' }) : likeLabel}</span>
+          <span className={cx('tnu-deck__stamp', 'tnu-deck__stamp--skip', renderStamp && 'tnu-deck__stamp--custom')} aria-hidden="true">{renderStamp ? renderStamp('skip', { variant: cur.skip, phase: 'drag' }) : skipLabel}</span>
         </div>
+        {pop && renderStamp && <span key={pop.n} className={cx('tnu-deck__pop', `tnu-deck__pop--${pop.kind}`)} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) setPop((p) => (p?.n === pop.n ? null : p)); }}>{renderStamp(pop.kind, { variant: pop.variant, phase: 'pop' })}</span>}
       </div>
       </DeckSheen.Provider>
       <div className="tnu-deck__actions">

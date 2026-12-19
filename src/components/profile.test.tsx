@@ -469,3 +469,30 @@ describe('IconButton badge', () => {
     expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy();
   });
 });
+
+describe('ProfileDeck stamp variants and pop', () => {
+  it('picks a random variant per card and pops the same pick on a button swipe', async () => {
+    const rnd = vi.spyOn(Math, 'random').mockReturnValue(0.7); // -> variant 2 of 3 (like), 3 of 5 (skip)
+    const onSwipe = vi.fn();
+    const r = W(<ProfileDeck items={['a', 'b']} getKey={(x) => x} renderCard={(x) => <div>{x}</div>} stampVariants={{ like: 3, skip: 5 }} stampPop renderStamp={(k, c) => <i>{`${k}${c.variant}${c.phase}`}</i>} onSwipe={onSwipe} />);
+    expect(r.container.querySelector('.tnu-deck__stamp--like')).toHaveTextContent('like2drag');
+    expect(r.container.querySelector('.tnu-deck__stamp--skip')).toHaveTextContent('skip3drag');
+    fireEvent.click(screen.getByRole('button', { name: 'Like' }));
+    const pop = r.container.querySelector('.tnu-deck__pop')!;
+    expect(pop).toHaveTextContent('like2pop'); expect(pop).toHaveClass('tnu-deck__pop--like');
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
+    await waitFor(() => expect(r.container.querySelector('.tnu-deck__pop')).toBeNull(), { timeout: 1500 });
+    rnd.mockRestore();
+  });
+  it('no pop without stampPop; renderStamp keeps working with one-arg callbacks', () => {
+    const r = W(<ProfileDeck items={['a']} getKey={(x) => x} renderCard={(x) => <div>{x}</div>} renderStamp={(k) => <i>{k}</i>} onSwipe={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    expect(r.container.querySelector('.tnu-deck__pop')).toBeNull();
+  });
+  it('css: drag stamp grows with distance, pop keyframes, reduced-motion fade', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    expect(css).toMatch(/\.tnu-deck__stamp--custom \{[^}]*var\(--tnu-deck-g/);
+    expect(css).toMatch(/@keyframes tnu-stamp-pop/);
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.tnu-deck__pop \{ animation: tnu-stamp-fade/);
+  });
+});
