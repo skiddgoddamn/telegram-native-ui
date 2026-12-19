@@ -120,3 +120,13 @@ export const TabBarAvatar: S = {
   parameters: { layout: 'fullscreen' },
   render: () => { const [tab, setTab] = useState('me'); return <Page><TabBar value={tab} onChange={setTab} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart', badge: 3 }, { value: 'me', label: 'Profile', hideLabel: true, avatar: { src: svg('#3a5f8f', 'A'), name: 'Anna Lee' } }, { value: 'x', label: 'Broken', hideLabel: true, avatar: { src: '/missing.png', name: 'Bo Kim' } }]} /></Page>; },
 };
+
+/** Deck on a scrolling page: photo card on top (swipe), the full profile below as Sections, like/skip pinned above the TabBar. */
+export const DeckWithSectionsBelow: S = {
+  parameters: { layout: 'fullscreen' },
+  render: () => { const p = people[0]!; return <Page>
+    <ProfileDeck sheen likeDirection="left" actionsPlacement="fixed" items={people} getKey={(x) => x.id} renderCard={card} onSwipe={() => {}} />
+    <div style={{ marginTop: 16 }}>{details(p)}</div>
+    <TabBar value="feed" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart' }, { value: 'me', label: 'Profile', icon: 'user' }]} />
+  </Page>; },
+};
