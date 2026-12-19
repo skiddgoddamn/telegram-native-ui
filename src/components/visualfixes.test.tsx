@@ -178,3 +178,12 @@ describe('0.55.2 fixes', () => {
     expect(block).toContain('.tnu-hl__mirror');
   });
 });
+
+describe('document scrollbar', () => {
+  it('resolves its colour outside .tnu-root (var fallback to --tg-hint)', () => {
+    const css = readFileSync('src/styles.css', 'utf8');
+    const block = css.slice(css.indexOf('/* Scrollbars, mouse only'));
+    expect(block).toMatch(/\* \{ scrollbar-width: thin; scrollbar-color: color-mix\(in srgb, var\(--tnu-hint, var\(--tg-hint, gray\)\) 45%/);
+    expect(block).not.toMatch(/var\(--tnu-hint\)/);
+  });
+});
