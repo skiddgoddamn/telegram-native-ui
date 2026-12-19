@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.57.0
+
+### Minor Changes
+
+- 65faf16: TabBar options take `avatar` ({ src, name, size 24/26/28 }): a round avatar with an initials fallback in the icon slot, and an accent ring on the active tab. They also take `hideLabel`: the label becomes visually hidden but stays the accessible name.
+
 ## 0.56.0
 
 ### Minor Changes
