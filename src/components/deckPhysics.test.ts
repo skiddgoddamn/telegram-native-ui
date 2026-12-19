@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rotationFor, progressFor, velocityOf, commitDirection, springStep, springAtRest, throwStep, isTap, MAX_ROTATE, curlGeometry, curlTarget, polygon } from './deckPhysics';
+import { rotationFor, progressFor, velocityOf, commitDirection, springStep, springAtRest, throwStep, throwDirection, velocity2, isTap, MAX_ROTATE, curlGeometry, curlTarget, polygon } from './deckPhysics';
 
 describe('deckPhysics', () => {
   it('rotation is proportional to dx over width and clamped', () => {
@@ -37,6 +37,20 @@ describe('deckPhysics', () => {
   });
   it('tap: < 8px and < 300ms', () => {
     expect(isTap(3, 100)).toBe(true); expect(isTap(9, 100)).toBe(false); expect(isTap(2, 400)).toBe(false);
+  });
+});
+
+describe('diagonal throw', () => {
+  it('velocity2 reads both axes', () => {
+    expect(velocity2([{ t: 0, x: 0, y: 0 }, { t: 50, x: 50, y: -25 }])).toEqual({ vx: 1, vy: -0.5 });
+    expect(velocity2([{ t: 0, x: 0 }])).toEqual({ vx: 0, vy: 0 });
+  });
+  it('follows the release velocity, falls back to the offset, caps the slope, keeps the horizontal sign', () => {
+    const a = throwDirection(100, 0, 1, 1, 1); expect(a.ux).toBeCloseTo(Math.SQRT1_2); expect(a.uy).toBeCloseTo(Math.SQRT1_2);
+    const b = throwDirection(-120, -60, 0, 0, -1); expect(b.ux).toBeLessThan(0); expect(b.uy).toBeLessThan(0); expect(b.uy / b.ux).toBeCloseTo(0.5);
+    const c = throwDirection(10, 0, 0.1, 5, 1); expect(Math.abs(c.uy / c.ux)).toBeCloseTo(1.2);
+    expect(throwDirection(0, 0, 0, 0, 1)).toEqual({ ux: 1, uy: 0 });
+    expect(throwDirection(80, 40, -2, 0, 1).ux).toBeGreaterThan(0);
   });
 });
 

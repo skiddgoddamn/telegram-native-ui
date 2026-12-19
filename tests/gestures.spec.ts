@@ -211,7 +211,7 @@ test.describe('profile deck', () => {
     await page.mouse.move(x, y); await page.mouse.down();
     for (let i = 1; i <= 6; i++) { await page.mouse.move(x - i * 10, y); await page.waitForTimeout(60); }
     await page.waitForTimeout(150); await page.mouse.up();
-    await expect.poll(() => top.evaluate((el) => el.style.getPropertyValue('--tnu-deck-x'))).toBe('0px');
+    await expect.poll(() => top.evaluate((el) => el.style.transform)).toBe('');
     await expect(top).toContainText('Anna, 24');
     // fast 60px flick to the left: thrown (velocity commit below the 96px threshold)
     // dispatched in-page at ~1.5px/ms (a real finger flick); the Playwright mouse is too slow under parallel load

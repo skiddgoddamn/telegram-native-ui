@@ -1287,13 +1287,16 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 /* The top card follows the finger: translate plus a rotation about its bottom edge, written by JS once per frame (drag, spring back, throw); no transition. */
 .tnu-deck__card--top { position: relative; touch-action: pan-y; user-select: none; cursor: grab; transform: translate3d(var(--tnu-deck-x), 0, 0) rotate(var(--tnu-deck-r)); transform-origin: 50% 100%; backface-visibility: hidden; will-change: transform; }
 .tnu-deck__card--drag { cursor: grabbing; }
+/* Default transition: the next card rises by a compositor transition toggled once per gesture (stack classes), not by per-frame writes. */
+.tnu-deck:not(.tnu-deck--curl) .tnu-deck__stack--moving > .tnu-deck__card--next { opacity: 1; transform: scale(.95); transition: transform 180ms var(--tnu-ease-out), opacity 140ms linear; }
+.tnu-deck:not(.tnu-deck--curl) .tnu-deck__stack--leaving > .tnu-deck__card--next { transform: scale(1); }
 .tnu-deck__card--fly { transition: transform var(--tnu-dur) ease-in, opacity var(--tnu-dur) ease-in; opacity: 0; }
 .tnu-deck__stamp { position: absolute; top: 24px; padding: 4px 12px; border: 3px solid currentColor; border-radius: var(--tnu-radius-sm); font-size: var(--tnu-fs-title2); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; opacity: 0; pointer-events: none; background: color-mix(in srgb, #000 25%, transparent); }
-.tnu-deck__stamp { z-index: calc(var(--tnu-z-raised) + 1); --tnu-stamp-r: -12deg; transform: rotate(var(--tnu-stamp-r)) scale(calc(1.3 - .3 * var(--tnu-deck-p))); }
+.tnu-deck__stamp { z-index: calc(var(--tnu-z-raised) + 1); --tnu-stamp-r: -12deg; transform: rotate(var(--tnu-stamp-r)); will-change: opacity; }
 .tnu-deck__stamp--like { left: 20px; color: var(--tnu-tone-green); }
 .tnu-deck__stamp--skip { right: 20px; color: var(--tnu-tone-red); --tnu-stamp-r: 12deg; }
-/* renderStamp: custom content (an emoji sticker) centred on the card, popping from small to a slight overshoot with the drag progress. */
-.tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: scale(calc(.4 + .6 * var(--tnu-deck-p) + .6 * var(--tnu-deck-g, 0))); filter: drop-shadow(0 4px 12px color-mix(in srgb, #000 35%, transparent)); }
+/* renderStamp: custom content (an emoji sticker) centred on the card; only its opacity follows the drag (static first frame, the pop plays). */
+.tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: none; }
 /* transition="pageCurl": the top card stays put and is clipped along the fold (clip-path written per frame); the flap is the folded part reflected
    across the fold line (one matrix), painted as the page's backside with a shading band at the fold; a second band casts the fold shadow on the
    next card, which lies flat underneath. Geometry after StPageFlip (MIT). */
@@ -1352,7 +1355,6 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__btn--like { color: color-mix(in srgb, var(--tnu-green) 60%, var(--tg-text)); }
 .tnu-deck__btn--skip { color: color-mix(in srgb, var(--tg-destructive) 50%, var(--tg-text)); }
 @media (prefers-reduced-motion: reduce) {
-  .tnu-deck__card--top { transform: translateX(var(--tnu-deck-x)); transition: none; }
   .tnu-deck__card--fly { transition: opacity var(--tnu-dur-fast) linear; }
   /* reduced motion: a plain cross-fade, the next card is simply there at full size */
   .tnu-deck__card--next { transform: none; transition: none; animation: none; }
@@ -1477,7 +1479,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 /* ---------- Sheen: glossy photo finish, clipped to the photo. A radial specular highlight at a seeded spot (--tnu-sheen-px/py, angle --tnu-sheen-a), a faint secondary reflection moving in parallax,
    and a static grain against banding; drifts with --tnu-sheen-x (drag) and --tnu-sheen-t (tilt). transform/opacity only; static under reduced motion. */
 .tnu-sheen { position: absolute; inset: 0; z-index: var(--tnu-z-raised); border-radius: inherit; overflow: hidden; pointer-events: none; --tnu-sheen-t: 0; --tnu-sheen-px: 30%; --tnu-sheen-py: 15%; --tnu-sheen-a: -20deg; }
-.tnu-sheen__spec, .tnu-sheen__ref { position: absolute; border-radius: 50%; will-change: transform; mix-blend-mode: screen; }
+.tnu-sheen__spec, .tnu-sheen__ref { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
 .tnu-sheen__spec { left: calc(var(--tnu-sheen-px) - 45%); top: calc(var(--tnu-sheen-py) - 30%); width: 90%; height: 60%; opacity: .55;
   background: radial-gradient(closest-side, color-mix(in srgb, #fff 42%, transparent) 0%, color-mix(in srgb, #fff 24%, transparent) 22%, color-mix(in srgb, #fff 11%, transparent) 46%, color-mix(in srgb, #fff 4%, transparent) 70%, transparent 100%);
   transform: translate3d(calc(var(--tnu-sheen-x, 0) * -22% + var(--tnu-sheen-t) * 16%), calc(var(--tnu-sheen-x, 0) * 4%), 0) rotate(var(--tnu-sheen-a)) scaleY(.62); }
@@ -1486,3 +1488,12 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   transform: translate3d(calc(var(--tnu-sheen-x, 0) * 14% - var(--tnu-sheen-t) * 10%), 0, 0) rotate(calc(var(--tnu-sheen-a) * -1)) scaleY(.5); }
 .tnu-sheen__grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay; }
 @media (prefers-reduced-motion: reduce) { .tnu-sheen__spec { transform: rotate(var(--tnu-sheen-a)) scaleY(.62); will-change: auto; } .tnu-sheen__ref { transform: rotate(calc(var(--tnu-sheen-a) * -1)) scaleY(.5); will-change: auto; } }
+/* Scrollbars, mouse only: thin overlay-like thumb, no track or arrows (touch keeps the platform scrollbars). */
+@media (pointer: fine) {
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tnu-hint) 45%, transparent) transparent; }
+  *::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+  *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+  *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  *::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--tnu-hint) 40%, transparent); border-radius: var(--tnu-radius-xs); border: 0; }
+}
+@media (hover: hover) and (pointer: fine) { *::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--tnu-hint) 65%, transparent); } }

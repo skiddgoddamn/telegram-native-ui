@@ -25,7 +25,7 @@ export function progressFor(dx: number, threshold: number): number {
   return clamp(Math.abs(dx) / Math.max(threshold, 1), 0, 1);
 }
 
-export interface Sample { t: number; x: number }
+export interface Sample { t: number; x: number; y?: number }
 /** Horizontal velocity in px/ms from the samples of the last VELOCITY_WINDOW ms (0 with fewer than two). */
 export function velocityOf(samples: readonly Sample[], now = samples.at(-1)?.t ?? 0): number {
   const recent = samples.filter((s) => now - s.t <= VELOCITY_WINDOW);
@@ -33,6 +33,30 @@ export function velocityOf(samples: readonly Sample[], now = samples.at(-1)?.t ?
   const a = recent[0]!, b = recent.at(-1)!;
   const dt = b.t - a.t;
   return dt > 0 ? (b.x - a.x) / dt : 0;
+}
+
+/** 2D velocity (px/ms) from the samples of the last VELOCITY_WINDOW ms; `y` missing counts as 0. */
+export function velocity2(samples: readonly Sample[], now = samples.at(-1)?.t ?? 0): { vx: number; vy: number } {
+  const recent = samples.filter((s) => now - s.t <= VELOCITY_WINDOW);
+  if (recent.length < 2) return { vx: 0, vy: 0 };
+  const a = recent[0]!, b = recent.at(-1)!;
+  const dt = b.t - a.t;
+  return dt > 0 ? { vx: (b.x - a.x) / dt, vy: ((b.y ?? 0) - (a.y ?? 0)) / dt } : { vx: 0, vy: 0 };
+}
+
+/** Extra spin (deg) the card picks up over a throw, on top of the drag rotation. */
+export const THROW_SPIN = 24;
+/** Steepest throw: |dy/dx| of the exit direction is capped so a card never drops straight down. */
+export const MAX_THROW_SLOPE = 1.2;
+/** Unit exit direction of a throw toward `dir`: the release velocity when it points that way and is fast enough, else the
+ * drag offset, else straight sideways; the vertical part is capped (MAX_THROW_SLOPE) and the horizontal sign is always `dir`. */
+export function throwDirection(dx: number, dy: number, vx: number, vy: number, dir: -1 | 1): { ux: number; uy: number } {
+  let x = 1, y = 0;
+  if (Math.sign(vx) === dir && Math.hypot(vx, vy) >= 0.3) { x = Math.abs(vx); y = vy; }
+  else if (Math.sign(dx) === dir && Math.abs(dx) > 1) { x = Math.abs(dx); y = dy; }
+  y = clamp(y / x, -MAX_THROW_SLOPE, MAX_THROW_SLOPE);
+  const len = Math.hypot(1, y);
+  return { ux: dir / len, uy: y / len };
 }
 
 /** Release decision: past the threshold (unless flung back hard), or flung fast enough in the drag direction. Returns the throw direction sign or 0 (snap back). */

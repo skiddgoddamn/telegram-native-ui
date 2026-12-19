@@ -135,14 +135,14 @@ describe('ProfileDeck', () => {
     await new Promise((x) => setTimeout(x, 300));
     expect(props.onSwipe).not.toHaveBeenCalled();
   });
-  it('deck: reduced motion resets offset and rotation, only fades', async () => {
+  it('deck: reduced motion still follows the finger and throws a gesture (direct manipulation)', async () => {
     const mm = vi.fn().mockReturnValue({ matches: true });
     vi.stubGlobal('matchMedia', mm);
     try {
       const { top, onSwipe } = setup();
       const el = top();
       drag(el, 150, 10);
-      expect(el.style.transform).toBe('');
+      expect(el).not.toHaveClass('tnu-deck__card--fly');
       await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
     } finally { vi.unstubAllGlobals(); }
   });
@@ -279,12 +279,28 @@ describe('ProfileDeck 0.55.3', () => {
     fireEvent.pointerDown(top(), { pointerId: 2, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 2, clientX: 140, clientY: 0 }); fireEvent.pointerUp(top(), { pointerId: 2, clientX: 140, clientY: 0 });
     await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
   });
-  it('the next card grows with the drag (progress var on the stack)', async () => {
+  it('the next card rises by a stack class, not per-frame writes; the card follows the finger in 2D', async () => {
     const { top, container } = mk();
-    fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 48, clientY: 0 });
-    await waitFor(() => expect(container.querySelector<HTMLElement>('.tnu-deck__card--next')!.style.transform).toBe('scale(0.96)'));
-    /* perf guard: no custom properties on the cards or the stack per frame (they restyle the whole subtree) */
-    for (const el of container.querySelectorAll<HTMLElement>('.tnu-deck__card, .tnu-deck__stack')) expect([...el.style].filter((k) => k.startsWith('--'))).toEqual([]);
+    fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 48, clientY: 20 });
+    await waitFor(() => expect(top().style.transform).toMatch(/translate3d\(48(\.0)?px, 20(\.0)?px, 0(px)?\)/));
+    const stack = container.querySelector<HTMLElement>('.tnu-deck__stack')!;
+    expect(stack).toHaveClass('tnu-deck__stack--moving');
+    const next = container.querySelector<HTMLElement>('.tnu-deck__card--next')!;
+    expect(next.style.transform).toBe(''); expect(next.style.opacity).toBe('');
+    /* perf guard: no custom properties on the cards or the stack per frame (they restyle the whole subtree); the sheen is not touched */
+    for (const el of container.querySelectorAll<HTMLElement>('.tnu-deck__card, .tnu-deck__stack, .tnu-sheen')) expect([...el.style].filter((k) => k.startsWith('--'))).toEqual([]);
+  });
+  it('a committed drag flies off diagonally along the release direction with extra spin', async () => {
+    const { top, onSwipe } = mk();
+    const el = top(); const seen: string[] = [];
+    const obs = new MutationObserver(() => seen.push(el.style.transform)); obs.observe(el, { attributes: true, attributeFilter: ['style'] });
+    fireEvent.pointerDown(el, { pointerId: 1, clientX: 0, clientY: 0 });
+    for (let i = 1; i <= 6; i++) fireEvent.pointerMove(el, { pointerId: 1, clientX: 24 * i, clientY: 12 * i });
+    fireEvent.pointerUp(el, { pointerId: 1, clientX: 144, clientY: 72 });
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right')); obs.disconnect();
+    const last = seen.filter(Boolean).at(-1)!;
+    const m = /translate3d\((-?[\d.]+)px, (-?[\d.]+)px, 0(?:px)?\) rotate\((-?[\d.]+)deg\)/.exec(last)!;
+    expect(Number(m[1])).toBeGreaterThan(300); expect(Number(m[2])).toBeGreaterThan(60); expect(Number(m[3])).toBeGreaterThan(20);
   });
   it('reduced motion: no fly-out transform, a cross-fade with the like cue', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false }));
@@ -490,9 +506,10 @@ describe('ProfileDeck stamp variants and pop', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
     expect(r.container.querySelector('.tnu-deck__pop')).toBeNull();
   });
-  it('css: drag stamp grows with distance, pop keyframes, reduced-motion fade', () => {
+  it('css: drag stamp is static (opacity only, no filter), pop keyframes, reduced-motion fade', () => {
     const css = readFileSync('src/styles.css', 'utf8');
-    expect(css).toMatch(/\.tnu-deck__stamp--custom \{[^}]*var\(--tnu-deck-g/);
+    expect(css).toMatch(/\.tnu-deck__stamp--custom \{[^}]*transform: none; \}/);
+    expect(css).not.toMatch(/\.tnu-deck__stamp--custom \{[^}]*filter/);
     expect(css).toMatch(/@keyframes tnu-stamp-pop/);
     expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.tnu-deck__pop \{ animation: tnu-stamp-fade/);
   });
