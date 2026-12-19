@@ -1,5 +1,16 @@
 # telegram-native-ui
 
+## 0.63.0
+
+### Minor Changes
+
+- a07d5a1: ProfileDeck `transition="pageCurl"`: the top card curls away like a book page from the dragged edge (top or bottom corner by grab point), following the finger, with a cast shadow and a shaded backside over the flat next card; fling or buttons complete the curl, a short drag springs back. CSS transforms and clip-path only (geometry after StPageFlip, MIT); default transition under reduced motion. Pure helpers `curlGeometry`, `curlTarget`, `clipHalf` in deckPhysics.
+
+### Patch Changes
+
+- a07d5a1: ProfileDeck: the next card fades and scales in again while the top card is dragged (it stayed invisible until the swipe ended). Compact ProfileCard keeps the age visible: only the name truncates.
+  Theme sync paints html and body with the background bar color (no white overscroll) and calls the bar setters only on clients that support them (6.1 / 7.10).
+
 ## 0.62.0
 
 ### Minor Changes
