@@ -1288,7 +1288,12 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__stamp--like { left: 20px; color: var(--tnu-tone-green); }
 .tnu-deck__stamp--skip { right: 20px; color: var(--tnu-tone-red); --tnu-stamp-r: 12deg; }
 /* renderStamp: custom content (an emoji sticker) centred on the card, popping from small to a slight overshoot with the drag progress. */
-.tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: scale(calc(.4 + .75 * var(--tnu-deck-p))); filter: drop-shadow(0 4px 12px color-mix(in srgb, #000 35%, transparent)); }
+.tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: scale(calc(.4 + .6 * var(--tnu-deck-p) + .6 * var(--tnu-deck-g, 0))); filter: drop-shadow(0 4px 12px color-mix(in srgb, #000 35%, transparent)); }
+/* stampPop: the committed stamp pops over the deck (appear, bounce, fade) while the card leaves; the in-card stamp steps aside. */
+.tnu-deck__pop { position: absolute; top: 50%; left: 50%; z-index: calc(var(--tnu-z-raised) + 2); pointer-events: none; translate: -50% -50%; filter: drop-shadow(0 6px 16px color-mix(in srgb, #000 35%, transparent)); animation: tnu-stamp-pop 720ms var(--tnu-ease-out) both; }
+.tnu-deck__stack:has(> .tnu-deck__pop) .tnu-deck__card--top .tnu-deck__stamp--custom { visibility: hidden; }
+@keyframes tnu-stamp-pop { 0% { opacity: 0; transform: scale(.6); } 22% { opacity: 1; transform: scale(1.35); } 40% { transform: scale(1.05); } 55% { transform: scale(1.18); } 72% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes tnu-stamp-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 .tnu-deck[data-like="left"] .tnu-deck__stamp--like { left: auto; right: 20px; --tnu-stamp-r: 12deg; }
 .tnu-deck[data-like="left"] .tnu-deck__stamp--skip { right: auto; left: 20px; --tnu-stamp-r: -12deg; }
 .tnu-deck__card--top[data-dir="like"] .tnu-deck__stamp--like, .tnu-deck__card--top[data-dir="skip"] .tnu-deck__stamp--skip { opacity: var(--tnu-deck-p); }
@@ -1335,6 +1340,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   /* reduced motion: a plain cross-fade, the next card is simply there at full size */
   .tnu-deck__card--next { transform: none; transition: none; animation: none; }
   .tnu-deck__stamp { transform: rotate(var(--tnu-stamp-r)); }
+  .tnu-deck__pop { animation: tnu-stamp-fade 400ms linear both; }
 }
 /* PhotoGridEditor */
 .tnu-pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }

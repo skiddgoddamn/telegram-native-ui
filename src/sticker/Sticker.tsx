@@ -18,6 +18,8 @@ const load = (src: string) => {
   if (!p) { p = fetch(src, { signal: AbortSignal.timeout?.(10_000) }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); }).then(decodeLottie); p.catch(() => cache.delete(src)); cache.set(src, p); }
   return p;
 };
+/** Fetch and decode a `.tgs` / Lottie URL ahead of time (for example stamps shown mid-gesture), so the Sticker that shows it later starts at once. Failures are swallowed and retried on the next load. */
+export function preloadSticker(src: string): void { load(src).catch(() => {}); }
 
 /**
  * Animated sticker / emoji renderer. lottie-web's light canvas build is imported lazily (no eval, no inline styles),
