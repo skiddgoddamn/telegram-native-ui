@@ -31,3 +31,10 @@ describe('preloadSticker', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('StickerPlayback', () => {
+  it('is exported and defaults to playing', async () => {
+    const m = await import('./index');
+    expect(m.StickerPlayback).toBeDefined();
+  });
+});

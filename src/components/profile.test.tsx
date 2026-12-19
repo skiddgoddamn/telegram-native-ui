@@ -81,7 +81,7 @@ describe('ProfileDeck', () => {
   it('deck: pointer drag past threshold swipes, short drag returns', async () => {
     const { onSwipe, top } = setup();
     drag(top(), 40, 0);
-    await waitFor(() => expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'));
+    await waitFor(() => expect(top().style.transform).toBe(''));
     await new Promise((r) => setTimeout(r, 300));
     expect(onSwipe).not.toHaveBeenCalled();
     drag(top(), 150, 10);
@@ -90,7 +90,7 @@ describe('ProfileDeck', () => {
   it('deck: vertical drag is ignored', async () => {
     const { onSwipe, top } = setup();
     drag(top(), 30, 120);
-    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px');
+    expect(top().style.transform).toBe('');
     await new Promise((r) => setTimeout(r, 300));
     expect(onSwipe).not.toHaveBeenCalled();
   });
@@ -142,8 +142,7 @@ describe('ProfileDeck', () => {
       const { top, onSwipe } = setup();
       const el = top();
       drag(el, 150, 10);
-      expect(el.style.getPropertyValue('--tnu-deck-x')).toBe('0px');
-      expect(el.style.getPropertyValue('--tnu-deck-r')).toBe('0.00deg');
+      expect(el.style.transform).toBe('');
       await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
     } finally { vi.unstubAllGlobals(); }
   });
@@ -273,9 +272,9 @@ describe('ProfileDeck 0.55.3', () => {
   it('threshold: a short drag springs back and does not swipe, a long one swipes', async () => {
     const { top, onSwipe } = mk();
     fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 50, clientY: 0 });
-    await waitFor(() => expect(top().dataset.dir).toBe('like')); expect(top().style.getPropertyValue('--tnu-deck-r')).not.toBe('0.00deg');
+    await waitFor(() => expect(top().dataset.dir).toBe('like')); expect(top().style.transform).toMatch(/rotate\((?!0\.00deg)/);
     fireEvent.pointerUp(top(), { pointerId: 1, clientX: 50, clientY: 0 });
-    await waitFor(() => { expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'); expect(top().style.getPropertyValue('--tnu-deck-r')).toBe('0.00deg'); });
+    await waitFor(() => { expect(top().style.transform).toBe(''); });
     expect(onSwipe).not.toHaveBeenCalled();
     fireEvent.pointerDown(top(), { pointerId: 2, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 2, clientX: 140, clientY: 0 }); fireEvent.pointerUp(top(), { pointerId: 2, clientX: 140, clientY: 0 });
     await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
@@ -283,13 +282,15 @@ describe('ProfileDeck 0.55.3', () => {
   it('the next card grows with the drag (progress var on the stack)', async () => {
     const { top, container } = mk();
     fireEvent.pointerDown(top(), { pointerId: 1, clientX: 0, clientY: 0 }); fireEvent.pointerMove(top(), { pointerId: 1, clientX: 48, clientY: 0 });
-    await waitFor(() => expect(container.querySelector<HTMLElement>('.tnu-deck__stack')!.style.getPropertyValue('--tnu-deck-p')).toBe('0.5'));
+    await waitFor(() => expect(container.querySelector<HTMLElement>('.tnu-deck__card--next')!.style.transform).toBe('scale(0.96)'));
+    /* perf guard: no custom properties on the cards or the stack per frame (they restyle the whole subtree) */
+    for (const el of container.querySelectorAll<HTMLElement>('.tnu-deck__card, .tnu-deck__stack')) expect([...el.style].filter((k) => k.startsWith('--'))).toEqual([]);
   });
   it('reduced motion: no fly-out transform, a cross-fade with the like cue', async () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false }));
     const { top, onSwipe } = mk();
     fireEvent.click(screen.getByRole('button', { name: 'Like' }));
-    expect(top().style.getPropertyValue('--tnu-deck-x')).toBe('0px'); expect(top().dataset.dir).toBe('like'); expect(top()).toHaveClass('tnu-deck__card--fly');
+    expect(top().style.transform).toBe(''); expect(top().dataset.dir).toBe('like'); expect(top()).toHaveClass('tnu-deck__card--fly');
     await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right')); vi.unstubAllGlobals();
     expect(readFileSync('src/styles.css', 'utf8')).toMatch(/reduced motion: a plain cross-fade/);
   });
