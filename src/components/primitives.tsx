@@ -486,7 +486,9 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
 /** Bottom navigation bar (safe-area aware): a floating rounded pill (Telegram Wallet look); the active tab gets a capsule that slides between tabs. */
 export interface TabBarOption<T extends string> extends Omit<Option<T>, 'badge'> {
   badge?: number;
-  /** Round avatar in the icon slot instead of `icon` (for a "Me" tab): photo, or initials from `name` when there is no photo or it fails to load. The active tab gets an accent ring. */ avatar?: { src?: string; name?: string; size?: 24 | 26 | 28 };
+  /** Round avatar in the icon slot instead of `icon` (for a "Me" tab): photo, or initials from `name` when there is no photo or it fails to load. The active tab gets an accent ring. */ avatar?: { src?: string; name?: string; size?: 24 | 26 | 28 | 30 | 32 };
+  /** While this tab is active the sliding pill is hidden (fades out); the avatar ring alone marks it. `aria-current` is unchanged. */ bare?: boolean;
+  /** An icon that animates when the tab becomes active (instead of `icon`): an inline SVG (24-28px, `currentColor`). For ~700ms after activation the icon slot has the class `tnu-tabbar__icon--play`: the kit adds a small pop, and your CSS can animate parts of the SVG under `.tnu-tabbar__icon--play` (cards shuffle, a bulb lights up...). Static when inactive and under prefers-reduced-motion. */ animatedIcon?: ReactNode;
   /** Hide the label visually; it stays the button's accessible name. The item keeps its height and centres the icon/avatar. */ hideLabel?: boolean;
 }
 export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: TabBarOption<T>[]; value: T; onChange: (v: T) => void; label?: string }) {
@@ -501,13 +503,21 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
     return () => { ro?.disconnect(); host.style.removeProperty('--tnu-tabbar-space'); };
   }, []);
   const i = Math.max(0, options.findIndex((o) => o.value === value));
+  /* Replay the activation animation of the newly active tab (not on first render). */
+  const [play, setPlay] = useState<string | null>(null);
+  const prev = useRef(value);
+  useEffect(() => {
+    if (prev.current === value) return; prev.current = value;
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setPlay(value); const t = setTimeout(() => setPlay(null), 700); return () => clearTimeout(t);
+  }, [value]);
   return (
-    <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
+    <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i} data-bare={options[i]?.bare || undefined}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
         <button key={o.value} type="button" className={cx('tnu-tabbar__item', o.hideLabel && 'tnu-tabbar__item--icon-only')} aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
-          <span className="tnu-tabbar__icon">
-            {o.avatar
+          <span key={play === o.value ? 'play' : 'idle'} className={cx('tnu-tabbar__icon', play === o.value && 'tnu-tabbar__icon--play')}>
+            {o.animatedIcon != null && !o.avatar ? o.animatedIcon : o.avatar
               ? <span className={cx('tnu-tabbar__avatar', `tnu-tabbar__avatar--${o.avatar.size ?? 26}`)} aria-hidden="true"><Avatar src={o.avatar.src} name={o.avatar.name} size={28} /></span>
               : o.icon && renderIcon(o.icon, 24)}
             {!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}
@@ -570,16 +580,56 @@ export function Spinner({ size = 24, label = 'Loading' }: { size?: number; label
 export interface SkeletonProps {
   variant?: 'line' | 'circle' | 'block'; className?: string;
   /** CSS sizes, e.g. `120px`, `40%`, or a number of px. Override the variant's defaults. */ width?: string | number; height?: string | number; radius?: string | number;
+  /** ms before the placeholder fades in (an empty box of the same size until then, so fast loads never flicker). Default 150, inherited from a skeleton container. */ delay?: number;
 }
 const px = (v: string | number | undefined) => (typeof v === 'number' ? `${v}px` : v);
-export function Skeleton({ variant = 'line', className, width, height, radius }: SkeletonProps) {
+export function Skeleton({ variant = 'line', className, width, height, radius, delay }: SkeletonProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  useCssVars(ref, { '--tnu-sk-w': px(width), '--tnu-sk-h': px(height), '--tnu-sk-r': px(radius) });
+  useCssVars(ref, { '--tnu-sk-w': px(width), '--tnu-sk-h': px(height), '--tnu-sk-r': px(radius), '--tnu-sk-delay': delay === undefined ? undefined : `${delay}ms` });
   return <span ref={ref} className={cx('tnu-skeleton', `tnu-skeleton--${variant}`, className)} aria-hidden="true" />;
 }
 
-/** Loading placeholder for a list: avatar + two lines per row. */
-export function SkeletonList({ rows = 5, className }: { rows?: number; className?: string }) {
+/** Sets the fade-in delay of every skeleton inside (CSS var, inherited). */
+function useSkDelay<T extends HTMLElement>(delay: number | undefined) {
+  const ref = useRef<T>(null);
+  useCssVars(ref, { '--tnu-sk-delay': delay === undefined ? undefined : `${delay}ms` });
+  return ref;
+}
+/** A text-line placeholder that takes exactly one line box of the surrounding text style (put it inside the real title/subtitle element). */
+export function SkeletonText({ width = '60%' }: { width?: string | number }) {
+  return <Skeleton className="tnu-sk-inline" width={width} />;
+}
+export interface CellSkeletonProps { /** Avatar size in the `before` slot. */ avatar?: 28 | 36 | 44 | 56; subtitle?: boolean; after?: boolean; delay?: number; className?: string }
+/** Loading row with the exact box of a `Cell` with the same slots (real Cell classes: same height, insets and separators inside a Section). */
+export function CellSkeleton({ avatar, subtitle, after, delay, className }: CellSkeletonProps) {
+  const ref = useSkDelay<HTMLDivElement>(delay);
+  return (
+    <div ref={ref} className={cx('tnu-cell', 'tnu-cell--sk', className)} aria-hidden="true">
+      {avatar && <span className="tnu-cell__before"><Skeleton variant="circle" width={avatar} height={avatar} /></span>}
+      <span className="tnu-cell__main">
+        <span className="tnu-cell__title"><SkeletonText width="55%" /></span>
+        {subtitle && <span className="tnu-cell__subtitle"><SkeletonText width="80%" /></span>}
+      </span>
+      {after && <span className="tnu-cell__after"><SkeletonText width={40} /></span>}
+    </div>
+  );
+}
+export interface CardSkeletonProps { /** Media slot: `true` = the default 16:9 media box, a number = a media child of that height in px (like `media={<Cover height={112} />}`). */ media?: boolean | number; subtitle?: boolean; delay?: number; className?: string }
+/** Loading `Card` with the same DOM box (real Card classes); use inside `CardGrid`. */
+export function CardSkeleton({ media = true, subtitle = true, delay, className }: CardSkeletonProps) {
+  const ref = useSkDelay<HTMLElement>(delay);
+  const h = typeof media === 'number' ? media : undefined;
+  return (
+    <article ref={ref} className={cx('tnu-card', 'tnu-card--sk', className)} aria-hidden="true">
+      {media !== false && <div className="tnu-card__media">{h ? <Skeleton variant="block" height={h} radius={0} /> : <Skeleton className="tnu-sk-fill" variant="block" radius={0} />}</div>}
+      <div className="tnu-card__body"><span className="tnu-card__headline"><span className="tnu-card__title"><SkeletonText width="70%" /></span>{subtitle && <span className="tnu-card__sub"><SkeletonText width="45%" /></span>}</span></div>
+    </article>
+  );
+}
+
+/** Loading placeholder for a list: avatar + two lines per row. With `avatar` or `subtitle`, it renders `rows` CellSkeletons instead (exact Cell boxes, for use inside a Section). */
+export function SkeletonList({ rows = 5, className, avatar, subtitle, after, delay }: { rows?: number; className?: string } & Omit<CellSkeletonProps, 'className'>) {
+  if (avatar !== undefined || subtitle !== undefined) return <>{Array.from({ length: rows }, (_, i) => <CellSkeleton key={i} avatar={avatar} subtitle={subtitle} after={after} delay={delay} className={className} />)}</>;
   return <div className={cx('tnu-sk-list', className)} aria-hidden="true">{Array.from({ length: rows }, (_, i) => <div key={i} className="tnu-sk-row"><Skeleton variant="circle" width={40} height={40} /><div className="tnu-sk-row__text"><Skeleton width="55%" /><Skeleton width="85%" height={10} /></div></div>)}</div>;
 }
 /** Loading placeholder for a table: a header line and `rows` x `cols` cells. */

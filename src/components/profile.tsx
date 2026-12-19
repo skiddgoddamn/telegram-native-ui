@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 import { haptic } from '../hooks/webapp';
 import { cx } from './util';
 import { Chip } from './pickers';
-import { IconButton, Spinner } from './primitives';
+import { IconButton, Skeleton, SkeletonText, Spinner } from './primitives';
 import { Icon } from './icons';
 import { Menu } from './overlays';
 import { Sheen } from './sheen';
@@ -64,10 +64,11 @@ export interface ProfileCardProps {
   chips?: string[]; badge?: ReactNode; footer?: ReactNode;
   /** Makes the info block a button that opens the full profile. */ onOpen?: () => void;
   /** Glossy highlight over the photo (static, tilts with the device where allowed). Default false. */ sheen?: boolean;
+  /** Photo aspect ratio, passed to the carousel (images cover the frame). Default `'3/4'`. */ aspect?: PhotoCarouselProps['aspect'];
   className?: string;
 }
 /** Dating-style profile card: photo carousel with the name, age and a few interest chips under it. */
-export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen = false, className }: ProfileCardProps) {
+export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen = false, aspect, className }: ProfileCardProps) {
   const title = age === undefined ? name : <>{name}, {age}</>;
   const body = (
     <>
@@ -79,7 +80,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
   return (
     <article className={cx('tnu-profile', className)}>
       <div className="tnu-profile__photo">
-        <PhotoCarousel photos={photos} />
+        <PhotoCarousel photos={photos} aspect={aspect} />
         {sheen && <Sheen />}
         {badge && <div className="tnu-profile__badge">{badge}</div>}
       </div>
@@ -279,6 +280,57 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
           return likeDirection === 'left' ? [like, extra, skip] : [skip, extra, like];
         })()}
       </div>
+    </div>
+  );
+}
+
+/* ---------- Skeletons ---------- */
+export interface ProfileCardSkeletonProps {
+  aspect?: PhotoCarouselProps['aspect']; /** Chip placeholders. Default 2. */ chips?: number;
+  /** Subtitle line (city, distance). Default true. */ subtitle?: boolean; /** Highlights line. Default false. */ highlights?: boolean;
+  /** A 40px circle 8px from the photo's top-right corner (an app like button). */ like?: boolean;
+  delay?: number; className?: string;
+}
+/** Loading ProfileCard with the same DOM box (real ProfileCard and carousel classes: same radius, aspect, line and chip heights); works inside CardGrid and ProfileDeckSkeleton. */
+export function ProfileCardSkeleton({ aspect = '3/4', chips = 2, subtitle = true, highlights = false, like = false, delay, className }: ProfileCardSkeletonProps) {
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => { if (delay !== undefined) ref.current?.style.setProperty('--tnu-sk-delay', `${delay}ms`); }, [delay]);
+  return (
+    <article ref={ref} className={cx('tnu-profile', 'tnu-profile--sk', className)} aria-hidden="true">
+      <div className="tnu-profile__photo">
+        <div className={cx('tnu-carousel', `tnu-carousel--${aspect.replace('/', 'x')}`)}><Skeleton className="tnu-sk-fill" variant="block" radius={0} /></div>
+        {like && <Skeleton className="tnu-sk-like" variant="circle" width={40} height={40} />}
+      </div>
+      <div className="tnu-profile__info">
+        <div className="tnu-profile__title"><SkeletonText width="45%" /></div>
+        {subtitle && <div className="tnu-profile__sub"><SkeletonText width="35%" /></div>}
+        {highlights && <div className="tnu-profile__hl"><SkeletonText width="70%" /></div>}
+        {chips > 0 && <div className="tnu-profile__chips">{Array.from({ length: chips }, (_, i) => <span key={i} className="tnu-chip2 tnu-chip2--sk"><span className="tnu-chip2__main"><span className="tnu-chip2__label">{'\u00a0'.repeat(i % 2 ? 9 : 12)}</span></span></span>)}</div>}
+      </div>
+    </article>
+  );
+}
+export interface ProfileDeckSkeletonProps extends Omit<ProfileCardSkeletonProps, 'like' | 'className'> {
+  fill?: boolean; actionsPlacement?: 'inline' | 'fixed'; /** Like ProfileDeck `renderDetails`: detail blocks inside the scrolling card. Default false. */ details?: boolean;
+  /** Show the middle action slot (ProfileDeck `extraAction`). Default false. */ extra?: boolean; swipeOnly?: boolean; className?: string;
+}
+/** Loading ProfileDeck: the same deck/stack/card/action boxes as ProfileDeck with the same `fill`, `details`, `actionsPlacement`, `swipeOnly`, so the first card replaces it without a shift. */
+export function ProfileDeckSkeleton({ fill = false, actionsPlacement = 'inline', details = false, extra = false, swipeOnly = false, className, delay, ...card }: ProfileDeckSkeletonProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { if (delay !== undefined) ref.current?.style.setProperty('--tnu-sk-delay', `${delay}ms`); }, [delay]);
+  const c = <ProfileCardSkeleton {...card} />;
+  return (
+    <div ref={ref} className={cx('tnu-deck', 'tnu-deck--sk', swipeOnly && 'tnu-deck--swipe-only', fill && 'tnu-deck--fill', details && 'tnu-deck--details', actionsPlacement === 'fixed' && 'tnu-deck--actions-fixed', className)} aria-hidden="true">
+      <div className="tnu-deck__stack">
+        <div className="tnu-deck__card tnu-deck__card--top">
+          {details ? <div className="tnu-deck__scroll">{c}<div className="tnu-deck__details"><Skeleton width="30%" height={12} /><Skeleton width="90%" /><Skeleton width="75%" /></div></div> : c}
+        </div>
+      </div>
+      {!swipeOnly && <div className="tnu-deck__actions">
+        <Skeleton className="tnu-deck__btn" variant="circle" width={56} height={56} />
+        {extra && <div className="tnu-deck__extra"><Skeleton width={88} height={44} radius={12} /></div>}
+        <Skeleton className="tnu-deck__btn" variant="circle" width={56} height={56} />
+      </div>}
     </div>
   );
 }

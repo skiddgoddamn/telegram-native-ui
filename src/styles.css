@@ -170,7 +170,12 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-tabbar__icon { position: relative; display: grid; }
 /* Avatar tab: the 28px Avatar scaled to 24/26/28 (transform, so the initials scale too); the active tab gets a 2px accent ring with a 1.5px gap in the bar colour. */
 .tnu-tabbar__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
-.tnu-tabbar__avatar--24 { transform: scale(calc(24 / 28)); } .tnu-tabbar__avatar--26 { transform: scale(calc(26 / 28)); }
+.tnu-tabbar__avatar--24 { transform: scale(calc(24 / 28)); } .tnu-tabbar__avatar--26 { transform: scale(calc(26 / 28)); } .tnu-tabbar__avatar--30 { transform: scale(calc(30 / 28)); } .tnu-tabbar__avatar--32 { transform: scale(calc(32 / 28)); }
+/* bare active tab: no pill behind it (fades out, slides back in with the next tab) */
+.tnu-tabbar__icon > svg { display: block; width: 24px; height: 24px; }
+.tnu-tabbar__icon--play > svg { animation: tnu-tab-pop .42s var(--tnu-ease-spring) both; }
+@keyframes tnu-tab-pop { 0% { transform: scale(1); } 35% { transform: scale(.82); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.tnu-tabbar__thumb { transition-property: transform, opacity; } .tnu-tabbar[data-bare] > .tnu-tabbar__thumb { opacity: 0; }
 .tnu-tabbar__item[aria-current="page"] .tnu-tabbar__avatar { box-shadow: 0 0 0 1.5px var(--tg-bottom-bar-bg), 0 0 0 3.5px var(--tg-accent); }
 .tnu-tabbar__item--icon-only { justify-content: center; }
 .tnu-tabbar__badge { position: absolute; top: -4px; left: 55%; }
@@ -190,6 +195,15 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-skeleton { display: block; background: linear-gradient(90deg, var(--tnu-fill) 25%, var(--tnu-fill-strong) 50%, var(--tnu-fill) 75%); background-size: 200% 100%; animation: tnu-shimmer 1.4s linear infinite; border-radius: var(--tnu-radius-sm); }
 .tnu-skeleton--line { height: var(--tnu-sk-h, 14px); width: var(--tnu-sk-w, 100%); border-radius: var(--tnu-sk-r, var(--tnu-radius-sm)); } .tnu-skeleton--circle { width: var(--tnu-sk-w, 44px); height: var(--tnu-sk-h, 44px); border-radius: var(--tnu-sk-r, 50%); } .tnu-skeleton--block { height: var(--tnu-sk-h, 96px); width: var(--tnu-sk-w, auto); border-radius: var(--tnu-sk-r, var(--tnu-radius-card)); }
 @keyframes tnu-shimmer { to { background-position: -200% 0; } }
+/* Delayed fade-in: until --tnu-sk-delay (default 150ms) a skeleton is an empty box of its final size (no flicker on fast loads, no layout shift). Reduced motion: the global rule zeroes durations, so it appears static after the delay. */
+.tnu-skeleton { animation: tnu-sk-in .2s ease-out var(--tnu-sk-delay, 150ms) both, tnu-shimmer 1.4s linear calc(var(--tnu-sk-delay, 150ms)) infinite; }
+@keyframes tnu-sk-in { from { opacity: 0; } }
+.tnu-sk-inline { display: inline-block; vertical-align: middle; height: .9em; max-width: 100%; }
+.tnu-sk-fill { position: absolute; inset: 0; width: auto; height: auto; }
+.tnu-card__media:has(> .tnu-sk-fill) { position: relative; }
+.tnu-sk-like { position: absolute; top: 8px; right: 8px; }
+.tnu-chip2--sk { background: var(--tnu-fill); border-color: transparent; color: transparent; animation: tnu-sk-in .2s ease-out var(--tnu-sk-delay, 150ms) both; }
+.tnu-deck--sk .tnu-deck__card--top { cursor: default; }
 .tnu-placeholder { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 32px 28px; }
 .tnu-placeholder__media { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: var(--tnu-accent-soft); color: var(--tnu-accent-text); margin-bottom: 8px; }
 .tnu-placeholder--error .tnu-placeholder__media { background: color-mix(in srgb, var(--tg-destructive) 14%, transparent); color: var(--tnu-destructive-text); }
@@ -1289,7 +1303,9 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck--actions-fixed:not(.tnu-deck--swipe-only) > .tnu-deck__actions > * { pointer-events: auto; }
 .tnu-deck--actions-fixed .tnu-deck__scroll { padding-bottom: 84px; }
 .tnu-deck--actions-fixed.tnu-deck--details .tnu-deck__card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; border-radius: 0 0 var(--tnu-radius-card) var(--tnu-radius-card); background: linear-gradient(to top, var(--tg-section-bg) 30%, transparent); pointer-events: none; z-index: var(--tnu-z-raised); }
-.tnu-deck--actions-fixed:not(.tnu-deck--details):not(.tnu-deck--swipe-only) > .tnu-deck__stack { margin-bottom: 76px; }
+.tnu-deck--fill.tnu-deck--actions-fixed:not(.tnu-deck--details):not(.tnu-deck--swipe-only) > .tnu-deck__stack { margin-bottom: 76px; }
+/* Fixed bar on a scrolling page (deck without fill as a direct child of Page, content below it): the page's bottom padding also clears the bar. */
+.tnu-page:has(> .tnu-deck--actions-fixed:not(.tnu-deck--fill):not(.tnu-deck--swipe-only)) { padding-bottom: calc(12px + var(--tnu-tabbar-space, var(--tnu-inset-bottom)) + 76px); }
 .tnu-deck--fill.tnu-deck--actions-fixed { gap: 0; }
 .tnu-deck--swipe-only > .tnu-deck__actions { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; gap: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tnu-deck__btn { width: 56px; height: 56px; border-radius: 50%; }

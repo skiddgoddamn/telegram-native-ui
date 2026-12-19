@@ -235,3 +235,21 @@ test.describe('profile deck', () => {
     await expect(top).toContainText('Ben, 28');
   });
 });
+
+test('skeletons match the loaded boxes (no layout shift)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/iframe.html?id=patterns-profile--skeletons&viewMode=story&globals=host:platform');
+  const boxes = async (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; }));
+  await page.waitForSelector('.tnu-profile--sk');
+  const skCards = await boxes('.tnu-card-grid > .tnu-profile, .tnu-cardgrid > .tnu-profile, .tnu-profile');
+  const skPhotos = await boxes('.tnu-profile .tnu-carousel');
+  const skRows = await boxes('.tnu-section .tnu-cell');
+  await page.getByRole('button', { name: 'Show content' }).click();
+  await page.waitForSelector('.tnu-profile:not(.tnu-profile--sk)');
+  const near = (a: number[][], b: number[][], tol: number) => { expect(a.length).toBe(b.length); a.forEach((r, i) => r.forEach((v, j) => expect(Math.abs(v - b[i]![j]!), `box ${i}[${j}] ${r} vs ${b[i]}`).toBeLessThanOrEqual(tol))); };
+  near(await boxes('.tnu-profile .tnu-carousel'), skPhotos, 1);
+  near(await boxes('.tnu-section .tnu-cell'), skRows, 1);
+  const cards = await boxes('.tnu-profile');
+  near(cards.map((c) => c.slice(0, 3)), skCards.map((c) => c.slice(0, 3)), 1);
+  cards.forEach((c, i) => expect(Math.abs(c[3]! - skCards[i]![3]!)).toBeLessThanOrEqual(2));
+});

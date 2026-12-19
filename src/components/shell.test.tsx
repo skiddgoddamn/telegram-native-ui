@@ -208,3 +208,27 @@ describe('TabBar avatar', () => {
     expect(r.container.querySelector('.tnu-tabbar__avatar')!.textContent).toBe('B');
   });
 });
+
+describe('TabBar bare + 32px avatar', () => {
+  it('bare active tab hides the pill (data-bare), aria-current unchanged; sizes 30/32', () => {
+    const opts = [{ value: 'feed', label: 'Feed', icon: 'home' as const }, { value: 'me', label: 'Me', hideLabel: true, bare: true, avatar: { name: 'Anna', size: 32 as const } }];
+    const r = render(<AppRoot><TabBar value="me" onChange={() => {}} options={opts} /></AppRoot>);
+    expect(r.getByRole('navigation')).toHaveAttribute('data-bare', 'true');
+    expect(r.getByRole('button', { name: 'Me' })).toHaveAttribute('aria-current', 'page');
+    expect(r.container.querySelector('.tnu-tabbar__avatar--32')).not.toBeNull();
+    r.rerender(<AppRoot><TabBar value="feed" onChange={() => {}} options={opts} /></AppRoot>);
+    expect(r.getByRole('navigation')).not.toHaveAttribute('data-bare');
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-tabbar\[data-bare\] > \.tnu-tabbar__thumb \{ opacity: 0/);
+  });
+});
+
+describe('TabBar animatedIcon', () => {
+  it('plays on activation only (class on the icon slot), static otherwise', () => {
+    const opts = [{ value: 'a', label: 'A', animatedIcon: <svg data-testid="ia" /> }, { value: 'b', label: 'B', animatedIcon: <svg data-testid="ib" /> }];
+    const r = render(<AppRoot><TabBar value="a" onChange={() => {}} options={opts} /></AppRoot>);
+    expect(r.container.querySelector('.tnu-tabbar__icon--play')).toBeNull();
+    r.rerender(<AppRoot><TabBar value="b" onChange={() => {}} options={opts} /></AppRoot>);
+    const playing = r.container.querySelector('.tnu-tabbar__icon--play')!;
+    expect(playing.querySelector('[data-testid="ib"]')).not.toBeNull();
+  });
+});

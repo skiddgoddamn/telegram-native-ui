@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Button, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, type GridPhoto } from '../src';
+import { Button, Page, TabBar, PhotoCarousel, ProfileCard, ProfileDeck, PhotoGridEditor, CardGrid, ProfileCardSkeleton, ProfileDeckSkeleton, CardSkeleton, SkeletonList, Section, List, Cell, Avatar, type GridPhoto } from '../src';
 import { mockTelegramEnv, useLocation } from '../src/hooks';
 import { expect, waitFor, fireEvent } from 'storybook/test';
 
@@ -118,5 +118,45 @@ export const DeckScrollableFixed: S = {
 /** TabBar with an avatar "Me" tab (label hidden, still the accessible name); the active avatar gets an accent ring. */
 export const TabBarAvatar: S = {
   parameters: { layout: 'fullscreen' },
-  render: () => { const [tab, setTab] = useState('me'); return <Page><TabBar value={tab} onChange={setTab} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart', badge: 3 }, { value: 'me', label: 'Profile', hideLabel: true, avatar: { src: svg('#3a5f8f', 'A'), name: 'Anna Lee' } }, { value: 'x', label: 'Broken', hideLabel: true, avatar: { src: '/missing.png', name: 'Bo Kim' } }]} /></Page>; },
+  render: () => { const [tab, setTab] = useState('me'); return <Page><TabBar value={tab} onChange={setTab} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart', badge: 3 }, { value: 'me', label: 'Profile', hideLabel: true, bare: true, avatar: { src: svg('#3a5f8f', 'A'), name: 'Anna Lee', size: 32 } }, { value: 'x', label: 'Broken', hideLabel: true, avatar: { src: '/missing.png', name: 'Bo Kim' } }]} /></Page>; },
+};
+
+/** Deck on a scrolling page: photo card on top (swipe), the full profile below as Sections, like/skip pinned above the TabBar. */
+export const DeckWithSectionsBelow: S = {
+  parameters: { layout: 'fullscreen' },
+  render: () => { const p = people[0]!; return <Page>
+    <ProfileDeck sheen likeDirection="left" actionsPlacement="fixed" items={people} getKey={(x) => x.id} renderCard={card} onSwipe={() => {}} />
+    <div style={{ marginTop: 16 }}>{details(p)}</div>
+    <TabBar value="feed" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'likes', label: 'Likes', icon: 'heart' }, { value: 'me', label: 'Profile', icon: 'user' }]} />
+  </Page>; },
+};
+
+/** Square photos for grids (`aspect="1/1"`); an absolutely positioned overlay in the photo stays on its corner. */
+export const CardSquare: S = { render: () => <div style={{ width: 180 }}><ProfileCard aspect="1/1" photos={[{ src: svg(people[0]!.bg, people[0]!.name), alt: people[0]!.name }]} name={people[0]!.name} age={people[0]!.age} badge={<span style={{ background: '#000a', color: '#fff', borderRadius: 999, padding: '2px 8px' }}>new</span>} /></div> };
+
+/** Skeletons that match the loaded layout box for box (toggle to compare): ProfileCard grid, deck, Cell rows, Card grid. */
+export const Skeletons: S = {
+  parameters: { layout: 'fullscreen' },
+  render: () => {
+    const [loaded, setLoaded] = useState(false);
+    return <Page><List>
+      <Button onClick={() => setLoaded((v) => !v)}>{loaded ? 'Show skeletons' : 'Show content'}</Button>
+      <CardGrid minItemWidth={150}>{people.slice(0, 2).map((p) => loaded ? <ProfileCard key={p.id} aspect="1/1" photos={[{ src: svg(p.bg, p.name), alt: p.name }]} name={p.name} age={p.age} subtitle={p.city} chips={p.chips.slice(0, 2)} /> : <ProfileCardSkeleton key={p.id} aspect="1/1" like />)}</CardGrid>
+      <Section header="Likes">{loaded ? people.slice(0, 3).map((p) => <Cell key={p.id} before={<Avatar name={p.name} size={56} />} subtitle={p.city}>{p.name}</Cell>) : <SkeletonList rows={3} avatar={56} subtitle />}</Section>
+      <CardGrid minItemWidth={160}>{[0, 1].map((i) => <CardSkeleton key={i} media={112} />)}</CardGrid>
+    </List></Page>;
+  },
+};
+export const DeckSkeleton: S = { parameters: { layout: 'fullscreen' }, render: () => <Page><ProfileDeckSkeleton actionsPlacement="fixed" chips={2} /><TabBar value="feed" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'me', label: 'Profile', icon: 'user' }]} /></Page> };
+
+const demoCss = `.sb-cards .c2 { transform-origin: 12px 20px; } .tnu-tabbar__icon--play .sb-cards .c2 { animation: sb-shuffle .5s ease-out; } @keyframes sb-shuffle { 40% { transform: translate(3px,-2px) rotate(10deg); } }
+.tnu-tabbar__icon--play .sb-bulb .ray { animation: sb-ray .5s ease-out both; } @keyframes sb-ray { from { opacity: 0; } }`;
+/** Animated tab icons: the newly active tab's icon pops and its SVG parts animate (cards shuffle, bulb rays light up). */
+export const TabBarAnimatedIcons: S = {
+  parameters: { layout: 'fullscreen' },
+  render: () => { const [tab, setTab] = useState('feed'); return <Page><style>{demoCss}</style><TabBar value={tab} onChange={setTab} options={[
+    { value: 'feed', label: 'Feed', animatedIcon: <svg className="sb-cards" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="5" y="5" width="12" height="15" rx="2.5" /><rect className="c2" x="8" y="3" width="12" height="15" rx="2.5" fill="var(--tg-bottom-bar-bg, #fff)" /></svg> },
+    { value: 'tests', label: 'Tests', animatedIcon: <svg className="sb-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3Z" /><path className="ray" d="M3 9h1M20 9h1M5 3.5l.8.8M19 3.5l-.8.8" /></svg> },
+    { value: 'me', label: 'Profile', icon: 'user' },
+  ]} /></Page>; },
 };
