@@ -1,5 +1,13 @@
 # telegram-native-ui
 
+## 0.56.0
+
+### Minor Changes
+
+- 2b9a84b: ProfileDeck: physics-based Tinder-style swipes. The card follows the finger with a rotation about its bottom edge proportional to the drag, the next card rises and grows with it, release velocity decides (a fast flick throws below the threshold), the card is thrown off screen keeping its speed or springs back, stamps fade and scale in; transform/opacity only, one write per animation frame, buttons and arrow keys use the same throw, prefers-reduced-motion keeps a cross-fade. New optional `onCardTap(item)` (tap under 8px/300ms outside the card's own buttons) and opt-in `sheen` (glossy highlight that follows the drag and, without a permission prompt, device tilt). New `Sheen` component and `ProfileCard` `sheen` prop. `VerifiedBadge` takes an optional `icon` for a custom mark, sized `max(16px, 1.15em)` and centred with the text.
+  
+  ProfileDeck also gets `renderDetails(item)`, which puts the full profile under the photo and makes the card scroll vertically (a horizontal drag still swipes at any scroll position). It also gets `actionsPlacement="fixed"`, which pins like/skip/extra just above the TabBar (safe-area aware) and pads the card so its last content stays clear of the bar. `Tabs` gets `variant="glass"`, the Telegram chat-folder bar: a translucent blurred pill container with transparent item pills, the active pill filled grey, number badges, 44px items.
+
 ## 0.55.3
 
 ### Patch Changes
