@@ -135,14 +135,14 @@ describe('ProfileDeck', () => {
     await new Promise((x) => setTimeout(x, 300));
     expect(props.onSwipe).not.toHaveBeenCalled();
   });
-  it('deck: reduced motion resets offset and rotation, only fades', async () => {
+  it('deck: reduced motion still follows the finger and throws a gesture (direct manipulation)', async () => {
     const mm = vi.fn().mockReturnValue({ matches: true });
     vi.stubGlobal('matchMedia', mm);
     try {
       const { top, onSwipe } = setup();
       const el = top();
       drag(el, 150, 10);
-      expect(el.style.transform).toBe('');
+      expect(el).not.toHaveClass('tnu-deck__card--fly');
       await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'right'));
     } finally { vi.unstubAllGlobals(); }
   });

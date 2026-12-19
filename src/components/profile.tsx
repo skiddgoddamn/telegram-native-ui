@@ -221,14 +221,14 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     if (!size.current.w) measure();
     const w = size.current.w || 320;
     const p = pOverride ?? progressFor(x, threshold);
-    const reduce = rmRef.current;
+    /* Direct manipulation is not motion: under reduced motion (on by default in some iOS WebViews) the card still follows the finger
+       and a gesture still throws; only button/key swipes cross-fade and the next card skips its scale. */
     const { y, spin } = pos.current;
     if (curlOn.current) paintCurl(el, x);
-    else el.style.transform = x === 0 && (y === 0 || reduce) ? '' : reduce ? `translateX(${x.toFixed(1)}px)` : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(rotationFor(x, w) + spin).toFixed(2)}deg)`;
+    else el.style.transform = x === 0 && y === 0 ? '' : `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(rotationFor(x, w) + spin).toFixed(2)}deg)`;
     const nx = nextEl.current;
-    if (nx && (reduce || curlOn.current)) {
+    if (nx && curlOn.current) {
       if (p === 0) { nx.style.transform = ''; nx.style.opacity = ''; }
-      else if (reduce) { nx.style.transform = 'none'; nx.style.opacity = String(Math.min(1, p * 2.5)); }
       else { nx.style.transform = `scale(${(0.97 + 0.03 * p).toFixed(4)})`; nx.style.opacity = '1'; }
     }
     const dir = x === 0 && pOverride === undefined ? '' : (pOverride !== undefined ? el.dataset.dir ?? '' : x * likeSign > 0 ? 'like' : 'skip');
@@ -282,7 +282,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
   useEffect(() => () => { clearTimeout(timer.current); stopAnim(); caf(frame.current); }, []);
 
   /* `v0`: release velocity in px/s (0 for buttons and keys, which throw at BUTTON_THROW). Buttons, keys and gestures share the same throw. */
-  const fly = useCallback((dir: DeckDirection, v0 = 0, vy0 = 0) => {
+  const fly = useCallback((dir: DeckDirection, v0 = 0, vy0 = 0, gesture = false) => {
     if (top === undefined || busy.current) return;
     busy.current = true; haptic('medium');
     const el = card.current; el?.classList.remove('tnu-deck__card--drag');
@@ -297,7 +297,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
       if (left.length === 1) onEmpty?.();
     };
     const sign = dir === 'right' ? 1 : -1;
-    if (reducedMotion()) {
+    if (reducedMotion() && !gesture) {
       stopAnim(); el?.classList.add('tnu-deck__card--fly'); set(0); el?.setAttribute('data-dir', dir === likeDirection ? 'like' : 'skip');
       paint(0, 1);
       timer.current = setTimeout(finish, FLY_MS); return;
@@ -362,7 +362,7 @@ export function ProfileDeck<T>({ items, getKey, getLabel, renderCard, onSwipe, o
     card.current?.classList.remove('tnu-deck__card--drag');
     const { vx, vy } = velocity2(d.samples, performance.now());
     const dir = e.type === 'pointerup' ? commitDirection(d.dx, vx, threshold) : 0;
-    if (dir !== 0) fly(dir > 0 ? 'right' : 'left', vx * 1000, vy * 1000);
+    if (dir !== 0) fly(dir > 0 ? 'right' : 'left', vx * 1000, vy * 1000, true);
     else { pos.current.v = vx * 1000; pos.current.vy = curlOn.current ? 0 : vy * 1000; run(0); }
   };
   const key = (e: KeyboardEvent<HTMLDivElement>) => {

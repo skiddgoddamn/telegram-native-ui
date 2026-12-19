@@ -1355,7 +1355,6 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__btn--like { color: color-mix(in srgb, var(--tnu-green) 60%, var(--tg-text)); }
 .tnu-deck__btn--skip { color: color-mix(in srgb, var(--tg-destructive) 50%, var(--tg-text)); }
 @media (prefers-reduced-motion: reduce) {
-  .tnu-deck__card--top { transform: translateX(var(--tnu-deck-x)); transition: none; }
   .tnu-deck__card--fly { transition: opacity var(--tnu-dur-fast) linear; }
   /* reduced motion: a plain cross-fade, the next card is simply there at full size */
   .tnu-deck__card--next { transform: none; transition: none; animation: none; }
@@ -1480,7 +1479,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 /* ---------- Sheen: glossy photo finish, clipped to the photo. A radial specular highlight at a seeded spot (--tnu-sheen-px/py, angle --tnu-sheen-a), a faint secondary reflection moving in parallax,
    and a static grain against banding; drifts with --tnu-sheen-x (drag) and --tnu-sheen-t (tilt). transform/opacity only; static under reduced motion. */
 .tnu-sheen { position: absolute; inset: 0; z-index: var(--tnu-z-raised); border-radius: inherit; overflow: hidden; pointer-events: none; --tnu-sheen-t: 0; --tnu-sheen-px: 30%; --tnu-sheen-py: 15%; --tnu-sheen-a: -20deg; }
-.tnu-sheen__spec, .tnu-sheen__ref { position: absolute; border-radius: 50%; will-change: transform; mix-blend-mode: screen; }
+.tnu-sheen__spec, .tnu-sheen__ref { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
 .tnu-sheen__spec { left: calc(var(--tnu-sheen-px) - 45%); top: calc(var(--tnu-sheen-py) - 30%); width: 90%; height: 60%; opacity: .55;
   background: radial-gradient(closest-side, color-mix(in srgb, #fff 42%, transparent) 0%, color-mix(in srgb, #fff 24%, transparent) 22%, color-mix(in srgb, #fff 11%, transparent) 46%, color-mix(in srgb, #fff 4%, transparent) 70%, transparent 100%);
   transform: translate3d(calc(var(--tnu-sheen-x, 0) * -22% + var(--tnu-sheen-t) * 16%), calc(var(--tnu-sheen-x, 0) * 4%), 0) rotate(var(--tnu-sheen-a)) scaleY(.62); }
