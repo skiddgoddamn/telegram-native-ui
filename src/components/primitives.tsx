@@ -484,7 +484,12 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
 }
 
 /** Bottom navigation bar (safe-area aware): a floating rounded pill (Telegram Wallet look); the active tab gets a capsule that slides between tabs. */
-export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: (Omit<Option<T>, 'badge'> & { badge?: number })[]; value: T; onChange: (v: T) => void; label?: string }) {
+export interface TabBarOption<T extends string> extends Omit<Option<T>, 'badge'> {
+  badge?: number;
+  /** Round avatar in the icon slot instead of `icon` (for a "Me" tab): photo, or initials from `name` when there is no photo or it fails to load. The active tab gets an accent ring. */ avatar?: { src?: string; name?: string; size?: 24 | 26 | 28 };
+  /** Hide the label visually; it stays the button's accessible name. The item keeps its height and centres the icon/avatar. */ hideLabel?: boolean;
+}
+export function TabBar<T extends string>({ options, value, onChange, label = 'Main' }: { options: TabBarOption<T>[]; value: T; onChange: (v: T) => void; label?: string }) {
   const nav = useRef<HTMLElement>(null);
   /* Reserve the bar's own room: --tnu-tabbar-space (bar height + bottom offset + bottom inset) on the closest .tnu-root; Page adds it to its bottom padding so the last content is never under the bar. */
   useLayoutEffect(() => {
@@ -500,9 +505,14 @@ export function TabBar<T extends string>({ options, value, onChange, label = 'Ma
     <nav ref={nav} className="tnu-tabbar" aria-label={label} data-n={options.length} data-i={i}>
       <span className="tnu-tabbar__thumb" aria-hidden="true" />
       {options.map((o) => (
-        <button key={o.value} type="button" className="tnu-tabbar__item" aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
-          <span className="tnu-tabbar__icon">{o.icon && renderIcon(o.icon, 24)}{!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}</span>
-          <span className="tnu-tabbar__label">{o.label}</span>
+        <button key={o.value} type="button" className={cx('tnu-tabbar__item', o.hideLabel && 'tnu-tabbar__item--icon-only')} aria-current={o.value === value ? 'page' : undefined} onClick={() => { haptic('selection'); onChange(o.value); }}>
+          <span className="tnu-tabbar__icon">
+            {o.avatar
+              ? <span className={cx('tnu-tabbar__avatar', `tnu-tabbar__avatar--${o.avatar.size ?? 26}`)} aria-hidden="true"><Avatar src={o.avatar.src} name={o.avatar.name} size={28} /></span>
+              : o.icon && renderIcon(o.icon, 24)}
+            {!!o.badge && <Badge count={o.badge} className="tnu-tabbar__badge" />}
+          </span>
+          <span className={o.hideLabel ? 'tnu-sr' : 'tnu-tabbar__label'}>{o.label}</span>
         </button>
       ))}
     </nav>

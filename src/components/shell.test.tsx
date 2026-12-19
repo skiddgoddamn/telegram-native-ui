@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { AppRoot, AppShell, Sidebar, VerifiedBadge, Tabs, Drawer, Menu, Button, IconButton } from '../index';
+import { AppRoot, AppShell, Sidebar, VerifiedBadge, Tabs, TabBar, Drawer, Menu, Button, IconButton } from '../index';
 
 const sections = [
   { title: 'Work', items: [{ value: 'inbox', label: 'Inbox', icon: 'chat' as const, badge: 3 }, { value: 'tasks', label: 'Tasks', icon: 'check' as const }] },
@@ -188,5 +189,22 @@ describe('Tabs glass', () => {
     const r = render(<AppRoot><Tabs variant="glass" scrollable label="Topics" value="a" onChange={() => {}} options={[{ value: 'a', label: 'All', badge: 3 }, { value: 'b', label: 'Love', badge: 0 }]} /></AppRoot>);
     expect(r.getByRole('tablist')).toHaveClass('tnu-tabs--glass'); expect(r.container.querySelector('.tnu-tabswrap--glass')).not.toBeNull();
     expect(r.getAllByRole('tab')[0]!.textContent).toContain('3'); expect(r.getAllByRole('tab')[1]!.textContent).toBe('Love');
+  });
+});
+
+describe('TabBar avatar', () => {
+  it('avatar tab: initials fallback, label stays the accessible name with hideLabel, ring only on the active tab', () => {
+    const r = render(<AppRoot><TabBar value="me" onChange={() => {}} options={[{ value: 'feed', label: 'Feed', icon: 'home' }, { value: 'me', label: 'Profile', hideLabel: true, avatar: { name: 'Anna Lee' } }]} /></AppRoot>);
+    const me = r.getByRole('button', { name: 'Profile' });
+    expect(me).toHaveAttribute('aria-current', 'page'); expect(me).toHaveClass('tnu-tabbar__item--icon-only');
+    expect(me.querySelector('.tnu-tabbar__avatar')!.textContent).toBe('AL');
+    expect(me.querySelector('.tnu-tabbar__avatar')).toHaveAttribute('aria-hidden', 'true');
+    expect(me.querySelector('.tnu-sr')!.textContent).toBe('Profile');
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\[aria-current="page"\] \.tnu-tabbar__avatar \{ box-shadow:[^}]*var\(--tg-accent\)/);
+  });
+  it('a broken avatar image falls back to initials', () => {
+    const r = render(<AppRoot><TabBar value="feed" onChange={() => {}} options={[{ value: 'me', label: 'Me', avatar: { src: '/x.png', name: 'Bo' } }]} /></AppRoot>);
+    fireEvent.error(r.container.querySelector('.tnu-tabbar__avatar img')!);
+    expect(r.container.querySelector('.tnu-tabbar__avatar')!.textContent).toBe('B');
   });
 });
