@@ -351,6 +351,11 @@ describe('ProfileDeck 0.56: tap and sheen', () => {
 });
 
 describe('ProfileDeck likeButtonSide', () => {
+  it('renderStamp replaces the text stamps', () => {
+    const r = W(<ProfileDeck items={['a']} getKey={(x) => x} renderCard={(x) => <div>{x}</div>} renderStamp={(k) => <i>{k === 'like' ? 'L!' : 'S!'}</i>} onSwipe={() => {}} />);
+    expect(r.container.querySelector('.tnu-deck__stamp--like.tnu-deck__stamp--custom')).toHaveTextContent('L!');
+    expect(r.container.querySelector('.tnu-deck__stamp--skip')).toHaveTextContent('S!');
+  });
   it('puts like on the right while swipe-left likes', () => {
     const r = W(<ProfileDeck items={['a']} getKey={(x) => x} renderCard={(x) => <div>{x}</div>} likeDirection="left" likeButtonSide="right" onSwipe={() => {}} />);
     const btns = [...r.container.querySelectorAll('.tnu-deck__actions .tnu-deck__btn')];

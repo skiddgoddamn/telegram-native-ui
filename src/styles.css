@@ -1272,6 +1272,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__stamp { z-index: calc(var(--tnu-z-raised) + 1); --tnu-stamp-r: -12deg; transform: rotate(var(--tnu-stamp-r)) scale(calc(1.3 - .3 * var(--tnu-deck-p))); }
 .tnu-deck__stamp--like { left: 20px; color: var(--tnu-tone-green); }
 .tnu-deck__stamp--skip { right: 20px; color: var(--tnu-tone-red); --tnu-stamp-r: 12deg; }
+/* renderStamp: custom content (an emoji sticker) centred on the card, popping from small to a slight overshoot with the drag progress. */
+.tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: scale(calc(.4 + .75 * var(--tnu-deck-p))); filter: drop-shadow(0 4px 12px color-mix(in srgb, #000 35%, transparent)); }
 .tnu-deck[data-like="left"] .tnu-deck__stamp--like { left: auto; right: 20px; --tnu-stamp-r: 12deg; }
 .tnu-deck[data-like="left"] .tnu-deck__stamp--skip { right: auto; left: 20px; --tnu-stamp-r: -12deg; }
 .tnu-deck__card--top[data-dir="like"] .tnu-deck__stamp--like, .tnu-deck__card--top[data-dir="skip"] .tnu-deck__stamp--skip { opacity: var(--tnu-deck-p); }
