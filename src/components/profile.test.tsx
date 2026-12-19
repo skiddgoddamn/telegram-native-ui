@@ -496,3 +496,21 @@ describe('ProfileDeck stamp variants and pop', () => {
     expect(css).toMatch(/prefers-reduced-motion[\s\S]*\.tnu-deck__pop \{ animation: tnu-stamp-fade/);
   });
 });
+
+describe('ProfileDeck pageCurl', () => {
+  it('renders the curl layer, a button curl completes the swipe and clears the clip', async () => {
+    const onSwipe = vi.fn();
+    const r = W(<ProfileDeck transition="pageCurl" items={['a', 'b']} getKey={(x) => x} renderCard={(x) => <div>{x}</div>} onSwipe={onSwipe} />);
+    expect(r.container.querySelector('.tnu-deck')).toHaveClass('tnu-deck--curl');
+    expect(r.container.querySelector('.tnu-deck__curl .tnu-deck__flap')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    await waitFor(() => expect(onSwipe).toHaveBeenCalledWith('a', 'left'), { timeout: 2000 });
+    expect((r.container.querySelector('.tnu-deck__card--top') as HTMLElement).style.clipPath).toBe('');
+  });
+  it('reduced motion: no curl layer (default transition)', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
+    const r = W(<ProfileDeck transition="pageCurl" items={['a']} getKey={(x) => x} renderCard={(x) => <div>{x}</div>} onSwipe={() => {}} />);
+    expect(r.container.querySelector('.tnu-deck__curl')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});

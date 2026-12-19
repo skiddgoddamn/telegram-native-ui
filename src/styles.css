@@ -1289,6 +1289,18 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck__stamp--skip { right: 20px; color: var(--tnu-tone-red); --tnu-stamp-r: 12deg; }
 /* renderStamp: custom content (an emoji sticker) centred on the card, popping from small to a slight overshoot with the drag progress. */
 .tnu-deck__stamp--custom { top: 50%; left: 50%; right: auto; padding: 0; border: 0; background: none; translate: -50% -50%; --tnu-stamp-r: 0deg; transform: scale(calc(.4 + .6 * var(--tnu-deck-p) + .6 * var(--tnu-deck-g, 0))); filter: drop-shadow(0 4px 12px color-mix(in srgb, #000 35%, transparent)); }
+/* transition="pageCurl": the top card stays put and is clipped along the fold (clip-path written per frame); the flap is the folded part reflected
+   across the fold line (one matrix), painted as the page's backside with a shading band at the fold; a second band casts the fold shadow on the
+   next card, which lies flat underneath. Geometry after StPageFlip (MIT). */
+.tnu-deck--curl .tnu-deck__card--top { transform: none; will-change: clip-path; }
+.tnu-deck--curl .tnu-deck__card--next { transform: scale(calc(.97 + .03 * var(--tnu-deck-p))); opacity: calc(var(--tnu-deck-p) * 40); }
+.tnu-deck__curl { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.tnu-deck__curl[data-on="1"] { visibility: visible; }
+.tnu-deck__curl-shadow, .tnu-deck__flap { position: absolute; inset: 0; overflow: hidden; }
+.tnu-deck__flap { transform-origin: 0 0; border-radius: var(--tnu-radius-card); background: linear-gradient(135deg, color-mix(in srgb, var(--tg-section-bg) 92%, var(--tg-text)), color-mix(in srgb, var(--tg-section-bg) 80%, var(--tg-text))); will-change: transform, clip-path; }
+.tnu-deck__band { position: absolute; left: 0; top: 0; width: 400%; height: 60%; transform-origin: 0 0; will-change: transform; }
+.tnu-deck__curl-shadow > .tnu-deck__band { height: 72px; background: linear-gradient(to bottom, color-mix(in srgb, #000 42%, transparent), transparent); }
+.tnu-deck__flap > .tnu-deck__band { background: linear-gradient(to bottom, color-mix(in srgb, #000 22%, transparent), color-mix(in srgb, #fff 18%, transparent) 18%, transparent 60%); }
 /* stampPop: the committed stamp pops over the deck (appear, bounce, fade) while the card leaves; the in-card stamp steps aside. */
 .tnu-deck__pop { position: absolute; top: 50%; left: 50%; z-index: calc(var(--tnu-z-raised) + 2); pointer-events: none; translate: -50% -50%; filter: drop-shadow(0 6px 16px color-mix(in srgb, #000 35%, transparent)); animation: tnu-stamp-pop 720ms var(--tnu-ease-out) both; }
 .tnu-deck__stack:has(> .tnu-deck__pop) .tnu-deck__card--top .tnu-deck__stamp--custom { visibility: hidden; }

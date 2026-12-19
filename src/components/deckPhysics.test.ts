@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rotationFor, progressFor, velocityOf, commitDirection, springStep, springAtRest, throwStep, isTap, MAX_ROTATE } from './deckPhysics';
+import { rotationFor, progressFor, velocityOf, commitDirection, springStep, springAtRest, throwStep, isTap, MAX_ROTATE, curlGeometry, curlTarget, polygon } from './deckPhysics';
 
 describe('deckPhysics', () => {
   it('rotation is proportional to dx over width and clamped', () => {
@@ -37,5 +37,26 @@ describe('deckPhysics', () => {
   });
   it('tap: < 8px and < 300ms', () => {
     expect(isTap(3, 100)).toBe(true); expect(isTap(9, 100)).toBe(false); expect(isTap(2, 400)).toBe(false);
+  });
+});
+
+describe('page curl geometry', () => {
+  it('edge pull: vertical fold at the midpoint, flap reflects the corner onto the finger', () => {
+    const g = curlGeometry(300, 400, { x: 300, y: 400 }, { x: 200, y: 400 })!;
+    expect(g.mid).toEqual({ x: 250, y: 400 });
+    const [a, b, c, d, e, f] = g.matrix;
+    expect(a * 300 + c * 400 + e).toBeCloseTo(200); expect(b * 300 + d * 400 + f).toBeCloseTo(400);
+    expect(Math.max(...g.front.map((p) => p.x))).toBeCloseTo(250);
+    expect(Math.min(...g.flap.map((p) => p.x))).toBeCloseTo(250);
+  });
+  it('no curl at rest; full pull leaves no front', () => {
+    expect(curlGeometry(300, 400, { x: 300, y: 400 }, { x: 300, y: 400 })).toBeNull();
+    expect(curlGeometry(300, 400, { x: 300, y: 400 }, { x: -320, y: 400 })!.front.length).toBe(0);
+  });
+  it('target: corner on the pulled edge, lifts as it travels, clamped', () => {
+    const t = curlTarget(300, 400, -100, 0, false);
+    expect(t.c).toEqual({ x: 300, y: 400 }); expect(t.p.x).toBe(200); expect(t.p.y).toBeLessThan(400);
+    expect(curlTarget(300, 400, 100, 0, true).c).toEqual({ x: 0, y: 0 });
+    expect(polygon([])).toBe('polygon(0 0, 0 0, 0 0)');
   });
 });
