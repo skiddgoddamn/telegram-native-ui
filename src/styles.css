@@ -1301,8 +1301,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-deck--actions-fixed .tnu-deck__scroll { padding-bottom: 84px; }
 .tnu-deck--actions-fixed.tnu-deck--details .tnu-deck__card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 96px; border-radius: 0 0 var(--tnu-radius-card) var(--tnu-radius-card); background: linear-gradient(to top, var(--tg-section-bg) 30%, transparent); pointer-events: none; z-index: var(--tnu-z-raised); }
 .tnu-deck--fill.tnu-deck--actions-fixed:not(.tnu-deck--details):not(.tnu-deck--swipe-only) > .tnu-deck__stack { margin-bottom: 76px; }
-/* Fixed bar on a scrolling page (deck without fill, content below it): the page's bottom padding also clears the bar. */
-.tnu-page:has(.tnu-deck--actions-fixed:not(.tnu-deck--fill):not(.tnu-deck--swipe-only)) { padding-bottom: calc(12px + var(--tnu-tabbar-space, var(--tnu-inset-bottom)) + 76px); }
+/* Fixed bar on a scrolling page (deck without fill as a direct child of Page, content below it): the page's bottom padding also clears the bar. */
+.tnu-page:has(> .tnu-deck--actions-fixed:not(.tnu-deck--fill):not(.tnu-deck--swipe-only)) { padding-bottom: calc(12px + var(--tnu-tabbar-space, var(--tnu-inset-bottom)) + 76px); }
 .tnu-deck--fill.tnu-deck--actions-fixed { gap: 0; }
 .tnu-deck--swipe-only > .tnu-deck__actions { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; gap: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .tnu-deck__btn { width: 56px; height: 56px; border-radius: 50%; }

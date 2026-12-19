@@ -359,7 +359,7 @@ describe('ProfileDeck 0.56: details and fixed actions', () => {
 describe('ProfileDeck 0.57.1: fixed bar on a scrolling page', () => {
   it('page padding clears the bar outside fill; the stack gap is fill-only', () => {
     const css = readFileSync('src/styles.css', 'utf8');
-    expect(css).toMatch(/\.tnu-page:has\(\.tnu-deck--actions-fixed:not\(\.tnu-deck--fill\)[^{]*\{ padding-bottom: calc\([^}]*76px/);
+    expect(css).toMatch(/\.tnu-page:has\(> \.tnu-deck--actions-fixed:not\(\.tnu-deck--fill\)[^{]*\{ padding-bottom: calc\([^}]*76px/);
     expect(css).toMatch(/\.tnu-deck--fill\.tnu-deck--actions-fixed:not\(\.tnu-deck--details\)/);
   });
 });
