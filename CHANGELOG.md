@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.59.0
+
+### Minor Changes
+
+- 9826b6a: Sheen reworked into a glossy photo finish: soft radial specular highlight, faint secondary reflection and light grain (no linear stripe), seeded per card (`seed` prop, `sheenPlacement`), drifting with drag and device tilt. ProfileDeck `sheen` now reaches the ProfileCards it renders and sits only on the photo, not over the whole card or details.
+
 ## 0.58.0
 
 ### Minor Changes
