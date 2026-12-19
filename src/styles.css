@@ -108,6 +108,11 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-iconbtn--filled { background: var(--tnu-button); color: var(--tg-button-text); }
 .tnu-iconbtn:active:not(:disabled) { transform: scale(.92); background: var(--tnu-fill); }
 .tnu-iconbtn:disabled { opacity: .4; }
+.tnu-iconbtn--badged { position: relative; }
+.tnu-iconbtn__badge { position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: var(--tnu-radius-chip); display: inline-grid; place-items: center; font-size: var(--tnu-fs-caption); font-weight: 700; line-height: 1; background: var(--tnu-button); color: var(--tg-button-text); box-shadow: 0 0 0 2px var(--tg-bg); pointer-events: none; font-variant-numeric: tabular-nums; }
+/* Round frosted button paired with Tabs variant="glass" (same blur, tint and shadow as the tab bar). */
+.tnu-iconbtn--glass { color: var(--tg-text); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); backdrop-filter: var(--tnu-glass-filter); -webkit-backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-shadow); }
+.tnu-iconbtn--glass:active:not(:disabled) { background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), var(--tnu-fill-strong)); }
 
 /* form */
 .tnu-field { display: flex; flex-direction: column; gap: 6px; }
@@ -1253,6 +1258,16 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-profile__sub { color: var(--tnu-hint); font-size: var(--tnu-fs-sub); }
 .tnu-profile__hl { color: var(--tnu-accent-text); font-size: var(--tnu-fs-sub); font-weight: 500; }
 .tnu-profile__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tnu-profile__overlay { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+/* Compact grid tile: 1:1 photo + a fixed two-line info block, so every tile in a CardGrid row has the same height. */
+.tnu-profile--compact { height: var(--tnu-profile-compact-h, auto); }
+.tnu-profile--compact .tnu-carousel { aspect-ratio: 1 / 1; max-height: none; }
+.tnu-profile--compact .tnu-profile__info { gap: 2px; padding: 8px 10px 10px; height: var(--tnu-profile-compact-info-h, 58px); box-sizing: border-box; overflow: hidden; }
+.tnu-profile--compact .tnu-profile__open { gap: 2px; min-width: 0; }
+.tnu-profile--compact .tnu-profile__title { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--tnu-fs-body, 16px); font-weight: 600; line-height: 22px; white-space: nowrap; }
+.tnu-profile__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tnu-profile__tbadge { flex: none; display: inline-flex; max-width: 50%; overflow: hidden; }
+.tnu-profile--compact .tnu-profile__sub { min-width: 0; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* CardGrid */
 .tnu-cardgrid { display: grid; gap: var(--tnu-grid-gap, 12px); grid-template-columns: repeat(auto-fill, minmax(min(var(--tnu-grid-min, 160px), calc((100% - var(--tnu-grid-gap, 12px)) / 2)), 1fr)); }
 /* ProfileDeck */

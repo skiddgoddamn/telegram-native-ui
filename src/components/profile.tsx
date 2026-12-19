@@ -65,13 +65,37 @@ export interface ProfileCardProps {
   /** Makes the info block a button that opens the full profile. */ onOpen?: () => void;
   /** Glossy finish on the photo (seeded per card, tilts with the device where allowed). Defaults to the enclosing ProfileDeck's `sheen`, else false. */ sheen?: boolean;
   /** Photo aspect ratio, passed to the carousel (images cover the frame). Default `'3/4'`. */ aspect?: PhotoCarouselProps['aspect'];
+  /** `compact`: a fixed-height grid tile: one 1:1 photo (no carousel), a single name + age line (the `badge` sits at its end and the name truncates first), one ellipsized `subtitle` line; `highlights` and `chips` are not shown. Default `'default'`. */ variant?: 'default' | 'compact';
+  /** Content pinned to the photo's top-right corner (for example a like button or a distance pill). */ overlay?: ReactNode;
   className?: string;
 }
 /** Dating-style profile card: photo carousel with the name, age and a few interest chips under it. */
-export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen: sheenProp, aspect, className }: ProfileCardProps) {
+export function ProfileCard({ photos, name, age, subtitle, highlights, chips, badge, footer, onOpen, sheen: sheenProp, aspect, variant = 'default', overlay, className }: ProfileCardProps) {
   const deckSheen = useContext(DeckSheen);
   const sheen = sheenProp ?? deckSheen;
   const title = age === undefined ? name : <>{name}, {age}</>;
+  if (variant === 'compact') {
+    const line = (
+      <>
+        <div className="tnu-profile__title"><span className="tnu-profile__name">{title}</span>{badge && <span className="tnu-profile__tbadge">{badge}</span>}</div>
+        {subtitle && <div className="tnu-profile__sub">{subtitle}</div>}
+      </>
+    );
+    const ph = photos[0];
+    return (
+      <article className={cx('tnu-profile', 'tnu-profile--compact', className)}>
+        <div className="tnu-profile__photo">
+          <div className="tnu-carousel tnu-carousel--1x1">{ph ? <img className="tnu-carousel__img" src={ph.src} alt={ph.alt ?? ''} loading="lazy" decoding="async" draggable={false} /> : null}</div>
+          {sheen && <Sheen seed={ph?.src ?? (typeof name === 'string' ? name : '')} />}
+          {overlay != null && <div className="tnu-profile__overlay">{overlay}</div>}
+        </div>
+        <div className="tnu-profile__info">
+          {onOpen ? <button type="button" className="tnu-profile__open" onClick={onOpen}>{line}</button> : line}
+          {footer}
+        </div>
+      </article>
+    );
+  }
   const body = (
     <>
       <div className="tnu-profile__title">{title}</div>
@@ -85,6 +109,7 @@ export function ProfileCard({ photos, name, age, subtitle, highlights, chips, ba
         <PhotoCarousel photos={photos} aspect={aspect} />
         {sheen && <Sheen seed={photos[0]?.src ?? (typeof name === 'string' ? name : '')} />}
         {badge && <div className="tnu-profile__badge">{badge}</div>}
+        {overlay != null && <div className="tnu-profile__overlay">{overlay}</div>}
       </div>
       <div className="tnu-profile__info">
         {onOpen ? <button type="button" className="tnu-profile__open" onClick={onOpen}>{body}</button> : body}

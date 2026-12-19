@@ -123,11 +123,14 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button({ var
   );
 });
 
-export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> { /** Built-in icon name or any node. */ icon: IconLike; label: string; /** `field` is a square control in the size, radius and fill of `SearchField`; put it next to a search (see `SearchBar`). */ variant?: 'plain' | 'tinted' | 'filled' | 'field'; tone?: 'default' | 'danger' | 'success'; size?: number; /** Compact 28px tap box (an in-card or in-row action). Default is the 44px tap target. */ compact?: boolean }
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ icon, label, variant = 'plain', tone = 'default', size = 22, compact, className, onClick, ...p }, ref) {
+export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> { /** Built-in icon name or any node. */ icon: IconLike; label: string; /** `field` is a square control in the size, radius and fill of `SearchField`; put it next to a search (see `SearchBar`). */ variant?: 'plain' | 'tinted' | 'filled' | 'field' | 'glass'; tone?: 'default' | 'danger' | 'success'; size?: number; /** Compact 28px tap box (an in-card or in-row action). Default is the 44px tap target. */ compact?: boolean;
+  /** Count bubble on the top-right edge (for example active filters). 0 / undefined hides it; over `badgeMax` shows `N+`. The count is appended to the accessible name. `glass` is the round frosted button that matches `Tabs variant="glass"`. */ badge?: number; badgeMax?: number }
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton({ icon, label, variant = 'plain', tone = 'default', size = 22, compact, badge, badgeMax = 99, className, onClick, ...p }, ref) {
+  const n = badge && badge > 0 ? badge : 0;
   return (
-    <button ref={ref} type="button" aria-label={label} title={label} className={cx('tnu-iconbtn', `tnu-iconbtn--${variant}`, tone !== 'default' && `tnu-iconbtn--${tone}`, compact && 'tnu-iconbtn--compact', className)} onClick={(e) => { haptic('light'); onClick?.(e); }} {...p}>
+    <button ref={ref} type="button" aria-label={n ? `${label} (${n})` : label} title={label} className={cx('tnu-iconbtn', `tnu-iconbtn--${variant}`, tone !== 'default' && `tnu-iconbtn--${tone}`, compact && 'tnu-iconbtn--compact', n > 0 && 'tnu-iconbtn--badged', className)} onClick={(e) => { haptic('light'); onClick?.(e); }} {...p}>
       {renderIcon(icon, size)}
+      {n > 0 && <span className="tnu-iconbtn__badge" aria-hidden="true">{n > badgeMax ? `${badgeMax}+` : n}</span>}
     </button>
   );
 });
