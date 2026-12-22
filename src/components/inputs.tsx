@@ -51,6 +51,55 @@ export function Slider({ value, onChange, label, min = 0, max = 100, step = 1, s
   );
 }
 
+/* ---------- Rating ---------- */
+export interface RatingProps {
+  /** Current score. Fractions are drawn when read-only (4.6 fills the fifth star to 60%). */ value: number;
+  /** Omit for a read-only score. */ onChange?: (value: number) => void;
+  label: string; max?: number; size?: 's' | 'm' | 'l'; disabled?: boolean; className?: string;
+  /** Text after the stars, e.g. "4.8 (12)". */ caption?: ReactNode;
+  /** Accessible name of one star (interactive), or of the whole score (read-only). Default `"4 / 5"`. */ formatValue?: (value: number, max: number) => string;
+}
+/** Star rating. With `onChange` it is a radio group (arrows, Home/End, one tab stop); without it, a static score read as an image. */
+export function Rating({ value, onChange, label, max = 5, size = 'm', disabled, className, caption, formatValue = (v, m) => `${v} / ${m}` }: RatingProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const stars = Array.from({ length: max }, (_, i) => i + 1);
+  const px = size === 's' ? 14 : size === 'l' ? 32 : 20;
+  const row = (on: boolean) => <span className={cx('tnu-rating__row', on && 'tnu-rating__row--on')} aria-hidden="true">{stars.map((n) => <Icon key={n} name="star" size={px} />)}</span>;
+  useCssVars(ref, { '--tnu-pct': `${max > 0 ? Math.min(1, Math.max(0, value / max)) * 100 : 0}%` });
+  if (!onChange) {
+    return (
+      <div ref={ref} className={cx('tnu-rating', `tnu-rating--${size}`, className)}>
+        <span className="tnu-rating__score" role="img" aria-label={`${label}: ${formatValue(value, max)}`}>{row(false)}{row(true)}</span>
+        {caption != null && <span className="tnu-rating__caption">{caption}</span>}
+      </div>
+    );
+  }
+  const current = Math.round(value);
+  const set = (n: number) => {
+    const v = Math.min(max, Math.max(1, n));
+    if (v !== value) { haptic('selection'); onChange(v); }
+    ref.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[v - 1]?.focus();
+  };
+  return (
+    <div ref={ref} className={cx('tnu-rating', `tnu-rating--${size}`, 'tnu-rating--input', className)}>
+      <span className="tnu-rating__stars" role="radiogroup" aria-label={label}
+        onKeyDown={(e) => {
+          if (disabled) return;
+          const k = e.key;
+          if (k === 'ArrowRight' || k === 'ArrowUp') set(current + 1); else if (k === 'ArrowLeft' || k === 'ArrowDown') set(current - 1);
+          else if (k === 'Home') set(1); else if (k === 'End') set(max); else return;
+          e.preventDefault();
+        }}>
+        {stars.map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={n === current} aria-label={formatValue(n, max)} disabled={disabled} tabIndex={n === (current || 1) ? 0 : -1}
+            className={cx('tnu-rating__star', n <= current && 'tnu-rating__star--on')} onClick={() => set(n)}><Icon name="star" size={px} /></button>
+        ))}
+      </span>
+      {caption != null && <span className="tnu-rating__caption">{caption}</span>}
+    </div>
+  );
+}
+
 /* ---------- ProgressBar ---------- */
 export interface ProgressBarProps {
   /** Current amount. Omit for an indeterminate bar. */ value?: number; max?: number; label: string;
