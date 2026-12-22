@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
-import { AppRoot, Badge, Button, Cell, Modal, PageHeader, Section } from '../index';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { AppRoot, Badge, Button, Cell, Modal, PageHeader, Section, useToast } from '../index';
 
 const css = readFileSync('src/styles.css', 'utf8');
 const tokens = readFileSync('src/tokens.css', 'utf8');
@@ -83,5 +83,23 @@ describe('layout system: dialogs', () => {
     rerender(ui('dark'));
     await new Promise((r) => setTimeout(r, 0));
     expect(document.querySelector('.tnu-portalhost')!.getAttribute('data-scheme')).toBe('dark');
+  });
+
+  it('toasts of an embedded island render in the same body-level host, a full-page root keeps its own', () => {
+    const Btn = () => { const t = useToast(); return <button onClick={() => t.show('Saved')}>go</button>; };
+    const a = render(<div id="clip"><AppRoot embedded appearance="cabinet"><Btn /></AppRoot></div>);
+    expect(a.container.querySelector('.tnu-toasts')).toBeNull();
+    expect(document.querySelector('.tnu-portalhost')).toBeNull();
+    fireEvent.click(screen.getByText('go'));
+    const host = document.querySelector<HTMLElement>('.tnu-portalhost')!;
+    expect(host.parentElement).toBe(document.body);
+    expect(host.querySelector('.tnu-toasts .tnu-toast')!.textContent).toContain('Saved');
+    expect(a.container.querySelector('.tnu-toast')).toBeNull();
+    expect(host.getAttribute('data-appearance')).toBe('cabinet');
+    a.unmount(); host.remove();
+    const b = render(<AppRoot><Btn /></AppRoot>);
+    fireEvent.click(screen.getByText('go'));
+    expect(b.container.querySelector('.tnu-root > .tnu-toasts .tnu-toast')).toBeTruthy();
+    expect(document.querySelector('.tnu-portalhost')).toBeNull();
   });
 });

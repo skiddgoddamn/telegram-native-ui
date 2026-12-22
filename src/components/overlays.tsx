@@ -474,8 +474,12 @@ export function ToastList({ items, dismiss }: { items: ToastItem[]; dismiss: (id
 }
 export function toastHaptic(tone: ToastOptions['tone']) { haptic(tone === 'error' ? 'error' : tone === 'success' ? 'success' : tone === 'warning' ? 'warning' : 'light'); }
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+/** `portalFrom`: an embedded root (`AppRoot embedded` passes its own). Its stack then renders in the body-level portal host shared with the other overlays, so a clipped, transformed or short host container cannot cut or misplace a toast. The host is created with the first toast. */
+export function ToastProvider({ children, portalFrom }: { children: ReactNode; portalFrom?: React.RefObject<HTMLElement | null> }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const has = items.length > 0;
+  useEffect(() => { const el = portalFrom?.current; if (el && has) setTarget((cur) => (cur && cur.isConnected ? cur : mirrorRoot(el))); }, [portalFrom, has]);
   const seq = useRef(0);
   const dismiss = useCallback((id: number) => setItems((l) => l.filter((x) => x.id !== id)), []);
   const show = useCallback((o: ToastOptions | string) => {
@@ -489,7 +493,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={ctx}>
       {children}
-      <ToastList items={items} dismiss={dismiss} />
+      {portalFrom ? target && createPortal(<ToastList items={items} dismiss={dismiss} />, target) : <ToastList items={items} dismiss={dismiss} />}
     </ToastCtx.Provider>
   );
 }

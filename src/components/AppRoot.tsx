@@ -69,7 +69,7 @@ export function AppRoot({ platform, scheme, syncBars = true, ensureContrast = fa
   }, [platform, scheme, syncBars, ensureContrast, themeKey, cabinet]);
   return (
     <div ref={ref} className={cx('tnu-root', className)} data-platform={cabinet ? 'web' : platform ? normalizePlatform(platform) : undefined} data-appearance={cabinet ? 'cabinet' : undefined} data-glass={glass ? undefined : 'off'} data-date-locale={dateLoc} data-embedded={embedded ? '' : undefined} data-scheme={scheme && scheme !== 'auto' ? scheme : undefined} {...p}>
-      <ToastProvider>{children}</ToastProvider>
+      <ToastProvider portalFrom={embedded ? ref : undefined}>{children}</ToastProvider>
     </div>
   );
 }
