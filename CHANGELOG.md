@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.68.1
+
+### Patch Changes
+
+- a05a0d3: Fix see-through popovers in production builds: `-webkit-backdrop-filter` is now written before `backdrop-filter` everywhere (minifiers such as lightningcss dropped the standard property in the other order), and the menu popover (`.tnu-pop`) has an opaque background.
+
 ## 0.68.0
 
 ### Minor Changes
