@@ -1,5 +1,5 @@
 'use client';
-import { useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { Children, useId, useRef, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { haptic } from '../hooks/webapp';
 import { Icon } from './icons';
 import { cx, useCssVars } from './util';
@@ -97,6 +97,41 @@ export function Rating({ value, onChange, label, max = 5, size = 'm', disabled, 
       </span>
       {caption != null && <span className="tnu-rating__caption">{caption}</span>}
     </div>
+  );
+}
+
+/* ---------- MetaList ---------- */
+export interface MetaListProps extends HTMLAttributes<HTMLSpanElement> { /** `danger`/`success` on an item is done by the caller: pass any inline nodes, empty ones are skipped. */ children?: ReactNode }
+/** Inline facts in one line ("1 200 sent · 12 failed · 4 blocked"). Wraps like text, and a separator dot never starts a line. */
+export function MetaList({ children, className, ...p }: MetaListProps) {
+  const items = Children.toArray(children).filter((c) => c !== '' && c != null && typeof c !== 'boolean');
+  if (!items.length) return null;
+  return <span className={cx('tnu-meta', className)} {...p}><span className="tnu-meta__row">{items.map((c, i) => <span key={i} className="tnu-meta__item">{c}</span>)}</span></span>;
+}
+
+/* ---------- Checklist ---------- */
+export interface ChecklistProps extends HTMLAttributes<HTMLUListElement> { /** Accessible name of the list. */ label?: string }
+/** Setup steps with a done mark, e.g. "first steps after launch". Put `ChecklistItem`s inside. */
+export function Checklist({ label, className, children, ...p }: ChecklistProps) {
+  return <ul className={cx('tnu-checklist', className)} aria-label={label} {...p}>{children}</ul>;
+}
+export interface ChecklistItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'title'> {
+  title: ReactNode; /** Secondary line under the title. */ description?: ReactNode; done?: boolean;
+  /** Trailing control (a button or a link). It drops under the text on narrow widths, aligned with the title. */ action?: ReactNode;
+  /** Screen-reader text for the mark. */ doneLabel?: string; todoLabel?: string;
+  /** Extra content under the text, e.g. a `ProgressBar`. */ children?: ReactNode;
+}
+export function ChecklistItem({ title, description, done, action, doneLabel = 'Done', todoLabel = 'To do', className, children, ...p }: ChecklistItemProps) {
+  return (
+    <li className={cx('tnu-checklist__item', done && 'tnu-checklist__item--done', className)} {...p}>
+      <span className="tnu-checklist__mark" role="img" aria-label={done ? doneLabel : todoLabel}>{done && <Icon name="check" size={14} strokeWidth={3} />}</span>
+      <span className="tnu-checklist__main">
+        <span className="tnu-checklist__title">{title}</span>
+        {description && <span className="tnu-checklist__desc">{description}</span>}
+        {children}
+      </span>
+      {action && <span className="tnu-checklist__action">{action}</span>}
+    </li>
   );
 }
 
