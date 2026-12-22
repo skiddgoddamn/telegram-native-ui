@@ -4,6 +4,7 @@ import { haptic } from '../hooks/webapp';
 import { Icon, type IconName } from './icons';
 import { useOverlayLayer } from './overlay-stack';
 import { cx, useCssVars } from './util';
+import { useSkeletonPhase } from './skeletonPhase';
 
 /** A built-in icon name or any node (your own SVG, an <img>, a component). Strings are always treated as built-in names. */
 export type IconLike = IconName | ReactNode;
@@ -619,6 +620,7 @@ const px = (v: string | number | undefined) => (typeof v === 'number' ? `${v}px`
 export function Skeleton({ variant = 'line', className, width, height, radius, delay }: SkeletonProps) {
   const ref = useRef<HTMLSpanElement>(null);
   useCssVars(ref, { '--tnu-sk-w': px(width), '--tnu-sk-h': px(height), '--tnu-sk-r': px(radius), '--tnu-sk-delay': delay === undefined ? undefined : `${delay}ms` });
+  useSkeletonPhase(ref);
   return <span ref={ref} className={cx('tnu-skeleton', `tnu-skeleton--${variant}`, className)} aria-hidden="true" />;
 }
 

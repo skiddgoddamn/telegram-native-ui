@@ -66,7 +66,7 @@ Wrap your screens in `<AppRoot>` (it applies the theme and syncs the header/back
 
 | Group | Components |
 |---|---|
-| Primitives | `AppRoot Page List Section Cell CellIcon Button IconButton Input Textarea Select DateField Switch Checkbox SegmentedControl Tabs TabBar Avatar Badge VerifiedBadge ChatRow Divider Spinner Skeleton Placeholder EmptyState ErrorState` |
+| Primitives | `AppRoot Page List Section Cell CellIcon Button IconButton Input Textarea Select DateField Switch Checkbox SegmentedControl Tabs TabBar Avatar Badge VerifiedBadge ChatRow Divider Spinner Skeleton FormSkeleton StatSkeleton ChartSkeleton SkeletonSwap Placeholder EmptyState ErrorState` |
 | Fields and inputs | `MultiSelect ListboxSelect InlineEdit ColorField CopyField Stepper Rating Slider ProgressBar Checklist MetaList Accordion Pager SearchField FilePicker UploadButton` |
 | Pickers and cards | `Chip ToggleChip ChipGroup ChoiceCard Card QrCode` |
 | Wallet | `BalanceHeader ActionButtonsRow AssetRow TransactionRow AmountInput ConfirmScreen ResultScreen` |
