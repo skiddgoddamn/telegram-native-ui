@@ -783,6 +783,24 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 }
 
 /* ---- Stepper / Slider / ProgressBar / Accordion / Pager ---- */
+/* CopyField: the Copy button lives inside the field, on the value's line; the value scrolls instead of wrapping. */
+.tnu-copyfield .tnu-field__control { padding-inline-end: 4px; } .tnu-copyfield .tnu-input { text-overflow: ellipsis; }
+.tnu-copyfield__btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: var(--tnu-h-ctl-s); padding: 0 12px; border-radius: var(--tnu-radius-sm); background: var(--tnu-accent-soft); color: var(--tnu-accent-text); font-size: var(--tnu-fs-sub); font-weight: var(--tnu-w-strong); white-space: nowrap; }
+.tnu-copyfield__btn:active { opacity: .7; } .tnu-copyfield__btn:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 1px; }
+/* MetaList: each item carries its dot on the leading side; the row is pulled left by the dot's width and the wrapper clips it, so a line never starts with a dot. */
+.tnu-meta { display: block; overflow: hidden; min-width: 0; } .tnu-meta__row { display: flex; flex-wrap: wrap; row-gap: 2px; margin-inline-start: -1.1em; }
+.tnu-meta__item { position: relative; padding-inline-start: 1.1em; min-width: 0; } .tnu-meta__item::before { content: '\00B7'; position: absolute; inset-inline-start: 0; width: 1.1em; text-align: center; color: var(--tnu-hint); }
+/* Checklist: mark, text, action. Under 480px the action drops below the text, in the text column. */
+.tnu-checklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tnu-checklist__item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 8px; padding: 10px 0; }
+.tnu-checklist__item + .tnu-checklist__item { border-top: var(--tnu-hair-w) solid var(--tnu-hairline); }
+.tnu-section__body > .tnu-checklist > .tnu-checklist__item { padding-inline: var(--tnu-cell-px); }
+.tnu-checklist__mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--tnu-radius-pill); box-sizing: border-box; border: 1.5px solid var(--tnu-border-strong); color: var(--tg-button-text); align-self: start; margin-top: 1px; }
+.tnu-checklist__item--done .tnu-checklist__mark { border-color: var(--tg-accent); background: var(--tg-accent); }
+.tnu-checklist__main { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .tnu-checklist__title { font-size: var(--tnu-fs-body); overflow-wrap: anywhere; }
+.tnu-checklist__item--done .tnu-checklist__title { color: var(--tnu-hint); } .tnu-checklist__desc { font-size: var(--tnu-fs-sub); color: var(--tnu-hint); }
+.tnu-checklist__action { display: flex; }
+@media (max-width: 480px) { .tnu-checklist__action { grid-column: 2; justify-self: start; } }
 /* Rating: hint-coloured stars with a filled copy clipped to --tnu-pct (read-only), or one 40px-tall button per star (input). */
 .tnu-rating { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--tnu-hint); }
 .tnu-rating__score { position: relative; display: inline-flex; flex: none; } .tnu-rating__row { display: inline-flex; gap: 2px; } .tnu-rating__row svg { display: block; flex: none; }

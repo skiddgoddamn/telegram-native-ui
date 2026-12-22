@@ -180,6 +180,32 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input({ l
   return <Field id={fid} {...{ label, error, hint, before, fieldClassName, fieldStyle, density, mono, errorId }} after={after || clearBtn ? <>{after}{clearBtn}</> : undefined}><input ref={(el) => { own.current = el; if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; }} id={fid} className={cx('tnu-input', className)} aria-invalid={!!error || undefined} aria-describedby={msg ? (errorId ?? `${fid}-msg`) : undefined} onChange={(e) => { setTyped(e.target.value.length > 0); onChange?.(e); }} {...p} /></Field>;
 });
 
+export interface CopyFieldProps extends Omit<FieldShell, 'after' | 'error' | 'errorId'> {
+  /** The text to show and copy (a link, a token, an address). */ value: string;
+  /** Button text and its confirmation; the confirmation is also announced to screen readers. */ copyLabel?: string; copiedLabel?: string;
+  /** Called after the copy attempt: `true` when the clipboard took the value. */ onCopy?: (ok: boolean) => void;
+  id?: string; className?: string;
+}
+/** Read-only value with a Copy button inside the field. The value takes the free width and scrolls inside, so the button stays on the same line at any width. */
+export function CopyField({ value, copyLabel = 'Copy', copiedLabel = 'Copied', onCopy, id, className, hint, ...shell }: CopyFieldProps) {
+  const auto = useId(); const fid = id ?? auto;
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(value); ok = true; } catch { /* the value stays selectable */ }
+    if (ok) { haptic('light'); setCopied(true); clearTimeout(timer.current); timer.current = setTimeout(() => setCopied(false), 1600); }
+    onCopy?.(ok);
+  };
+  return (
+    <Field id={fid} hint={hint} {...shell} fieldClassName={cx('tnu-copyfield', shell.fieldClassName)}
+      after={<button type="button" className="tnu-copyfield__btn" onClick={copy}><Icon name={copied ? 'check' : 'copy'} size={16} /><span aria-live="polite">{copied ? copiedLabel : copyLabel}</span></button>}>
+      <input id={fid} className={cx('tnu-input', className)} readOnly value={value} aria-describedby={hint ? `${fid}-msg` : undefined} onFocus={(e) => e.currentTarget.select()} />
+    </Field>
+  );
+}
+
 export interface DateFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange' | 'min' | 'max' | 'defaultValue'>, Omit<FieldShell, 'before' | 'after'> {
   /** `date` (default), `time` or `datetime-local`. Value formats: `YYYY-MM-DD`, `HH:mm`, `YYYY-MM-DDTHH:mm`; `''` when empty. */
   mode?: 'date' | 'time' | 'datetime-local';
