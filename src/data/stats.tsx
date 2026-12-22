@@ -34,8 +34,8 @@ export function StatCard({ label, value, delta, hint, icon, info, loading, tone,
 }
 
 /** Responsive grid for StatCards (2 columns on phones). */
-export function StatGrid({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx('tnu-statgrid', className)}>{children}</div>;
+export function StatGrid({ children, className, fit, flush }: { children: ReactNode; className?: string; /** As many tiles per row as fit (any number of tiles, no lonely last row) instead of 2 / 4 columns. */ fit?: boolean; /** No outer margin: for a grid inside an already padded container. */ flush?: boolean }) {
+  return <div className={cx('tnu-statgrid', fit && 'tnu-statgrid--fit', flush && 'tnu-statgrid--flush', className)}>{children}</div>;
 }
 
 /** Two-pane master-detail. Collapses to the list only on narrow screens when nothing is selected, detail only when selected. */

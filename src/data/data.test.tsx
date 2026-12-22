@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { AppRoot } from '../components';
-import { AreaChart, DataTable, Delta, Funnel, MasterDetail, Sparkline, StatCard } from './index';
+import { AreaChart, DataTable, Delta, Funnel, MasterDetail, Sparkline, StatCard, StatGrid } from './index';
 
 const rows = [{ n: 'b', v: 2 }, { n: 'a', v: 3 }, { n: 'c', v: 1 }];
 const cols = [{ key: 'n', header: 'Name', sortable: true }, { key: 'v', header: 'Val', sortValue: (r: { v: number }) => r.v }];
@@ -118,4 +118,9 @@ describe('DataTable wide layout', () => {
     expect(svg.getAttribute('viewBox')).toBe('0 0 800 100');
     vi.unstubAllGlobals();
   });
+});
+
+it('StatGrid: fit and flush modifiers', () => {
+  const html = renderToString(<StatGrid fit flush><StatCard label="a" value="1" /></StatGrid>);
+  expect(html).toContain('tnu-statgrid tnu-statgrid--fit tnu-statgrid--flush');
 });

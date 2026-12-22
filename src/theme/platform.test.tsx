@@ -45,3 +45,7 @@ describe('platform attribute stays available to consumers', () => {
     expect(screen.getByTestId('c').dataset.platform).toBe('tdesktop');
   });
 });
+
+it('plain ListboxSelect trigger can shrink below a long option label', () => {
+  expect(styles).toMatch(/\.tnu-lb--plain \.tnu-lb__trigger \{[^}]*min-width: 0; max-width: 100%/);
+});
