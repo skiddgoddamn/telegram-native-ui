@@ -79,3 +79,10 @@ export const DeckActionsDark: S = { render: () => {
     </div>
   );
 } };
+export const StatGridFitInCard: S = { render: () => (
+  <AppRoot variant="soft" syncBars={false}><Page>
+    <Section padded>
+      <StatGrid fit flush><StatCard label="Recipients" value="1 240" /><StatCard label="Delivered" value="98%" tone="success" /><StatCard label="Failed" value="12" tone="danger" /><StatCard label="Blocked" value="7" /><StatCard label="Skipped" value="3" /></StatGrid>
+    </Section>
+  </Page></AppRoot>
+) };
