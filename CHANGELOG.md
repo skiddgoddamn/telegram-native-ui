@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.67.1
+
+### Patch Changes
+
+- bf71e23: Toasts of an embedded root (`AppRoot embedded`) render in the body-level portal host shared with modals, sheets and popovers, so a clipped, transformed or short host container no longer cuts or misplaces them. A full-page root keeps its own stack. `ToastProvider` accepts `portalFrom` (a ref to an embedded root) for hosts that mount the provider themselves.
+
 ## 0.67.0
 
 ### Minor Changes
