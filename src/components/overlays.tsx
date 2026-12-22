@@ -20,10 +20,37 @@ function isShown(el: HTMLElement): boolean {
   return cs.display !== 'none' && cs.visibility !== 'hidden';
 }
 
-/** Portal target inside the themed root so CSS variables apply; falls back to body. */
-function usePortalTarget(): HTMLElement | null {
+const MIRRORED = ['data-appearance', 'data-scheme', 'data-platform', 'data-glass', 'data-date-locale'];
+let portalHost: HTMLElement | null = null, portalSrc: HTMLElement | null = null, portalObs: MutationObserver | null = null;
+/** Body-level copy of an embedded root: same classes, theme attributes and CSS variables (copied through the CSSOM, strict-CSP safe), kept in sync while the source lives. */
+function mirrorRoot(src: HTMLElement): HTMLElement {
+  if (!portalHost || !portalHost.isConnected) { portalHost = document.createElement('div'); document.body.appendChild(portalHost); portalSrc = null; }
+  const host = portalHost;
+  const copy = () => {
+    host.className = src.className; host.classList.add('tnu-root', 'tnu-portalhost');
+    for (const a of MIRRORED) { const v = src.getAttribute(a); if (v === null) host.removeAttribute(a); else host.setAttribute(a, v); }
+    host.setAttribute('data-embedded', ''); host.style.cssText = src.style.cssText;
+    /* an island inherits the host page's font and text colour; the body-level copy must not fall back to the document default */
+    const cs = getComputedStyle(src); host.style.fontFamily = cs.fontFamily; host.style.color = cs.color;
+  };
+  if (portalSrc !== src) {
+    portalObs?.disconnect(); portalSrc = src;
+    if (typeof MutationObserver !== 'undefined') { portalObs = new MutationObserver(copy); portalObs.observe(src, { attributes: true, attributeFilter: ['class', 'style', ...MIRRORED] }); }
+  }
+  copy();
+  return host;
+}
+/** Where overlays render. A full-page root hosts them itself, so its CSS variables apply. An embedded root (a kit island inside a host page) may sit in a clipped, transformed or short-lived host container, so its overlays go to a body-level host that mirrors its theme; falls back to body. */
+function resolvePortalTarget(): HTMLElement {
+  const roots = Array.from(document.querySelectorAll<HTMLElement>('.tnu-root:not(.tnu-portalhost, .tnu-dialoghost, .tnu-toasthost)'));
+  const full = roots.find((r) => !r.hasAttribute('data-embedded'));
+  if (full) return full;
+  return roots[0] ? mirrorRoot(roots[0]) : document.body;
+}
+/** Resolved on mount and again on every open, so a target that left the DOM (an island unmounted by the host) is never reused. */
+function usePortalTarget(open = false): HTMLElement | null {
   const [t, setT] = useState<HTMLElement | null>(null);
-  useEffect(() => { setT((document.querySelector('.tnu-root') as HTMLElement | null) ?? document.body); }, []);
+  useEffect(() => { setT((cur) => (cur && cur.isConnected && !open ? cur : resolvePortalTarget())); }, [open]);
   return t;
 }
 
@@ -71,7 +98,7 @@ export interface BottomSheetProps {
   labels?: { close?: string; resize?: string };
 }
 export function BottomSheet({ open, onClose, title, children, snapPoints, className, labels, ...a }: BottomSheetProps) {
-  const target = usePortalTarget();
+  const target = usePortalTarget(open);
   const { mounted, shown } = usePresence(open);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -149,7 +176,7 @@ export interface DrawerProps {
 }
 /** Desktop side panel: modal dialog with focus trap, Esc and backdrop close, sticky title and optional footer. */
 export function Drawer({ open, onClose, title, children, side = 'end', width, footer, className, labels, sheetOnPhone, ...a }: DrawerProps) {
-  const target = usePortalTarget();
+  const target = usePortalTarget(open);
   const { mounted, shown } = usePresence(open);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -188,7 +215,7 @@ export interface PopoverProps {
 }
 /** Anchored floating panel (portal, fixed position, flips above when there is no room below). Esc and outside press close it; focus handling is the caller's. */
 export function Popover({ open, onClose, anchor, children, align = 'start', matchWidth, role, id, className, ...a }: PopoverProps) {
-  const target = usePortalTarget();
+  const target = usePortalTarget(open);
   const ref = useRef<HTMLDivElement>(null);
   useEscape(open, onClose);
   const place = useCallback(() => {
@@ -363,7 +390,7 @@ export interface ModalProps {
   /** Under 600px wide the dialog docks to the bottom as a sheet (slides up, rounded top corners) instead of floating in the middle. Default false. */ sheetOnPhone?: boolean;
 }
 export function Modal({ open, onClose: onCloseProp, onOpenChange, title, children, actions, className, size = 'm', dismissible = true, beforeClose, footer, closeButton = true, closeLabel = 'Close', dismissOutside = true, icon, sheetOnPhone }: ModalProps) {
-  const target = usePortalTarget();
+  const target = usePortalTarget(open);
   const { mounted, shown } = usePresence(open, 200);
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();

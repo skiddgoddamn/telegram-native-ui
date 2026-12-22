@@ -55,7 +55,7 @@
     "test:visual": "playwright test -c playwright.config.ts tests/visual.spec.ts",
     "test:starter": "playwright test -c create-telegram-native-ui/template/playwright.config.ts",
     "lint": "node scripts/check-tokens.mjs && oxlint src stories tests scripts create-telegram-native-ui",
-    "test:a11y": "playwright test -c playwright.config.ts tests/a11y.spec.ts tests/gestures.spec.ts tests/hostile-host.spec.ts tests/overflow.spec.ts",
+    "test:a11y": "playwright test -c playwright.config.ts tests/a11y.spec.ts tests/gestures.spec.ts tests/hostile-host.spec.ts tests/overflow.spec.ts tests/layout.spec.ts",
     "changeset": "changeset",
     "release": "npm run build && changeset publish",
     "verify": "node scripts/check-tokens.mjs && npm run lint && npm run typecheck && npm test && npm run build && node scripts/check-dist.mjs",

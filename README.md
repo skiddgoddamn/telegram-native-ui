@@ -83,6 +83,27 @@ Wrap your screens in `<AppRoot>` (it applies the theme and syncs the header/back
 
 Every component is documented with live examples in the [Storybook](https://skiddgoddamn.github.io/telegram-native-ui/). All components are `'use client'` where they use hooks and emit **no `style=""` attributes** in server HTML; dynamic values go through CSS variables set with the CSSOM.
 
+## Layout system
+
+You should not need spacing CSS around kit components. One inset and one rhythm are tokens, and the blocks space themselves.
+
+| Token | Default | What it moves |
+| --- | --- | --- |
+| `--tnu-inset` | 16px | page gutter, `List` padding, `Cell` side padding (`--tnu-cell-px`), `Section` header and footer, sheet body |
+| `--tnu-stack-gap` | 12px | gap between blocks in a `List`, a dialog body, a sheet body, a padded `Section` |
+| `--tnu-section-gap` | 12px | gap between two `Section`s, inside or outside a `List`, and between two kit islands |
+| `--tnu-modal-px` | 20px | side padding of a `Modal` |
+
+- **Sections** keep one gap between each other with or without a `List`, and never a double one. A `Section` straight in a `Page` gets the page gutter. `variant="fill"` is a tinted group for a surface that already has the card colour (automatic inside `Modal`, `BottomSheet`, `Drawer`, `Card`, `Popover`); `variant="plain"` drops the surface and the side inset so rows line up with the text around them.
+- **Cells**: anything in `after` or `action` (an `IconButton` of either size, a `Button`, a `Switch`, a `Badge`) is centred on the row, ends on the same edge and never makes the row taller. Long titles and values wrap inside the row.
+- **Badge** with text is the status pill: `<Badge tone="success" variant="soft">Paid</Badge>`. A long label truncates.
+- **Dialogs and sheets** are form containers: blocks in the body are spaced by `--tnu-stack-gap`, the body scrolls when the dialog is taller than the screen, a field has one outline (the focus ring is drawn on the same frame), and footer buttons keep their variant (`filled` is filled, `plain` is a text button).
+- **SegmentedControl** looks the same on a page, in a `Section`, in a `Card` and in a dialog.
+- **PageHeader** takes a `description` that wraps under the title; with `align="start"` the title, the description and the trailing action sit on the same edges as the cards below.
+- **Islands in a host page**: wrap each piece in `<AppRoot embedded>` (or a `div.tnu-root` with `data-embedded`). Neighbouring islands keep the section gap, kit headings ignore host `h2` / `p` rules, and overlays opened from an island render in a body-level host that mirrors its theme, so a clipped or transformed host container cannot cut a dialog.
+
+Stories: `Patterns/Layout`. Geometry tests: `tests/layout.spec.ts`.
+
 ## Entry points
 
 | Import | Contents |

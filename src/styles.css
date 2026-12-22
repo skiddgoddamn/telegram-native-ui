@@ -60,12 +60,12 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 
 /* layout */
 .tnu-page { min-height: 100dvh; padding: max(12px, var(--tnu-inset-top)) var(--tnu-inset-right) calc(12px + var(--tnu-tabbar-space, var(--tnu-inset-bottom))) var(--tnu-inset-left); display: flex; flex-direction: column; overflow-x: clip; }
-.tnu-list { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
+.tnu-list { display: flex; flex-direction: column; gap: var(--tnu-stack-gap); padding: 12px var(--tnu-inset); min-width: 0; }
 /* Section: BotFather title (18/28, bold, sentence case, theme text color) above a flat list. Rows are separated by a 1px gap that shows the page color. */
-.tnu-section__header { margin: 0; padding: var(--tnu-space-4) var(--tnu-space-4) var(--tnu-space-2); font-size: var(--tnu-header-fs); line-height: var(--tnu-lh-caption); font-weight: var(--tnu-header-w); text-transform: var(--tnu-header-transform); letter-spacing: var(--tnu-header-ls); color: var(--tnu-hint); }
-.tnu-section__footer { margin: 0; padding: var(--tnu-space-2) var(--tnu-space-4) 0; font-size: var(--tnu-fs-caption); line-height: 18px; color: var(--tnu-hint); }
-.tnu-section__body { display: flex; flex-direction: column; gap: var(--tnu-gap); background: var(--tg-secondary-bg); border-radius: var(--tnu-radius-cell); overflow: hidden; }
-.tnu-section__body > * { background: var(--tg-section-bg); }
+.tnu-section__header { margin: 0; padding: var(--tnu-space-4) var(--tnu-cell-px) var(--tnu-space-2); font-size: var(--tnu-header-fs); line-height: var(--tnu-lh-caption); font-weight: var(--tnu-header-w); text-transform: var(--tnu-header-transform); letter-spacing: var(--tnu-header-ls); color: var(--tnu-hint); }
+.tnu-section__footer { margin: 0; padding: var(--tnu-space-2) var(--tnu-cell-px) 0; font-size: var(--tnu-fs-caption); line-height: 18px; color: var(--tnu-hint); }
+/* The body IS the surface and rows are transparent on it, separated by one hairline. (It used to be page-coloured with opaque rows and a 1px gap: a second, page-coloured line next to every hairline, and a grey frame around any child that had a margin.) */
+.tnu-section__body { display: flex; flex-direction: column; gap: 0; background: var(--tg-section-bg); border-radius: var(--tnu-radius-cell); overflow: hidden; }
 .tnu-divider { border: 0; height: 1px; margin: 0; background: var(--tg-separator); }
 .tnu-cell + .tnu-cell::before { content: ""; position: absolute; top: 0; left: var(--tnu-sep-inset); right: 0; height: var(--tnu-hair-w); background: var(--tnu-hairline); }
 .tnu-cell + .tnu-cell:has(> .tnu-cell__before .tnu-cellicon)::before { left: var(--tnu-sep-inset-icon); }
@@ -150,7 +150,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 /* segmented / tabs */
 .tnu-seg { --n: 2; --tnu-seg-pad: 4px; position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; padding: var(--tnu-seg-pad); border-radius: var(--tnu-radius-pill); }
 /* inside a section card the control keeps the card's inner gutters, like a cell */
-.tnu-section__body > .tnu-seg { border-radius: 0; padding: 8px var(--tnu-cell-px); --tnu-seg-pad: 8px; --tnu-seg-padx: var(--tnu-cell-px); }
+.tnu-section__body > .tnu-seg { margin: 8px var(--tnu-cell-px); max-width: calc(100% - 2 * var(--tnu-cell-px)); }
 .tnu-seg[data-n="3"] { --n: 3; } .tnu-seg[data-n="4"] { --n: 4; } .tnu-seg[data-n="5"] { --n: 5; }
 .tnu-seg__thumb { position: absolute; top: var(--tnu-seg-pad); bottom: var(--tnu-seg-pad); left: var(--tnu-seg-padx, var(--tnu-seg-pad)); width: calc((100% - 2 * var(--tnu-seg-padx, var(--tnu-seg-pad))) / var(--n)); transition: transform var(--tnu-dur) var(--tnu-ease-out); }
 .tnu-seg__thumb::after { content: ""; position: absolute; inset: 0 2px; border-radius: var(--tnu-radius-sheet); background: color-mix(in srgb, var(--tg-hint) 20%, var(--tg-secondary-bg)); }
@@ -801,7 +801,6 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 /* A progress bar placed straight in a section gets cell gutters; right under a cell it joins that cell's row (no separator). */
 .tnu-section__body > .tnu-progress { padding: 10px var(--tnu-cell-px) 12px; }
 .tnu-section__body > .tnu-cell + .tnu-progress { padding-top: 0; }
-.tnu-section__body > .tnu-cell + .tnu-progress { margin-top: calc(-1 * var(--tnu-gap)); }
 .tnu-progress__head { display: flex; justify-content: space-between; gap: 12px; font-size: var(--tnu-fs-sub); } .tnu-progress__value { font-variant-numeric: tabular-nums; color: var(--tnu-hint); }
 .tnu-progress__track { position: relative; height: 6px; border-radius: var(--tnu-radius-xs); background: var(--tnu-fill-strong); overflow: hidden; }
 .tnu-progress__bar { position: absolute; inset: 0 auto 0 0; width: var(--tnu-pct, 0%); border-radius: var(--tnu-radius-xs); background: var(--tg-accent); transition: width var(--tnu-dur-slow) var(--tnu-ease-out); }
@@ -1222,7 +1221,6 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 @media (pointer: coarse) { .tnu-root .tnu-composer__input, .tnu-root .tnu-slh__input { font-size: var(--tnu-fs-body); } }
 @media (max-width: 640px) { .tnu-seg--fit { width: 100%; } }
 .tnu-seg { grid-auto-columns: minmax(max-content, 1fr); border-radius: var(--tnu-radius-ctl); background: color-mix(in srgb, var(--tg-text) 8%, transparent); }
-.tnu-section__body > .tnu-seg { background: transparent; border-radius: 0; }
 .tnu-seg--scroll { display: grid; gap: 0; }
 .tnu-seg--scroll .tnu-seg__thumb { display: block; }
 .tnu-seg--scroll .tnu-seg__item { padding: 4px 14px; }
@@ -1490,6 +1488,117 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   transform: translate3d(calc(var(--tnu-sheen-x, 0) * 14% - var(--tnu-sheen-t) * 10%), 0, 0) rotate(calc(var(--tnu-sheen-a) * -1)) scaleY(.5); }
 .tnu-sheen__grain { position: absolute; inset: 0; opacity: .06; mix-blend-mode: overlay; }
 @media (prefers-reduced-motion: reduce) { .tnu-sheen__spec { transform: rotate(var(--tnu-sheen-a)) scaleY(.62); will-change: auto; } .tnu-sheen__ref { transform: rotate(calc(var(--tnu-sheen-a) * -1)) scaleY(.5); will-change: auto; } }
+/* ==========================================================================================================
+ * LAYOUT SYSTEM (0.67). The rules below are the single source of truth for how kit blocks sit next to and inside
+ * each other, so an app never writes spacing CSS around kit components. Tokens: --tnu-inset, --tnu-stack-gap,
+ * --tnu-section-gap, --tnu-modal-px (tokens.css). Measured by tests/layout.spec.ts on stories/patterns/Layout.
+ * ========================================================================================================== */
+
+/* ---- 1. Groups space themselves. Section after Section gets one gap whether or not a List wraps them; a List (flex gap) never adds a second one. Two kit islands in a row count as neighbours too. */
+.tnu-section { min-width: 0; }
+.tnu-section + .tnu-section, .tnu-root:has(> .tnu-section:last-child, > .tnu-section + .tnu-toasts:last-child) + .tnu-root > .tnu-section:first-child { margin-top: var(--tnu-section-gap); }
+.tnu-list > .tnu-section { margin-top: 0; }
+/* A group put straight into a Page keeps the page gutter (a rounded card never touches the screen edge). */
+.tnu-page > .tnu-section { margin-inline: var(--tnu-inset); }
+/* First group of an island, a dialog, a sheet or a card: the header has no air above it, the container already provides it. */
+:is(.tnu-root[data-embedded]:not(.tnu-root + .tnu-root), .tnu-modal__body, .tnu-sheet__body, .tnu-drawer__body, .tnu-card__body) > .tnu-section:first-child > .tnu-section__header { padding-top: 0; }
+
+/* ---- 2. Section surfaces. `card` (default): a section-coloured card on the page. `fill`: a tinted group for surfaces that already have the card colour; automatic inside Modal, BottomSheet, Drawer, Card and Popover. `plain`: no surface and no side inset, rows line up with the text around them (host cards). */
+.tnu-section--fill > .tnu-section__body, :is(.tnu-modal__body, .tnu-sheet__body, .tnu-drawer__body, .tnu-card__body, .tnu-pop) .tnu-section:not(.tnu-section--card, .tnu-section--plain) > .tnu-section__body { background: var(--tnu-fill); }
+:is(.tnu-section--fill, .tnu-modal__body .tnu-section, .tnu-sheet__body .tnu-section, .tnu-drawer__body .tnu-section, .tnu-card__body .tnu-section, .tnu-pop .tnu-section) > .tnu-section__body > .tnu-btn { background: transparent; }
+.tnu-section--plain { --tnu-cell-px: 0px; }
+.tnu-section--plain > .tnu-section__body { background: transparent; border-radius: 0; overflow: visible; }
+.tnu-section--plain > .tnu-section__body > .tnu-btn { background: transparent; }
+/* Padded content: one inset on every side, one gap between blocks (it used to be 10px above and below every child). */
+.tnu-section--padded > .tnu-section__body > :not(.tnu-cell, .tnu-list, .tnu-seg, .tnu-progress, .tnu-table, .tnu-divider, .tnu-btn, .tnu-filepick, .tnu-field) { padding-block: calc(var(--tnu-stack-gap) / 2); }
+.tnu-section--padded > .tnu-section__body > :not(.tnu-cell, .tnu-btn, .tnu-table, .tnu-divider):first-child { padding-top: var(--tnu-stack-gap); }
+.tnu-section--padded > .tnu-section__body > :not(.tnu-cell, .tnu-btn, .tnu-table, .tnu-divider):last-child { padding-bottom: var(--tnu-stack-gap); }
+
+/* ---- 3. Nothing leaves its container. Flex children may shrink, long words wrap, trailing parts never push the title out. */
+.tnu-section__body > *, .tnu-list > *, .tnu-card__body > *, .tnu-modal__body > *, .tnu-sheet__body > * { min-width: 0; }
+.tnu-section__header, .tnu-section__footer, .tnu-section__body, .tnu-card__body, .tnu-modal__title, .tnu-modal__body, .tnu-sheet__title, .tnu-sheet__body, .tnu-field__label, .tnu-field__msg, .tnu-pagehead__desc { overflow-wrap: break-word; }
+.tnu-cell__title, .tnu-cell__subtitle, .tnu-cell__desc { overflow-wrap: anywhere; }
+/* Only the inline axis is clipped: a larger custom title (a balance, an amount) keeps its ascenders and descenders. */
+.tnu-cell__title { overflow: visible; overflow-x: clip; }
+/* The title column keeps 40% of the row; the trailing part shrinks into what is left. A floor on the title and no cap on
+   the trailing part: a host that moves `after` to its own line (flex-basis: 100% in a wrapping row) still gets a full line. */
+.tnu-cell__main { min-width: 40%; }
+.tnu-cell__after { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; text-align: end; }
+.tnu-cell__hit { flex: 1 1 40%; }
+.tnu-cell__action { flex: 0 1 auto; min-width: 0; max-width: 60%; }
+.tnu-cell__after > :not(.tnu-iconbtn, .tnu-switch, .tnu-check), .tnu-cell__action > :not(.tnu-iconbtn, .tnu-switch, .tnu-check) { min-width: 0; max-width: 100%; }
+/* zero specificity: any container that sets its own max-width on a button keeps it */
+:where(.tnu-btn) { max-width: 100%; min-width: 0; }
+.tnu-btn__label { min-width: 0; overflow-wrap: anywhere; }
+.tnu-card__footer { flex-wrap: wrap; }
+:where(.tnu-chip2) { max-width: 100%; min-width: 0; } :where(.tnu-chip2__main) { min-width: 0; max-width: 100%; } .tnu-chip2__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnu-badge { flex: 0 1 auto; max-width: 100%; min-width: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 20px; text-align: center; vertical-align: middle; }
+.tnu-badge--dot { min-width: 9px; flex: none; }
+
+/* ---- 4. Cell trailing anatomy. A control in `after` / `action` never makes its row taller than the rows around it, is centred on the row, and its glyph ends on the same edge as a switch or a value. */
+.tnu-cell__after, .tnu-cell__action { align-self: stretch; align-items: center; }
+.tnu-cell__after > :is(.tnu-iconbtn, .tnu-btn), .tnu-cell__action > :is(.tnu-iconbtn, .tnu-btn) { margin-block: -8px; flex: none; }
+.tnu-cell__action > .tnu-btn, .tnu-cell__after > .tnu-btn { flex: 0 1 auto; }
+.tnu-cell__after > .tnu-iconbtn:last-child, .tnu-cell__action > .tnu-iconbtn:last-child { margin-inline-end: -11px; }
+.tnu-cell__after > .tnu-iconbtn--compact:last-child, .tnu-cell__action > .tnu-iconbtn--compact:last-child { margin-inline-end: -3px; }
+.tnu-cell__after > :is(.tnu-iconbtn--tinted, .tnu-iconbtn--filled, .tnu-iconbtn--field, .tnu-iconbtn--glass):last-child, .tnu-cell__action > :is(.tnu-iconbtn--tinted, .tnu-iconbtn--filled, .tnu-iconbtn--field, .tnu-iconbtn--glass):last-child { margin-inline-end: 0; }
+/* A badge next to the row title sits on the text line. */
+.tnu-cell__title > .tnu-badge { margin-inline-start: 6px; height: 18px; line-height: 18px; vertical-align: top; }
+/* Keyboard focus on a row is drawn inside it: the group clips anything outside its rounded edge. */
+.tnu-cell:focus-visible, .tnu-cell__hit:focus-visible, .tnu-section__body > .tnu-btn:focus-visible { outline-offset: -2px; }
+
+/* ---- 5. Dialogs and sheets are form containers: an even rhythm between blocks, a scrolling body that leaves room for focus rings, real buttons in the footer. */
+.tnu-modal { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); padding-inline: var(--tnu-modal-px); }
+.tnu-modal__title, .tnu-modal__icon, .tnu-modal__actions, .tnu-modal__footer { flex: none; }
+.tnu-modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--tnu-modal-px)); padding: 4px var(--tnu-modal-px); }
+.tnu-modal__body > p, .tnu-sheet__body > p { margin: 0; }
+:is(.tnu-modal__body, .tnu-sheet__body) > :not(.tnu-btn, .tnu-iconbtn, .tnu-badge, .tnu-chip2, a, span:not([class]), b, i, strong, em, code, small, br) + :not(.tnu-btn, .tnu-iconbtn, .tnu-badge, .tnu-chip2, a, span:not([class]), b, i, strong, em, code, small, br),
+:is(.tnu-modal__body, .tnu-sheet__body) > :is(.tnu-btn--stretched, .tnu-filepick--stretched):not(:first-child) { margin-top: var(--tnu-stack-gap); }
+.tnu-modal__actions { flex-wrap: wrap; }
+/* A footer button keeps the variant it was given: `plain` and `danger` are text buttons (the alert look), `filled` / `tinted` / `success` / `glass` keep their fill. */
+.tnu-modal__actions .tnu-btn--filled { background: var(--tnu-button); color: var(--tg-button-text); font-weight: var(--tnu-w-strong); }
+.tnu-modal__actions .tnu-btn--tinted { background: var(--tnu-accent-soft); color: var(--tnu-accent-text); }
+.tnu-modal__actions .tnu-btn--success { background: var(--tnu-green-solid); color: #fff; }
+.tnu-modal__actions .tnu-btn--glass { background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); color: var(--tg-text); }
+@media (hover: hover) { .tnu-modal__actions .tnu-btn--filled:hover:not(:disabled) { background: color-mix(in srgb, #000 10%, var(--tg-button)); } }
+@media (max-width: 600px) { .tnu-overlay--phonesheet .tnu-modal__actions:has(.tnu-btn--filled) { flex-direction: column; align-items: stretch; } .tnu-overlay--phonesheet .tnu-modal__actions:has(.tnu-btn--filled) .tnu-btn { min-height: var(--tnu-h-ctl-l); } }
+.tnu-sheet__body { padding-inline: var(--tnu-inset); padding-top: 4px; }
+
+/* ---- 6. Fields: one outline. The control frame is the only border; focus adds a soft ring to that same frame (never a second outline on the inner input). */
+.tnu-root .tnu-field__control > :is(.tnu-input, .tnu-textarea, .tnu-select) { border: 0; outline: 0; box-shadow: none; background: transparent; margin: 0; }
+.tnu-field__control:focus-within { border-color: var(--tg-accent); box-shadow: var(--tnu-focus-ring); }
+.tnu-field--error .tnu-field__control:focus-within { border-color: var(--tg-destructive); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tg-destructive) 22%, transparent); }
+.tnu-section__body > .tnu-field > .tnu-field__control:focus-within { box-shadow: none; }
+
+/* ---- 7. One segmented control on every surface: the same track, height and radius on a page, in a Section, a Card, a dialog or a sheet. */
+.tnu-seg { flex: none; }
+
+/* ---- 8. Page header description: a paragraph under the title row that wraps, starting on the title's edge. */
+.tnu-pagehead__desc { grid-column: 1 / -1; margin: 0; padding: 0 8px 12px; font-size: var(--tnu-fs-sub); line-height: var(--tnu-lh-sub); color: var(--tnu-hint); text-align: center; }
+.tnu-pagehead--start .tnu-pagehead__desc { text-align: start; }
+.tnu-pagehead:has(> .tnu-pagehead__desc) { row-gap: 0; }
+
+/* ---- 9. Status pills: `Badge variant="soft"` (tinted) and `variant="solid"` in every tone. */
+.tnu-badge--soft.tnu-badge--accent { background: var(--tnu-accent-soft); color: var(--tnu-accent-text); }
+.tnu-badge--solid.tnu-badge--danger { background: var(--tg-destructive); color: #fff; }
+.tnu-badge--solid.tnu-badge--success { background: var(--tnu-green-solid); color: #fff; }
+.tnu-badge--solid.tnu-badge--warning { background: var(--tnu-warn); color: #fff; }
+.tnu-badge--solid.tnu-badge--muted { background: var(--tnu-tone-gray); color: #fff; }
+
+/* ---- 10. Host armour: the kit's own headings and paragraphs keep kit metrics inside a host page whose stylesheet styles `.page h2` or `.card p`. */
+.tnu-root :is(.tnu-section__header, .tnu-section__footer, .tnu-modal__title, .tnu-pagehead__title, .tnu-pagehead__sub, .tnu-pagehead__desc) { margin: 0; letter-spacing: 0; }
+.tnu-root .tnu-section__header { font-size: var(--tnu-header-fs); line-height: var(--tnu-lh-caption); font-weight: var(--tnu-header-w); color: var(--tnu-hint); letter-spacing: var(--tnu-header-ls); }
+.tnu-root .tnu-section__footer { font-size: var(--tnu-fs-caption); line-height: 18px; color: var(--tnu-hint); }
+.tnu-root .tnu-modal__title { margin-bottom: 4px; font-size: var(--tnu-fs-body); line-height: var(--tnu-lh-body); font-weight: var(--tnu-w-strong); color: var(--tg-text); }
+.tnu-root .tnu-section__header:only-child { margin-bottom: 12px; }
+/* The body-level host that carries the overlays of embedded islands. */
+.tnu-portalhost { display: contents; }
+/* An island that ends with a footer keeps the group gap under it, so host content below never touches the footer text. */
+.tnu-root[data-embedded] > .tnu-section:is(:last-child, :has(+ .tnu-toasts:last-child)):has(> .tnu-section__footer) { margin-bottom: var(--tnu-section-gap); }
+/* Start-aligned header: the title and the trailing action end on the same edges as the cards below. */
+.tnu-root .tnu-pagehead--start { padding-inline-end: var(--tnu-inset); }
+.tnu-root .tnu-pagehead--start .tnu-pagehead__side--end > .tnu-iconbtn--plain:last-child { margin-inline-end: -8px; }
+
 /* Scrollbars, mouse only: thin overlay-like thumb, no track or arrows (touch keeps the platform scrollbars). The hint colour falls back to --tg-hint so the document (html) scrollbar, outside .tnu-root, is themed too. */
 @media (pointer: fine) {
   * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tnu-hint, var(--tg-hint, gray)) 45%, transparent) transparent; }
