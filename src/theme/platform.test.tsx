@@ -49,3 +49,12 @@ describe('platform attribute stays available to consumers', () => {
 it('plain ListboxSelect trigger can shrink below a long option label', () => {
   expect(styles).toMatch(/\.tnu-lb--plain \.tnu-lb__trigger \{[^}]*min-width: 0; max-width: 100%/);
 });
+
+describe('popover surface survives minifiers', () => {
+  it('writes -webkit-backdrop-filter before backdrop-filter (lightningcss drops the standard one otherwise)', () => {
+    expect(styles).not.toMatch(/(?<![-\w])backdrop-filter:[^;{}]+;\s*-webkit-backdrop-filter/);
+  });
+  it('keeps the menu popover background opaque', () => {
+    expect(styles.match(/^\.tnu-pop \{.*$/m)?.[0]).toContain('background: var(--tg-section-bg);');
+  });
+});
