@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.69.0
+
+### Minor Changes
+
+- 662d582: `Rating`: star score. With `onChange` it is a keyboard-friendly radio group, without it a read-only score with fractional fill and an optional caption.
+
 ## 0.68.1
 
 ### Patch Changes
