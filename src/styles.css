@@ -783,6 +783,14 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 }
 
 /* ---- Stepper / Slider / ProgressBar / Accordion / Pager ---- */
+/* Rating: hint-coloured stars with a filled copy clipped to --tnu-pct (read-only), or one 40px-tall button per star (input). */
+.tnu-rating { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--tnu-hint); }
+.tnu-rating__score { position: relative; display: inline-flex; flex: none; } .tnu-rating__row { display: inline-flex; gap: 2px; } .tnu-rating__row svg { display: block; flex: none; }
+.tnu-rating__row--on { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--tnu-pct, 0%); overflow: hidden; color: var(--tnu-tone-orange); } .tnu-rating__row--on svg, .tnu-rating__star--on svg { fill: currentColor; }
+.tnu-rating__stars { display: inline-flex; margin-inline-start: -6px; } .tnu-rating__star { display: grid; place-items: center; min-width: 32px; height: 40px; padding-inline: 6px; color: var(--tnu-hint); border-radius: var(--tnu-radius-sm); }
+.tnu-rating__star--on { color: var(--tnu-tone-orange); } .tnu-rating__star:disabled { opacity: .5; } .tnu-rating__star:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: -2px; }
+.tnu-rating__caption { min-width: 0; font-size: var(--tnu-fs-sub); color: var(--tnu-hint); font-variant-numeric: tabular-nums; }
+
 .tnu-stepper { display: inline-flex; align-items: center; background: var(--tnu-fill); border-radius: var(--tnu-radius-btn); }
 .tnu-stepper__btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--tnu-radius-btn); color: var(--tnu-accent-text); } .tnu-stepper__btn:disabled { color: var(--tnu-hint); opacity: .5; } .tnu-stepper__btn:active:not(:disabled) { background: var(--tnu-fill-strong); }
 .tnu-stepper__value { min-width: 36px; text-align: center; font-size: var(--tnu-fs-body); font-weight: var(--tnu-w-strong); font-variant-numeric: tabular-nums; border-radius: var(--tnu-radius-sm); } .tnu-stepper__value:focus-visible { outline: 2px solid var(--tg-accent); }
