@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { Button, Checklist, ChecklistItem, CopyField, MetaList } from '../index';
+import { Button, Checklist, ChecklistItem, CopyField, MetaList, Tabs } from '../index';
 
 describe('CopyField', () => {
   it('shows a read-only value under its label and copies it', async () => {
@@ -52,5 +52,14 @@ describe('Checklist', () => {
     expect(items[1]!).not.toHaveClass('tnu-checklist__item--done'); expect(screen.getByRole('img', { name: 'To do' })).toBeInTheDocument();
     expect(items[1]!.querySelector('.tnu-checklist__main')).toHaveTextContent('Get 100 subscribers64 nowbar');
     expect(items[1]!.querySelector('.tnu-checklist__action')).toContainElement(screen.getByRole('button', { name: 'Sources' }));
+  });
+});
+
+describe('Tabs icons', () => {
+  it('draws a named icon and a node, the label stays the accessible name', () => {
+    const { container } = render(<Tabs label="Platform" value="a" onChange={() => {}} options={[{ value: 'a', label: 'Mail', icon: 'mail' }, { value: 'b', label: 'Brand', icon: <img src="x.svg" alt="" /> }, { value: 'c', label: 'Plain' }]} />);
+    expect(container.querySelectorAll('.tnu-tabs__icon')).toHaveLength(2);
+    expect(container.querySelector('.tnu-tabs__icon img')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Brand' })).toBeInTheDocument();
   });
 });

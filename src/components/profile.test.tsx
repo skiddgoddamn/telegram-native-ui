@@ -117,15 +117,16 @@ describe('ProfileDeck', () => {
     expect(r.container.querySelector('.tnu-deck__card--top')!.textContent).toContain('card-a');
   });
   it('deck: a card removed in onSwipe and re-added after a failed like shows again', async () => {
+    let returned = false;
     const Host = () => {
       const [items, setItems] = useState(['a', 'b']);
       return <ProfileDeck items={items} getKey={(x) => x} renderCard={(x) => <div>card-{x}</div>}
-        onSwipe={(x) => { setItems((l) => l.filter((y) => y !== x)); setTimeout(() => setItems((l) => [x, ...l]), 0); }} />;
+        onSwipe={(x) => { setItems((l) => l.filter((y) => y !== x)); setTimeout(() => { returned = true; setItems((l) => [x, ...l]); }, 0); }} />;
     };
     const r = W(<Host />);
     fireEvent.click(screen.getByRole('button', { name: 'Like' }));
-    await act(async () => { await new Promise((x) => setTimeout(x, 300)); });
-    expect(r.container.querySelector('.tnu-deck__card--top')!.textContent).toContain('card-a');
+    await waitFor(() => expect(returned).toBe(true), { timeout: 3000 });
+    await waitFor(() => expect(r.container.querySelector('.tnu-deck__card--top')!.textContent).toContain('card-a'), { timeout: 3000 });
   });
   it('deck: no onSwipe if the card left items mid-fly', async () => {
     const props = { getKey: (x: string) => x, renderCard: (x: string) => <div>card-{x}</div>, onSwipe: vi.fn() };
