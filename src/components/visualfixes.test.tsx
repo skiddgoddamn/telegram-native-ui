@@ -86,12 +86,14 @@ describe('controls inside a section card', () => {
   });
   it('segmented control has an inset track and card gutters in a section', () => {
     expect(css).toMatch(/\.tnu-seg \{ --n: 2; --tnu-seg-pad: 4px;[^}]*padding: var\(--tnu-seg-pad\)/);
-    expect(css).toMatch(/\.tnu-section__body > \.tnu-seg \{[^}]*padding: 8px var\(--tnu-cell-px\)/);
+    /* in a section the control keeps its own track and gets the card gutters as a margin (same control on every surface) */
+    expect(css).toMatch(/\.tnu-section__body > \.tnu-seg \{ margin: 8px var\(--tnu-cell-px\);/);
+    expect(css).not.toMatch(/\.tnu-section__body > \.tnu-seg \{[^}]*background: transparent/);
     expect(css).toMatch(/\.tnu-seg__thumb \{[^}]*top: var\(--tnu-seg-pad\)/);
   });
   it('progress in a section gets gutters and joins the cell above without a separator', () => {
     expect(css).toMatch(/\.tnu-section__body > \.tnu-progress \{ padding: 10px var\(--tnu-cell-px\) 12px; \}/);
-    expect(css).toMatch(/\.tnu-section__body > \.tnu-cell \+ \.tnu-progress \{ margin-top: calc\(-1 \* var\(--tnu-gap\)\); \}/);
+    expect(css).toMatch(/\.tnu-section__body > \.tnu-cell \+ \.tnu-progress \{ padding-top: 0; \}/);
   });
   it('ProgressBar valueText replaces the percentage', () => {
     render(<AppRoot><ProgressBar label="5 Dec" value={3} max={10} valueText="1 040" showValue /></AppRoot>);

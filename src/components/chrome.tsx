@@ -52,6 +52,7 @@ export function Banner({ title, children, action, onDismiss, dismissLabel = 'Dis
 /* ---------- PageHeader / NavBar ---------- */
 export interface PageHeaderProps {
   title: ReactNode; subtitle?: ReactNode;
+  /** A paragraph under the title row: wraps instead of truncating (the one-line `subtitle` stays for status text). Starts on the title's edge. */ description?: ReactNode;
   /** Back button. `label` is the accessible name and, on iOS, the visible text next to the chevron. Use `href` for links or `onClick`. */
   back?: { label?: string; onClick?: () => void; href?: string };
   /** Right-side actions (IconButtons, a Menu trigger, a Button). */ actions?: ReactNode;
@@ -62,7 +63,7 @@ export interface PageHeaderProps {
   className?: string;
 }
 /** Navigation bar (not a landmark, so it nests safely in an AppShell top bar): back button, title, actions. iOS centers the title with a labelled chevron back; Android left-aligns it next to an arrow. */
-export function PageHeader({ title, subtitle, back, actions, level = 1, sticky, blur, align = 'center', linkComponent, className }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, description, back, actions, level = 1, sticky, blur, align = 'center', linkComponent, className }: PageHeaderProps) {
   const A = linkComponent ?? 'a';
   const H = `h${level}` as 'h1' | 'h2' | 'h3';
   const backLabel = back?.label ?? 'Back';
@@ -79,6 +80,7 @@ export function PageHeader({ title, subtitle, back, actions, level = 1, sticky, 
         {subtitle && <p className="tnu-pagehead__sub">{subtitle}</p>}
       </div>
       <div className="tnu-pagehead__side tnu-pagehead__side--end">{actions}</div>
+      {description && <p className="tnu-pagehead__desc">{description}</p>}
     </div>
   );
 }

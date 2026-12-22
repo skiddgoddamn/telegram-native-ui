@@ -36,8 +36,11 @@
   --tnu-radius-chip: 10px; --tnu-radius-pill: 999px; --tnu-radius-bubble: 15px; --tnu-radius-bubble-tail: 6px;
   /* control heights */
   --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 42px; --tnu-h-ctl-l: 50px; --tnu-h-cell: 46px; --tnu-h-cell-icon: 52px; --tnu-tap: 44px; --tnu-tap-min: 44px;
+  /* layout system: ONE inline inset (page gutter, list, cell, section header/footer, sheet, card), one vertical rhythm between stacked blocks, one gap between groups.
+   * Override --tnu-inset to move every edge at once; --tnu-cell-px follows it. Dialogs keep a wider gutter (--tnu-modal-px). */
+  --tnu-inset: 16px; --tnu-stack-gap: 12px; --tnu-section-gap: 12px; --tnu-modal-px: 20px; --tnu-focus-ring: 0 0 0 3px color-mix(in srgb, var(--tg-accent) 22%, transparent);
   /* cell */
-  --tnu-cell-px: 16px; --tnu-cell-py: 12px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
+  --tnu-cell-px: var(--tnu-inset); --tnu-cell-py: 12px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   /* type: size / line-height */
   --tnu-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --tnu-fs-caption2: 11px; --tnu-lh-caption2: 13px;
@@ -99,7 +102,7 @@
   --tnu-dim: .25;             /* Web A backdrop rgba(0,0,0,.25) */
   --tnu-radius-chip: 12px;    /* MenuItem.compact .75rem */
   --tnu-h-ctl-s: 36px; --tnu-h-ctl-m: 40px; --tnu-h-ctl-l: 48px; --tnu-h-cell: 52px; --tnu-h-cell-icon: 52px; --tnu-tap: 32px;
-  --tnu-cell-px: 16px; --tnu-cell-py: 14px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
+  --tnu-cell-px: var(--tnu-inset); --tnu-cell-py: 14px; --tnu-cell-gap: 16px; --tnu-sep-inset: 0px; --tnu-sep-inset-icon: 0px;
   --tnu-fs-caption2: 11px; --tnu-lh-caption2: 14px; --tnu-fs-caption: 13px; --tnu-lh-caption: 16px;
   --tnu-fs-sub: 14px; --tnu-lh-sub: 20px; --tnu-fs-body: 16px; --tnu-lh-body: 24px;
   --tnu-fs-title3: 20px; --tnu-lh-title3: 30px; --tnu-fs-title2: 24px; --tnu-lh-title2: 30px; --tnu-fs-title1: 28px; --tnu-lh-title1: 34px;

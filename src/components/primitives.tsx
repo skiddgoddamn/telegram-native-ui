@@ -27,12 +27,13 @@ export function List({ className, children, ...p }: HTMLAttributes<HTMLDivElemen
 export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   header?: ReactNode; footer?: ReactNode;
   /** Insets non-Cell body children (fields, chip groups, plain content) by the Cell side padding with a little vertical padding, in both appearances. Cells, lists and segmented controls keep their own padding. Off by default. */ padded?: boolean;
+  /** Surface. `card` (default on a page): a section-coloured card. `fill`: a tinted group for a surface that already has the card colour; picked automatically inside Modal, BottomSheet, Drawer, Card and Popover. `plain`: no surface and no side inset, rows line up with the text around them (a group inside a host card). */ variant?: 'card' | 'fill' | 'plain';
 }
 /** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
-export function Section({ header, footer, padded, className, children, ...p }: SectionProps) {
+export function Section({ header, footer, padded, variant, className, children, ...p }: SectionProps) {
   if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('<Button> directly in a <Section> renders as an action row: use <ButtonCell> (a primary <Button> goes outside the list).');
   return (
-    <section className={cx('tnu-section', padded && 'tnu-section--padded', className)} {...p}>
+    <section className={cx('tnu-section', padded && 'tnu-section--padded', variant && `tnu-section--${variant}`, className)} {...p}>
       {header && <h2 className="tnu-section__header">{header}</h2>}
       {children != null && children !== false && <div className="tnu-section__body">{children}</div>}
       {footer && <p className="tnu-section__footer">{footer}</p>}
@@ -552,9 +553,10 @@ export function Avatar({ src, name = '', size = 44, className, hue: hueProp, ini
   );
 }
 
-export function Badge({ count, dot, tone = 'accent', max = 99, className, children }: { count?: number; dot?: boolean; tone?: 'accent' | 'muted' | 'danger' | 'success' | 'warning' | 'warn'; max?: number; className?: string; children?: ReactNode }) {
+/** Count bubble, dot, or a status pill (text children). `variant="soft"` is the tinted pill, `variant="solid"` the filled one; without it each tone keeps its historical look (accent solid, the rest tinted). A long label truncates with an ellipsis instead of leaving its row. */
+export function Badge({ count, dot, tone = 'accent', variant, max = 99, className, children, ...p }: { count?: number; dot?: boolean; tone?: 'accent' | 'muted' | 'danger' | 'success' | 'warning' | 'warn'; variant?: 'soft' | 'solid'; max?: number; className?: string; children?: ReactNode; title?: string; 'aria-label'?: string }) {
   if (!dot && !children && !count) return null;
-  return <span className={cx('tnu-badge', `tnu-badge--${tone === 'warn' ? 'warning' : tone}`, dot && 'tnu-badge--dot', className)}>{dot ? null : children ?? (count! > max ? `${max}+` : count)}</span>;
+  return <span className={cx('tnu-badge', `tnu-badge--${tone === 'warn' ? 'warning' : tone}`, variant && `tnu-badge--${variant}`, dot && 'tnu-badge--dot', className)} {...p}>{dot ? null : children ?? (count! > max ? `${max}+` : count)}</span>;
 }
 
 export interface VerifiedBadgeProps {
