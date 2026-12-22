@@ -930,6 +930,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-sk-ctl { width: 100%; height: calc(var(--tnu-h-ctl-m) + 2px); border-radius: var(--tnu-radius-ctl); }
 .tnu-sk-ctl--area { height: 96px; }
 .tnu-sk-ctl--btn { width: 160px; max-width: 100%; }
+/* a full line box inside a flex row (label, hint) */ .tnu-sk-line { flex: 1; min-width: 0; }
 .tnu-sk-chart { display: flex; align-items: flex-end; gap: 6px; height: var(--tnu-sk-chart, 200px); }
 .tnu-sk-chart > .tnu-skeleton { flex: 1; min-width: 0; border-radius: var(--tnu-radius-sm); }
 .tnu-swap--in { animation: tnu-sk-in .18s ease-out; }

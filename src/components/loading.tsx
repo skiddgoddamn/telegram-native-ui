@@ -27,9 +27,9 @@ export function StatSkeleton({ count = 4, sub = false, fit, flush, className }: 
     <div className={cx('tnu-statgrid', fit && 'tnu-statgrid--fit', flush && 'tnu-statgrid--flush', className)} aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="tnu-stat">
-          <p className="tnu-stat__label"><SkeletonText width="70%" /></p>
+          <p className="tnu-stat__label"><span className="tnu-sk-line"><SkeletonText width="70%" /></span></p>
           <p className="tnu-stat__value"><SkeletonText width="45%" /></p>
-          {sub && <p className="tnu-stat__sub"><SkeletonText width="55%" /></p>}
+          {sub && <p className="tnu-stat__sub"><span className="tnu-sk-line"><SkeletonText width="55%" /></span></p>}
         </div>
       ))}
     </div>
