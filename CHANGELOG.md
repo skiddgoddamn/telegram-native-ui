@@ -1,5 +1,13 @@
 # telegram-native-ui
 
+## 0.71.0
+
+### Minor Changes
+
+- 6ac66e4: `Tabs` now draws `Option.icon` (a kit icon name or any node, e.g. a brand logo) before the label in every variant.
+  
+  Migration: `icon` was already accepted by the type but ignored by `Tabs`. If you passed it and do not want it shown, remove it.
+
 ## 0.70.0
 
 ### Minor Changes
