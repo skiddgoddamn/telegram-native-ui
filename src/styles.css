@@ -697,7 +697,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-switchrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; cursor: pointer; }
 .tnu-switchrow__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; gap: 1px; } .tnu-switchrow__label { font-size: var(--tnu-fs-body); } .tnu-switchrow__hint { font-size: var(--tnu-fs-caption); color: var(--tnu-hint); }
 .tnu-mark { margin-inline-start: 6px; vertical-align: middle; }
-.tnu-tabs__item { display: inline-flex; align-items: center; text-decoration: none; }
+.tnu-tabs__item { display: inline-flex; align-items: center; text-decoration: none; } .tnu-tabs__icon { display: inline-flex; flex: none; margin-inline-end: 6px; } .tnu-tabs--glass .tnu-tabs__icon { margin-inline-end: 0; } .tnu-tabs__icon > :is(img, svg) { display: block; width: 16px; height: 16px; object-fit: contain; }
 .tnu-placeholder__art { display: grid; place-items: center; max-width: 100%; margin-bottom: 8px; } .tnu-placeholder__art > svg, .tnu-placeholder__art > img { max-width: 100%; height: auto; }
 .tnu-placeholder__example { margin: 0; font-size: var(--tnu-fs-sub); color: var(--tnu-hint); font-style: italic; max-width: 320px; }
 .tnu-tooltip--bottom .tnu-tooltip__bubble { bottom: auto; top: calc(100% + 6px); }

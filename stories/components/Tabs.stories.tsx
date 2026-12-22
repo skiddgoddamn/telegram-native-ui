@@ -35,6 +35,20 @@ export const Variants: S = {
   },
 };
 
+/** A leading icon (a kit icon name or any node, e.g. a brand logo) in every variant. */
+export const WithIcons: S = {
+  globals: { appearance: 'cabinet' },
+  render: () => {
+    const [v, setV] = useState('chat');
+    const opts = [{ value: 'chat', label: 'Chats', icon: 'chat' as const }, { value: 'mail', label: 'Mail', icon: 'mail' as const, badge: 3 }, { value: 'link', label: 'Links', icon: 'link' as const }];
+    return (
+      <Page><div className="sb-pad sb-stack">
+        {(['underline', 'pills', 'glass'] as const).map((x) => <Tabs key={x} label={x} variant={x} value={v} onChange={setV} options={opts} />)}
+      </div></Page>
+    );
+  },
+};
+
 export const Playground: S = {
   globals: { appearance: 'cabinet' },
   render: (args) => {
