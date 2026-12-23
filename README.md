@@ -70,7 +70,7 @@ Wrap your screens in `<AppRoot>` (it applies the theme and syncs the header/back
 | Fields and inputs | `MultiSelect ListboxSelect InlineEdit ColorField CopyField Stepper Rating Slider ProgressBar Checklist MetaList Accordion Pager SearchField FilePicker UploadButton` |
 | Pickers and cards | `Chip ToggleChip ChipGroup ChoiceCard Card QrCode` |
 | Wallet | `BalanceHeader ActionButtonsRow AssetRow TransactionRow AmountInput ConfirmScreen ResultScreen` |
-| Chat | `ChatBubble ChatList DateDivider TypingIndicator Composer VoiceMessage` |
+| Chat | `ChatBubble ChatList DateDivider TypingIndicator Composer VoiceMessage AttachmentStrip ImageGrid ImageViewer` |
 | Sessions | `SessionList SessionRow SessionListHeader` (project selector, search, running/unread states, skeleton, compact density) |
 | Overlays | `BottomSheet Drawer Popover Menu Modal ActionSheet Toast/useToast Tooltip` |
 | Shell and chrome | `AppShell Sidebar PageHeader Alert JumpButton` |
