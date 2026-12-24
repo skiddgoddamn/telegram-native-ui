@@ -118,3 +118,11 @@ for (const [look, g] of looks) for (const w of widths) {
     expect(r).toMatchObject({ below: true, mainWide: true });
   });
 }
+
+test('the sticky cabinet sidebar footer is opaque, so navigation never shows through it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await page.goto('/iframe.html?id=patterns-cabinet-shell--desktop&viewMode=story&globals=host:web;appearance:cabinet;scheme:light');
+  const footer = page.locator('.tnu-shell__side .tnu-sidebar__footer');
+  await footer.waitFor();
+  expect(await footer.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+});
