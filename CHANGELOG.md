@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.73.1
+
+### Patch Changes
+
+- 672ba87: Cabinet appearance: the sticky sidebar footer is opaque inside AppShell, so long navigation no longer shows through it.
+
 ## 0.73.0
 
 ### Minor Changes
