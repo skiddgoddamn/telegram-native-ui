@@ -9,6 +9,8 @@
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__item[aria-current="page"] { background: var(--tnu-primary-soft); color: var(--tnu-tint-text); font-weight: 500; }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__item[aria-current="page"] .tnu-sidebar__icon { color: var(--tg-accent); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__footer { background: transparent; border-top-color: var(--tnu-border); padding-inline: 10px; }
+/* the footer is sticky: inside the shell it needs an opaque fill, or the nav scrolls through it */
+.tnu-root[data-appearance="cabinet"] .tnu-shell__side .tnu-sidebar__footer { background: var(--tg-secondary-bg); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__user { border-radius: var(--tnu-radius-sheet); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__panel { border-top-color: var(--tnu-border); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__toggle { border-radius: var(--tnu-radius-sheet); }
@@ -16,6 +18,7 @@
 .tnu-root[data-appearance="cabinet"] .tnu-shell__main { padding: 8px 0 calc(var(--tnu-inset-bottom) + 24px); }
 @media (max-width: 839px) {
   .tnu-root[data-appearance="cabinet"] .tnu-shell__side { padding: 0; background: var(--tg-section-bg); }
+  .tnu-root[data-appearance="cabinet"] .tnu-shell__side .tnu-sidebar__footer { background: var(--tg-section-bg); }
   .tnu-root[data-appearance="cabinet"] .tnu-sidebar { border-radius: 0; box-shadow: none; min-height: 100%; }
 }
 /* rail + panel sidebar */
