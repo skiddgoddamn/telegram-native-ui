@@ -48,7 +48,8 @@ function resolvePortalTarget(): HTMLElement {
   return roots[0] ? mirrorRoot(roots[0]) : document.body;
 }
 /** Resolved on mount and again on every open, so a target that left the DOM (an island unmounted by the host) is never reused. */
-function usePortalTarget(open = false): HTMLElement | null {
+/** @internal shared by overlay-like components of the kit. */
+export function usePortalTarget(open = false): HTMLElement | null {
   const [t, setT] = useState<HTMLElement | null>(null);
   useEffect(() => { setT((cur) => (cur && cur.isConnected && !open ? cur : resolvePortalTarget())); }, [open]);
   return t;
