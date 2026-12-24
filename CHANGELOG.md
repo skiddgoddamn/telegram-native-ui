@@ -1,5 +1,15 @@
 # telegram-native-ui
 
+## 0.73.0
+
+### Minor Changes
+
+- 6ea255c: Chat pictures: `AttachmentStrip` (draft thumbnails with upload progress and remove, for `Composer notice`), `ImageGrid` (pictures inside a message) and `ImageViewer` (full screen, closes on Escape, the button or a tap outside).
+  
+  Also a `card` icon (bank card) for payment method rows.
+  
+  Migration: none required. Replace hand-made thumbnail rows and lightboxes with these.
+
 ## 0.72.0
 
 ### Minor Changes
