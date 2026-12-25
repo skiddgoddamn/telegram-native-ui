@@ -11,6 +11,7 @@ export interface Column<T> {
   /** Sort value; enables sorting for the column. Defaults to `row[key]` when `sortable`. */
   sortValue?: (row: T) => number | string;
   sortable?: boolean; align?: 'start' | 'end';
+  /** Shrink the column to its content (row numbers, status, actions); the free width goes to the other columns. */ fit?: boolean;
   /** Pin the column to the inline start edge while the table scrolls horizontally (use on the first, identifying column). */
   sticky?: boolean;
   /** Plain-text name shown beside the value in `mobileCards` mode. Defaults to `header` when that is a string. */ label?: string;
@@ -74,7 +75,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
           <thead><tr>{renderExpanded && <th scope="col" className="tnu-table__exp"><span className="tnu-sr">{L.expand}</span></th>}{columns.map((c) => {
             const sortable = c.sortable || !!c.sortValue, dir = sort?.key === c.key ? sort.dir : null;
             return (
-              <th key={c.key} scope="col" className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')} aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : sortable ? 'none' : undefined}>
+              <th key={c.key} scope="col" className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin', c.fit && 'tnu-table--fit')} aria-sort={dir ? (dir === 'asc' ? 'ascending' : 'descending') : sortable ? 'none' : undefined}>
                 {sortable ? <button type="button" onClick={() => toggle(c.key)}>{c.header}<span aria-hidden="true" className="tnu-table__arrow">{dir === 'asc' ? '▲' : dir === 'desc' ? '▼' : ''}</span></button> : c.header}
               </th>
             );
@@ -97,7 +98,7 @@ export function DataTable<T extends Record<string, unknown>>({ columns, data, ca
                         </button>
                       </td>
                     )}
-                    {columns.map((c) => <td key={c.key} data-mobile={mobileCards ? (c.mobile ?? 'hide') : undefined} data-label={mobileCards ? (c.label ?? (typeof c.header === 'string' ? c.header : undefined)) : undefined} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
+                    {columns.map((c) => <td key={c.key} data-mobile={mobileCards ? (c.mobile ?? 'hide') : undefined} data-label={mobileCards ? (c.label ?? (typeof c.header === 'string' ? c.header : undefined)) : undefined} className={cx(c.align === 'end' && 'tnu-table--end', c.sticky && 'tnu-table--pin', c.fit && 'tnu-table--fit')}>{c.render ? c.render(r) : (r[c.key] as ReactNode)}</td>)}
                     </>);
                     return renderRow ? renderRow(r, cells, i) : (
                   <tr className={cx(onRowClick && 'tnu-table__row--click', rowActive?.(r) && 'tnu-table__row--active', tone && `tnu-table__row--${tone}`, rowClassName?.(r))} aria-current={rowActive?.(r) ? 'true' : undefined} tabIndex={onRowClick ? 0 : undefined}
