@@ -75,7 +75,8 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-cell { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tnu-h-cell); padding: 9px var(--tnu-cell-px); text-align: left; text-decoration: none; color: inherit; position: relative; }
 .tnu-cell:has(> .tnu-cell__chevron) { padding-inline-end: 32px; }
 .tnu-cell--interactive { transition: background-color var(--tnu-dur-fast); }
-@media (hover: hover) { .tnu-cell--interactive:hover { background: var(--tnu-row-hover); } }
+/* opacity: host pages often dim every `a:hover`, which washes out link rows, tabs and tiles */
+@media (hover: hover) { .tnu-cell--interactive:hover { background: var(--tnu-row-hover); } :is(a.tnu-cell, a.tnu-tabs__item, a.tnu-addtile):hover { opacity: 1; } }
 .tnu-cell--interactive:active { background: var(--tnu-row-press); }
 .tnu-cell--destructive .tnu-cell__title { color: var(--tnu-destructive-text); }
 .tnu-cell--accent .tnu-cell__title, .tnu-cell--accent .tnu-cell__before { color: var(--tnu-accent-text); }
@@ -1753,7 +1754,7 @@ button.tnu-thumb { cursor: pointer; }
 .tnu-addtile--hero .tnu-addtile__title { font-size: var(--tnu-fs-title3); line-height: var(--tnu-lh-title3); }
 .tnu-addtile--drag { border-style: solid; border-color: var(--tg-accent); background: var(--tnu-row-press); }
 /* ---- sort control ---- */
-.tnu-sort { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; max-width: 100%; min-height: var(--tnu-h-ctl-s); padding: 0 14px; border: 0; border-radius: var(--tnu-radius-btn); background: var(--tnu-fill); color: var(--tg-text); font: inherit; font-size: var(--tnu-fs-sub); font-weight: var(--tnu-w-medium); white-space: nowrap; cursor: pointer; }
+.tnu-sort { display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; gap: 6px; flex: none; max-width: 100%; min-height: var(--tnu-h-ctl-s); padding: 0 14px; border: 0; border-radius: var(--tnu-radius-btn); background: var(--tnu-fill); color: var(--tg-text); font: inherit; font-size: var(--tnu-fs-sub); font-weight: var(--tnu-w-medium); white-space: nowrap; cursor: pointer; }
 button.tnu-sort { padding: 0 14px; background: var(--tnu-fill); border-radius: var(--tnu-radius-btn); }
 .tnu-sort__label { overflow: hidden; text-overflow: ellipsis; }
 button.tnu-sort--compact { width: var(--tnu-h-ctl-s); padding: 0; }
