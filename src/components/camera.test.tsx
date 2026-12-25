@@ -25,11 +25,14 @@ describe('CameraCapture', () => {
     const onCapture = vi.fn();
     const { rerender } = render(<CameraCapture open onClose={() => {}} onCapture={onCapture} />);
     const shutter = await screen.findByRole('button', { name: 'Take photo' });
-    await waitFor(() => expect((shutter as HTMLButtonElement).disabled).toBe(false));
     const video = document.querySelector('video')!;
-    expect(video.muted).toBe(true);
+    await waitFor(() => expect(video.muted).toBe(true));
     expect(video.hasAttribute('playsinline')).toBe(true);
+    // the stream is there but has no picture yet: a tap would be lost, so the shutter waits
+    expect((shutter as HTMLButtonElement).disabled).toBe(true);
     videoReady(video);
+    fireEvent.loadedMetadata(video);
+    await waitFor(() => expect((shutter as HTMLButtonElement).disabled).toBe(false));
     await act(async () => { fireEvent.click(shutter); });
     expect(onCapture).toHaveBeenCalledTimes(1);
     expect(onCapture.mock.calls[0]![1]).toBe('camera');

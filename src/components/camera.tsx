@@ -107,7 +107,7 @@ function CameraScreen({ onClose, onCapture, aspect = 1, hint, disabled, children
       </div>
       <div className="tnu-camera__bar">
         {hint && !failed && <p className="tnu-camera__hint">{hint}</p>}
-        {!failed && <button type="button" className="tnu-camera__shutter" aria-label={l.shutter} disabled={disabled || busy || status !== 'live'} onClick={shoot} />}
+        {!failed && <button type="button" className="tnu-camera__shutter" aria-label={l.shutter} disabled={disabled || busy || status !== 'live' || !videoAspect} onClick={shoot} />}
         {children && <div className="tnu-camera__extra">{children}</div>}
       </div>
     </div>
