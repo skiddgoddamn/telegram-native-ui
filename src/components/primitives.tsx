@@ -1,6 +1,7 @@
 'use client';
 import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
+import { useHScroll } from './hscroll';
 import { Icon, type IconName } from './icons';
 import { useOverlayLayer } from './overlay-stack';
 import { cx, useCssVars } from './util';
@@ -368,7 +369,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
     const ro = new ResizeObserver(place); ro.observe(g); g.querySelectorAll('[role="radio"]').forEach((el) => ro.observe(el));
     return () => ro.disconnect();
   }, [i, options]);
-  // Overflow behaviour: edge fades (data-more-l / data-more-r), wheel scrolls sideways, the selected item reveals its neighbours.
+  useHScroll(group);
+  // Overflow behaviour: edge fades (data-more-l / data-more-r), wheel and mouse drag scroll sideways (useHScroll), the selected item reveals its neighbours.
   const first = useRef(true);
   useLayoutEffect(() => {
     const g = group.current; if (!g) return;
@@ -378,17 +380,10 @@ export function SegmentedControl<T extends string>({ options, value, onChange, l
       g.toggleAttribute('data-more-r', max > 1 && g.scrollLeft < max - 1);
     };
     flags();
-    const wheel = (e: WheelEvent) => {
-      const max = g.scrollWidth - g.clientWidth;
-      if (max <= 1 || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || e.ctrlKey) return;
-      const atStart = g.scrollLeft <= 0 && e.deltaY < 0, atEnd = g.scrollLeft >= max - 1 && e.deltaY > 0;
-      if (atStart || atEnd) return; // at the edge the page scrolls as usual
-      e.preventDefault(); g.scrollLeft = Math.max(0, Math.min(max, g.scrollLeft + e.deltaY));
-    };
-    g.addEventListener('scroll', flags, { passive: true }); g.addEventListener('wheel', wheel, { passive: false });
+    g.addEventListener('scroll', flags, { passive: true });
     let ro: ResizeObserver | undefined;
     if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(flags); ro.observe(g); }
-    return () => { g.removeEventListener('scroll', flags); g.removeEventListener('wheel', wheel); ro?.disconnect(); };
+    return () => { g.removeEventListener('scroll', flags); ro?.disconnect(); };
   }, [options]);
   useLayoutEffect(() => {
     const g = group.current; if (!g) return;
@@ -435,6 +430,7 @@ function roveIndex(key: string, i: number, n: number, off?: (k: number) => boole
 export function Tabs<T extends string>({ options, value, onChange, label, linkComponent, className, scrollable, variant = 'underline', wrap, idPrefix }: { idPrefix?: string; options: Option<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; scrollable?: boolean; /** `pills`: rounded filled pills instead of the underline (cabinet look; the native Telegram look is already pill-like). `glass`: the Telegram chat-folder bar: one translucent blurred pill container, transparent item pills, the active one filled grey; pair with `scrollable` for many items. */ variant?: 'underline' | 'pills' | 'glass'; /** Wrap tabs onto several lines instead of clipping/scrolling (use on mobile for a few long labels). Ignored with `scrollable`. */ wrap?: boolean; linkComponent?: React.ComponentType<AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }> }) {
   const list = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });
+  useHScroll(list, scrollable);
   const onKey = (e: React.KeyboardEvent) => {
     const n = roveIndex(e.key, options.findIndex((o) => o.value === value), options.length, (k) => !!options[k]?.disabled);
     if (n === null || e.key === 'ArrowUp' || e.key === 'ArrowDown') return;
@@ -484,6 +480,7 @@ export interface FolderTab<T extends string = string> { value: T; label: ReactNo
 export function FolderTabs<T extends string>({ folders, value, onChange, label, className, onTabContextMenu, idPrefix }: { idPrefix?: string; folders: FolderTab<T>[]; value: T; onChange: (v: T) => void; label: string; className?: string; onTabContextMenu?: (v: T, e: React.MouseEvent) => void }) {
   const list = useRef<HTMLDivElement>(null);
   const [ind, setInd] = useState<{ x: number; w: number } | null>(null);
+  useHScroll(list);
   const measure = useCallback(() => {
     const el = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     setInd(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);

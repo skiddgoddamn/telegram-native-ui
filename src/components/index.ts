@@ -20,3 +20,6 @@ export * from './sheen';
 export * from './loading';
 export * from './channel';
 export * from './photo';
+export * from './hscroll';
+export * from './sort';
+export * from './addtile';

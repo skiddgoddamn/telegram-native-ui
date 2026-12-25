@@ -23,22 +23,23 @@ function accepts(file: File, accept?: string) {
   const name = file.name.toLowerCase(), type = file.type.toLowerCase();
   return accept.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).some((t) => (t.startsWith('.') ? name.endsWith(t) : t.endsWith('/*') ? type.startsWith(t.slice(0, -1)) : type === t));
 }
+/** Splits a selection into accepted files and `onReject` calls (type, size, count). */
+export function sortFiles(list: FileList | File[] | null, { accept, multiple, maxSize, onReject }: Pick<FilePickerProps, 'accept' | 'multiple' | 'maxSize' | 'onReject'>): File[] {
+  const ok: File[] = [];
+  for (const f of [...(list ?? [])]) {
+    if (!accepts(f, accept)) onReject?.(f, 'type');
+    else if (maxSize !== undefined && f.size > maxSize) onReject?.(f, 'size');
+    else if (!multiple && ok.length >= 1) onReject?.(f, 'count');
+    else ok.push(f);
+  }
+  return ok;
+}
 /** File chooser: a button or a drag-and-drop zone around a hidden native `<input type="file">`. */
 export function FilePicker({ onFiles, accept, multiple, capture, disabled, maxSize, onReject, variant = 'button', children, hint, buttonVariant = 'tinted', stretched, icon = 'paperclip', className, name }: FilePickerProps) {
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const id = useId();
-  const take = (list: FileList | File[] | null) => {
-    const files = [...(list ?? [])]; if (!files.length) return;
-    const ok: File[] = [];
-    for (const f of files) {
-      if (!accepts(f, accept)) onReject?.(f, 'type');
-      else if (maxSize !== undefined && f.size > maxSize) onReject?.(f, 'size');
-      else if (!multiple && ok.length >= 1) onReject?.(f, 'count');
-      else ok.push(f);
-    }
-    if (ok.length) { haptic('light'); onFiles(ok); }
-  };
+  const take = (list: FileList | File[] | null) => { const ok = sortFiles(list, { accept, multiple, maxSize, onReject }); if (ok.length) { haptic('light'); onFiles(ok); } };
   const open = () => { if (!disabled) input.current?.click(); };
   const field = <input ref={input} id={id} type="file" name={name} accept={accept} capture={capture} multiple={multiple} disabled={disabled} hidden tabIndex={-1} onChange={(e) => { take(e.target.files); e.target.value = ''; }} />;
   if (variant === 'button') return <span className={cx('tnu-filepick', stretched && 'tnu-filepick--stretched', className)}>{field}<Button variant={buttonVariant} stretched={stretched} disabled={disabled} before={renderIcon(icon, 20)} onClick={open}>{children ?? 'Choose file'}</Button></span>;
