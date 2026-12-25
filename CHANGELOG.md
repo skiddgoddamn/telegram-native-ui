@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.77.0
+
+### Minor Changes
+
+- 32337f7: Web cabinet layout: `AppShell contained` (one content column, stable scrollbar gutter, flush tables) and `cardHeader` (PageHeader as a card), `SidebarUser action`, `logout` icon, `Column fit` in DataTable.
+
 ## 0.76.0
 
 ### Minor Changes
