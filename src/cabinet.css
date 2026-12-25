@@ -14,7 +14,8 @@
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__user { border-radius: var(--tnu-radius-sheet); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__panel { border-top-color: var(--tnu-border); }
 .tnu-root[data-appearance="cabinet"] .tnu-sidebar__toggle { border-radius: var(--tnu-radius-sheet); }
-.tnu-root[data-appearance="cabinet"] .tnu-shell__top { background: transparent; border-bottom: 0; }
+/* opaque canvas colour: the bar is sticky, content must not show through it */
+.tnu-root[data-appearance="cabinet"] .tnu-shell__top { background: var(--tg-secondary-bg); border-bottom: 0; }
 .tnu-root[data-appearance="cabinet"] .tnu-shell__main { padding: 8px 0 calc(var(--tnu-inset-bottom) + 24px); }
 @media (max-width: 839px) {
   .tnu-root[data-appearance="cabinet"] .tnu-shell__side { padding: 0; background: var(--tg-section-bg); }

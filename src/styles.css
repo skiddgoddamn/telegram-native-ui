@@ -763,6 +763,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-root .tnu-pagehead--start { grid-template-columns: auto 1fr auto; }
 .tnu-root .tnu-pagehead--start .tnu-pagehead__titles { align-items: flex-start; text-align: start; }
 .tnu-shell--notop .tnu-shell__top { display: none; }
+@media (min-width: 840px) { .tnu-shell--topnarrow .tnu-shell__top { display: none; } }
 .tnu-sidebar__text { display: flex; flex-direction: column; flex: 1; min-width: 0; } .tnu-sidebar__text .tnu-sidebar__label { flex: none; }
 .tnu-sidebar__desc { font-size: var(--tnu-fs-caption); font-weight: 400; color: var(--tnu-hint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tnu-sidebar__item--desc { min-height: 52px; }
