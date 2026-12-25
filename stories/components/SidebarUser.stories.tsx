@@ -12,6 +12,14 @@ const meta = {
 export default meta;
 type S = StoryObj<typeof meta>;
 
+/** `topbarOnDesktop={false}`: the brand lives in the sidebar on wide screens, the bar is the phone header. */
+export const PhoneOnlyTopBar: S = {
+  args: { name: 'ilya@example.com' },
+  render: () => (
+    <AppShell topbarOnDesktop={false} topbar={<strong>Cabinet</strong>} sidebar={<Sidebar value="home" sections={sections} header={<strong>Cabinet</strong>} />}><Page><p>Content</p></Page></AppShell>
+  ),
+};
+
 export const InSidebar: S = {
   args: { name: 'ilya@example.com', subtitle: 'Administrator', href: '#' },
   render: (a) => (

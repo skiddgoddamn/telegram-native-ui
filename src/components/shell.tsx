@@ -14,6 +14,8 @@ const Ctx = createContext<ShellCtx | null>(null);
 export interface AppShellProps {
   /** Usually a `<Sidebar>`. */ sidebar?: ReactNode;
   /** Top bar content (title, search, actions); the menu button for the drawer is added automatically on narrow screens. */ topbar?: ReactNode;
+  /** Show the top bar above 840px too. Default true; `false` when the sidebar already carries the brand, so the bar is a phone-only header. */
+  topbarOnDesktop?: boolean;
   /** Bottom navigation for narrow screens when `mobileNav="tabbar"` (usually a `<TabBar>`). */ tabBar?: ReactNode;
   /** What the sidebar becomes below 840px: an off-canvas drawer opened from the top bar, or hidden in favour of `tabBar`. Default `drawer`. */
   mobileNav?: 'drawer' | 'tabbar';
@@ -23,7 +25,7 @@ export interface AppShellProps {
   linkComponent?: LinkComponent;
 }
 /** Responsive app layout: sidebar + top bar + scrolling content on desktop; on narrow widths the sidebar turns into an off-canvas drawer (or a tab bar). Place inside `AppRoot`. */
-export function AppShell({ sidebar, topbar, tabBar, mobileNav = 'drawer', navOpen, defaultNavOpen = false, onNavOpenChange, menuLabel = 'Menu', linkComponent, className, children }: AppShellProps) {
+export function AppShell({ sidebar, topbar, topbarOnDesktop = true, tabBar, mobileNav = 'drawer', navOpen, defaultNavOpen = false, onNavOpenChange, menuLabel = 'Menu', linkComponent, className, children }: AppShellProps) {
   const [inner, setInner] = useState(defaultNavOpen);
   const open = navOpen ?? inner;
   const setOpen = useCallback((v: boolean) => { setInner(v); onNavOpenChange?.(v); }, [onNavOpenChange]);
@@ -39,7 +41,7 @@ export function AppShell({ sidebar, topbar, tabBar, mobileNav = 'drawer', navOpe
   const drawer = !!sidebar && mobileNav === 'drawer';
   return (
     <Ctx.Provider value={{ closeNav, linkComponent }}>
-      <div className={cx('tnu-shell', `tnu-shell--${mobileNav}`, !topbar && 'tnu-shell--notop', className)} data-nav-open={open || undefined}>
+      <div className={cx('tnu-shell', `tnu-shell--${mobileNav}`, !topbar && 'tnu-shell--notop', !topbarOnDesktop && 'tnu-shell--topnarrow', className)} data-nav-open={open || undefined}>
         {sidebar && (
           <>
             <div className="tnu-shell__scrim" onClick={closeNav} aria-hidden="true" />

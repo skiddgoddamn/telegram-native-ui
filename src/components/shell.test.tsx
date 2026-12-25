@@ -27,6 +27,15 @@ describe('AppShell + Sidebar', () => {
     expect(screen.getByRole('button', { name: 'Expand sidebar' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('button', { name: /Tasks/ })).toHaveAttribute('title', 'Tasks');
   });
+  it('can keep the top bar for narrow screens only', () => {
+    const { container, rerender } = render(<AppShell topbar="Brand" topbarOnDesktop={false}>content</AppShell>);
+    expect(container.querySelector('.tnu-shell')).toHaveClass('tnu-shell--topnarrow');
+    rerender(<AppShell topbar="Brand">content</AppShell>);
+    expect(container.querySelector('.tnu-shell')).not.toHaveClass('tnu-shell--topnarrow');
+  });
+  it('keeps the cabinet top bar opaque, it is sticky over content', () => {
+    expect(readFileSync('src/cabinet.css', 'utf8')).toMatch(/\[data-appearance="cabinet"\] \.tnu-shell__top \{ background: var\(--tg-secondary-bg\)/);
+  });
   it('opens the off-canvas drawer from the menu button, closes on Esc and on selection', () => {
     render(<AppShell sidebar={<Sidebar sections={sections} value="inbox" />} topbar={<span>Top</span>}>x</AppShell>);
     const menu = screen.getByRole('button', { name: 'Menu' });
