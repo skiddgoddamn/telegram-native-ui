@@ -1681,6 +1681,49 @@ a.tnu-channel__post:active { background: var(--tnu-pressed); }
 .tnu-root .tnu-pagehead--start { padding-inline-end: var(--tnu-inset); }
 .tnu-root .tnu-pagehead--start .tnu-pagehead__side--end > .tnu-iconbtn--plain:last-child { margin-inline-end: -8px; }
 
+/* Thumbnail with a sending status */
+.tnu-thumb { position: relative; display: inline-grid; flex: none; place-items: center; width: 48px; height: 48px; padding: 0; overflow: hidden; border: 0; border-radius: var(--tnu-radius-ctl); background: var(--tnu-fill); color: var(--tnu-hint); }
+.tnu-thumb--l { width: 72px; height: 72px; }
+button.tnu-thumb { cursor: pointer; }
+.tnu-thumb img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.tnu-thumb--uploading img { opacity: .5; }
+.tnu-thumb--error { box-shadow: inset 0 0 0 2px var(--tnu-destructive-text); }
+.tnu-thumb__busy { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tg-accent); }
+.tnu-thumb__badge { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, #000 62%, transparent); color: #fff; }
+.tnu-thumb__badge--done { background: var(--tg-button); color: var(--tg-button-text); }
+.tnu-thumb__badge--error { background: var(--tg-destructive); color: #fff; }
+/* Transparency */
+.tnu-checker { background: repeating-conic-gradient(var(--tnu-fill-strong) 0 25%, transparent 0 50%) 0 0 / 16px 16px, #fff; }
+/* Source and result side by side */
+.tnu-ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tnu-ba--one { grid-template-columns: minmax(0, 1fr); }
+.tnu-ba__side { margin: 0; min-width: 0; }
+.tnu-ba__side figcaption { margin-top: 4px; font-size: var(--tnu-fs-caption); color: var(--tnu-hint); text-align: center; }
+.tnu-ba__frame { position: relative; display: block; width: 100%; aspect-ratio: var(--tnu-ba-aspect, 1); padding: 0; overflow: hidden; border: 0; border-radius: var(--tnu-radius-ctl); cursor: zoom-in; }
+.tnu-ba__frame:not(.tnu-checker) { background: var(--tnu-fill); }
+.tnu-ba__frame:disabled { cursor: default; }
+.tnu-ba__frame img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.tnu-ba__pending { position: absolute; inset: 0; display: grid; place-items: center; padding: 8px; font-size: var(--tnu-fs-caption); color: var(--tnu-hint); text-align: center; }
+/* Full-screen camera and barcode scanner */
+.tnu-camera { position: fixed; inset: 0; z-index: var(--tnu-z-pop); display: flex; flex-direction: column; background: #000; color: #fff; padding: var(--tnu-inset-top) var(--tnu-inset-right) var(--tnu-inset-bottom) var(--tnu-inset-left); outline: none; }
+.tnu-camera--failed { background: var(--tg-secondary-bg); color: var(--tg-text); }
+.tnu-camera__close { position: absolute; top: calc(var(--tnu-inset-top) + 12px); right: calc(var(--tnu-inset-right) + 12px); z-index: var(--tnu-z-raised); color: inherit; }
+.tnu-camera__stage { position: relative; display: grid; flex: 1; min-height: 0; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); container-type: size; overflow: hidden; }
+.tnu-camera__video { width: 100%; height: 100%; object-fit: contain; }
+.tnu-camera__frame { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(86cqw, 86cqh * var(--tnu-camera-aspect, 1), 92cqh * var(--tnu-camera-video, var(--tnu-camera-aspect, 1)), 92cqw * var(--tnu-camera-aspect, 1) / var(--tnu-camera-video, var(--tnu-camera-aspect, 1))); aspect-ratio: var(--tnu-camera-aspect, 1); border: 2px solid color-mix(in srgb, #fff 85%, transparent); border-radius: var(--tnu-radius-ctl); box-shadow: 0 0 0 1px color-mix(in srgb, #000 40%, transparent); pointer-events: none; }
+.tnu-camera__frame--code { width: min(84cqw, 520px); aspect-ratio: 2; box-shadow: 0 0 0 200vmax color-mix(in srgb, #000 45%, transparent); }
+.tnu-camera__wait { position: absolute; inset: 0; display: grid; place-items: center; }
+.tnu-camera__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: tnu-flash .25s ease-out; }
+@keyframes tnu-flash { from { opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .tnu-camera__flash { animation: none; } }
+.tnu-camera__bar { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 16px 16px; text-align: center; }
+.tnu-camera__hint { margin: 0; font-size: var(--tnu-fs-sub); }
+.tnu-camera__shutter { flex: none; width: 72px; height: 72px; padding: 0; border: 4px solid #fff; border-radius: 50%; background: #fff; background-clip: content-box; box-shadow: inset 0 0 0 4px #000; cursor: pointer; }
+.tnu-camera__shutter:active { transform: scale(.94); }
+.tnu-camera__shutter:disabled { opacity: .35; cursor: default; }
+.tnu-camera--failed .tnu-camera__shutter { display: none; }
+.tnu-camera__extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; }
+.tnu-camera--scan .tnu-camera__bar { position: absolute; bottom: var(--tnu-inset-bottom); left: 0; right: 0; }
 /* Scrollbars, mouse only: thin overlay-like thumb, no track or arrows (touch keeps the platform scrollbars). The hint colour falls back to --tg-hint so the document (html) scrollbar, outside .tnu-root, is themed too. */
 @media (pointer: fine) {
   * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tnu-hint, var(--tg-hint, gray)) 45%, transparent) transparent; }

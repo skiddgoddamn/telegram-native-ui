@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.79.0
+
+### Minor Changes
+
+- Taking product photos: `CameraCapture` (full-screen viewfinder, guide frame, shutter, hint; offers the phone camera through a file picker when there is no access) and `downscaleImage` from `telegram-native-ui/camera`; `BarcodeScanner` for 1D codes from `telegram-native-ui/barcode` (`BarcodeDetector`, otherwise the optional peer `@zxing/library`, loaded lazily); `Thumb` with a sending status and `BeforeAfter` with visible transparency; `camera` and `barcode` icons.
+
 ## 0.78.0
 
 ### Minor Changes
