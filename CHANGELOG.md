@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.76.0
+
+### Minor Changes
+
+- ddada16: `ChannelPreview`: `hideHeader` leaves only the posts and the footer.
+
 ## 0.75.0
 
 ### Minor Changes
