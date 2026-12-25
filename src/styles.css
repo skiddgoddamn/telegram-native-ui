@@ -935,6 +935,26 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-choice__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; } .tnu-choice__title { font-size: var(--tnu-fs-body); font-weight: 500; } .tnu-choice__desc { font-size: var(--tnu-fs-caption); color: var(--tnu-hint); }
 .tnu-choice__aside { flex: none; font-size: var(--tnu-fs-sub); font-weight: var(--tnu-w-strong); }
 .tnu-choice__mark { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--tg-hint); color: var(--tg-button-text); } .tnu-choice--on .tnu-choice__mark { background: var(--tnu-button); border-color: var(--tg-button); }
+.tnu-channel { display: flex; flex-direction: column; min-width: 0; background: var(--tg-section-bg); border-radius: var(--tnu-radius-card); overflow: hidden; }
+.tnu-channel__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; }
+.tnu-channel__who { display: flex; flex: 1 1 140px; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; }
+.tnu-channel__names { display: flex; flex-direction: column; min-width: 0; }
+.tnu-channel__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--tnu-fs-body); font-weight: var(--tnu-w-strong); }
+.tnu-channel__sub, .tnu-channel__meta { font-size: var(--tnu-fs-caption); color: var(--tnu-hint); }
+.tnu-channel__action { flex: none; margin-inline-start: auto; }
+.tnu-channel__posts { margin: 0; padding: 0; list-style: none; }
+.tnu-channel__posts > li { border-top: 1px solid var(--tnu-fill); }
+.tnu-channel__post { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; color: inherit; text-decoration: none; }
+a.tnu-channel__post:active { background: var(--tnu-pressed); }
+.tnu-channel__body { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.tnu-channel__text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: var(--tnu-fs-sub); line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.tnu-channel__thumb { flex: none; width: 56px; height: 56px; border-radius: var(--tnu-radius-chip); object-fit: cover; background: var(--tnu-fill); }
+.tnu-channel__footer { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--tnu-fill); }
+.tnu-channel__who:focus-visible, .tnu-channel__post:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: -2px; }
+.tnu-channel--compact .tnu-channel__head, .tnu-channel--compact .tnu-channel__post, .tnu-channel--compact .tnu-channel__footer { padding: 8px 10px; }
+.tnu-channel--compact .tnu-channel__title { font-size: var(--tnu-fs-sub); }
+.tnu-channel--compact .tnu-channel__text { -webkit-line-clamp: 2; font-size: var(--tnu-fs-caption); }
+.tnu-channel--compact .tnu-channel__thumb { width: 40px; height: 40px; }
 .tnu-card { position: relative; display: flex; flex-direction: column; background: var(--tg-section-bg); border-radius: var(--tnu-radius-card); overflow: hidden; }
 .tnu-card__media { display: block; aspect-ratio: 16 / 9; background: var(--tnu-fill); overflow: hidden; } .tnu-card__media > img, .tnu-card__media > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tnu-card__body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; flex: 1; } .tnu-card__headline { display: flex; flex-direction: column; gap: 2px; text-align: start; }

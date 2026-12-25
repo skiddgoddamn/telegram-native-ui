@@ -18,3 +18,4 @@ export * from './sessions';
 export * from './profile';
 export * from './sheen';
 export * from './loading';
+export * from './channel';
