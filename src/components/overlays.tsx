@@ -378,6 +378,28 @@ export function ContextMenu({ items, label, children, className, disabled }: Con
 }
 
 /* ---------- Modal ---------- */
+/** iOS Safari lays the on-screen keyboard over fixed elements, so a docked sheet would hide its buttons behind it: size the overlay to the visual viewport while the keyboard is up. */
+function useKeyboardFit(ref: RefObject<HTMLElement | null>, on: boolean) {
+  useEffect(() => {
+    const vv = window.visualViewport, el = ref.current;
+    if (!on || !vv || !el) return;
+    const sync = () => {
+      // A small shrink is browser chrome, a scaled viewport is pinch zoom: neither is a keyboard.
+      const kb = window.innerHeight - vv.height > 80 && (vv.scale ?? 1) < 1.05;
+      el.classList.toggle('tnu-overlay--kb', kb);
+      el.style.top = kb ? `${vv.offsetTop}px` : '';
+      el.style.height = kb ? `${vv.height}px` : '';
+      el.style.bottom = kb ? 'auto' : '';
+      const field = document.activeElement;
+      if (kb && field && el.contains(field)) field.scrollIntoView?.({ block: 'nearest' });
+    };
+    sync();
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    return () => { vv.removeEventListener('resize', sync); vv.removeEventListener('scroll', sync); };
+  }, [ref, on]);
+}
+
 export interface ModalProps {
   open: boolean; onClose?: () => void; /** Radix-style alternative to `onClose`: called with `false` when it closes. */ onOpenChange?: (open: boolean) => void; title: ReactNode; children?: ReactNode; actions?: ReactNode; className?: string;
   /** Width: `s` 240px, `m` (default) the platform dialog width, `l` 520px, `full` fills the screen. */ size?: 's' | 'm' | 'l' | 'full';
@@ -407,10 +429,12 @@ export function Modal({ open, onClose: onCloseProp, onOpenChange, title, childre
   }, [dismissible, beforeClose, onClose]);
   const closeOutside = useCallback(() => { if (dismissOutside) requestClose(); }, [dismissOutside, requestClose]);
   useDialog(open && shown, closeOutside, ref);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  useKeyboardFit(overlayRef, !!sheetOnPhone && mounted && !!target);
   const showX = closeButton && dismissible;
   if (!mounted || !target) return null;
   return createPortal(
-    <div className={cx('tnu-overlay tnu-overlay--center', sheetOnPhone && 'tnu-overlay--phonesheet', shown && 'tnu-overlay--shown')}>
+    <div ref={overlayRef} className={cx('tnu-overlay tnu-overlay--center', sheetOnPhone && 'tnu-overlay--phonesheet', shown && 'tnu-overlay--shown')}>
       <div className="tnu-backdrop" onClick={closeOutside} aria-hidden="true" />
       <div ref={ref} className={cx('tnu-modal', size !== 'm' && `tnu-modal--${size}`, showX && 'tnu-modal--closable', icon && 'tnu-modal--icon', className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         {showX && <IconButton icon="close" label={closeLabel} size={18} className="tnu-modal__close" onClick={requestClose} />}

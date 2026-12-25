@@ -16,6 +16,24 @@ describe('Modal sheetOnPhone', () => {
   });
 });
 
+describe('Modal sheetOnPhone with the on-screen keyboard', () => {
+  it('fits the overlay to the visual viewport and releases it afterwards', () => {
+    const vv = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0, scale: 1 });
+    vi.stubGlobal('visualViewport', vv);
+    W(<Modal open onClose={() => {}} title="Form" sheetOnPhone>x</Modal>);
+    const overlay = document.querySelector<HTMLElement>('.tnu-overlay')!;
+    expect(overlay).not.toHaveClass('tnu-overlay--kb');
+    act(() => { vv.height = window.innerHeight - 300; vv.offsetTop = 12; vv.dispatchEvent(new Event('resize')); });
+    expect(overlay).toHaveClass('tnu-overlay--kb');
+    expect(overlay.style.height).toBe(`${window.innerHeight - 300}px`);
+    expect(overlay.style.top).toBe('12px');
+    act(() => { vv.height = window.innerHeight; vv.offsetTop = 0; vv.dispatchEvent(new Event('resize')); });
+    expect(overlay).not.toHaveClass('tnu-overlay--kb');
+    expect(overlay.style.height).toBe('');
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('Modal dismissOutside', () => {
   it('ignores Escape and backdrop but the X closes', () => {
     const onClose = vi.fn();

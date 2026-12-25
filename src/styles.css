@@ -1164,6 +1164,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
   .tnu-overlay--phonesheet { padding: 0; align-items: flex-end; }
   .tnu-overlay--phonesheet .tnu-modal { max-width: none; max-height: calc(100dvh - 24px); border-radius: var(--tnu-radius-sheet) var(--tnu-radius-sheet) 0 0; padding-bottom: env(safe-area-inset-bottom); text-align: start; transform: translateY(100%); opacity: 1; }
   .tnu-overlay--shown.tnu-overlay--phonesheet .tnu-modal { transform: none; }
+  /* on-screen keyboard: the overlay is the visual viewport, the sheet must fit inside it */
+  .tnu-overlay--phonesheet.tnu-overlay--kb .tnu-modal { max-height: calc(100% - 8px); }
 }
 
 @media (max-width: 600px) { .tnu-overlay--phonesheet .tnu-modal::before { content: ""; align-self: center; flex: none; width: 36px; height: 5px; border-radius: var(--tnu-radius-xs); margin: -10px 0 10px; background: var(--tnu-border, var(--tg-separator)); } }
