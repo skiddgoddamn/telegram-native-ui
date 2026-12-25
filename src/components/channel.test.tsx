@@ -19,6 +19,14 @@ describe('ChannelPreview', () => {
     expect(links[0]!.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
+  it('can hide the header', () => {
+    const { container } = W(<ChannelPreview title="News" hideHeader action={<Button size="s">Subscribe</Button>} posts={[{ id: 1, text: 'x' }]} footer="Go" />);
+    expect(container.querySelector('.tnu-channel__head')).toBeNull();
+    expect(screen.queryByText('News')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Subscribe' })).toBeNull();
+    expect(screen.getByRole('article', { name: 'News' })).toBeTruthy();
+  });
+
   it('drops unsafe hrefs and a broken thumbnail, reports link clicks', () => {
     const onLinkClick = vi.fn((_: string, e: React.MouseEvent) => e.preventDefault());
     const { container } = W(<ChannelPreview title="News" href="https://t.me/news" onLinkClick={onLinkClick}

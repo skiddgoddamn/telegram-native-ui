@@ -19,6 +19,7 @@ export interface ChannelPreviewProps extends Omit<HTMLAttributes<HTMLElement>, '
   /** Latest posts, newest first. */ posts?: ChannelPreviewPost[];
   /** Call to action under the posts. */ footer?: ReactNode;
   /** Tighter layout for sidebars and drawers. */ compact?: boolean;
+  /** Drop the avatar, name and `action` row: posts and footer only. `title` still names the block for screen readers. */ hideHeader?: boolean;
   /** Called for clicks on channel and post links, e.g. to `preventDefault()` and use `openTelegramLink`. */ onLinkClick?: (href: string, event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -31,15 +32,15 @@ function Thumb({ src }: { src: string }) {
 }
 
 /** Telegram-style channel widget: header with avatar, name and action, latest posts, call to action. */
-export function ChannelPreview({ title, subtitle, avatar, href, action, posts = [], footer, compact, onLinkClick, className, ...p }: ChannelPreviewProps) {
+export function ChannelPreview({ title, subtitle, avatar, href, action, posts = [], footer, compact, hideHeader, onLinkClick, className, ...p }: ChannelPreviewProps) {
   const link = (url: string | undefined, cls: string, children: ReactNode) => {
     const to = safeHref(url);
     if (!to) return <div className={cls}>{children}</div>;
     return <a className={cls} href={to} target="_blank" rel="noopener noreferrer" onClick={(e) => onLinkClick?.(to, e)}>{children}</a>;
   };
   return (
-    <article className={cx('tnu-channel', compact && 'tnu-channel--compact', className)} {...p}>
-      <div className="tnu-channel__head">
+    <article className={cx('tnu-channel', compact && 'tnu-channel--compact', className)} aria-label={hideHeader ? title : undefined} {...p}>
+      {!hideHeader && <div className="tnu-channel__head">
         {link(href, 'tnu-channel__who', <>
           <Avatar src={avatar} name={title} size={compact ? 36 : 44} />
           <span className="tnu-channel__names">
@@ -48,7 +49,7 @@ export function ChannelPreview({ title, subtitle, avatar, href, action, posts = 
           </span>
         </>)}
         {action && <div className="tnu-channel__action">{action}</div>}
-      </div>
+      </div>}
       {posts.length > 0 && (
         <ul className="tnu-channel__posts">
           {posts.map((post) => (
