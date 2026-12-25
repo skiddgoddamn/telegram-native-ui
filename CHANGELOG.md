@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.74.1
+
+### Patch Changes
+
+- 74031ef: `Modal` with `sheetOnPhone` fits the visual viewport while the on-screen keyboard is up (iOS Safari), so the footer button stays reachable.
+
 ## 0.74.0
 
 ### Minor Changes
