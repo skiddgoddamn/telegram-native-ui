@@ -1584,8 +1584,10 @@ a.tnu-channel__post:active { background: var(--tnu-pressed); }
 :is(.tnu-root[data-embedded]:not(.tnu-root + .tnu-root), .tnu-modal__body, .tnu-sheet__body, .tnu-drawer__body, .tnu-card__body) > .tnu-section:first-child > .tnu-section__header { padding-top: 0; }
 
 /* ---- 2. Section surfaces. `card` (default): a section-coloured card on the page. `fill`: a tinted group for surfaces that already have the card colour; automatic inside Modal, BottomSheet, Drawer, Card and Popover. `plain`: no surface and no side inset, rows line up with the text around them (host cards). */
-.tnu-section--fill > .tnu-section__body, :is(.tnu-modal__body, .tnu-sheet__body, .tnu-drawer__body, .tnu-card__body, .tnu-pop) .tnu-section:not(.tnu-section--card, .tnu-section--plain) > .tnu-section__body { background: var(--tnu-fill); }
+.tnu-section--fill > .tnu-section__body, :is(.tnu-modal__body, .tnu-sheet__body, .tnu-drawer__body, .tnu-card__body, .tnu-pop) .tnu-section:not(.tnu-section--card, .tnu-section--plain, .tnu-section--outline) > .tnu-section__body { background: var(--tnu-fill); }
 :is(.tnu-section--fill, .tnu-modal__body .tnu-section, .tnu-sheet__body .tnu-section, .tnu-drawer__body .tnu-section, .tnu-card__body .tnu-section, .tnu-pop .tnu-section) > .tnu-section__body > .tnu-btn { background: transparent; }
+.tnu-section--outline > .tnu-section__body { background: var(--tg-section-bg); border: 1px solid var(--tg-separator); }
+.tnu-section--outline > .tnu-section__body > .tnu-cell[aria-checked="true"] { background: var(--tnu-accent-soft); }
 .tnu-section--plain { --tnu-cell-px: 0px; }
 .tnu-section--plain > .tnu-section__body { background: transparent; border-radius: 0; overflow: visible; }
 .tnu-section--plain > .tnu-section__body > .tnu-btn { background: transparent; }

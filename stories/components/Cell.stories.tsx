@@ -20,3 +20,14 @@ export const ExternalLinks: S = {
     </List>
   ),
 };
+
+export const OutlineChoice: S = {
+  render: () => (
+    <List>
+      <Section header="Payment method" variant="outline" role="radiogroup">
+        <Cell selected subtitle="Through your bank app" onClick={() => {}}>Instant payment</Cell>
+        <Cell selected={false} subtitle="Visa, Mastercard" onClick={() => {}}>Bank card</Cell>
+      </Section>
+    </List>
+  ),
+};

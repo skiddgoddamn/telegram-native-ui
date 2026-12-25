@@ -28,11 +28,11 @@ export function List({ className, children, ...p }: HTMLAttributes<HTMLDivElemen
 export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   header?: ReactNode; footer?: ReactNode;
   /** Insets non-Cell body children (fields, chip groups, plain content) by the Cell side padding with a little vertical padding, in both appearances. Cells, lists and segmented controls keep their own padding. Off by default. */ padded?: boolean;
-  /** Surface. `card` (default on a page): a section-coloured card. `fill`: a tinted group for a surface that already has the card colour; picked automatically inside Modal, BottomSheet, Drawer, Card and Popover. `plain`: no surface and no side inset, rows line up with the text around them (a group inside a host card). */ variant?: 'card' | 'fill' | 'plain';
+  /** Surface. `card` (default on a page): a section-coloured card. `fill`: a tinted group for a surface that already has the card colour; picked automatically inside Modal, BottomSheet, Drawer, Card and Popover. `outline`: a section-coloured surface with a hairline border and an accent tint on the checked row, for choice lists that would look disabled on `fill`. `plain`: no surface and no side inset, rows line up with the text around them (a group inside a host card). */ variant?: 'card' | 'fill' | 'outline' | 'plain';
 }
 /** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
 export function Section({ header, footer, padded, variant, className, children, ...p }: SectionProps) {
-  if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('<Button> directly in a <Section> renders as an action row: use <ButtonCell> (a primary <Button> goes outside the list).');
+  if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('<Button> in a <Section> is an action row: use <ButtonCell>, or move it outside.');
   return (
     <section className={cx('tnu-section', padded && 'tnu-section--padded', variant && `tnu-section--${variant}`, className)} {...p}>
       {header && <h2 className="tnu-section__header">{header}</h2>}
