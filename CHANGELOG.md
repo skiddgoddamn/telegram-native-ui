@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.78.0
+
+### Minor Changes
+
+- b40a463: `Section variant="outline"`: a white group with a hairline border and an accent tint on the checked row, for choice lists on a dialog surface.
+
 ## 0.77.0
 
 ### Minor Changes
