@@ -26,7 +26,7 @@ describe('layout system: tokens and section anatomy', () => {
     const { container } = render(<AppRoot><Section variant="fill"><Cell>A</Cell></Section><Section variant="plain"><Cell>B</Cell></Section><Section><Cell>C</Cell></Section></AppRoot>);
     const s = container.querySelectorAll('.tnu-section');
     expect([...s].map((el) => el.className)).toEqual(['tnu-section tnu-section--fill', 'tnu-section tnu-section--plain', 'tnu-section']);
-    expect(css).toMatch(/:is\(\.tnu-modal__body, \.tnu-sheet__body, \.tnu-drawer__body, \.tnu-card__body, \.tnu-pop\) \.tnu-section:not\(\.tnu-section--card, \.tnu-section--plain\) > \.tnu-section__body \{ background: var\(--tnu-fill\); \}/);
+    expect(css).toMatch(/:is\(\.tnu-modal__body, \.tnu-sheet__body, \.tnu-drawer__body, \.tnu-card__body, \.tnu-pop\) \.tnu-section:not\(\.tnu-section--card, \.tnu-section--plain, \.tnu-section--outline\) > \.tnu-section__body \{ background: var\(--tnu-fill\); \}/);
     expect(css).toMatch(/\.tnu-section--plain \{ --tnu-cell-px: 0px; \}/);
   });
 });
