@@ -8,6 +8,17 @@ const pointer = (fine: boolean) => vi.stubGlobal('matchMedia', (q: string) => ({
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('Select picker', () => {
+  it.each([
+    ['list on a fine pointer', true, {}],
+    ['searchable list on touch', false, { searchable: true }],
+    ['native select', false, {}],
+  ] as const)('keeps fieldClassName and fieldStyle on the outer field: %s', (_, fine, extra) => {
+    pointer(fine);
+    const { container } = render(<AppRoot><Select label="Pick" fieldClassName="outer" fieldStyle={{ maxWidth: 200 }} options={opts} {...extra} /></AppRoot>);
+    const field = container.querySelector('.tnu-field') as HTMLElement;
+    expect(field.classList.contains('outer')).toBe(true); expect(field.style.maxWidth).toBe('200px');
+  });
+
   it('uses the kit list on a fine pointer and keeps onChange, onValueChange and the form value', () => {
     pointer(true); const onChange = vi.fn(); const onValue = vi.fn();
     const { container } = render(<AppRoot><form><Select label="Pick" name="p" options={opts} onChange={onChange} onValueChange={onValue} /></form></AppRoot>);
