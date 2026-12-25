@@ -19,4 +19,5 @@ type S = StoryObj<typeof meta>;
 
 export const Default: S = {};
 export const Compact: S = { args: { compact: true }, decorators: [(Story) => <div style={{ width: 240 }}><Story /></div>] };
+export const WithoutHeader: S = { args: { hideHeader: true, footer: <Button stretched>Open the channel</Button> } };
 export const HeaderOnly: S = { args: { posts: [], footer: undefined } };

@@ -943,7 +943,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-channel__sub, .tnu-channel__meta { font-size: var(--tnu-fs-caption); color: var(--tnu-hint); }
 .tnu-channel__action { flex: none; margin-inline-start: auto; }
 .tnu-channel__posts { margin: 0; padding: 0; list-style: none; }
-.tnu-channel__posts > li { border-top: 1px solid var(--tnu-fill); }
+.tnu-channel__posts > li { border-top: 1px solid var(--tnu-fill); } .tnu-channel > .tnu-channel__posts:first-child > li:first-child, .tnu-channel > .tnu-channel__footer:first-child { border-top: 0; }
 .tnu-channel__post { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; color: inherit; text-decoration: none; }
 a.tnu-channel__post:active { background: var(--tnu-pressed); }
 .tnu-channel__body { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
