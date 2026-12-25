@@ -1717,7 +1717,9 @@ button.tnu-thumb { cursor: pointer; }
 @keyframes tnu-flash { from { opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .tnu-camera__flash { animation: none; } }
 .tnu-camera__bar { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 16px 16px; text-align: center; }
-.tnu-camera__hint { margin: 0; font-size: var(--tnu-fs-sub); }
+/* Host pages often colour bare <p> and <b>; over the black viewfinder that turns the hint grey. */
+.tnu-camera__hint { margin: 0; font-size: var(--tnu-fs-sub); color: inherit; }
+.tnu-camera__hint * { color: inherit; }
 .tnu-camera__shutter { flex: none; width: 72px; height: 72px; padding: 0; border: 4px solid #fff; border-radius: 50%; background: #fff; background-clip: content-box; box-shadow: inset 0 0 0 4px #000; cursor: pointer; }
 .tnu-camera__shutter:active { transform: scale(.94); }
 .tnu-camera__shutter:disabled { opacity: .35; cursor: default; }
