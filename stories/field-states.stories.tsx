@@ -13,6 +13,10 @@ export const SelectPlaceholder: StoryObj = {
 export const SelectSearchable: StoryObj = {
   render: () => { const [v, setV] = useState(''); return <div style={{ maxWidth: 360 }}><Select searchable label="Country" placeholder="Choose a country" value={v} onValueChange={setV} options={options} /></div>; },
 };
+/** `fieldClassName` / `fieldStyle` reach the outer field whether `Select` draws the native picker or the kit list. */
+export const SelectFieldClass: StoryObj = {
+  render: () => <div style={{ display: 'grid', gap: 12, maxWidth: 360 }}><Select searchable label="Country" fieldClassName="host-field" fieldStyle={{ maxWidth: 240 }} defaultValue="kz" options={options} /><Select picker="native" label="Country (native)" fieldClassName="host-field" fieldStyle={{ maxWidth: 240 }} defaultValue="kz" options={options} /></div>,
+};
 export const CheckboxIndeterminate: StoryObj = {
   render: () => {
     const [rows, setRows] = useState([true, false, false]);
