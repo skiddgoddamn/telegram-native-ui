@@ -1688,3 +1688,27 @@ a.tnu-channel__post:active { background: var(--tnu-pressed); }
   *::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--tnu-hint, var(--tg-hint, gray)) 40%, transparent); border-radius: var(--tnu-radius-xs); border: 0; }
 }
 @media (hover: hover) and (pointer: fine) { *::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--tnu-hint, var(--tg-hint, gray)) 65%, transparent); } }
+
+/* AppShell contained: one content column; every surface lines up with its edges */
+html:has(.tnu-shell--contained) { scrollbar-gutter: stable; }
+.tnu-shell__content { box-sizing: border-box; width: 100%; max-width: var(--tnu-content-max, 1120px); min-width: 0; margin-inline: auto; padding-inline: var(--tnu-space-6); }
+@media (max-width: 640px) { .tnu-shell__content { padding-inline: var(--tnu-space-3); } }
+.tnu-shell--contained .tnu-shell__content :is(.tnu-table, .tnu-statgrid, .tnu-areachart, .tnu-funnel, .tnu-md, .tnu-earn) { margin: 0; }
+@media (min-width: 641px) { .tnu-shell--contained .tnu-shell__content .tnu-table :is(th, td) { padding: var(--tnu-cell-py) var(--tnu-cell-px); } }
+@media (max-width: 640px) { .tnu-shell--contained .tnu-shell__content :is(.tnu-table--cards, .tnu-table--list) tr { padding-inline: var(--tnu-cell-px); } }
+@media (min-width: 641px) { .tnu-table :is(th, td).tnu-table--fit { width: 1%; } }
+/* AppShell cardHeader: PageHeader as a surface like any card */
+.tnu-root .tnu-shell--cardhead .tnu-pagehead:not(.tnu-pagehead--sticky) { margin-top: var(--tnu-space-2); padding: var(--tnu-space-2) var(--tnu-cell-px) var(--tnu-space-1); background: var(--tg-section-bg); border: 0; border-radius: var(--tnu-radius-card); }
+.tnu-root .tnu-shell--cardhead .tnu-pagehead:not(.tnu-pagehead--sticky) { min-height: 64px; }
+.tnu-shell--cardhead .tnu-pagehead:not(.tnu-pagehead--sticky) .tnu-pagehead__desc { padding-inline: 0; }
+/* SidebarUser with a trailing action */
+.tnu-sidebar__account { display: flex; align-items: center; gap: var(--tnu-space-1); min-width: 0; } .tnu-sidebar__account > .tnu-sidebar__user { flex: 1 1 auto; min-width: 0; } .tnu-sidebar__account > :not(.tnu-sidebar__user) { flex: none; color: var(--tg-hint); }
+.tnu-sidebar--rail .tnu-sidebar__account { flex-direction: column; }
+/* the empty back slot of a start-aligned card header must not push the title off the column line */
+.tnu-shell--cardhead .tnu-pagehead--start:not(.tnu-pagehead--sticky) { column-gap: 0; }
+.tnu-shell--cardhead .tnu-pagehead--start .tnu-pagehead__side:not(:empty) { margin-inline-end: var(--tnu-space-2); }
+.tnu-shell--cardhead .tnu-pagehead--start .tnu-pagehead__side--end:not(:empty) { margin-inline: var(--tnu-space-2) 0; }
+/* a shrunk column must not wrap its buttons into a stack */
+@media (min-width: 641px) { .tnu-table td.tnu-table--fit > * { flex-wrap: nowrap; width: max-content; } }
+/* tab rows on the page itself (not inside a card) start on the column edge */
+.tnu-shell__content .tnu-tabs:not(.tnu-tabs--glass):not(:where(.tnu-card, .tnu-section) *) { padding-inline: 0; }

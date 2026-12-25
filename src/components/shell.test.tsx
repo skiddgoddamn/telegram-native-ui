@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { AppRoot, AppShell, Sidebar, VerifiedBadge, Tabs, TabBar, Drawer, Menu, Button, IconButton } from '../index';
+import { AppRoot, AppShell, Sidebar, SidebarUser, VerifiedBadge, Tabs, TabBar, Drawer, Menu, Button, IconButton } from '../index';
 
 const sections = [
   { title: 'Work', items: [{ value: 'inbox', label: 'Inbox', icon: 'chat' as const, badge: 3 }, { value: 'tasks', label: 'Tasks', icon: 'check' as const }] },
@@ -32,6 +32,18 @@ describe('AppShell + Sidebar', () => {
     expect(container.querySelector('.tnu-shell')).toHaveClass('tnu-shell--topnarrow');
     rerender(<AppShell topbar="Brand">content</AppShell>);
     expect(container.querySelector('.tnu-shell')).not.toHaveClass('tnu-shell--topnarrow');
+  });
+  it('puts pages into one content column and renders headers as cards on request', () => {
+    const { container, rerender } = render(<AppShell contained cardHeader>page</AppShell>);
+    expect(container.querySelector('.tnu-shell')).toHaveClass('tnu-shell--contained', 'tnu-shell--cardhead');
+    expect(container.querySelector('.tnu-shell__main > .tnu-shell__content')).toHaveTextContent('page');
+    rerender(<AppShell>page</AppShell>);
+    expect(container.querySelector('.tnu-shell__content')).toBeNull();
+  });
+  it('adds a trailing action next to the account row', () => {
+    const { container } = render(<SidebarUser name="Ann" action={<button type="button">Log out</button>} />);
+    expect(container.querySelector('.tnu-sidebar__account > .tnu-sidebar__user')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
   it('keeps the cabinet top bar opaque, it is sticky over content', () => {
     expect(readFileSync('src/cabinet.css', 'utf8')).toMatch(/\[data-appearance="cabinet"\] \.tnu-shell__top \{ background: var\(--tg-secondary-bg\)/);

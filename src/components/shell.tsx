@@ -16,6 +16,10 @@ export interface AppShellProps {
   /** Top bar content (title, search, actions); the menu button for the drawer is added automatically on narrow screens. */ topbar?: ReactNode;
   /** Show the top bar above 840px too. Default true; `false` when the sidebar already carries the brand, so the bar is a phone-only header. */
   topbarOnDesktop?: boolean;
+  /** One content column for every page: same max width (`--tnu-content-max`, default 1120px) and side padding, a stable scrollbar gutter, and surfaces (tables, stat grids, charts) flush with the column edges. */
+  contained?: boolean;
+  /** Render every non-sticky `PageHeader` as a floating card with the same radius and fill as the other surfaces. */
+  cardHeader?: boolean;
   /** Bottom navigation for narrow screens when `mobileNav="tabbar"` (usually a `<TabBar>`). */ tabBar?: ReactNode;
   /** What the sidebar becomes below 840px: an off-canvas drawer opened from the top bar, or hidden in favour of `tabBar`. Default `drawer`. */
   mobileNav?: 'drawer' | 'tabbar';
@@ -25,7 +29,7 @@ export interface AppShellProps {
   linkComponent?: LinkComponent;
 }
 /** Responsive app layout: sidebar + top bar + scrolling content on desktop; on narrow widths the sidebar turns into an off-canvas drawer (or a tab bar). Place inside `AppRoot`. */
-export function AppShell({ sidebar, topbar, topbarOnDesktop = true, tabBar, mobileNav = 'drawer', navOpen, defaultNavOpen = false, onNavOpenChange, menuLabel = 'Menu', linkComponent, className, children }: AppShellProps) {
+export function AppShell({ sidebar, topbar, topbarOnDesktop = true, tabBar, mobileNav = 'drawer', navOpen, defaultNavOpen = false, onNavOpenChange, menuLabel = 'Menu', linkComponent, contained, cardHeader, className, children }: AppShellProps) {
   const [inner, setInner] = useState(defaultNavOpen);
   const open = navOpen ?? inner;
   const setOpen = useCallback((v: boolean) => { setInner(v); onNavOpenChange?.(v); }, [onNavOpenChange]);
@@ -41,7 +45,7 @@ export function AppShell({ sidebar, topbar, topbarOnDesktop = true, tabBar, mobi
   const drawer = !!sidebar && mobileNav === 'drawer';
   return (
     <Ctx.Provider value={{ closeNav, linkComponent }}>
-      <div className={cx('tnu-shell', `tnu-shell--${mobileNav}`, !topbar && 'tnu-shell--notop', !topbarOnDesktop && 'tnu-shell--topnarrow', className)} data-nav-open={open || undefined}>
+      <div className={cx('tnu-shell', `tnu-shell--${mobileNav}`, !topbar && 'tnu-shell--notop', !topbarOnDesktop && 'tnu-shell--topnarrow', contained && 'tnu-shell--contained', cardHeader && 'tnu-shell--cardhead', className)} data-nav-open={open || undefined}>
         {sidebar && (
           <>
             <div className="tnu-shell__scrim" onClick={closeNav} aria-hidden="true" />
@@ -55,7 +59,7 @@ export function AppShell({ sidebar, topbar, topbarOnDesktop = true, tabBar, mobi
               {topbar}
             </header>
           )}
-          <main className="tnu-shell__main">{children}</main>
+          <main className="tnu-shell__main">{contained ? <div className="tnu-shell__content">{children}</div> : children}</main>
           {tabBar && mobileNav === 'tabbar' && <div className="tnu-shell__tabs">{tabBar}</div>}
         </div>
       </div>
@@ -94,7 +98,7 @@ export interface SidebarProps {
 }
 /** Navigation list with sections, icons and badges. Items are links when `href` is set, otherwise buttons; the active one carries `aria-current="page"`. */
 /** Account row for the Sidebar `footer`: avatar, name and a hint line; hides the text in the icon-only rail. Pass `href` (+ the shell link component) or `onClick`. */
-export function SidebarUser({ name, subtitle, src, href, onClick, className }: { name: string; subtitle?: ReactNode; src?: string; href?: string; onClick?: () => void; className?: string }) {
+export function SidebarUser({ name, subtitle, src, href, onClick, action, className }: { name: string; subtitle?: ReactNode; src?: string; href?: string; onClick?: () => void; /** A quiet trailing control next to the row, e.g. a log-out `IconButton`. */ action?: ReactNode; className?: string }) {
   const Link = useContext(Ctx)?.linkComponent;
   const body = (
     <>
@@ -103,8 +107,9 @@ export function SidebarUser({ name, subtitle, src, href, onClick, className }: {
     </>
   );
   const cls = cx('tnu-sidebar__user', className);
-  if (href) return Link ? <Link href={href} className={cls} title={name}>{body}</Link> : <a href={href} className={cls} title={name}>{body}</a>;
-  return <button type="button" className={cls} title={name} onClick={onClick}>{body}</button>;
+  const row = !href ? <button type="button" className={cls} title={name} onClick={onClick}>{body}</button>
+    : Link ? <Link href={href} className={cls} title={name}>{body}</Link> : <a href={href} className={cls} title={name}>{body}</a>;
+  return action ? <div className="tnu-sidebar__account">{row}{action}</div> : row;
 }
 
 export function Sidebar(props: SidebarProps) { return props.variant === 'rail' ? <RailSidebar {...props} /> : <ListSidebar {...props} />; }
