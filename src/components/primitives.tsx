@@ -32,7 +32,7 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
 }
 /** Settings group; children are usually `<Cell>`s. Inset-grouped card on iOS (radius 11), full-width block with a blue header on Android. */
 export function Section({ header, footer, padded, variant, className, children, ...p }: SectionProps) {
-  if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('<Button> directly in a <Section> renders as an action row: use <ButtonCell> (a primary <Button> goes outside the list).');
+  if (process.env.NODE_ENV !== 'production' && Children.toArray(children).some((c) => isValidElement(c) && c.type === Button)) warnOnce('<Button> in a <Section> is an action row: use <ButtonCell>, or move it outside.');
   return (
     <section className={cx('tnu-section', padded && 'tnu-section--padded', variant && `tnu-section--${variant}`, className)} {...p}>
       {header && <h2 className="tnu-section__header">{header}</h2>}
