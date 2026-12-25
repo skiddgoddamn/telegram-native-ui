@@ -1,5 +1,11 @@
 # create-telegram-native-ui
 
+## 0.73.2
+
+### Patch Changes
+
+- 22e8ccc: `Select` keeps `fieldClassName` and `fieldStyle` when it draws the kit list (searchable, `picker="listbox"` or a mouse device).
+
 ## 0.73.1
 
 No changes in this release.
