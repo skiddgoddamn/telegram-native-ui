@@ -35,3 +35,13 @@ export const Open: S = {
     );
   },
 };
+
+/** Checkout-like sheet: the pay button sits in `footer`, outside the scrolling body, and stays above the on-screen keyboard. */
+export const SheetWithPinnedFooter: S = {
+  args: { sheetOnPhone: true, title: 'Top up' },
+  render: (args) => (
+    <Modal {...args} footer={<Button stretched>Pay 990 ₽</Button>} onClose={() => {}}>
+      {Array.from({ length: 8 }, (_, i) => <Input key={i} label={`Field ${i + 1}`} />)}
+    </Modal>
+  ),
+};
