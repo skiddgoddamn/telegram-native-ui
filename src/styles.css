@@ -22,6 +22,8 @@
   /* derived from themeParams, so a live theme (or an AppRoot override) recolors all of it */
   --tnu-switch-on: var(--tg-button);
   --tnu-pressed: color-mix(in srgb, var(--tg-text) 7%, var(--tg-section-bg));
+  /* row hover / press: tinted with the accent. A neutral grey equals the page colour, so a hovered row melted into the page around its card. */
+  --tnu-row-hover: color-mix(in srgb, var(--tg-accent) 8%, var(--tg-section-bg)); --tnu-row-press: color-mix(in srgb, var(--tg-accent) 14%, var(--tg-section-bg));
   --tnu-icon: var(--tg-hint);
   --tnu-chevron: color-mix(in srgb, var(--tg-hint) 62%, var(--tg-section-bg));
   --tnu-bubble-in: var(--tg-section-bg); --tnu-bubble-out: var(--tnu-bubble-out-light); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-bubble-out-text: var(--tg-text);
@@ -73,8 +75,9 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-cell { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tnu-h-cell); padding: 9px var(--tnu-cell-px); text-align: left; text-decoration: none; color: inherit; position: relative; }
 .tnu-cell:has(> .tnu-cell__chevron) { padding-inline-end: 32px; }
 .tnu-cell--interactive { transition: background-color var(--tnu-dur-fast); }
-.tnu-cell--interactive:active { background: var(--tnu-pressed); }
-@media (hover: hover) { .tnu-cell--interactive:hover { background: var(--tnu-pressed); } }
+/* opacity: host pages often dim every `a:hover`, which washes out link rows, tabs and tiles */
+@media (hover: hover) { .tnu-cell--interactive:hover { background: var(--tnu-row-hover); } :is(a.tnu-cell, a.tnu-tabs__item, a.tnu-addtile):hover { opacity: 1; } }
+.tnu-cell--interactive:active { background: var(--tnu-row-press); }
 .tnu-cell--destructive .tnu-cell__title { color: var(--tnu-destructive-text); }
 .tnu-cell--accent .tnu-cell__title, .tnu-cell--accent .tnu-cell__before { color: var(--tnu-accent-text); }
 .tnu-cell__before { display: flex; flex: none; color: var(--tnu-icon); }
@@ -100,7 +103,7 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-btn--plain { color: var(--tnu-accent-text); background: transparent; }
 .tnu-btn--danger { background: color-mix(in srgb, var(--tg-destructive) 14%, transparent); color: var(--tnu-destructive-text); }
 .tnu-btn:active:not(:disabled) { opacity: .75; }
-@media (hover: hover) { .tnu-btn--filled:hover:not(:disabled) { background: color-mix(in srgb, #000 10%, var(--tg-button)); } .tnu-btn--tinted:hover:not(:disabled), .tnu-btn--plain:hover:not(:disabled) { background: var(--tnu-pressed); } .tnu-iconbtn:hover:not(:disabled) { background: var(--tnu-fill); } }
+@media (hover: hover) { .tnu-btn--filled:hover:not(:disabled) { background: color-mix(in srgb, #000 10%, var(--tg-button)); } .tnu-btn--tinted:hover:not(:disabled) { background: color-mix(in srgb, var(--tg-accent) 22%, transparent); } .tnu-btn--plain:hover:not(:disabled) { background: var(--tnu-accent-soft); } .tnu-iconbtn:hover:not(:disabled) { background: var(--tnu-fill); } }
 .tnu-btn:disabled { opacity: var(--tnu-disabled); cursor: default; }
 .tnu-iconbtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--tnu-hint); transition: background-color var(--tnu-dur), transform var(--tnu-dur-fast) var(--tnu-ease-out); }
 .tnu-iconbtn--compact { width: 28px; height: 28px; }
@@ -860,7 +863,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-accordion { background: var(--tg-section-bg); border-radius: var(--tnu-radius-cell); overflow: hidden; }
 .tnu-accordion__item + .tnu-accordion__item { border-top: .5px solid var(--tg-separator); } .tnu-accordion__h { margin: 0; font-size: inherit; }
 .tnu-accordion__btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: var(--tnu-h-ctl-l); padding: 8px 16px; text-align: start; font-size: var(--tnu-fs-body); font-weight: 500; }
-.tnu-accordion__btn:disabled { opacity: var(--tnu-disabled); } .tnu-accordion__btn:active:not(:disabled) { background: var(--tnu-pressed); }
+.tnu-accordion__btn:disabled { opacity: var(--tnu-disabled); } .tnu-accordion__btn:active:not(:disabled) { background: var(--tnu-row-press); }
 .tnu-accordion__chev { flex: none; color: var(--tnu-hint); transition: transform var(--tnu-dur) var(--tnu-ease-out); } .tnu-accordion__btn[aria-expanded="true"] .tnu-accordion__chev { transform: rotate(180deg); }
 .tnu-accordion__panel { padding: 0 16px 14px; font-size: var(--tnu-fs-sub); color: var(--tg-text); } .tnu-accordion__panel[hidden] { display: none; }
 .tnu-pager { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px; }
@@ -897,7 +900,7 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-tabswrap--start .tnu-tabs { -webkit-mask-image: linear-gradient(to right, transparent, #000 20px); mask-image: linear-gradient(to right, transparent, #000 20px); }
 .tnu-tabswrap--end .tnu-tabs { -webkit-mask-image: linear-gradient(to left, transparent, #000 20px); mask-image: linear-gradient(to left, transparent, #000 20px); }
 .tnu-tabswrap--start.tnu-tabswrap--end .tnu-tabs { -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent); mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent); }
-.tnu-tabswrap__arrow { display: none; place-items: center; flex: none; width: 32px; color: var(--tnu-hint); border: 0; background: transparent; padding: 0; } @media (hover: hover) { .tnu-tabswrap__arrow:hover { color: var(--tg-text); background: var(--tnu-fill); }
+.tnu-tabswrap__arrow { position: relative; display: none; place-items: center; flex: none; width: 32px; color: var(--tnu-hint); border: 0; background: transparent; padding: 0; } @media (hover: hover) { .tnu-tabswrap__arrow:hover { color: var(--tg-text); background: var(--tnu-fill); }
 }
 @media (hover: hover) and (pointer: fine) { .tnu-tabswrap--start .tnu-tabswrap__arrow--start, .tnu-tabswrap--end .tnu-tabswrap__arrow--end { display: grid; } }
 .tnu-tabs__item[aria-disabled="true"], .tnu-tabs__item:disabled, .tnu-seg__item:disabled { opacity: .4; cursor: not-allowed; }
@@ -1134,10 +1137,15 @@ a.tnu-channel__post:active { background: var(--tnu-pressed); }
 .tnu-tabs--pills .tnu-tabs__item[aria-selected="true"] { color: var(--tg-button-text); background: var(--tnu-button); }
 @media (hover: hover) { .tnu-tabs--pills .tnu-tabs__item[aria-selected="false"]:hover:not(:disabled) { background: var(--tnu-fill-strong); color: var(--tg-text); } }
 /* variant="glass": Telegram chat-folder bar. The scroller itself is the translucent pill (TabBar glass tokens, so light/dark and the no-blur fallback follow the theme). */
-.tnu-tabs--glass { gap: 2px; padding: 4px; border-bottom: 0; border-radius: var(--tnu-radius-pill); background: color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-a), transparent); -webkit-backdrop-filter: var(--tnu-glass-filter); backdrop-filter: var(--tnu-glass-filter); box-shadow: var(--tnu-glass-shadow); }
+.tnu-tabs--glass { gap: 2px; padding: 4px; border-bottom: 0; border-radius: var(--tnu-radius-pill); }
+/* The glass surface. A scrollable bar puts it on the wrapper: the strip inside fades its edges with a mask, which would also erase the glass and its rim. */
+.tnu-tabs--glass:not(.tnu-tabs--scroll), .tnu-tabswrap--glass { position: relative; border-radius: var(--tnu-radius-pill); background: linear-gradient(180deg, color-mix(in srgb, #fff calc(60% * var(--tnu-glass-k)), transparent), transparent 55%), color-mix(in srgb, var(--tg-bottom-bar-bg) var(--tnu-glass-tab-a), transparent); -webkit-backdrop-filter: var(--tnu-glass-tab-filter); backdrop-filter: var(--tnu-glass-tab-filter); box-shadow: var(--tnu-glass-tab-shadow); }
+/* specular rim: bright where the light falls (top left) and where it leaves (bottom right), dark-ish between, so it reads on white too */
+.tnu-tabs--glass:not(.tnu-tabs--scroll)::before, .tnu-tabswrap--glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: var(--tnu-glass-rim-a); background: linear-gradient(168deg, #fff 0%, color-mix(in srgb, #fff 55%, transparent) 18%, color-mix(in srgb, var(--tg-hint) 22%, transparent) 48%, color-mix(in srgb, #fff 40%, transparent) 78%, #fff 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.tnu-tabswrap--glass > .tnu-tabs--glass { border-radius: var(--tnu-radius-pill); }
 .tnu-tabs--glass .tnu-tabs__item { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tnu-tap-min); margin-bottom: 0; padding: 0 14px; border-radius: var(--tnu-radius-pill); font-size: var(--tnu-fs-sub); color: var(--tnu-hint); background: transparent; transition: color var(--tnu-dur), background-color var(--tnu-dur) var(--tnu-ease-spring); }
 .tnu-tabs--glass .tnu-tabs__item::after { display: none; }
-.tnu-tabs--glass .tnu-tabs__item[aria-selected="true"] { color: var(--tg-text); background: var(--tnu-fill-strong); }
+.tnu-tabs--glass .tnu-tabs__item[aria-selected="true"] { color: var(--tg-text); background: var(--tnu-glass-lens); box-shadow: var(--tnu-glass-lens-shadow); }
 .tnu-tabs--glass .tnu-mark { position: static; }
 .tnu-tabswrap--glass .tnu-tabswrap__arrow { border-radius: var(--tnu-radius-pill); }
 @media (prefers-reduced-motion: reduce) { .tnu-tabs--glass .tnu-tabs__item { transition: none; } }
@@ -1166,7 +1174,7 @@ a.tnu-channel__post:active { background: var(--tnu-pressed); }
 /* Desktop pointer feedback: controls that only had :active get a quiet hover with the existing fill tokens. */
 @media (hover: hover) { .tnu-tabs__item[aria-selected="false"]:hover:not(:disabled), .tnu-tabbar__item:not([aria-current="page"]):hover, .tnu-composer__emoji:hover { color: var(--tg-text); } }
 @media (hover: hover) { .tnu-seg__item[aria-checked="false"]:hover:not(:disabled), .tnu-stepper__btn:hover:not(:disabled), .tnu-pager__btn:not([aria-current="page"]):hover:not(:disabled), button.tnu-chip2__main:hover { background: var(--tnu-fill); } }
-@media (hover: hover) { .tnu-accordion__btn:hover:not(:disabled), .tnu-actionrow__item:hover:not(:disabled), .tnu-tier[aria-checked="false"]:hover, .tnu-card--click:has(.tnu-card__hit:hover) { background: var(--tnu-pressed); } }
+@media (hover: hover) { .tnu-accordion__btn:hover:not(:disabled), .tnu-actionrow__item:hover:not(:disabled), .tnu-tier[aria-checked="false"]:hover, .tnu-card--click:has(.tnu-card__hit:hover) { background: var(--tnu-row-hover); } }
 @media (hover: hover) { .tnu-root .tnu-iconbtn--plain:hover:not(:disabled) { background: var(--tnu-fill); } }
 @media (hover: hover) { .tnu-toast__action:hover { background: color-mix(in srgb, #fff 12%, transparent); } }
 @media (hover: hover) { .tnu-pagehead__back:hover { opacity: .7; } }
@@ -1726,6 +1734,35 @@ button.tnu-thumb { cursor: pointer; }
 .tnu-camera--failed .tnu-camera__shutter { display: none; }
 .tnu-camera__extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 48px; }
 .tnu-camera--scan .tnu-camera__bar { position: absolute; bottom: var(--tnu-inset-bottom); left: 0; right: 0; }
+/* ---- mouse scrolling of strips (useHScroll) ---- */
+@media (hover: hover) and (pointer: fine) { .tnu-tabswrap .tnu-tabs { scroll-snap-type: none; } }
+.tnu-dragging, .tnu-dragging * { cursor: grabbing !important; user-select: none; scroll-behavior: auto !important; scroll-snap-type: none !important; }
+/* ---- add tile ---- */
+.tnu-addtile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; width: 100%; min-width: 0; min-height: 148px; padding: var(--tnu-inset); border: 1.5px dashed color-mix(in srgb, var(--tg-hint) 45%, transparent); border-radius: var(--tnu-radius-card); background: var(--tg-section-bg); color: var(--tg-text); font: inherit; text-align: center; text-decoration: none; cursor: pointer; transition: border-color var(--tnu-dur), background-color var(--tnu-dur); }
+.tnu-addtile__icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--tnu-accent-soft); color: var(--tnu-accent-text); }
+.tnu-addtile__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.tnu-addtile__title { font-size: var(--tnu-fs-body); line-height: var(--tnu-lh-body); font-weight: var(--tnu-w-strong); }
+.tnu-addtile__hint { font-size: var(--tnu-fs-caption); line-height: var(--tnu-lh-caption); color: var(--tnu-hint); }
+@media (hover: hover) { .tnu-addtile:hover:not(:disabled, [aria-disabled="true"]) { border-color: var(--tg-accent); background: var(--tnu-row-hover); } }
+.tnu-addtile:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
+.tnu-addtile:active:not(:disabled, [aria-disabled="true"]) { background: var(--tnu-row-press); }
+.tnu-addtile:is(:disabled, [aria-disabled="true"]) { opacity: var(--tnu-disabled); cursor: default; }
+.tnu-addtile--row { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: var(--tnu-h-cell-icon); padding-block: 10px; text-align: start; }
+.tnu-addtile--row .tnu-addtile__icon { width: 36px; height: 36px; }
+.tnu-addtile--hero { grid-column: 1 / -1; min-height: 240px; }
+.tnu-addtile--hero .tnu-addtile__icon { width: 64px; height: 64px; }
+.tnu-addtile--hero .tnu-addtile__title { font-size: var(--tnu-fs-title3); line-height: var(--tnu-lh-title3); }
+.tnu-addtile--drag { border-style: solid; border-color: var(--tg-accent); background: var(--tnu-row-press); }
+/* ---- sort control ---- */
+.tnu-sort { display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; gap: 6px; flex: none; max-width: 100%; min-height: var(--tnu-h-ctl-s); padding: 0 14px; border: 0; border-radius: var(--tnu-radius-btn); background: var(--tnu-fill); color: var(--tg-text); font: inherit; font-size: var(--tnu-fs-sub); font-weight: var(--tnu-w-medium); white-space: nowrap; cursor: pointer; }
+button.tnu-sort { padding: 0 14px; background: var(--tnu-fill); border-radius: var(--tnu-radius-btn); }
+.tnu-sort__label { overflow: hidden; text-overflow: ellipsis; }
+button.tnu-sort--compact { width: var(--tnu-h-ctl-s); padding: 0; }
+@media (hover: hover) { button.tnu-sort:hover:not(:disabled) { background: var(--tnu-fill-strong); } }
+.tnu-sort:focus-visible { outline: 2px solid var(--tg-accent); outline-offset: 2px; }
+.tnu-sort:disabled { opacity: var(--tnu-disabled); cursor: default; }
+.tnu-menu__check { display: inline-grid; place-items: center; flex: none; width: 18px; margin-inline-start: auto; }
+.tnu-menu__check svg { color: var(--tg-accent); }
 /* Scrollbars, mouse only: thin overlay-like thumb, no track or arrows (touch keeps the platform scrollbars). The hint colour falls back to --tg-hint so the document (html) scrollbar, outside .tnu-root, is themed too. */
 @media (pointer: fine) {
   * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tnu-hint, var(--tg-hint, gray)) 45%, transparent) transparent; }

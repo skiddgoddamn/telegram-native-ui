@@ -249,6 +249,7 @@ export type MenuEntry =
     /** Renders the item as a link (`role="menuitem"` anchor). Use `target="_blank"` for new tabs (adds `rel="noopener noreferrer"`). */ href?: string; target?: string;
     /** Keyboard shortcut hint shown at the end of the row, e.g. `⌘K`. Purely visual (also exposed as `aria-keyshortcuts`). */ hint?: string; /** Alias of `hint`, rendered as `<kbd>` at the end of the row. */ kbd?: string;
     destructive?: boolean; disabled?: boolean;
+    /** Makes the row a `menuitemradio` with a check mark when `true` (single choice inside the menu, e.g. sort order). */ checked?: boolean;
   }
   | { divider: true };
 /** Props to spread on the trigger element (a `Button`/`IconButton`/native button). */
@@ -262,7 +263,7 @@ function MenuPanel({ open, onClose, anchor, align, items, label, id, className, 
   open: boolean; onClose: (restore: boolean) => void; anchor: RefObject<HTMLElement | null>; align?: 'start' | 'end'; items: MenuEntry[]; label: string; id: string; className?: string; focusAt?: 'first' | 'last';
 }) {
   const list = useRef<HTMLDivElement>(null);
-  const enabled = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])') ?? [])];
+  const enabled = () => [...(list.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"])') ?? [])];
   const dismiss = useCallback(() => onClose(true), [onClose]);
   useEffect(() => { if (open) { const it = enabled(); (focusAt === 'last' ? it[it.length - 1] : it[0])?.focus({ preventScroll: true }); } }, [open, focusAt]);
   const onKey = (e: React.KeyboardEvent) => {
@@ -283,12 +284,12 @@ function MenuPanel({ open, onClose, anchor, align, items, label, id, className, 
         {items.map((it, k) => {
           if ('divider' in it) return <hr key={`d${k}`} className="tnu-menu__sep" />;
           const cls = cx('tnu-menu__item', it.destructive && 'tnu-menu__item--danger');
-          const body = (<>{it.icon && <span className="tnu-menu__icon">{renderIcon(it.icon, 20)}</span>}<span className="tnu-menu__label">{it.label}</span>{it.badge && <span className="tnu-menu__badge">{it.badge}</span>}{it.after}{(it.kbd ?? it.hint) && <kbd className="tnu-menu__hint">{it.kbd ?? it.hint}</kbd>}</>);
+          const body = (<>{it.icon && <span className="tnu-menu__icon">{renderIcon(it.icon, 20)}</span>}<span className="tnu-menu__label">{it.label}</span>{it.badge && <span className="tnu-menu__badge">{it.badge}</span>}{it.after}{it.checked !== undefined && <span className="tnu-menu__check">{it.checked && <Icon name="check" size={18} />}</span>}{(it.kbd ?? it.hint) && <kbd className="tnu-menu__hint">{it.kbd ?? it.hint}</kbd>}</>);
           const act = () => { if (it.disabled) return false; haptic('light'); onClose(!it.href); it.onSelect?.(); return true; };
           return it.href
             ? <a key={k} role="menuitem" tabIndex={-1} aria-label={it.text} href={it.href} target={it.target} rel={it.target === '_blank' ? 'noopener noreferrer' : undefined} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.kbd ?? it.hint} className={cls}
               onClick={(e) => { if (!act()) e.preventDefault(); }}>{body}</a>
-              : <button key={k} type="button" role="menuitem" tabIndex={-1} aria-label={it.text} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.kbd ?? it.hint} className={cls} onClick={act}>{body}</button>;
+              : <button key={k} type="button" role={it.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={it.checked} tabIndex={-1} aria-label={it.text} aria-disabled={it.disabled || undefined} aria-keyshortcuts={it.kbd ?? it.hint} className={cls} onClick={act}>{body}</button>;
         })}
       </div>
     </Popover>

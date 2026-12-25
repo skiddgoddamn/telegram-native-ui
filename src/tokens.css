@@ -7,6 +7,11 @@
   --tnu-glass-a: 72%; --tnu-glass-a-menu: 80%; --tnu-glass-a-modal: 98%;
   --tnu-glass-k: 1; --tnu-glass-shadow-a: 16%;
   --tnu-glass-edge: inset 0 1px 0 color-mix(in srgb, #fff calc(85% * var(--tnu-glass-k)), transparent), inset 0 -1px 0 color-mix(in srgb, #fff calc(55% * var(--tnu-glass-k)), transparent), inset 0 10px 12px -10px color-mix(in srgb, #fff calc(60% * var(--tnu-glass-k)), transparent), inset 0 -10px 12px -10px color-mix(in srgb, #fff calc(38% * var(--tnu-glass-k)), transparent), inset 0 0 0 1px color-mix(in srgb, #fff calc(20% * var(--tnu-glass-k)), transparent);
+  /* glass tab bar: thinner than the rest so what is under it shows, with a specular rim and a raised "lens" under the active tab */
+  --tnu-glass-tab-a: 56%; --tnu-glass-tab-filter: blur(14px) saturate(1.9) contrast(1.04); --tnu-glass-rim-a: 1;
+  --tnu-glass-tab-shadow: inset 0 1px 1px color-mix(in srgb, #fff calc(90% * var(--tnu-glass-k)), transparent), inset 0 -6px 10px -8px color-mix(in srgb, #000 22%, transparent), 0 8px 24px -8px color-mix(in srgb, #000 var(--tnu-glass-shadow-a), transparent), 0 2px 6px -2px color-mix(in srgb, #000 10%, transparent), 0 0 0 .5px color-mix(in srgb, #000 10%, transparent);
+  --tnu-glass-lens: color-mix(in srgb, var(--tg-hint) 17%, transparent);
+  --tnu-glass-lens-shadow: inset 0 1px 0 color-mix(in srgb, #fff calc(95% * var(--tnu-glass-k)), transparent), inset 0 -1px 0 color-mix(in srgb, #fff calc(50% * var(--tnu-glass-k)), transparent), 0 1px 4px color-mix(in srgb, #000 12%, transparent);
   --tnu-glass-shadow: 0 4px 20px -4px color-mix(in srgb, #000 var(--tnu-glass-shadow-a), transparent), 0 0 0 1px color-mix(in srgb, #000 3%, transparent);
   /* chat (Telegram Web A metrics, docs/unify/webA/chat.md): bubble 15/6, capsule meta, reactions, quote, date pill, jump button, composer pill */
   --tnu-bubble-pad: 5px 8px 6px; --tnu-bubble-out-light: #e1ffc7; --tnu-bubble-max: 480px;
@@ -86,9 +91,9 @@
   --tnu-ease-menu: var(--tnu-ease); --tnu-shadow-card: var(--tnu-shadow-1); --tnu-shadow-pop: var(--tnu-shadow-2); --tnu-font-size: var(--tnu-fs-body);
 }
 @media (prefers-color-scheme: dark) {
-  .tnu-root:not([data-scheme="light"]) { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 94%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-sep-c: #3b3b3d; --tnu-hairline-a: 100%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #0A84FF; --tg-button: #0A84FF; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #0A84FF; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+  .tnu-root:not([data-scheme="light"]) { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 94%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-sep-c: #3b3b3d; --tnu-hairline-a: 100%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tnu-glass-rim-a: .38; --tnu-glass-tab-a: 66%; --tnu-glass-lens: color-mix(in srgb, #fff 14%, transparent); --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #0A84FF; --tg-button: #0A84FF; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #0A84FF; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 }
-.tnu-root[data-scheme="dark"] { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 94%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-sep-c: #3b3b3d; --tnu-hairline-a: 100%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #0A84FF; --tg-button: #0A84FF; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #0A84FF; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
+.tnu-root[data-scheme="dark"] { --tnu-bubble-out: color-mix(in srgb, var(--tg-button) 80%, #000); --tnu-bubble-out-text: #fff; --tnu-meta-out: color-mix(in srgb, #fff 94%, transparent); --tnu-check-out: color-mix(in srgb, #fff 70%, transparent); --tnu-bubble-out-tail: var(--tnu-bubble-out); --tnu-date-bg: color-mix(in srgb, #000 50%, transparent); --tnu-badge-bg: var(--tg-button); --tnu-sep-c: #3b3b3d; --tnu-hairline-a: 100%; --tnu-glass-a: 70%; --tnu-glass-a-menu: 87%; --tnu-glass-k: .118; --tnu-glass-shadow-a: 48%; --tnu-glass-rim-a: .38; --tnu-glass-tab-a: 66%; --tnu-glass-lens: color-mix(in srgb, #fff 14%, transparent); --tg-bg: #212121; --tg-text: #fff; --tg-hint: #aaa; --tg-link: #0A84FF; --tg-button: #0A84FF; --tg-secondary-bg: #0f0f0f; --tg-header-bg: #212121; --tg-bottom-bar-bg: #212121; --tg-accent: #0A84FF; --tg-section-bg: #212121; --tg-section-header: #aaa; --tg-separator: #303030; --tg-subtitle: #aaa; --tnu-green: #7ed176; --tnu-toast-bg: #333; }
 /* cabinet = Telegram Web A look. Values only. VERIFIED against live Web A 2026-12-17: docs/unify/webA-metrics.md.
  * Web A draws corners with corner-shape: superellipse(2), so radii below are the visual equivalent in plain border-radius. */
 .tnu-root[data-appearance="cabinet"] {
@@ -115,10 +120,15 @@
 
 /* no backdrop-filter: opaque surfaces so text never sits on a see-through bar */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tnu-root { --tnu-glass-filter: none; --tnu-glass-a: 100%; --tnu-glass-a-toast: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; }
+  .tnu-root { --tnu-glass-filter: none; --tnu-glass-tab-filter: none; --tnu-glass-tab-a: 100%; --tnu-glass-rim-a: 0; --tnu-glass-a: 100%; --tnu-glass-a-toast: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; }
 }
 
 /* glass turned off by the app (AppRoot glass={false}): same opaque fallback as a browser without backdrop-filter */
-.tnu-root[data-glass="off"] { --tnu-glass-filter: none; --tnu-glass-a: 100%; --tnu-glass-a-toast: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; --tnu-glass-k: 0; }
+.tnu-root[data-glass="off"] { --tnu-glass-filter: none; --tnu-glass-tab-filter: none; --tnu-glass-tab-a: 100%; --tnu-glass-rim-a: 0; --tnu-glass-a: 100%; --tnu-glass-a-toast: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; --tnu-glass-k: 0; }
+
+/* the system asks for less transparency: the same opaque surfaces */
+@media (prefers-reduced-transparency: reduce) {
+  .tnu-root, .tnu-root[data-scheme] { --tnu-glass-filter: none; --tnu-glass-tab-filter: none; --tnu-glass-tab-a: 100%; --tnu-glass-rim-a: 0; --tnu-glass-a: 100%; --tnu-glass-a-toast: 100%; --tnu-glass-a-menu: 100%; --tnu-glass-a-modal: 100%; --tnu-glass-k: 0; }
+}
 
 @media (min-resolution: 2dppx) { .tnu-root { --tnu-hairline-a: 100%; } }
