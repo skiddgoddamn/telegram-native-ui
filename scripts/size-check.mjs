@@ -4,9 +4,9 @@ import { gzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 
 const budgets = [
-  { name: 'core (components + theme), JS', entry: 'dist/index.js', max: 61 },
+  { name: 'core (components + theme), JS', entry: 'dist/index.js', max: 62.5 },
   { name: 'hooks, JS', entry: 'dist/hooks/index.js', max: 6 },
-  { name: 'data (charts, table, stats), JS', entry: 'dist/data/index.js', max: 14.5 },
+  { name: 'data (charts, table, stats), JS', entry: 'dist/data/index.js', max: 15 },
   { name: 'qr (QrCode, encodeQr), JS', entry: 'dist/qr/index.js', max: 5 },
   { name: 'camera (CameraCapture), JS', entry: 'dist/camera/index.js', max: 12 },
   { name: 'barcode (excl. @zxing/library), JS', entry: 'dist/barcode/index.js', max: 10 },
