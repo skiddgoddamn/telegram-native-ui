@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.75.0
+
+### Minor Changes
+
+- eea4a7e: `ChannelPreview`: a Telegram-style channel widget (avatar, name, action, latest posts with a clamped text, thumbnail and meta, footer), with a `compact` layout for sidebars.
+
 ## 0.74.1
 
 ### Patch Changes
