@@ -1,5 +1,9 @@
 # create-telegram-native-ui
 
+## 0.77.0
+
+No changes in this release.
+
 ## 0.76.0
 
 No changes in this release.
