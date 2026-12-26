@@ -1,7 +1,7 @@
 'use client';
 import { Children, forwardRef, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type CSSProperties, type ElementType, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { haptic } from '../hooks/webapp';
-import { useHScroll } from './hscroll';
+import { centerInStrip, useHScroll } from './hscroll';
 import { Icon, type IconName } from './icons';
 import { useOverlayLayer } from './overlay-stack';
 import { cx, useCssVars } from './util';
@@ -447,7 +447,7 @@ export function Tabs<T extends string>({ options, value, onChange, label, linkCo
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null; ro?.observe(el);
     return () => ro?.disconnect();
   }, [scrollable, options.length]);
-  useEffect(() => { if (scrollable) list.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }, [value, scrollable]);
+  useEffect(() => { if (scrollable) centerInStrip(list.current, list.current?.querySelector('[aria-selected="true"]')); }, [value, scrollable]);
   const A = linkComponent ?? 'a';
   const scrollBy = (d: 1 | -1) => list.current?.scrollBy({ left: d * Math.max(160, list.current.clientWidth * 0.6), behavior: 'smooth' });
   const tablist = (
@@ -484,7 +484,7 @@ export function FolderTabs<T extends string>({ folders, value, onChange, label, 
   const measure = useCallback(() => {
     const el = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     setInd(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
-    el?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+    centerInStrip(list.current, el);
   }, []);
   useLayoutEffect(() => { measure(); }, [measure, value, folders]);
   useEffect(() => {

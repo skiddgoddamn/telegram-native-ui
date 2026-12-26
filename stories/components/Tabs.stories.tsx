@@ -65,3 +65,11 @@ export const Glass: S = {
     return <Page><div className="sb-pad" style={{ background: 'linear-gradient(135deg, #6a8dff, #f78fb3)', padding: 16 }}><Tabs variant="glass" scrollable label="Topics" value={v} onChange={setV} options={TOPICS} /></div></Page>;
   },
 };
+
+/** A strip below the fold with the last tab active: opening the page must not scroll down to it, only the strip itself moves. */
+export const BelowTheFold: S = {
+  render: () => {
+    const [v, setV] = useState('mind');
+    return <Page><div className="sb-pad">Scroll down to the tabs<div style={{ height: '120vh' }} /><Tabs variant="glass" scrollable label="Topics" value={v} onChange={setV} options={TOPICS} /></div></Page>;
+  },
+};
