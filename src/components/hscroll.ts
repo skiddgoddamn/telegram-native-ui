@@ -42,3 +42,13 @@ export function useHScroll(ref: RefObject<HTMLElement | null>, enabled = true) {
     return () => { stop?.(); el.removeEventListener('wheel', wheel); el.removeEventListener('pointerdown', down); el.removeEventListener('dragstart', noNativeDrag); };
   }, [ref, enabled]);
 }
+
+/**
+ * Centres `item` by moving only the strip: `scrollIntoView` also scrolls the page, so a strip below the fold used to drag the page down on mount.
+ * The delta is physical (screen pixels), so right-to-left strips need no special case.
+ */
+export function centerInStrip(strip: HTMLElement | null, item: Element | null | undefined) {
+  if (!strip || !item) return;
+  const s = strip.getBoundingClientRect(), r = item.getBoundingClientRect();
+  strip.scrollLeft += r.left + r.width / 2 - (s.left + s.width / 2);
+}
