@@ -33,14 +33,15 @@
   --tnu-fill: color-mix(in srgb, var(--tg-hint) 14%, transparent);
   --tnu-fill-strong: color-mix(in srgb, var(--tg-hint) 24%, transparent);
   --tnu-accent-soft: color-mix(in srgb, var(--tg-accent) 14%, transparent);
-  --tnu-search-h: 40px; --tnu-hover: color-mix(in srgb, var(--tg-hint) 8%, transparent); --tnu-menu-item-h: 40px; --tnu-ctl-fill: var(--tnu-field-bg); --tnu-ctl-fill-hover: var(--tnu-surface-3);
+  --tnu-search-h: 40px; --tnu-hover: color-mix(in srgb, var(--tg-hint) 8%, transparent); --tnu-menu-item-h: 40px; --tnu-ctl-fill: var(--tnu-field-bg); --tnu-ctl-fill-hover: color-mix(in srgb, var(--tg-text) 11%, transparent);
   /* shared surface tokens: the cabinet appearance overrides the values, the names exist in both themes */
   --tnu-surface-2: color-mix(in srgb, var(--tg-text) 5%, var(--tg-section-bg)); --tnu-surface-3: color-mix(in srgb, var(--tg-text) 9%, var(--tg-section-bg));
   --tnu-border: color-mix(in srgb, var(--tg-hint) 28%, transparent); --tnu-border-strong: color-mix(in srgb, var(--tg-hint) 45%, transparent);
   --tnu-primary-soft: var(--tnu-accent-soft); --tnu-tint-text: color-mix(in srgb, var(--tg-accent) 65%, var(--tg-text)); 
   /* AA-safe text roles derived from the theme: secondary text, accent text and the filled-button fill keep the theme hue but never fall below 4.5:1 on the theme's own backgrounds */
   --tnu-hint: color-mix(in srgb, var(--tg-hint) 65%, var(--tg-text)); --tnu-subtitle: color-mix(in srgb, var(--tg-subtitle, var(--tg-hint)) 65%, var(--tg-text)); --tnu-destructive-text: color-mix(in srgb, var(--tg-destructive) 68%, var(--tg-text)); --tnu-accent-text: color-mix(in srgb, var(--tg-accent) 68%, var(--tg-text)); --tnu-button: var(--tg-button);
-  --tnu-field-bg: var(--tnu-surface-2); --tnu-field-border: var(--tnu-border);
+  /* light: field fill is translucent (iOS tertiary fill), so it shows on the grey page and on a white card alike; dark keeps the opaque surfaces below */
+  --tnu-field-bg: color-mix(in srgb, var(--tg-text) 7%, transparent); --tnu-field-border: var(--tnu-border);
   
   --tnu-msg-size: var(--tnu-fs-sub); --tnu-gap: 1px;
   
@@ -51,6 +52,8 @@
   font-family: var(--tnu-font); font-size: var(--tnu-fs-body); line-height: 1.43; color: var(--tg-text); background: var(--tg-secondary-bg);
   min-height: 100dvh; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; position: relative;
 }
+.tnu-root:where([data-scheme="dark"]) { --tnu-field-bg: var(--tnu-surface-2); --tnu-ctl-fill-hover: var(--tnu-surface-3); }
+@media (prefers-color-scheme: dark) { .tnu-root:where(:not([data-scheme="light"])) { --tnu-field-bg: var(--tnu-surface-2); --tnu-ctl-fill-hover: var(--tnu-surface-3); } }
 /* Metrics are BotFather's on every platform; only the font family follows the platform. */
 .tnu-root { }
 /* Element resets have zero specificity (:where), so host styles on bare elements win regardless of stylesheet order; only the kit's own classes (.tnu-*) style kit parts. */

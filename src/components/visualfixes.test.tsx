@@ -189,3 +189,12 @@ describe('document scrollbar', () => {
     expect(block).not.toMatch(/var\(--tnu-hint\)/);
   });
 });
+
+describe('light control fill', () => {
+  const css = readFileSync('src/styles.css', 'utf8');
+  it('is translucent in light and keeps the opaque surfaces in dark', () => {
+    expect(css).toMatch(/--tnu-field-bg: color-mix\(in srgb, var\(--tg-text\) 7%, transparent\)/);
+    expect(css).toMatch(/\.tnu-root:where\(\[data-scheme="dark"\]\) \{ --tnu-field-bg: var\(--tnu-surface-2\); --tnu-ctl-fill-hover: var\(--tnu-surface-3\); \}/);
+    expect(css).toMatch(/prefers-color-scheme: dark\) \{ \.tnu-root:where\(:not\(\[data-scheme="light"\]\)\) \{ --tnu-field-bg: var\(--tnu-surface-2\)/);
+  });
+});
