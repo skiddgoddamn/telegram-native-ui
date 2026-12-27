@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BarcodeScanner } from './barcode';
+import { ImageViewer } from './attachments';
 import { CameraCapture, downscaleImage } from './camera';
+import { Cell } from './primitives';
 import { BeforeAfter, Thumb } from './photo';
 
 const stop = vi.fn();
@@ -108,5 +111,57 @@ describe('Thumb and BeforeAfter', () => {
     expect((screen.getByRole('button', { name: 'Now' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Was' }));
     expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+});
+
+describe('CameraCapture crosshair', () => {
+  it('draws the centre lines on the guide frame only when asked', async () => {
+    setMedia(vi.fn().mockResolvedValue(stream()));
+    const { rerender } = render(<CameraCapture open onClose={() => {}} onCapture={() => {}} />);
+    await waitFor(() => expect(document.querySelector('.tnu-camera__frame')).toBeTruthy());
+    expect(document.querySelector('.tnu-camera__frame--cross')).toBeNull();
+    rerender(<CameraCapture open crosshair onClose={() => {}} onCapture={() => {}} />);
+    expect(document.querySelector('.tnu-camera__frame--cross')?.getAttribute('aria-hidden')).toBe('true');
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.tnu-camera__frame \{[^}]*pointer-events: none/);
+  });
+});
+
+describe('ImageViewer', () => {
+  it('shows actions, keeps a stray tap from closing and returns focus', () => {
+    const close = vi.fn(), keep = vi.fn();
+    const opener = document.body.appendChild(document.createElement('button'));
+    opener.focus();
+    const { rerender } = render(<ImageViewer src="a.jpg" alt="Shot 1" closeLabel="Close" dismissOutside={false} onClose={close} actions={<button onClick={keep}>Keep</button>} />);
+    const dialog = screen.getByRole('dialog', { name: 'Shot 1' });
+    expect(document.activeElement).toBe(dialog);
+    fireEvent.click(document.querySelector('.tnu-viewer__backdrop')!);
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(keep).toHaveBeenCalled();
+    expect(close).toHaveBeenCalledTimes(1);
+    rerender(<ImageViewer src={null} onClose={close} />);
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+  it('closes by a tap outside by default', () => {
+    const close = vi.fn();
+    render(<ImageViewer src="a.jpg" onClose={close} />);
+    fireEvent.click(document.querySelector('.tnu-viewer__backdrop')!);
+    expect(close).toHaveBeenCalled();
+  });
+});
+
+describe('Cell beforeAction', () => {
+  it('keeps the leading control outside the row button', () => {
+    const open = vi.fn(), row = vi.fn();
+    render(<Cell beforeAction before={<Thumb alt="Open shot" onClick={open} />} onClick={row}>Bottle</Cell>);
+    const thumb = screen.getByRole('button', { name: 'Open shot' });
+    expect(thumb.closest('.tnu-cell__hit')).toBeNull();
+    fireEvent.click(thumb);
+    expect(open).toHaveBeenCalled();
+    expect(row).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Bottle' }));
+    expect(row).toHaveBeenCalled();
   });
 });

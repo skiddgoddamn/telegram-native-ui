@@ -337,6 +337,11 @@ html.tnu-lock, html.tnu-lock body { overflow: hidden; }
 .tnu-viewer__backdrop { position: absolute; inset: 0; padding: 0; border: 0; background: transparent; cursor: zoom-out; }
 .tnu-viewer img { position: relative; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--tnu-radius-ctl); }
 .tnu-viewer__close { position: absolute; top: calc(12px + var(--tnu-safe-top, env(safe-area-inset-top, 0px))); right: 12px; color: #fff; }
+.tnu-viewer:focus { outline: none; }
+/* with buttons: the picture keeps clear of the close button, the buttons sit at the bottom */
+.tnu-viewer--actions { grid-template-rows: minmax(0, 1fr) auto; gap: 12px; padding-top: calc(64px + var(--tnu-safe-top, env(safe-area-inset-top, 0px))); }
+.tnu-viewer__actions { position: relative; display: flex; gap: 12px; width: 100%; max-width: 560px; color: #fff; }
+.tnu-viewer__actions > * { flex: 1 1 0; min-width: 0; min-height: var(--tnu-tap-min, 44px); }
 .tnu-datedivider { align-self: center; margin: 16px 0; padding: 3px 8px; border-radius: var(--tnu-date-r); background: var(--tnu-date-bg); color: var(--tnu-pill-text); font-size: var(--tnu-date-fs); line-height: 1.2; font-weight: var(--tnu-w-medium); }
 /* Optional wallpaper: own pattern from CSS gradients (rings and dots), no image assets, safe under strict CSP. */
 .tnu-chatwrap--wallpaper { --tnu-wp-ink: color-mix(in srgb, #fff 34%, transparent); background: radial-gradient(circle at 18px 18px, transparent 5px, var(--tnu-wp-ink) 5.2px 6.6px, transparent 6.8px) 0 0 / 112px 112px, radial-gradient(circle at 74px 44px, var(--tnu-wp-ink) 2.4px, transparent 2.8px) 0 0 / 112px 112px, radial-gradient(circle at 44px 90px, transparent 7px, var(--tnu-wp-ink) 7.2px 8.6px, transparent 8.8px) 0 0 / 112px 112px, linear-gradient(165deg, var(--tnu-wp-light-1), var(--tnu-wp-light-2) 40%, var(--tnu-wp-light-3) 70%, var(--tnu-wp-light-4)); }
@@ -895,6 +900,8 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-field__clear { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--tnu-fill-strong); color: var(--tg-section-bg); } .tnu-field__clear svg { color: var(--tg-bg); }
 .tnu-input[type="search"]::-webkit-search-cancel-button, .tnu-input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .tnu-cell--split { padding: 0; gap: 0; }
+.tnu-cell--lead > .tnu-cell__before { align-items: center; padding-inline-start: var(--tnu-cell-px); }
+.tnu-cell--lead > .tnu-cell__hit { padding-inline-start: 12px; }
 .tnu-cell__hit { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: var(--tnu-h-cell); padding: 8px var(--tnu-cell-px); text-align: start; color: inherit; text-decoration: none; }
 .tnu-cell__action { flex: none; display: flex; align-items: center; gap: 4px; padding-inline: 0 var(--tnu-cell-px); }
 .tnu-switchrow__count { flex: none; }
@@ -1724,6 +1731,10 @@ button.tnu-thumb { cursor: pointer; }
 .tnu-camera__stage { position: relative; display: grid; flex: 1; min-height: 0; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); container-type: size; overflow: hidden; }
 .tnu-camera__video { width: 100%; height: 100%; object-fit: contain; }
 .tnu-camera__frame { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(86cqw, 86cqh * var(--tnu-camera-aspect, 1), 92cqh * var(--tnu-camera-video, var(--tnu-camera-aspect, 1)), 92cqw * var(--tnu-camera-aspect, 1) / var(--tnu-camera-video, var(--tnu-camera-aspect, 1))); aspect-ratio: var(--tnu-camera-aspect, 1); border: 2px solid color-mix(in srgb, #fff 85%, transparent); border-radius: var(--tnu-radius-ctl); box-shadow: 0 0 0 1px color-mix(in srgb, #000 40%, transparent); pointer-events: none; }
+/* centre lines: light with a dark edge, so they read on a white and on a black background */
+.tnu-camera__frame--cross::before, .tnu-camera__frame--cross::after { content: ''; position: absolute; background: color-mix(in srgb, #fff 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, #000 30%, transparent); }
+.tnu-camera__frame--cross::before { top: 0; bottom: 0; left: calc(50% - .5px); width: 1px; }
+.tnu-camera__frame--cross::after { left: 0; right: 0; top: calc(50% - .5px); height: 1px; }
 .tnu-camera__frame--code { width: min(84cqw, 520px); aspect-ratio: 2; box-shadow: 0 0 0 200vmax color-mix(in srgb, #000 45%, transparent); }
 .tnu-camera__wait { position: absolute; inset: 0; display: grid; place-items: center; }
 .tnu-camera__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: tnu-flash .25s ease-out; }

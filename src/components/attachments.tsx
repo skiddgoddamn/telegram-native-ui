@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './icons';
 import { lockScroll, useOverlayLayer } from './overlay-stack';
@@ -38,18 +38,29 @@ export function AttachmentStrip({ items, onRemove, removeLabel = 'Remove attachm
 export interface ImageViewerProps {
   /** Picture to show full screen; `null` closes the viewer. */ src: string | null; onClose: () => void;
   alt?: string; closeLabel?: string;
+  /** Buttons under the picture, for example keep or retake a shot. */ actions?: ReactNode;
+  /** A tap outside the picture closes the viewer (default). Turn off when a stray tap must not decide anything. */ dismissOutside?: boolean;
+  className?: string;
 }
-/** Full-screen picture over the app. Closes on Escape, the close button or a tap outside the picture. */
-export function ImageViewer({ src, onClose, alt = '', closeLabel = 'Close' }: ImageViewerProps) {
+/** Full-screen picture over the app. Closes on Escape, the close button or a tap outside the picture. Focus moves into it and returns on close. */
+export function ImageViewer({ src, onClose, alt = '', closeLabel = 'Close', actions, dismissOutside = true, className }: ImageViewerProps) {
   const open = !!src;
   const target = usePortalTarget(open);
   useOverlayLayer(open, onClose);
   useEffect(() => (open ? lockScroll() : undefined), [open]);
+  const [node, setNode] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!node) return;
+    const before = document.activeElement as HTMLElement | null;
+    node.focus({ preventScroll: true });
+    return () => { if (before?.isConnected) before.focus({ preventScroll: true }); };
+  }, [node]);
   if (!src || !target) return null;
   return createPortal(
-    <div className="tnu-viewer" role="dialog" aria-modal="true" aria-label={alt || closeLabel}>
-      <button type="button" className="tnu-viewer__backdrop" tabIndex={-1} aria-hidden="true" onClick={onClose} />
+    <div ref={setNode} tabIndex={-1} className={cx('tnu-viewer', !!actions && 'tnu-viewer--actions', className)} role="dialog" aria-modal="true" aria-label={alt || closeLabel}>
+      <button type="button" className="tnu-viewer__backdrop" tabIndex={-1} aria-hidden="true" onClick={dismissOutside ? onClose : undefined} />
       <img src={src} alt={alt} />
+      {actions && <div className="tnu-viewer__actions">{actions}</div>}
       <IconButton icon="close" variant="glass" label={closeLabel} className="tnu-viewer__close" onClick={onClose} />
     </div>,
     target,
