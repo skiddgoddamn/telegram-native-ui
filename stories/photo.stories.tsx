@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BeforeAfter, Button, Cell, List, Section, Thumb } from '../src';
+import { BeforeAfter, Button, Cell, ImageViewer, List, Section, Thumb } from '../src';
 import { BarcodeScanner } from '../src/barcode';
 import { CameraCapture } from '../src/camera';
 
@@ -32,7 +32,7 @@ function Camera() {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open camera</Button>
-      <CameraCapture open={open} onClose={() => setOpen(false)} hint="Put the item inside the frame" disabled={shots.length >= 3} onCapture={(b) => setShots((l) => [...l, URL.createObjectURL(b)])}>
+      <CameraCapture crosshair open={open} onClose={() => setOpen(false)} hint="Put the item inside the frame" disabled={shots.length >= 3} onCapture={(b) => setShots((l) => [...l, URL.createObjectURL(b)])}>
         {shots.map((s) => <Thumb key={s} src={s} />)}
         {shots.length > 0 && <Button onClick={() => setOpen(false)}>Done</Button>}
       </CameraCapture>
@@ -40,6 +40,28 @@ function Camera() {
   );
 }
 export const CameraScreen: S = { render: () => <Camera /> };
+
+function Review() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Review shot</Button>
+      <ImageViewer src={open ? before : null} alt="Shot 1" dismissOutside={false} onClose={() => setOpen(false)}
+        actions={<><Button variant="glass" onClick={() => setOpen(false)}>Retake</Button><Button onClick={() => setOpen(false)}>Keep</Button></>} />
+    </>
+  );
+}
+export const ShotReview: S = { render: () => <Review /> };
+
+export const ThumbOpensPicture: S = {
+  render: () => (
+    <List>
+      <Section header="The thumbnail and the row are separate controls">
+        <Cell beforeAction before={<Thumb src={before} alt="Open the picture" onClick={() => {}} />} subtitle="Tap the row to retake" chevron onClick={() => {}}>Blue bottle</Cell>
+      </Section>
+    </List>
+  ),
+};
 
 function Scanner() {
   const [open, setOpen] = useState(false);

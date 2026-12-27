@@ -51,19 +51,21 @@ export interface CellProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   chevron?: boolean; href?: string; disabled?: boolean; destructive?: boolean;
   /** Primary action row in the BotFather style ("Create a new bot"): accent-colored title and icon. Put it first in the group. */ accent?: boolean;
   /** Trailing interactive control (a button, a menu trigger). The row becomes a main button plus this sibling, so controls are never nested. */ action?: ReactNode;
+  /** `before` is a control of its own (a thumbnail that opens the picture): it stays outside the row's tap area, so controls are never nested. */ beforeAction?: boolean;
   /** Single-choice row: shows a checkmark (iOS) or a Material radio (Android) and exposes `role="radio"` + `aria-checked`. Omit for ordinary rows. */ selected?: boolean;
   /** With `selected`: multi-choice row. Same trailing check, but exposes `role="checkbox"` so several rows can be on. */ multiple?: boolean;
   /** Render as another element or component (e.g. `next/link`); it receives `href`, `className` and the rest of the props. */
   as?: ElementType;
   /** Link target for `href` rows (e.g. `_blank`; `rel="noopener noreferrer"` is added automatically). */ target?: '_blank' | '_self' | '_parent' | '_top' | (string & {}); rel?: string;
 }
-export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, accent, selected, multiple, action, onClick, as: As, className, children, ...p }: CellProps) {
+export function Cell({ before, after, subtitle, description, chevron, href, disabled, destructive, accent, selected, multiple, action, beforeAction, onClick, as: As, className, children, ...p }: CellProps) {
   const choice = selected !== undefined;
+  const lead = !!beforeAction && !!before;
   if ((p as { target?: string }).target === '_blank' && !(p as { rel?: string }).rel) Object.assign(p, { rel: 'noopener noreferrer' });
   const body = (
     <>
       {choice && <span className="tnu-cell__sel" aria-hidden="true">{selected && <Icon name="check" size={20} strokeWidth={2.6} />}</span>}
-      {before && <span className="tnu-cell__before">{before}</span>}
+      {before && !lead && <span className="tnu-cell__before">{before}</span>}
       <span className="tnu-cell__main">
         <span className="tnu-cell__title">{children}</span>
         {subtitle && <span className="tnu-cell__subtitle">{subtitle}</span>}
@@ -74,14 +76,15 @@ export function Cell({ before, after, subtitle, description, chevron, href, disa
     </>
   );
   if (choice) Object.assign(p, { role: multiple ? 'checkbox' : 'radio', 'aria-checked': selected });
-  if (action !== undefined && action !== null) {
+  const trail = action !== undefined && action !== null;
+  if (trail || lead) {
     const hitCls = cx('tnu-cell__hit', (onClick || href) && 'tnu-cell--interactive');
     const { style, id, 'data-testid': tid, ...rest } = p as HTMLAttributes<HTMLElement> & { 'data-testid'?: string };
     const main = As ? <As className={hitCls} href={href} onClick={onClick} aria-disabled={disabled || undefined} {...rest}>{body}</As>
       : href ? <a className={hitCls} href={href} aria-disabled={disabled || undefined} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>{body}</a>
       : onClick ? <button type="button" className={hitCls} disabled={disabled} onClick={onClick as ButtonHTMLAttributes<HTMLButtonElement>['onClick']} {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}>{body}</button>
       : <div className={hitCls} {...(rest as HTMLAttributes<HTMLDivElement>)}>{body}</div>;
-    return <div id={id} style={style} data-testid={tid} className={cx('tnu-cell tnu-cell--split', destructive && 'tnu-cell--destructive', accent && 'tnu-cell--accent', className)}>{main}<span className="tnu-cell__action">{action}</span></div>;
+    return <div id={id} style={style} data-testid={tid} className={cx('tnu-cell tnu-cell--split', lead && 'tnu-cell--lead', destructive && 'tnu-cell--destructive', accent && 'tnu-cell--accent', className)}>{lead && <span className="tnu-cell__before">{before}</span>}{main}{trail && <span className="tnu-cell__action">{action}</span>}</div>;
   }
   const cls = cx('tnu-cell', (onClick || href) && 'tnu-cell--interactive', choice && 'tnu-cell--choice', destructive && 'tnu-cell--destructive', accent && 'tnu-cell--accent', className);
   if (As) return <As className={cls} href={href} onClick={onClick} aria-disabled={disabled || undefined} {...p}>{body}</As>;

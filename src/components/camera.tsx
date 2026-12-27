@@ -50,6 +50,7 @@ export interface CameraCaptureProps {
   /** One line above the shutter. */ hint?: ReactNode;
   /** Blocks the shutter, for example when enough pictures are taken. */ disabled?: boolean;
   /** Under the shutter: thumbnails, a "done" button. */ children?: ReactNode;
+  /** Thin vertical and horizontal lines through the centre of the guide frame. Not part of the picture. */ crosshair?: boolean;
   /** Longest side of the picture in px. */ maxEdge?: number; quality?: number;
   labels?: Partial<CameraLabels>; className?: string;
 }
@@ -61,7 +62,7 @@ export function CameraCapture(props: CameraCaptureProps) {
   return createPortal(<CameraScreen {...props} />, target);
 }
 
-function CameraScreen({ onClose, onCapture, aspect = 1, hint, disabled, children, maxEdge = 2400, quality = 0.9, labels, className }: CameraCaptureProps) {
+function CameraScreen({ onClose, onCapture, aspect = 1, hint, disabled, children, maxEdge = 2400, quality = 0.9, labels, className, crosshair }: CameraCaptureProps) {
   const l = { ...CAMERA_LABELS, ...labels };
   const { videoRef, video, status, retry } = useCameraStream(true);
   const [busy, setBusy] = useState(false);
@@ -100,7 +101,7 @@ function CameraScreen({ onClose, onCapture, aspect = 1, hint, disabled, children
         ) : (
           <>
             <video ref={videoRef} className="tnu-camera__video" autoPlay playsInline muted onLoadedMetadata={(e) => measure(e.currentTarget)} onResize={(e) => measure(e.currentTarget)} />
-            {status === 'live' ? <span className="tnu-camera__frame" aria-hidden="true" /> : <span className="tnu-camera__wait"><Spinner size={32} /></span>}
+            {status === 'live' ? <span className={cx('tnu-camera__frame', crosshair && 'tnu-camera__frame--cross')} aria-hidden="true" /> : <span className="tnu-camera__wait"><Spinner size={32} /></span>}
             {flash > 0 && <span key={flash} className="tnu-camera__flash" aria-hidden="true" />}
           </>
         )}

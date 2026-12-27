@@ -38,11 +38,11 @@ export interface BeforeAfterProps {
 /** Source and result side by side; a tap opens a picture full screen. Pictures are fitted whole, and transparency is visible. */
 export function BeforeAfter({ before, after, beforeLabel = 'Before', afterLabel = 'After', pending, aspect = 1, closeLabel, className }: BeforeAfterProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<string | null>(null);
+  const [view, setView] = useState<{ src: string; alt: string } | null>(null);
   useCssVars(ref, { '--tnu-ba-aspect': String(aspect) });
   const side = (src: string | undefined, label: ReactNode, checker: boolean) => (
     <figure className="tnu-ba__side">
-      <button type="button" className={cx('tnu-ba__frame', checker && !!src && 'tnu-checker')} disabled={!src} aria-label={typeof label === 'string' ? label : undefined} onClick={() => setView(src ?? null)}>
+      <button type="button" className={cx('tnu-ba__frame', checker && !!src && 'tnu-checker')} disabled={!src} aria-label={typeof label === 'string' ? label : undefined} onClick={() => setView(src ? { src, alt: typeof label === 'string' ? label : '' } : null)}>
         {src ? <img src={src} alt="" loading="lazy" /> : <span className="tnu-ba__pending">{pending ?? <Spinner size={20} />}</span>}
       </button>
       <figcaption>{label}</figcaption>
@@ -52,7 +52,7 @@ export function BeforeAfter({ before, after, beforeLabel = 'Before', afterLabel 
     <div ref={ref} className={cx('tnu-ba', before === undefined && 'tnu-ba--one', className)}>
       {before !== undefined && side(before, beforeLabel, false)}
       {side(after, afterLabel, true)}
-      <ImageViewer src={view} closeLabel={closeLabel} onClose={() => setView(null)} />
+      <ImageViewer src={view?.src ?? null} alt={view?.alt} closeLabel={closeLabel} onClose={() => setView(null)} />
     </div>
   );
 }
