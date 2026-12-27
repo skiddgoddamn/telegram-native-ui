@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.80.3
+
+### Patch Changes
+
+- 405ba0d: SegmentedControl: on touch devices every segment is at least 44px tall (`--tnu-tap-min`), in one row and in wrapped rows. Mouse layouts are unchanged.
+
 ## 0.80.2
 
 ### Patch Changes
