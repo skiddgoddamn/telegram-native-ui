@@ -1566,6 +1566,8 @@ a.tnu-channel__post:active { background: var(--tnu-pressed); }
   .tnu-root :is(input, textarea, select)[class*="tnu-"]:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"], .tnu-amount__input),
   .tnu-root :is(.tnu-hl__mirror, .tnu-date__shown) { font-size: max(var(--tnu-fs-input-min), var(--tnu-fs-sub)); }
 }
+/* Touch devices: a segment is a finger target, at least --tnu-tap-min (44px) tall in one row and in wrapped rows; mouse layouts keep their height. The doubled class keeps an app's own two- or three-class min-height (a wrapped grid) from shrinking it. */
+@media (pointer: coarse) { .tnu-root .tnu-seg > .tnu-seg__item.tnu-seg__item { min-height: var(--tnu-tap-min); } }
 
 /* ---------- Sheen: glossy photo finish, clipped to the photo. A radial specular highlight at a seeded spot (--tnu-sheen-px/py, angle --tnu-sheen-a), a faint secondary reflection moving in parallax,
    and a static grain against banding; drifts with --tnu-sheen-x (drag) and --tnu-sheen-t (tilt). transform/opacity only; static under reduced motion. */

@@ -126,3 +126,25 @@ test('the sticky cabinet sidebar footer is opaque, so navigation never shows thr
   await footer.waitFor();
   expect(await footer.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
 });
+
+for (const [pointer, touch, min] of [['touch', true, 44], ['mouse', false, 0]] as const) {
+  test.describe(`SegmentedControl ${pointer}`, () => {
+    test.use({ hasTouch: touch, isMobile: touch });
+    for (const width of widths) test(`segment height and centred text at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/iframe.html?id=components-segmentedcontrol--touch-targets&viewMode=story&globals=host:web;appearance:cabinet;scheme:light');
+      await page.waitForSelector('.tnu-seg__item');
+      const items = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-testid^=seg-] .tnu-seg__item')].map((it) => {
+        const range = document.createRange(); range.selectNodeContents(it.firstChild!);
+        const box = it.getBoundingClientRect(), text = range.getBoundingClientRect();
+        return { row: it.closest('[data-testid]')!.getAttribute('data-testid'), h: box.height, off: Math.abs((text.top - box.top) - (box.bottom - text.bottom)) };
+      }));
+      expect(items).toHaveLength(6);
+      for (const i of items) {
+        expect(i.off, `${i.row} text centred`).toBeLessThanOrEqual(1);
+        if (touch) expect(i.h, `${i.row} touch height`).toBeGreaterThanOrEqual(min);
+        else expect(i.h, `${i.row} mouse height`).toBeLessThan(44);
+      }
+    });
+  });
+}
