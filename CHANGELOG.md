@@ -1,5 +1,11 @@
 # telegram-native-ui
 
+## 0.81.1
+
+### Patch Changes
+
+- d18dda1: Checkbox with a visible label: the box is centred on the first line of the label at any font size; the label keeps a regular weight whatever the host sets on `label`
+
 ## 0.81.0
 
 ### Minor Changes
