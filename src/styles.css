@@ -753,8 +753,10 @@ button.tnu-inline:hover { background: var(--tnu-fill); }
 .tnu-iconbtn--filled.tnu-iconbtn--danger { background: var(--tg-destructive); color: #fff; }
 .tnu-field--compact .tnu-input { min-height: var(--tnu-h-ctl-s); font-size: var(--tnu-fs-sub); } .tnu-field--compact .tnu-field__control { padding: 0 10px; border-radius: var(--tnu-radius-ctl); } .tnu-field--compact .tnu-textarea { padding: 7px 0; }
 .tnu-field--mono .tnu-input { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--tnu-fs-sub); letter-spacing: .01em; }
-.tnu-checkrow { display: inline-flex; align-items: flex-start; gap: 10px; cursor: pointer; }
-.tnu-checkrow__label { font-size: var(--tnu-fs-sub); line-height: 1.35; padding-top: 2px; } .tnu-checkrow__label a { color: var(--tnu-accent-text); }
+/* The box is centred on the first text line, whatever the row's font size is. */
+.tnu-checkrow { display: inline-flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: var(--tnu-fs-sub); line-height: 1.35; }
+.tnu-checkrow > .tnu-check { margin-top: calc((1lh - 20px) / 2); }
+.tnu-checkrow__label { min-width: 0; } .tnu-checkrow__label a { color: var(--tnu-accent-text); }
 .tnu-badge--warning { background: color-mix(in srgb, var(--tnu-warn) 20%, var(--tg-section-bg)); color: color-mix(in srgb, var(--tnu-warn) 78%, var(--tg-text)); }
 .tnu-seg--scroll { display: flex; overflow-x: auto; scrollbar-width: none; gap: 2px; } .tnu-seg--scroll::-webkit-scrollbar { display: none; }
 .tnu-seg--scroll .tnu-seg__thumb { display: none; } .tnu-seg--scroll .tnu-seg__item { flex: none; padding: 0 14px; white-space: nowrap; }
